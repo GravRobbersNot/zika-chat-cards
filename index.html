@@ -1077,6 +1077,22 @@ body{user-select:none}
             <span>%</span>
           </div>
         </div>
+        <div class="message-size-card" data-reply-card="proactive">
+          <div class="reply-line">
+            <span>主动回复</span>
+            <input class="reply-num" id="replyActiveMinInput" type="number" inputmode="numeric" min="1" step="1" value="30" aria-label="主动回复最短分钟" />
+            <span>分钟到</span>
+            <input class="reply-num" id="replyActiveMaxInput" type="number" inputmode="numeric" min="1" step="1" value="90" aria-label="主动回复最长分钟" />
+            <span>分钟</span>
+          </div>
+        </div>
+        <div class="message-size-card" data-reply-card="activechance">
+          <div class="reply-line">
+            <span>主动回复概率</span>
+            <input class="reply-num" id="replyActiveChanceInput" type="number" inputmode="numeric" min="0" max="100" step="5" value="40" aria-label="主动回复概率" />
+            <span>%</span>
+          </div>
+        </div>
         <div class="message-size-card" data-reply-card="patchance">
           <div class="reply-line">
             <span>拍一拍概率</span>
@@ -1693,7 +1709,7 @@ box-shadow: 0 10px 28px rgba(70, 95, 125, .16), inset 0 1px 0 rgba(255, 255, 255
     const replySearch = document.getElementById("replySearch");
     const replySearchResult = document.getElementById("replySearchResult");
     const replyContent = document.getElementById("replyContent");
-    const defaultReplyPrefs = { enabled: true, minDelay: 20, maxDelay: 40, minCount: 1, maxCount: 1, cardChance: 90, imageChance: 5, stickerChance: 5, phoneChance: 10, hangupChance: 20, patChance: 15 };
+    const defaultReplyPrefs = { enabled: true, minDelay: 20, maxDelay: 40, minCount: 1, maxCount: 1, cardChance: 90, imageChance: 5, stickerChance: 5, phoneChance: 10, hangupChance: 20, patChance: 15, activeMin: 30, activeMax: 90, activeChance: 40 };
     const replyPrefs = Object.assign({}, defaultReplyPrefs);
     try {
       const savedReply = JSON.parse(localStorage.getItem("glassReplyPrefs") || "null");
@@ -1729,6 +1745,10 @@ box-shadow: 0 10px 28px rgba(70, 95, 125, .16), inset 0 1px 0 rgba(255, 255, 255
       replyPrefs.phoneChance = replyInt(replyPrefs.phoneChance, 10, 0, 100);
       replyPrefs.hangupChance = replyInt(replyPrefs.hangupChance, 20, 0, 100);
       replyPrefs.patChance = replyInt(replyPrefs.patChance, 15, 0, 100);
+      replyPrefs.activeMin = replyInt(replyPrefs.activeMin, 30, 1, 99999);
+      replyPrefs.activeMax = replyInt(replyPrefs.activeMax, 90, 1, 99999);
+      if (replyPrefs.activeMax < replyPrefs.activeMin) replyPrefs.activeMax = replyPrefs.activeMin;
+      replyPrefs.activeChance = replyInt(replyPrefs.activeChance, 40, 0, 100);
       setReplyInput("replyMinDelayInput", replyPrefs.minDelay);
       setReplyInput("replyMaxDelayInput", replyPrefs.maxDelay);
       setReplyInput("replyMinCountInput", replyPrefs.minCount);
@@ -1739,11 +1759,17 @@ box-shadow: 0 10px 28px rgba(70, 95, 125, .16), inset 0 1px 0 rgba(255, 255, 255
       setReplyInput("replyPhoneInput", replyPrefs.phoneChance);
       setReplyInput("replyHangupInput", replyPrefs.hangupChance);
       setReplyInput("replyPatInput", replyPrefs.patChance);
+      setReplyInput("replyActiveMinInput", replyPrefs.activeMin);
+      setReplyInput("replyActiveMaxInput", replyPrefs.activeMax);
+      setReplyInput("replyActiveChanceInput", replyPrefs.activeChance);
       const toggle = document.getElementById("replyToggleBtn");
       toggle.textContent = replyPrefs.enabled ? "已开启" : "已关闭";
       toggle.classList.toggle("on", replyPrefs.enabled);
+      const activeText = replyPrefs.activeChance > 0
+        ? "；另每 " + replyPrefs.activeMin + "–" + replyPrefs.activeMax + " 分钟有 " + replyPrefs.activeChance + "% 概率主动找你"
+        : "；主动回复已关（概率 0%）";
       document.getElementById("replyStatus").textContent = replyPrefs.enabled
-        ? "对方会从你的字卡里抽取句子回复"
+        ? "对方会从你的字卡里抽取句子回复" + activeText
         : "已关闭，对方不会自动回复";
     }
     function openReplyPage(){
@@ -1798,23 +1824,28 @@ box-shadow: 0 10px 28px rgba(70, 95, 125, .16), inset 0 1px 0 rgba(255, 255, 255
       syncReplyUI();
     });
     const replyInputMap = [
-      ["replyMinDelayInput", "minDelay", 20, 99999],
-      ["replyMaxDelayInput", "maxDelay", 40, 99999],
-      ["replyMinCountInput", "minCount", 1, 5],
-      ["replyMaxCountInput", "maxCount", 1, 5],
-      ["replyStickerInput", "stickerChance", 5, 100],
-      ["replyCardChanceInput", "cardChance", 90, 100],
-      ["replyImageChanceInput", "imageChance", 5, 100],
-      ["replyPhoneInput", "phoneChance", 10, 100],
-      ["replyHangupInput", "hangupChance", 20, 100],
-      ["replyPatInput", "patChance", 15, 100]
+      ["replyMinDelayInput", "minDelay", 20, 99999, 1],
+      ["replyMaxDelayInput", "maxDelay", 40, 99999, 1],
+      ["replyMinCountInput", "minCount", 1, 5, 1],
+      ["replyMaxCountInput", "maxCount", 1, 5, 1],
+      ["replyStickerInput", "stickerChance", 5, 100, 0],
+      ["replyCardChanceInput", "cardChance", 90, 100, 0],
+      ["replyImageChanceInput", "imageChance", 5, 100, 0],
+      ["replyPhoneInput", "phoneChance", 10, 100, 0],
+      ["replyHangupInput", "hangupChance", 20, 100, 0],
+      ["replyPatInput", "patChance", 15, 100, 0],
+      ["replyActiveMinInput", "activeMin", 30, 99999, 1],
+      ["replyActiveMaxInput", "activeMax", 90, 99999, 1],
+      ["replyActiveChanceInput", "activeChance", 40, 100, 0]
     ];
-    replyInputMap.forEach(([id, key, fallback, max]) => {
+    replyInputMap.forEach(([id, key, fallback, max, min]) => {
       const input = document.getElementById(id);
       if (!input) return;
       const apply = () => {
-        replyPrefs[key] = replyInt(input.value, fallback, key.toLowerCase().includes("sticker") ? 0 : 1, max);
+        replyPrefs[key] = replyInt(input.value, fallback, min, max);
         syncReplyUI();
+        saveReplyPrefs();
+        scheduleProactive();
       };
       input.addEventListener("input", apply);
       input.addEventListener("change", apply);
@@ -1827,12 +1858,64 @@ box-shadow: 0 10px 28px rgba(70, 95, 125, .16), inset 0 1px 0 rgba(255, 255, 255
       const btn = document.getElementById("replySave");
       btn.textContent = "已保存 ✓";
       setTimeout(() => { btn.textContent = "✓ 保存"; }, 1200);
+      scheduleProactive();
     });
     document.getElementById("replyReset").addEventListener("click", () => {
       Object.assign(replyPrefs, defaultReplyPrefs);
       saveReplyPrefs();
       syncReplyUI();
+      scheduleProactive();
     });
+
+    let proactiveTimer = null;
+    let proactiveTimers = [];
+    function clearProactiveTimer(){
+      if (proactiveTimer) { clearTimeout(proactiveTimer); proactiveTimer = null; }
+      proactiveTimers.forEach(id => clearTimeout(id));
+      proactiveTimers = [];
+    }
+    function proactiveTargetChat(){
+      const chat = currentChat();
+      if (chat) return chat;
+      return messageContacts[0] || null;
+    }
+    function scheduleProactive(){
+      clearProactiveTimer();
+      if (replyPrefs.enabled === false) return;
+      const chance = Number(replyPrefs.activeChance) || 0;
+      if (chance <= 0) return;
+      const minMinutes = Math.max(1, Number(replyPrefs.activeMin) || 1);
+      const maxMinutes = Math.max(minMinutes, Number(replyPrefs.activeMax) || minMinutes);
+      const waitMs = randomInt(minMinutes * 60, maxMinutes * 60) * 1000;
+      proactiveTimer = setTimeout(() => {
+        proactiveTimer = null;
+        fireProactiveMessage();
+        scheduleProactive();
+      }, waitMs);
+    }
+    function fireProactiveMessage(){
+      if (replyPrefs.enabled === false) return;
+      const chance = Number(replyPrefs.activeChance) || 0;
+      if (chance <= 0) return;
+      if (Math.random() * 100 >= chance) return;
+      const chat = proactiveTargetChat();
+      if (!chat) return;
+      const pool = replyPool();
+      if (!pool.length) return;
+      const picked = pickReplyWords(pool, randomInt(replyPrefs.minCount, replyPrefs.maxCount));
+      if (!picked.length) return;
+      let wait = 0;
+      picked.forEach(word => {
+        const timer = setTimeout(() => {
+          appendChatMessage(chat.id, word.type === "text"
+            ? { role: "contact", type: "text", text: word.text }
+            : { role: "contact", type: word.type, src: word.src });
+        }, wait);
+        proactiveTimers.push(timer);
+        wait += randomInt(700, 1600);
+      });
+    }
+    scheduleProactive();
     function replyPool(){
       const pool = [];
       Object.entries(wordStore).forEach(([group, list]) => {
