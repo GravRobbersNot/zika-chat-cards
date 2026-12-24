@@ -7149,7 +7149,13 @@ position: relative;`,
       prev.disabled = guideIndex === 0;
       document.getElementById("guideNext").textContent = guideIndex === GUIDE_STEPS.length - 1 ? "看完了" : "下一步";
     }
+    let guidePending = false;
     function openGuide(fromSystem){
+      /* 自动弹的指引不许盖在功能页或弹层上，先记下来，等回到主页再弹 */
+      if (!fromSystem && (document.querySelector(".app-page.show") || document.querySelector(".sheet.show"))) {
+        guidePending = true;
+        return;
+      }
       guideFromSystem = Boolean(fromSystem);
       guideIndex = 0;
       renderGuideStep();
@@ -7201,14 +7207,18 @@ position: relative;`,
       const status = document.getElementById("guideEntryStatus");
       if (status) status.textContent = "已看过，随时能再看一遍";
     }
-    (function guideAutoOpen(){
-      setTimeout(() => {
-        if (guideSeen()) return;
-        /* 第一次进站如果已经点进某个页面，就先不弹，等回到主页再弹，避免盖住页面顶栏 */
-        if (document.querySelector(".app-page.show")) { guideAutoOpen(); return; }
+    setTimeout(() => { if (!guideSeen()) { openGuide(false); guideAutoOpenTick(); } }, 1600);
+    let guideTickTimer = 0;
+    function guideAutoOpenTick(){
+      if (guideTickTimer) return;
+      guideTickTimer = setInterval(() => {
+        if (!guidePending || guideSeen()) { clearInterval(guideTickTimer); guideTickTimer = 0; return; }
+        if (document.querySelector(".app-page.show") || document.querySelector(".sheet.show")) return;
+        guidePending = false;
+        clearInterval(guideTickTimer); guideTickTimer = 0;
         openGuide(false);
-      }, 1100);
-    })();
+      }, 900);
+    }
 
     layoutHome();
     requestAnimationFrame(layoutHome);
