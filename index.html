@@ -740,6 +740,7 @@ body.page-open .status-clock i{display:none}
     .update-cancel{background:#f5f7fa;color:#536171}
     .update-confirm{background:#263445;color:#fff;border-color:#263445}
 
+    @font-face{font-family:'GlassHand';src:url('fonts/hand.woff2') format('woff2');font-display:swap;font-style:normal;font-weight:400}
     /* ===== 塔罗 ===== */
     .tarot-head{flex:1 1 auto;display:flex;align-items:baseline;gap:9px;min-width:0;padding-left:2px}
     .tarot-head-en{font-size:10px;letter-spacing:.24em;color:#93a7ba}
@@ -1247,9 +1248,9 @@ body.page-open .status-clock i{display:none}
       <div class="tarot-ask-card">
         <div class="reply-line">
           <span>最快抽出</span>
-          <input class="reply-num" id="tarotMinDelay" type="number" inputmode="numeric" min="1" step="1" value="6" aria-label="最快抽出秒数" />
+          <input class="reply-num" id="tarotMinDelay" type="number" inputmode="decimal" step="any" value="6" aria-label="最快抽出秒数" />
           <span>秒到最慢抽出</span>
-          <input class="reply-num" id="tarotMaxDelay" type="number" inputmode="numeric" min="1" step="1" value="14" aria-label="最慢抽出秒数" />
+          <input class="reply-num" id="tarotMaxDelay" type="number" inputmode="decimal" step="any" value="14" aria-label="最慢抽出秒数" />
           <span>秒</span>
         </div>
       </div>
@@ -1990,20 +1991,39 @@ box-shadow: 0 10px 28px rgba(70, 95, 125, .16), inset 0 1px 0 rgba(255, 255, 255
         document.head.appendChild(style);
         document.documentElement.style.setProperty("--chat-font", `'${fontName}','PingFang SC','Microsoft YaHei',sans-serif`);
       } else if (beautyPrefs.fontMode === "hand") {
-        document.documentElement.style.setProperty("--chat-font", "'STKaiti','KaiTi','Kaiti SC','Songti SC',serif");
+        document.documentElement.style.setProperty("--chat-font", "'GlassHand','Hannotate SC','HanziPen SC','STXingkai','STKaiti','KaiTi','Kaiti SC',serif");
       } else {
         document.documentElement.style.setProperty("--chat-font", "-apple-system,BlinkMacSystemFont,'PingFang SC','Microsoft YaHei',sans-serif");
       }
     }
+    const wechatBubblePreset = {
+      preset: "wechat",
+      css: `border-radius: 6px;
+padding: 10px 13px;
+background: #FFFFFF;
+color: #191919;
+border: none;
+box-shadow: 0 1px 2px rgba(0,0,0,.07);
+backdrop-filter: none;
+-webkit-backdrop-filter: none;
+position: relative;`,
+      mineCss: `background: #95EC69; color: #191919;`,
+      rowCss: `.message-chat-bubble::after{content:"";position:absolute;top:13px;left:-5px;width:0;height:0;border:5px solid transparent;border-right-color:#FFFFFF}
+.message-chat-row.mine .message-chat-bubble::after{left:auto;right:-5px;border-right-color:transparent;border-left-color:#95EC69}`
+    };
     function applyBubble(){
-      const css = (beautyPrefs.bubble && beautyPrefs.bubble.css) || defaultBubbleCSS;
+      const bubble = (beautyPrefs.bubble && beautyPrefs.bubble.css) ? beautyPrefs.bubble : defaultBubble;
+      const css = bubble.css || defaultBubbleCSS;
       let style = document.getElementById("customBubbleStyle");
       if (!style) {
         style = document.createElement("style");
         style.id = "customBubbleStyle";
         document.head.appendChild(style);
       }
-      style.textContent = `.chat-bubble, .message-bubble, .bubble { ${css} }`;
+      style.textContent = `.message-chat-bubble, .chat-bubble, .message-bubble, .bubble { ${css} }`
+        + (bubble.mineCss ? ` .message-chat-row.mine .message-chat-bubble { ${bubble.mineCss} }` : "")
+        + (bubble.rowCss ? ` ${bubble.rowCss}` : "");
+      document.body.dataset.bubblePreset = bubble.preset || "default";
     }
     applyChatBackground(); applyFont(); applyBubble();
     const backgroundPresets = [
@@ -2097,7 +2117,7 @@ box-shadow: 0 10px 28px rgba(70, 95, 125, .16), inset 0 1px 0 rgba(255, 255, 255
     function renderFontSettings(){
       const fontRows = [
         {key:"normal", name:"正常体", desc:"系统默认字体"},
-        {key:"hand", name:"手写体", desc:"楷体手写风格"}
+        {key:"hand", name:"手写体", desc:"马善政手写笔迹，接近真手写"}
       ];
       if (beautyPrefs.customFontData) {
         fontRows.push({key:"custom", name:beautyPrefs.customFontName || "自定义字体", desc:"从本地文件上传的字体"});
@@ -2162,8 +2182,16 @@ box-shadow: 0 10px 28px rgba(70, 95, 125, .16), inset 0 1px 0 rgba(255, 255, 255
     }
     function renderBubbleSettings(){
       const css = (beautyPrefs.bubble && beautyPrefs.bubble.css) || defaultBubbleCSS;
+      const preset = (beautyPrefs.bubble && beautyPrefs.bubble.preset) || "default";
       beautySettingOptions.innerHTML = `
         <div class="beauty-bg-list">
+          <div class="beauty-bg-row">
+            <div class="beauty-bg-info"><strong>气泡样式</strong><span>系统默认是邮票玻璃气泡，微信是白底加自己的浅绿</span></div>
+            <div class="beauty-bg-actions">
+              <button type="button" class="beauty-mini ${preset === "default" ? "primary" : ""}" data-bubble-preset="default">默认</button>
+              <button type="button" class="beauty-mini ${preset === "wechat" ? "primary" : ""}" data-bubble-preset="wechat">微信</button>
+            </div>
+          </div>
           <div class="beauty-bg-row vertical">
             <div class="beauty-bg-info"><strong>邮票气泡 CSS</strong><span>直接填写 CSS 属性，例如 background、border-radius、padding；点击应用后生效</span></div>
             <div class="beauty-bg-actions">
@@ -2173,6 +2201,20 @@ box-shadow: 0 10px 28px rgba(70, 95, 125, .16), inset 0 1px 0 rgba(255, 255, 255
           </div>
         </div>
         <textarea class="beauty-code" id="bubbleCode" placeholder="border-radius: 18px;&#10;padding: 11px 15px;&#10;background: rgba(255, 255, 255, .42);&#10;color: #263445;&#10;border: 1px solid rgba(255, 255, 255, .58);&#10;backdrop-filter: blur(14px);&#10;box-shadow: 0 10px 28px rgba(70, 95, 125, .16);">${css.replace(/</g,"&lt;")}</textarea>`;
+      beautySettingOptions.querySelectorAll("[data-bubble-preset]").forEach(btn => {
+        btn.addEventListener("click", () => {
+          const key = btn.dataset.bubblePreset;
+          if (key === "wechat") {
+            beautyPrefs.bubble = JSON.parse(JSON.stringify(wechatBubblePreset));
+          } else {
+            beautyPrefs.bubble = { preset: "default", css: defaultBubbleCSS };
+          }
+          saveBeautyPrefs();
+          applyBubble();
+          renderBubbleSettings();
+          storageTip(key === "wechat" ? "已换成微信气泡" : "已恢复系统默认气泡");
+        });
+      });
       document.getElementById("bubblePaste").addEventListener("click", async () => {
         try {
           const text = await navigator.clipboard.readText();
@@ -2183,7 +2225,7 @@ box-shadow: 0 10px 28px rgba(70, 95, 125, .16), inset 0 1px 0 rgba(255, 255, 255
         }
       });
       document.getElementById("bubbleReset").addEventListener("click", () => {
-        beautyPrefs.bubble = {css:defaultBubbleCSS};
+        beautyPrefs.bubble = { preset: "default", css: defaultBubbleCSS };
         saveBeautyPrefs(); applyBubble(); renderBubbleSettings();
       });
     }
@@ -4345,6 +4387,8 @@ box-shadow: 0 10px 28px rgba(70, 95, 125, .16), inset 0 1px 0 rgba(255, 255, 255
         showMessageList();
       } else if (item.title === "摸鱼小记") {
         openSlackPage();
+      } else if (item.title === "塔罗") {
+        openTarotPage();
       } else {
         alert(`「${item.title}」入口已准备好，下一步接入原有功能页面。`);
       }
@@ -6985,8 +7029,8 @@ box-shadow: 0 10px 28px rgba(70, 95, 125, .16), inset 0 1px 0 rgba(255, 255, 255
     function tarotLoadSettings(){
       try {
         const raw = JSON.parse(localStorage.getItem(TAROT_SETTINGS_KEY) || "{}");
-        const min = Math.max(1, Number(raw.min) || 6);
-        const max = Math.max(min, Number(raw.max) || 14);
+        const min = Math.max(0, Number(raw.min) || 0);
+        const max = Math.max(min, Number(raw.max) || Math.max(min, 14));
         return { min: min, max: max };
       } catch (e) { return { min: 6, max: 14 }; }
     }
@@ -7059,10 +7103,12 @@ box-shadow: 0 10px 28px rgba(70, 95, 125, .16), inset 0 1px 0 rgba(255, 255, 255
     document.getElementById("tarotSavePage").addEventListener("click", () => {
       const minInput = document.getElementById("tarotMinDelay");
       const maxInput = document.getElementById("tarotMaxDelay");
-      let min = Math.floor(Number(minInput.value));
-      let max = Math.floor(Number(maxInput.value));
-      if (!Number.isFinite(min) || min < 1) min = 6;
+      let min = Number(minInput.value);
+      let max = Number(maxInput.value);
+      if (!Number.isFinite(min) || min < 0) min = 0;
       if (!Number.isFinite(max) || max < min) max = min;
+      min = Math.round(min * 10) / 10;
+      max = Math.round(max * 10) / 10;
       tarotSettings = { min: min, max: max };
       try { localStorage.setItem(TAROT_SETTINGS_KEY, JSON.stringify(tarotSettings)); } catch (e) {}
       minInput.value = min;
