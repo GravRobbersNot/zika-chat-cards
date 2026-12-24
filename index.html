@@ -7667,6 +7667,123 @@ position: relative;`,
       return p.join("");
     }
 
+    // ===== QQ 人桌宠（可拖动换位，点击有反应）=====
+    (function qqPetCreate(){
+      if (document.getElementById("qqPet")) return;
+      const el = document.createElement("div");
+      el.className = "qq-pet";
+      el.id = "qqPet";
+      el.hidden = true;
+      el.innerHTML = '<div class="qq-pet-bubble" id="qqPetBubble" hidden></div><div class="qq-pet-body" id="qqPetBody"></div>';
+      document.body.appendChild(el);
+    })();
+    let qqPetFaceKey = "hello";
+    let qqPetBubbleTimer = 0;
+    let qqPetShown = false;
+    function qqPetElRef(){ return document.getElementById("qqPet"); }
+    function qqPetRender(){
+      const body = document.getElementById("qqPetBody");
+      if (!body) return;
+      body.innerHTML = qqFaceSVG(qqPetFaceKey, 92);
+      const el = qqPetElRef();
+      if (el) { el.classList.remove("qq-pop"); void el.offsetWidth; el.classList.add("qq-pop"); }
+    }
+    function qqPetSay(face, text, ms){
+      qqPetFaceKey = QQ_FACE_MAP[face] ? face : "hello";
+      qqPetRender();
+      const bub = document.getElementById("qqPetBubble");
+      if (bub && text) { bub.textContent = text; bub.hidden = false; }
+      clearTimeout(qqPetBubbleTimer);
+      qqPetBubbleTimer = setTimeout(() => {
+        const b = document.getElementById("qqPetBubble");
+        if (b) b.hidden = true;
+        qqPetFaceKey = "hello";
+        qqPetRender();
+      }, Number(ms) || 5600);
+    }
+    function qqPetPoke(){
+      const r = qqRandomFaceMessage();
+      qqPetSay(r.face, r.text, 4600);
+    }
+    function qqPetLoadPos(){
+      try {
+        const p = JSON.parse(localStorage.getItem("glassQQPetPos") || "null");
+        if (p && isFinite(p.x) && isFinite(p.y)) return { x: Number(p.x), y: Number(p.y) };
+      } catch (e) {}
+      return { x: Math.max(6, window.innerWidth - 108), y: Math.max(60, window.innerHeight - 330) };
+    }
+    function qqPetApplyPos(x, y){
+      const el = qqPetElRef();
+      if (!el) return { x: x, y: y };
+      const w = el.offsetWidth || 92, h = el.offsetHeight || 112;
+      x = Math.max(2, Math.min(window.innerWidth - w - 2, x));
+      y = Math.max(52, Math.min(window.innerHeight - h - 2, y));
+      el.style.left = x + "px";
+      el.style.top = y + "px";
+      el.style.right = "auto";
+      el.style.bottom = "auto";
+      return { x: x, y: y };
+    }
+    function qqPetShouldShow(){
+      const qp = document.getElementById("qqPage");
+      const qs = document.getElementById("qqSettingsPage");
+      if ((qp && qp.classList.contains("show")) || (qs && qs.classList.contains("show"))) return false;
+      if (typeof chatPageVisible === "function" && chatPageVisible()) return true;
+      if (typeof anyAppPageOpen === "function" && anyAppPageOpen()) return false;
+      return true;
+    }
+    (function qqPetBoot(){
+      const el = qqPetElRef();
+      if (!el) return;
+      let drag = null;
+      el.addEventListener("pointerdown", e => {
+        if (e.target.closest(".qq-pet-bubble")) return;
+        const r = el.getBoundingClientRect();
+        drag = { dx: e.clientX - r.left, dy: e.clientY - r.top, sx: e.clientX, sy: e.clientY, moved: false };
+        el.classList.add("qq-drag");
+        try { el.setPointerCapture(e.pointerId); } catch (err) {}
+      });
+      el.addEventListener("pointermove", e => {
+        if (!drag) return;
+        if (!drag.moved && Math.abs(e.clientX - drag.sx) + Math.abs(e.clientY - drag.sy) > 5) drag.moved = true;
+        if (!drag.moved) return;
+        qqPetApplyPos(e.clientX - drag.dx, e.clientY - drag.dy);
+        e.preventDefault();
+      });
+      const finish = () => {
+        if (!drag) return;
+        const moved = drag.moved;
+        drag = null;
+        el.classList.remove("qq-drag");
+        if (moved) {
+          const r = el.getBoundingClientRect();
+          try { localStorage.setItem("glassQQPetPos", JSON.stringify({ x: Math.round(r.left), y: Math.round(r.top) })); } catch (err) {}
+        } else {
+          qqPetPoke();
+        }
+      };
+      el.addEventListener("pointerup", finish);
+      el.addEventListener("pointercancel", finish);
+      const saved = qqPetLoadPos();
+      el.style.left = saved.x + "px";
+      el.style.top = saved.y + "px";
+      qqPetFaceKey = "hello";
+      setInterval(() => {
+        const want = qqPetShouldShow();
+        if (want === qqPetShown) return;
+        qqPetShown = want;
+        el.hidden = !want;
+        if (want) {
+          const p = qqPetLoadPos();
+          qqPetApplyPos(parseFloat(el.style.left) || p.x, parseFloat(el.style.top) || p.y);
+          qqPetRender();
+        }
+      }, 240);
+      window.addEventListener("resize", () => {
+        qqPetApplyPos(parseFloat(el.style.left) || 0, parseFloat(el.style.top) || 0);
+      });
+    })();
+
     let qqCurrentFace = "hello";
     let qqBusy = false;
     let qqTimer = 0;
