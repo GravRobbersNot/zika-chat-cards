@@ -2714,6 +2714,37 @@ box-shadow: 0 10px 28px rgba(70, 95, 125, .16), inset 0 1px 0 rgba(255, 255, 255
     });
 
     testNotifyBtn.addEventListener("click", async () => {
+      const statusEl = document.getElementById("notificationStatus");
+      const finish = text => { if (statusEl) statusEl.textContent = text; };
+      if (!("Notification" in window)) {
+        finish("这个浏览器不支持网页通知，只能页面内提醒");
+        showSimulatedNotification("猫咪社", "这个浏览器不支持网页通知");
+        return;
+      }
+      let permission = Notification.permission;
+      if (permission !== "granted") {
+        try { permission = await Notification.requestPermission(); } catch (error) { permission = "denied"; }
+        refreshNotifyStatus();
+      }
+      if (permission !== "granted") {
+        finish("通知权限没给：请到浏览器设置里允许本站通知");
+        showSimulatedNotification("通知没开", "浏览器拒绝了通知权限");
+        return;
+      }
+      let reg = glassServiceWorker;
+      if (!reg && navigator.serviceWorker) {
+        try { reg = await navigator.serviceWorker.getRegistration(); } catch (error) { reg = null; }
+      }
+      const viaSw = await notifyViaServiceWorker("猫咪社", "通知测试：现在通知栏应该能看到这条，看不到就是系统拦住了", "");
+      let viaMain = false;
+      if (!viaSw) {
+        viaMain = deliverSystemNotification("猫咪社", "通知测试：现在通知栏应该能看到这条", "");
+      }
+      const channel = viaSw ? "后台服务" : (viaMain ? "页面直发" : "未发出");
+      finish("权限已允许 · 通知通道：" + channel + " · 看看通知栏有没有“猫咪社”");
+      if (!viaSw && !viaMain) {
+        showSimulatedNotification("通知发送失败", "系统没有接收这条通知，只能页面内提醒");
+      }
       let targetChat = messageContacts.find(item => item.id === currentChatId) || messageContacts[0];
       if (!targetChat) {
         targetChat = { id: "c_notice_test", name: "小林", avatar: "" };
@@ -2721,11 +2752,6 @@ box-shadow: 0 10px 28px rgba(70, 95, 125, .16), inset 0 1px 0 rgba(255, 255, 255
         saveMessageContacts();
         renderMessageList();
       }
-      if (("Notification" in window) && Notification.permission === "default") {
-        try { await Notification.requestPermission(); } catch (error) {}
-        refreshNotifyStatus();
-      }
-      showSimulatedNotification("测试通知", "3 秒后 “" + contactChatName(targetChat) + "” 会发来一条消息，请切到后台看通知栏");
       setTimeout(() => {
         appendChatMessage(targetChat.id, {
           role: "contact",
