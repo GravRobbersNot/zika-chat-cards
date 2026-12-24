@@ -319,6 +319,8 @@ body{user-select:none}
     .typing-bubble span:nth-child(2){animation-delay:.16s}
     .typing-bubble span:nth-child(3){animation-delay:.32s}
     @keyframes typingDot{0%,60%,100%{transform:translateY(0);opacity:.4}30%{transform:translateY(-4px);opacity:1}}
+    .storage-tip{position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom) + 100px);transform:translateX(-50%);max-width:86vw;padding:10px 16px;border-radius:14px;background:rgba(38,44,56,.93);color:#fff;font-size:13px;line-height:1.5;text-align:center;z-index:9999;box-shadow:0 8px 24px rgba(0,0,0,.28);animation:storageTipIn .22s ease both;pointer-events:none}
+    @keyframes storageTipIn{from{opacity:0;transform:translateX(-50%) translateY(8px)}to{opacity:1;transform:translateX(-50%) translateY(0)}}
     .message-unread-dot{flex:0 0 auto;min-width:17px;height:17px;padding:0 5px;border-radius:9px;background:#f0483f;color:#fff;font-size:10px;font-weight:600;line-height:17px;text-align:center;margin-left:6px}
     .message-unread-dot[hidden]{display:none}
     .message-unread-badge{flex:0 0 auto;min-width:19px;height:19px;padding:0 5px;border-radius:10px;background:#f0483f;color:#fff;font-size:11px;font-weight:600;line-height:19px;text-align:center;margin-left:auto;box-shadow:0 2px 6px rgba(240,72,63,.35)}
@@ -1695,12 +1697,27 @@ box-shadow: 0 10px 28px rgba(70, 95, 125, .16), inset 0 1px 0 rgba(255, 255, 255
       const savedStickers = JSON.parse(localStorage.getItem("glassStickers") || "[]");
       if (Array.isArray(savedStickers)) stickerStore = savedStickers.filter(item => typeof item === "string" && item);
     } catch (_) { stickerStore = []; }
+    let storageTipTimer = null;
+    function storageTip(message){
+      const old = document.getElementById("storageTip");
+      if (old) old.remove();
+      const el = document.createElement("div");
+      el.id = "storageTip";
+      el.className = "storage-tip";
+      el.textContent = message;
+      document.body.appendChild(el);
+      if (storageTipTimer) clearTimeout(storageTipTimer);
+      storageTipTimer = setTimeout(() => {
+        const node = document.getElementById("storageTip");
+        if (node) node.remove();
+      }, 3600);
+    }
     function saveStickers(){
       try {
         localStorage.setItem("glassStickers", JSON.stringify(stickerStore));
         return true;
       } catch (error) {
-        alert("本地空间不够了，表情包太多，请先删掉几个。");
+        storageTip("本地空间不够了，表情包太多，请先删掉几个。");
         return false;
       }
     }
@@ -2828,20 +2845,16 @@ box-shadow: 0 10px 28px rgba(70, 95, 125, .16), inset 0 1px 0 rgba(255, 255, 255
       if (!viaSw && !viaMain) {
         showSimulatedNotification("通知发送失败", "系统没有接收这条通知，只能页面内提醒");
       }
-      let targetChat = messageContacts.find(item => item.id === currentChatId) || messageContacts[0];
-      if (!targetChat) {
-        targetChat = { id: "c_notice_test", name: "小林", avatar: "" };
-        messageContacts.push(targetChat);
-        saveMessageContacts();
-        renderMessageList();
+      const targetChat = messageContacts.find(item => item.id === currentChatId) || messageContacts[0];
+      if (targetChat) {
+        setTimeout(() => {
+          appendChatMessage(targetChat.id, {
+            role: "contact",
+            type: "text",
+            text: "这是一条测试消息，看看后台能不能收到～"
+          });
+        }, 3000);
       }
-      setTimeout(() => {
-        appendChatMessage(targetChat.id, {
-          role: "contact",
-          type: "text",
-          text: "这是一条测试消息，看看后台能不能收到～"
-        });
-      }, 3000);
     });
     const systemSearch = document.getElementById("systemSearch");
     const systemSearchResult = document.getElementById("systemSearchResult");
@@ -3362,9 +3375,28 @@ box-shadow: 0 10px 28px rgba(70, 95, 125, .16), inset 0 1px 0 rgba(255, 255, 255
       if (!added) alert("这些文案已经有了");
     }
     function saveWords(){
-      localStorage.setItem("glassWordGroups", JSON.stringify(wordStore));
-      localStorage.setItem("glassGroupEnabled", JSON.stringify(groupEnabled));
-      localStorage.setItem("glassWordImages", JSON.stringify(wordImages));
+      try {
+        localStorage.setItem("glassWordGroups", JSON.stringify(wordStore));
+        localStorage.setItem("glassGroupEnabled", JSON.stringify(groupEnabled));
+        localStorage.setItem("glassWordImages", JSON.stringify(wordImages));
+        return true;
+      } catch (error) {
+        const imageOnly = wordImages.slice(0, 1);
+        const keepImages = wordImages;
+        wordImages = imageOnly;
+        let ok = false;
+        try {
+          localStorage.setItem("glassWordGroups", JSON.stringify(wordStore));
+          localStorage.setItem("glassGroupEnabled", JSON.stringify(groupEnabled));
+          localStorage.setItem("glassWordImages", JSON.stringify(wordImages));
+          ok = true;
+        } catch (_) {}
+        wordImages = keepImages;
+        storageTip(ok
+          ? "图片太多，本地空间不够：字卡已保存，但图片只存下了 1 张，请删掉一些图片。"
+          : "本地空间不够了，这次没能保存，请先删掉一些图片。");
+        return false;
+      }
     }
     function isGroupEnabled(name){ return groupEnabled[name] !== false; }
     function allWords(){
@@ -4039,10 +4071,15 @@ box-shadow: 0 10px 28px rgba(70, 95, 125, .16), inset 0 1px 0 rgba(255, 255, 255
         if (item && item.id && item.name) messageContacts.push({ id: String(item.id), name: String(item.name), avatar: String(item.avatar || ""), background: String(item.background || ""), type: item.type === "group" ? "group" : "contact", members: Array.isArray(item.members) ? item.members.map(String) : [] });
       });
     } catch (_) {}
-    if (!messageContacts.some(item => item.id === "contact")) {
-      messageContacts.unshift({ id: "contact", name: messageProfileStore.contact.name, avatar: messageProfileStore.contact.avatar, background: messageProfileStore.contact.background, type: "contact", members: [] });
+    const contactsInitialized = localStorage.getItem("glassContactsInited") === "1";
+    if (!contactsInitialized && !messageContacts.length) {
+      messageContacts.push({ id: "contact", name: messageProfileStore.contact.name, avatar: messageProfileStore.contact.avatar, background: messageProfileStore.contact.background, type: "contact", members: [] });
     }
-    function saveMessageContacts(){ localStorage.setItem("glassMessageContacts", JSON.stringify(messageContacts)); }
+    if (!contactsInitialized) localStorage.setItem("glassContactsInited", "1");
+    function saveMessageContacts(){
+      try { localStorage.setItem("glassMessageContacts", JSON.stringify(messageContacts)); } catch (error) { storageTip("本地空间不够了，通讯录没保存成功，请先删掉一些聊天记录。"); }
+      localStorage.setItem("glassContactsInited", "1");
+    }
     function currentChat(){
       return messageContacts.find(item => item.id === currentChatId) || messageContacts[0] || null;
     }
@@ -4053,7 +4090,7 @@ box-shadow: 0 10px 28px rgba(70, 95, 125, .16), inset 0 1px 0 rgba(255, 255, 255
     } catch (_) {}
     function safeSave(key, value){
       try { localStorage.setItem(key, value); return true; }
-      catch (error) { alert("本地空间不够了，请先删掉一些图片、视频或表情包。"); return false; }
+      catch (error) { storageTip("本地空间不够了，请先删掉一些图片、视频或表情包。"); return false; }
     }
     let messageHistorySaveTimer = null;
     function saveMessageHistory(immediate){
@@ -4062,7 +4099,7 @@ box-shadow: 0 10px 28px rgba(70, 95, 125, .16), inset 0 1px 0 rgba(255, 255, 255
         try {
           localStorage.setItem("glassMessageHistory", JSON.stringify(messageHistoryStore));
         } catch (error) {
-          alert("本地空间不够了，图片或视频记录太多，请先删除一些聊天记录。");
+          storageTip("本地空间不够了，图片或视频记录太多，请先删除一些聊天记录。");
         }
       };
       if (immediate) {
@@ -4468,7 +4505,7 @@ box-shadow: 0 10px 28px rgba(70, 95, 125, .16), inset 0 1px 0 rgba(255, 255, 255
     }
 
     // ---------- 发图片 / 发视频 ----------
-    function compressImageFile(file, maxSide = 1280, quality = 0.82){
+    function compressImageFile(file, maxSide = 900, quality = 0.78){
       return new Promise(resolve => {
         const reader = new FileReader();
         reader.onload = () => {
@@ -4759,6 +4796,10 @@ box-shadow: 0 10px 28px rgba(70, 95, 125, .16), inset 0 1px 0 rgba(255, 255, 255
     function renderMessageList(){
       const list = document.getElementById("messageContactList");
       list.innerHTML = "";
+      if (!messageContacts.length) {
+        list.innerHTML = '<div class="message-empty-tip">还没有联系人，点右上角 ＋ 新建联系人</div>';
+        return;
+      }
       messageContacts.forEach(item => {
         const row = document.createElement("button");
         row.type = "button";
@@ -4840,7 +4881,7 @@ box-shadow: 0 10px 28px rgba(70, 95, 125, .16), inset 0 1px 0 rgba(255, 255, 255
       const removed = new Set(selectedDeleteIds);
       messageContacts.splice(0, messageContacts.length, ...messageContacts.filter(item => !removed.has(item.id)));
       saveMessageContacts();
-      if (removed.has(currentChatId)) currentChatId = "contact";
+      if (removed.has(currentChatId)) currentChatId = messageContacts[0] ? messageContacts[0].id : "";
       applyChatBackground();
       exitDeleteMode();
     });
@@ -4895,7 +4936,7 @@ box-shadow: 0 10px 28px rgba(70, 95, 125, .16), inset 0 1px 0 rgba(255, 255, 255
         return;
       }
       stickerGrid.innerHTML = stickerStore.map((src, index) =>
-        `<div class="sticker-item" data-sticker-index="${index}"><img src="${src}" alt="表情包" /><button type="button" class="sticker-remove" data-remove-sticker="${index}" aria-label="删除">×</button></div>`
+        `<div class="sticker-item" data-sticker-index="${index}"><img src="${src}" alt="表情包" loading="lazy" decoding="async" /><button type="button" class="sticker-remove" data-remove-sticker="${index}" aria-label="删除">×</button></div>`
       ).join("");
       stickerGrid.querySelectorAll("[data-sticker-index]").forEach(node => {
         node.addEventListener("click", event => {
@@ -4932,7 +4973,7 @@ box-shadow: 0 10px 28px rgba(70, 95, 125, .16), inset 0 1px 0 rgba(255, 255, 255
       const files = [...(stickerFile.files || [])].filter(file => file && file.type.startsWith("image/"));
       stickerFile.value = "";
       for (const file of files) {
-        const src = await compressImageFile(file, 320, 0.85);
+        const src = await compressImageFile(file, 260, 0.78);
         if (src && !stickerStore.includes(src)) stickerStore.push(src);
       }
       saveStickers();
@@ -4959,7 +5000,7 @@ box-shadow: 0 10px 28px rgba(70, 95, 125, .16), inset 0 1px 0 rgba(255, 255, 255
     let importType = "txt";
     function renderWordImages(){
       wordImageGrid.innerHTML = wordImages.length
-        ? wordImages.map((src, index) => `<div class="word-image-item"><img src="${src}" alt="可发送图片" /><button type="button" class="word-image-remove" data-remove-image="${index}" aria-label="删除图片">×</button></div>`).join("")
+        ? wordImages.map((src, index) => `<div class="word-image-item"><img src="${src}" alt="可发送图片" loading="lazy" decoding="async" /><button type="button" class="word-image-remove" data-remove-image="${index}" aria-label="删除图片">×</button></div>`).join("")
         : '<div class="word-image-empty">还没有图片，点击“图片”从本地添加；图片会和字卡一起打乱</div>';
       wordImageGrid.querySelectorAll("[data-remove-image]").forEach(btn => {
         btn.addEventListener("click", () => {
@@ -4978,13 +5019,8 @@ box-shadow: 0 10px 28px rgba(70, 95, 125, .16), inset 0 1px 0 rgba(255, 255, 255
       const files = [...(wordImageFile.files || [])];
       for (const file of files) {
         if (!file.type.startsWith("image/")) continue;
-        const dataUrl = await new Promise((resolve, reject) => {
-          const reader = new FileReader();
-          reader.onload = () => resolve(reader.result);
-          reader.onerror = reject;
-          reader.readAsDataURL(file);
-        });
-        if (!wordImages.includes(dataUrl)) wordImages.push(dataUrl);
+        const dataUrl = await compressImageFile(file, 260, 0.78);
+        if (dataUrl && !wordImages.includes(dataUrl)) wordImages.push(dataUrl);
       }
       wordImageFile.value = "";
       saveWords();
