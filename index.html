@@ -740,7 +740,8 @@ body.page-open .status-clock i{display:none}
     .update-cancel{background:#f5f7fa;color:#536171}
     .update-confirm{background:#263445;color:#fff;border-color:#263445}
 
-    @font-face{font-family:'GlassHand';src:url('fonts/hand.woff2') format('woff2');font-display:swap;font-style:normal;font-weight:400}
+    @font-face{font-family:'GlassHand';src:url('fonts/hand-shuxing.woff2') format('woff2');font-display:swap;font-style:normal;font-weight:400}
+    html.glass-force-font body,html.glass-force-font body *{font-family:var(--app-font)!important}
     /* ===== 塔罗 ===== */
     .tarot-head{flex:1 1 auto;display:flex;align-items:baseline;gap:9px;min-width:0;padding-left:2px}
     .tarot-head-en{font-size:10px;letter-spacing:.24em;color:#93a7ba}
@@ -770,7 +771,22 @@ body.page-open .status-clock i{display:none}
     .tarot-shuffle i:nth-child(3){animation:tarotShuffle 1.4s ease-in-out infinite .36s}
     @keyframes tarotShuffle{0%{transform:translate(-8px,0) rotate(-9deg);opacity:.85}50%{transform:translate(8px,-3px) rotate(9deg);opacity:1}100%{transform:translate(-8px,0) rotate(-9deg);opacity:.85}}
     .tarot-stage{display:flex;flex-direction:column;align-items:center;gap:12px}
-    .tarot-card{position:relative;width:min(54vw,200px);aspect-ratio:5/8;perspective:1000px;animation:tarotAppear .46s cubic-bezier(.2,.82,.22,1)}
+    .tarot-cards{display:flex;justify-content:center;align-items:flex-start;gap:10px;width:100%}
+    .tarot-cards.count-2{gap:8px}
+    .tarot-cards.count-3{gap:6px}
+    .tarot-card{position:relative;flex:1 1 0;max-width:min(54vw,200px);aspect-ratio:5/8;perspective:1000px;animation:tarotAppear .46s cubic-bezier(.2,.82,.22,1)}
+    .tarot-cards.count-2 .tarot-card{max-width:min(40vw,152px)}
+    .tarot-cards.count-3 .tarot-card{max-width:min(29vw,112px)}
+    .tarot-cards.count-2 .tarot-face{padding:11px 9px}
+    .tarot-cards.count-3 .tarot-face{padding:9px 7px}
+    .tarot-cards.count-2 .tarot-card-symbol{font-size:40px}
+    .tarot-cards.count-3 .tarot-card-symbol{font-size:26px}
+    .tarot-cards.count-2 .tarot-card-name{font-size:12px;letter-spacing:.1em}
+    .tarot-cards.count-3 .tarot-card-name{font-size:9.5px;letter-spacing:.04em}
+    .tarot-cards.count-2 .tarot-card-num,.tarot-cards.count-3 .tarot-card-num{font-size:8.5px;letter-spacing:.12em}
+    .tarot-reading .card-line{display:block;margin-top:9px}
+    .tarot-reading .card-line b{color:#25405c}
+    .tarot-stage{width:100%}
     @keyframes tarotAppear{from{transform:translateY(12px) scale(.95);opacity:0}to{transform:none;opacity:1}}
     .tarot-card-inner{position:relative;width:100%;height:100%;transform-style:preserve-3d;transition:transform .92s cubic-bezier(.26,.72,.2,1)}
     .tarot-card.flipped .tarot-card-inner{transform:rotateY(180deg)}
@@ -1212,16 +1228,7 @@ body.page-open .status-clock i{display:none}
         <div class="tarot-tip" id="tarotTip">在下面写下想问的事，抽一张牌</div>
         <div class="tarot-wait" id="tarotWait" hidden><span class="tarot-shuffle"><i></i><i></i><i></i></span><span id="tarotWaitText">正在洗牌…</span></div>
         <div class="tarot-stage" id="tarotStage" hidden>
-          <div class="tarot-card" id="tarotCard">
-            <div class="tarot-card-inner">
-              <div class="tarot-face">
-                <span class="tarot-card-num" id="tarotNum"></span>
-                <span class="tarot-card-symbol" id="tarotSymbol"></span>
-                <span class="tarot-card-name" id="tarotName"></span>
-              </div>
-              <div class="tarot-back" id="tarotBack"></div>
-            </div>
-          </div>
+          <div class="tarot-cards count-1" id="tarotCards"></div>
           <div class="tarot-verdict" id="tarotVerdict"></div>
           <div class="tarot-reading" id="tarotReading"></div>
         </div>
@@ -1245,6 +1252,13 @@ body.page-open .status-clock i{display:none}
       <div class="tarot-head"><span class="tarot-head-en">TAROT</span><span class="tarot-head-title">塔罗设置</span></div>
     </header>
     <div class="page-body tarot-body">
+      <div class="tarot-ask-card">
+        <div class="reply-line">
+          <span>一次抽</span>
+          <input class="reply-num" id="tarotDrawCount" type="number" inputmode="numeric" min="1" max="3" step="1" value="1" aria-label="一次抽几张" />
+          <span>张（最多 3 张）</span>
+        </div>
+      </div>
       <div class="tarot-ask-card">
         <div class="reply-line">
           <span>最快抽出</span>
@@ -1981,6 +1995,8 @@ box-shadow: 0 10px 28px rgba(70, 95, 125, .16), inset 0 1px 0 rgba(255, 255, 255
       document.body.style.backgroundPosition = "center";
     }
     function applyFont(){
+      let stack = "-apple-system,BlinkMacSystemFont,'PingFang SC','Microsoft YaHei',sans-serif";
+      let force = false;
       if (beautyPrefs.customFontData) {
         const fontName = "CustomBeautyFont";
         const old = document.getElementById("customBeautyFontFace");
@@ -1989,11 +2005,20 @@ box-shadow: 0 10px 28px rgba(70, 95, 125, .16), inset 0 1px 0 rgba(255, 255, 255
         style.id = "customBeautyFontFace";
         style.textContent = `@font-face{font-family:'${fontName}';src:url('${beautyPrefs.customFontData}') format('truetype');font-display:swap}`;
         document.head.appendChild(style);
-        document.documentElement.style.setProperty("--chat-font", `'${fontName}','PingFang SC','Microsoft YaHei',sans-serif`);
+        stack = `'${fontName}','PingFang SC','Microsoft YaHei',sans-serif`;
+        force = true;
       } else if (beautyPrefs.fontMode === "hand") {
-        document.documentElement.style.setProperty("--chat-font", "'GlassHand','Hannotate SC','HanziPen SC','STXingkai','STKaiti','KaiTi','Kaiti SC',serif");
+        stack = "'GlassHand','Hannotate SC','HanziPen SC','STXingkai','STKaiti','KaiTi','Kaiti SC',serif";
+        force = true;
+      }
+      document.documentElement.style.setProperty("--chat-font", stack);
+      document.documentElement.style.setProperty("--app-font", stack);
+      if (force) {
+        document.documentElement.classList.add("glass-force-font");
+        try { if (document.fonts && document.fonts.load) document.fonts.load("16px GlassHand"); } catch (e) {}
       } else {
-        document.documentElement.style.setProperty("--chat-font", "-apple-system,BlinkMacSystemFont,'PingFang SC','Microsoft YaHei',sans-serif");
+        document.documentElement.classList.remove("glass-force-font");
+        document.documentElement.style.removeProperty("--app-font");
       }
     }
     const wechatBubblePreset = {
@@ -2117,7 +2142,7 @@ position: relative;`,
     function renderFontSettings(){
       const fontRows = [
         {key:"normal", name:"正常体", desc:"系统默认字体"},
-        {key:"hand", name:"手写体", desc:"马善政手写笔迹，接近真手写"}
+        {key:"hand", name:"手写体", desc:"行书笔锋，疏密错落，整套页面都会跟着换", preset:"hand"}
       ];
       if (beautyPrefs.customFontData) {
         fontRows.push({key:"custom", name:beautyPrefs.customFontName || "自定义字体", desc:"从本地文件上传的字体"});
@@ -2233,7 +2258,7 @@ position: relative;`,
     const beautySearchResult = document.getElementById("beautySearchResult");
     const beautySearchIndex = [
       {key:"background", title:"聊天背景", desc:"首页、功能弹层、字卡库、字卡美化、通讯录、传讯设置、字卡回复、系统、摸鱼小记、地点与状态、拍一拍与卡片小图", keywords:"背景 图片 照片 主页 弹层 字卡 美化 卡片 通讯录 回复 系统 摸鱼 拍一拍 重置 更换"},
-      {key:"font", title:"字体", desc:"正常体、手写体、自定义字体和字体文件上传", keywords:"字体 手写 楷体 自定义 上传 ttf otf woff"},
+      {key:"font", title:"字体", desc:"正常体、手写体（全局生效）、自定义字体和字体文件上传", keywords:"字体 手写 楷体 自定义 上传 ttf otf woff"},
       {key:"bubble", title:"气泡", desc:"邮票气泡样式、CSS、圆角、边框、透明度、模糊和阴影", keywords:"气泡 邮票 css 圆角 边框 透明度 模糊 阴影 样式"}
     ];
     function renderBeautySearch(){
@@ -7031,8 +7056,11 @@ position: relative;`,
         const raw = JSON.parse(localStorage.getItem(TAROT_SETTINGS_KEY) || "{}");
         const min = Math.max(0, Number(raw.min) || 0);
         const max = Math.max(min, Number(raw.max) || Math.max(min, 14));
-        return { min: min, max: max };
-      } catch (e) { return { min: 6, max: 14 }; }
+        let count = Math.round(Number(raw.count));
+        if (!Number.isFinite(count) || count < 1) count = 1;
+        if (count > 3) count = 3;
+        return { min: min, max: max, count: count };
+      } catch (e) { return { min: 6, max: 14, count: 1 }; }
     }
     let tarotSettings = tarotLoadSettings();
     let tarotTimer = 0;
@@ -7048,19 +7076,32 @@ position: relative;`,
     const tarotHint = document.getElementById("tarotHint");
     const tarotTip = document.getElementById("tarotTip");
 
-    (function tarotInitBack(){
-      const el = document.getElementById("tarotBack");
-      if (!el) return;
+    function tarotBackLayer(){
       const img = document.createElement("div");
       img.className = "tarot-back-img";
       img.style.backgroundImage = `url("${DEFAULT_CARD_IMAGES[6]}")`;
       img.style.backgroundSize = "cover";
       img.style.backgroundPosition = "center";
-      el.appendChild(img);
-    })();
+      return img;
+    }
+    function tarotNotify(title, body){
+      if (typeof canSystemNotify === "function" && !canSystemNotify()) return;
+      const options = { body: body, tag: "glass-tarot", renotify: true, silent: false };
+      try {
+        if (glassServiceWorker && glassServiceWorker.showNotification) {
+          glassServiceWorker.showNotification(title, options).catch(() => {});
+          return;
+        }
+        const notice = new Notification(title, options);
+        setTimeout(() => { try { notice.close(); } catch (e) {} }, 9000);
+      } catch (e) {}
+    }
 
     function tarotUpdateHint(){
-      tarotHint.textContent = "抽牌后约 " + tarotSettings.min + "–" + tarotSettings.max + " 秒翻开 · 共 " + TAROT_DECK.length + " 张";
+      const spanText = tarotSettings.min === tarotSettings.max
+        ? tarotSettings.min + " 秒"
+        : tarotSettings.min + "–" + tarotSettings.max + " 秒";
+      tarotHint.textContent = "抽牌后约 " + spanText + "翻开 · 每次 " + (tarotSettings.count || 1) + " 张 · 共 " + TAROT_DECK.length + " 张";
     }
     function openTarotPage(){
       tarotPage.classList.add("show");
@@ -7090,6 +7131,7 @@ position: relative;`,
     document.getElementById("tarotBack").addEventListener("click", closeTarotPage);
 
     function openTarotSettingsPage(){
+      document.getElementById("tarotDrawCount").value = tarotSettings.count || 1;
       document.getElementById("tarotMinDelay").value = tarotSettings.min;
       document.getElementById("tarotMaxDelay").value = tarotSettings.max;
       tarotSettingsPage.classList.add("show");
@@ -7109,10 +7151,15 @@ position: relative;`,
       if (!Number.isFinite(max) || max < min) max = min;
       min = Math.round(min * 10) / 10;
       max = Math.round(max * 10) / 10;
-      tarotSettings = { min: min, max: max };
+      const countInput = document.getElementById("tarotDrawCount");
+      let count = Math.round(Number(countInput.value));
+      if (!Number.isFinite(count) || count < 1) count = 1;
+      if (count > 3) count = 3;
+      tarotSettings = { min: min, max: max, count: count };
       try { localStorage.setItem(TAROT_SETTINGS_KEY, JSON.stringify(tarotSettings)); } catch (e) {}
       minInput.value = min;
       maxInput.value = max;
+      countInput.value = count;
       tarotUpdateHint();
       closeTarotSettingsPage();
     });
@@ -7137,47 +7184,89 @@ position: relative;`,
         q.textContent = item.q || "（没写问题）";
         const t = document.createElement("div");
         t.className = "t";
-        t.textContent = (item.name || "") + "·" + (item.up ? "正" : "逆");
+        t.textContent = (item.name && item.name.indexOf("/") >= 0)
+          ? item.name
+          : ((item.name || "") + "·" + (item.up ? "正" : "逆"));
         row.appendChild(q);
         row.appendChild(t);
         box.appendChild(row);
       });
     }
-    function saveTarotHistory(question, card, upright){
+    function saveTarotHistory(question, picks){
       const list = tarotHistoryList();
-      list.unshift({ q: (question || "").slice(0, 120), name: card.name, up: !!upright, time: Date.now() });
+      const first = picks[0] || { card: { name: "" }, upright: true };
+      const label = picks.map(p => p.card.name + (p.upright ? "正" : "逆")).join("/");
+      list.unshift({ q: (question || "").slice(0, 120), name: label, up: !!first.upright, time: Date.now() });
       try { localStorage.setItem(TAROT_HISTORY_KEY, JSON.stringify(list.slice(0, 20))); } catch (e) {}
       renderTarotHistory();
     }
 
     function tarotReveal(question){
-      const card = TAROT_DECK[Math.floor(Math.random() * TAROT_DECK.length)];
-      const upright = Math.random() < 0.5;
-      document.getElementById("tarotNum").textContent = String(card.n);
-      document.getElementById("tarotSymbol").textContent = card.sym;
-      document.getElementById("tarotName").textContent = card.name;
-      document.getElementById("tarotVerdict").textContent = card.name + " · " + (upright ? "正位" : "逆位") + " · " + card.word;
+      let count = Math.round(Number(tarotSettings.count));
+      if (!Number.isFinite(count) || count < 1) count = 1;
+      if (count > 3) count = 3;
+      const picks = [];
+      const used = {};
+      while (picks.length < count) {
+        const idx = Math.floor(Math.random() * TAROT_DECK.length);
+        if (used[idx]) continue;
+        used[idx] = 1;
+        picks.push({ card: TAROT_DECK[idx], upright: Math.random() < 0.5 });
+      }
+      const box = document.getElementById("tarotCards");
+      box.innerHTML = "";
+      box.className = "tarot-cards count-" + picks.length;
+      picks.forEach((pick, n) => {
+        const el = document.createElement("div");
+        el.className = "tarot-card" + (pick.upright ? "" : " reversed");
+        const inner = document.createElement("div");
+        inner.className = "tarot-card-inner";
+        const face = document.createElement("div");
+        face.className = "tarot-face";
+        const num = document.createElement("span");
+        num.className = "tarot-card-num";
+        num.textContent = String(pick.card.n);
+        const sym = document.createElement("span");
+        sym.className = "tarot-card-symbol";
+        sym.textContent = pick.card.sym;
+        const nm = document.createElement("span");
+        nm.className = "tarot-card-name";
+        nm.textContent = pick.card.name;
+        face.appendChild(num); face.appendChild(sym); face.appendChild(nm);
+        const back = document.createElement("div");
+        back.className = "tarot-back";
+        back.appendChild(tarotBackLayer());
+        inner.appendChild(face); inner.appendChild(back);
+        el.appendChild(inner);
+        el.style.animation = "none";
+        box.appendChild(el);
+        void el.offsetWidth;
+        el.style.animation = "";
+        setTimeout(() => el.classList.add("flipped"), 300 + 170 * n);
+      });
+      document.getElementById("tarotVerdict").textContent =
+        picks.map(p => p.card.name + " · " + (p.upright ? "正位" : "逆位")).join("　　");
       const reading = document.getElementById("tarotReading");
       reading.innerHTML = "";
       const qLine = document.createElement("span");
       qLine.className = "q";
       qLine.textContent = question ? "你问：" + question : "这次没有写下问题，那就当作此刻的提醒。";
-      const body = document.createElement("span");
-      body.textContent = upright ? card.up : card.rev;
       reading.appendChild(qLine);
-      reading.appendChild(body);
-      const cardEl = document.getElementById("tarotCard");
-      cardEl.classList.remove("flipped");
-      cardEl.classList.toggle("reversed", !upright);
+      picks.forEach((pick, n) => {
+        const line = document.createElement("span");
+        line.className = "card-line";
+        const head = document.createElement("b");
+        head.textContent = (picks.length > 1 ? (n + 1) + "、" : "") + pick.card.name +
+          (pick.upright ? "（正位）" : "（逆位）") + "：";
+        line.appendChild(head);
+        line.appendChild(document.createTextNode(pick.upright ? pick.card.up : pick.card.rev));
+        reading.appendChild(line);
+      });
       tarotTip.hidden = true;
       tarotStage.hidden = false;
       tarotStage.classList.remove("shown");
-      cardEl.style.animation = "none";
-      void cardEl.offsetWidth;
-      cardEl.style.animation = "";
-      setTimeout(() => cardEl.classList.add("flipped"), 300);
-      setTimeout(() => tarotStage.classList.add("shown"), 1000);
-      saveTarotHistory(question, card, upright);
+      setTimeout(() => tarotStage.classList.add("shown"), 1000 + 200 * (picks.length - 1));
+      saveTarotHistory(question, picks);
       const area = document.querySelector("#tarotPage .tarot-stage-area");
       if (area) area.scrollTop = 0;
     }
@@ -7209,7 +7298,10 @@ position: relative;`,
         tarotReveal(question);
         tarotBusy = false;
         tarotDrawBtn.disabled = false;
-        tarotDrawBtn.textContent = "再抽一张";
+        tarotDrawBtn.textContent = (tarotSettings.count || 1) > 1 ? "再抽 " + (tarotSettings.count || 1) + " 张" : "再抽一张";
+        if (document.hidden || seconds >= 8) {
+          tarotNotify("塔罗牌洗好了", (question ? "你问的「" + question.slice(0, 24) + "」" : "你问的事") + "，牌已经翻开，回来看一眼吧");
+        }
       }, Math.round(seconds * 1000));
     }
     tarotDrawBtn.addEventListener("click", tarotStartDraw);
