@@ -857,6 +857,12 @@ body.page-open .status-clock i{display:none}
     .qq-up-tol{display:flex;align-items:center;gap:9px;font-size:12.5px;color:#5A7089}
     .qq-up-tol input{flex:1;min-width:0;accent-color:#4E7BA6}
     .qq-up-tol b{font-weight:600;color:#2B3C55;min-width:22px;text-align:right}
+    .qq-mode-row{display:flex;gap:7px;margin:6px 0 4px}
+    .qq-mode{flex:1;height:36px;border-radius:11px;border:1px solid rgba(120,150,180,.3);background:#fff;font-size:12.5px;color:#5A7089;font-family:inherit;padding:0 4px}
+    .qq-mode.active{background:#2B3C55;border-color:#2B3C55;color:#fff}
+    .qq-custom{margin-top:10px}
+    .qq-custom textarea{width:100%;box-sizing:border-box;min-height:92px;max-height:190px;resize:vertical;border:1px solid rgba(120,150,180,.3);border-radius:12px;padding:10px 12px;font-size:13px;line-height:1.6;font-family:inherit;color:#2B3C55;background:#FBFDFF;outline:none}
+    .qq-custom textarea:focus{border-color:#9BBBD8}
     .qq-avatar-img{display:block;width:100%;height:auto;pointer-events:none}
     #qqPerson .qq-avatar-img{max-height:290px;object-fit:contain}
     .qq-pet .qq-avatar-img{max-height:132px;object-fit:contain}
@@ -1359,14 +1365,6 @@ body.page-open .status-clock i{display:none}
     </header>
     <div class="page-body qq-body">
       <div class="qq-set-card">
-        <div class="qq-set-title">头发颜色</div>
-        <div class="qq-swatches" id="qqHairSwatches"></div>
-      </div>
-      <div class="qq-set-card">
-        <div class="qq-set-title">瞳孔颜色</div>
-        <div class="qq-swatches" id="qqEyeSwatches"></div>
-      </div>
-      <div class="qq-set-card">
         <div class="qq-set-title">上传自己的小人</div>
         <div class="qq-upload-row">
           <button type="button" class="qq-up-btn" id="qqUploadBtn">从相册上传</button>
@@ -1375,6 +1373,23 @@ body.page-open .status-clock i{display:none}
         <div class="qq-up-hint" id="qqUpHint">上传后会自动抠掉背景，只留下人；底色越干净抠得越干净</div>
         <div class="qq-up-tol"><span>抠图强度</span><input id="qqTol" type="range" min="8" max="90" value="36" /><b id="qqTolVal">36</b></div>
         <input type="file" id="qqUploadFile" accept="image/*" hidden />
+      </div>
+      <div class="qq-set-card">
+        <div class="qq-set-title">它说什么话</div>
+        <div class="qq-mode-row" id="qqModeRow">
+          <button type="button" class="qq-mode" data-mode="kaomoji">只讲颜文字</button>
+          <button type="button" class="qq-mode" data-mode="words">字卡库的话</button>
+          <button type="button" class="qq-mode" data-mode="custom">自定义台词</button>
+        </div>
+        <div class="qq-custom" id="qqCustomBox" hidden>
+          <textarea id="qqLinesInput" placeholder="一行一句，批量粘贴进来就行"></textarea>
+          <div class="qq-upload-row">
+            <button type="button" class="qq-up-btn" id="qqLinesSave">保存台词</button>
+            <button type="button" class="qq-up-clear" id="qqLinesImport">导入 TXT</button>
+          </div>
+          <div class="qq-up-hint" id="qqLinesCount">还没有自定义台词</div>
+          <input type="file" id="qqLinesFile" accept=".txt,.md,text/plain" hidden />
+        </div>
       </div>
       <div class="qq-preview" id="qqPreview"></div>
       <button type="button" class="tarot-sheet-save" id="qqSavePrefs">完成</button>
@@ -2956,7 +2971,7 @@ position: relative;`,
         const timer = setTimeout(() => {
           if (word.type === "qqface") {
             appendChatMessage(chatId, { role: "contact", type: "text", text: word.text });
-            try { qqPetSay(word.face, qqKaomoji(word.face), 6000); } catch (e) {}
+            try { qqPetSay(word.face, qqLineFor(word.face), 6000); } catch (e) {}
           } else {
             appendChatMessage(chatId, word.type === "text"
               ? { role: "contact", type: "text", text: word.text }
@@ -7585,6 +7600,31 @@ position: relative;`,
       const list = QQ_KAOMOJI[faceKey] || QQ_KAOMOJI.hello;
       return list[Math.floor(Math.random() * list.length)];
     }
+    const QQ_LINES_KEY = "glassQQLines";
+    let qqTalk = { mode: "kaomoji", lines: [] };
+    (function qqTalkLoad(){
+      try {
+        const raw = JSON.parse(localStorage.getItem(QQ_LINES_KEY) || "null");
+        if (raw && typeof raw === "object") {
+          if (raw.mode === "kaomoji" || raw.mode === "words" || raw.mode === "custom") qqTalk.mode = raw.mode;
+          if (Array.isArray(raw.lines)) qqTalk.lines = raw.lines.filter(x => typeof x === "string" && x.trim()).map(x => x.trim());
+        }
+      } catch (e) {}
+    })();
+    function qqTalkSave(){
+      try { localStorage.setItem(QQ_LINES_KEY, JSON.stringify({ mode: qqTalk.mode, lines: qqTalk.lines })); } catch (e) {}
+    }
+    function qqLineFor(faceKey){
+      if (qqTalk.mode === "words") {
+        const w = qqWordLine();
+        if (w) return w;
+        return qqKaomoji(faceKey);
+      }
+      if (qqTalk.mode === "custom" && qqTalk.lines.length) {
+        return qqTalk.lines[Math.floor(Math.random() * qqTalk.lines.length)];
+      }
+      return qqKaomoji(faceKey);
+    }
     const QQ_FACE_MAP = {};
     QQ_FACES.forEach(f => { QQ_FACE_MAP[f.key] = f; });
 
@@ -7899,7 +7939,7 @@ position: relative;`,
           const pick = pool[Math.floor(Math.random() * pool.length)] || QQ_FACES[0];
           qqCurrentFace = pick.key;
           qqRender(pick.key);
-          if (qqBubbleEl) { qqBubbleEl.hidden = false; qqBubbleEl.textContent = qqKaomoji(pick.key); }
+          if (qqBubbleEl) { qqBubbleEl.hidden = false; qqBubbleEl.textContent = qqLineFor(pick.key); }
           if (i === count - 1) {
             qqBusy = false;
             if (qqSendBtn) { qqSendBtn.disabled = false; qqSendBtn.textContent = "再说一句"; }
@@ -8086,6 +8126,71 @@ position: relative;`,
         qqRefreshAvatarUI();
       });
     })();
+    function qqTalkSyncUI(){
+      const row = document.getElementById("qqModeRow");
+      if (row) {
+        [...row.querySelectorAll(".qq-mode")].forEach(b => { b.classList.toggle("active", b.dataset.mode === qqTalk.mode); });
+      }
+      const box = document.getElementById("qqCustomBox");
+      if (box) box.hidden = qqTalk.mode !== "custom";
+      const cnt = document.getElementById("qqLinesCount");
+      if (cnt) cnt.textContent = qqTalk.lines.length ? "已存 " + qqTalk.lines.length + " 条台词，每次随机挑一条" : "还没有自定义台词，一行一句填在下面";
+      const ta = document.getElementById("qqLinesInput");
+      if (ta && !ta.value && qqTalk.lines.length) ta.value = qqTalk.lines.join("\n");
+    }
+    (function qqTalkBind(){
+      const row = document.getElementById("qqModeRow");
+      if (row) row.addEventListener("click", e => {
+        const btn = e.target.closest(".qq-mode");
+        if (!btn) return;
+        qqTalk.mode = btn.dataset.mode || "kaomoji";
+        qqTalkSave();
+        qqTalkSyncUI();
+      });
+      const ta = document.getElementById("qqLinesInput");
+      const save = document.getElementById("qqLinesSave");
+      const imp = document.getElementById("qqLinesImport");
+      const file = document.getElementById("qqLinesFile");
+      const grab = () => {
+        if (!ta) return [];
+        const seen = new Set();
+        const out = [];
+        ta.value.split(/\r?\n/).forEach(line => {
+          const t = line.trim();
+          if (!t || seen.has(t)) return;
+          seen.add(t);
+          out.push(t);
+        });
+        return out;
+      };
+      if (save) save.addEventListener("click", () => {
+        qqTalk.lines = grab();
+        if (!qqTalk.lines.length) qqTalk.mode = "kaomoji";
+        qqTalkSave();
+        qqTalkSyncUI();
+        save.textContent = "已保存";
+        setTimeout(() => { save.textContent = "保存台词"; }, 1200);
+      });
+      if (imp && file) {
+        imp.addEventListener("click", () => file.click());
+        file.addEventListener("change", () => {
+          const f = file.files && file.files[0];
+          file.value = "";
+          if (!f) return;
+          const fr = new FileReader();
+          fr.onload = () => {
+            if (ta) ta.value = String(fr.result || "");
+            qqTalk.lines = grab();
+            qqTalk.mode = qqTalk.lines.length ? "custom" : "kaomoji";
+            qqTalkSave();
+            qqTalkSyncUI();
+          };
+          fr.readAsText(f, "utf-8");
+        });
+      }
+      qqTalkSyncUI();
+    })();
+
     async function qqAvatarInit(){
       try {
         const blob = await getMediaBlob("qqAvatar");
@@ -8123,7 +8228,7 @@ position: relative;`,
     }
     function qqRandomFaceMessage(){
       const face = QQ_FACES[Math.floor(Math.random() * QQ_FACES.length)];
-      return { type: "qqface", face: face.key, text: qqKaomoji(face.key) };
+      return { type: "qqface", face: face.key, text: qqLineFor(face.key) };
     }
 
     // 预热默认图片：CDN 冷启动偶尔会 502，失败自动重试，成功后浏览器缓存住
