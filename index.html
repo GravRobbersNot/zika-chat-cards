@@ -7201,7 +7201,14 @@ position: relative;`,
       const status = document.getElementById("guideEntryStatus");
       if (status) status.textContent = "已看过，随时能再看一遍";
     }
-    setTimeout(() => { if (!guideSeen()) openGuide(false); }, 1100);
+    (function guideAutoOpen(){
+      setTimeout(() => {
+        if (guideSeen()) return;
+        /* 第一次进站如果已经点进某个页面，就先不弹，等回到主页再弹，避免盖住页面顶栏 */
+        if (document.querySelector(".app-page.show")) { guideAutoOpen(); return; }
+        openGuide(false);
+      }, 1100);
+    })();
 
     layoutHome();
     requestAnimationFrame(layoutHome);
