@@ -852,6 +852,7 @@ body.page-open .status-clock i{display:none}
     .qq-sw-compact{gap:7px;flex:1}
     .qq-sw-compact .qq-swatch{width:29px;height:29px;border-width:2px}
     .qq-base-img{filter:drop-shadow(0 10px 18px rgba(52,80,110,.16))}
+    #qqPerson .qq-base-img{-webkit-mask-image:linear-gradient(180deg,#000 84%,rgba(0,0,0,.55) 94%,transparent 100%);mask-image:linear-gradient(180deg,#000 84%,rgba(0,0,0,.55) 94%,transparent 100%)}
     .qq-avatar-wait{width:150px;height:180px}
     .qq-base-img[data-face="laugh"],.qq-base-img[data-face="heart"],.qq-base-img[data-face="hello"]{animation:qqHop .82s ease-in-out 2}
     .qq-base-img[data-face="angry"]{animation:qqShake .42s ease-in-out 3}
@@ -1954,7 +1955,9 @@ body.page-open .status-clock i{display:none}
       system: "assets/bg-system.webp",
       slack: "assets/bg-slack.webp",
       slackManage: "assets/bg-slackManage.webp",
-      pat: "assets/bg-pat.webp"
+      pat: "assets/bg-pat.webp",
+      qq: "assets/bg-reply.webp",
+      qqManage: "assets/bg-reply.webp"
     };
     const beautyImages = DEFAULT_CARD_IMAGES.slice();
     const beautyState = { selected: beautyImages[0], current: beautyImages[0] };
@@ -1979,7 +1982,9 @@ body.page-open .status-clock i{display:none}
       system:`linear-gradient(rgba(255,255,255,.62),rgba(255,255,255,.68)),url("${DEFAULT_PAGE_IMAGES.system}") center/cover`,
       slack:`linear-gradient(rgba(255,255,255,.56),rgba(255,255,255,.62)),url("${DEFAULT_PAGE_IMAGES.slack}") center/cover`,
       slackManage:`linear-gradient(rgba(255,255,255,.64),rgba(255,255,255,.70)),url("${DEFAULT_PAGE_IMAGES.slackManage}") center/cover`,
-      pat:`linear-gradient(rgba(255,255,255,.58),rgba(255,255,255,.64)),url("${DEFAULT_PAGE_IMAGES.pat}") center/cover`
+      pat:`linear-gradient(rgba(255,255,255,.58),rgba(255,255,255,.64)),url("${DEFAULT_PAGE_IMAGES.pat}") center/cover`,
+      qq:`linear-gradient(rgba(255,255,255,.52),rgba(255,255,255,.58)),url("${DEFAULT_PAGE_IMAGES.qq}") center/cover`,
+      qqManage:`linear-gradient(rgba(255,255,255,.76),rgba(255,255,255,.80)),url("${DEFAULT_PAGE_IMAGES.qqManage}") center/cover`
     };
 
     // 旧版默认背景（用户没改过的话，升级到新的图片默认）
@@ -2019,7 +2024,9 @@ body.page-open .status-clock i{display:none}
       system:"systemLandingPage",
       slack:"slackPage",
       slackManage:"slackManagePage",
-      pat:"patPage"
+      pat:"patPage",
+      qq:"qqPage",
+      qqManage:"qqSettingsPage"
     };
     let pageBackgrounds = Object.assign({}, defaultPageBackgrounds);
     try {
@@ -2249,7 +2256,9 @@ position: relative;`,
         {key:"system", name:"系统", desc:"备份、通知、音效设置页", type:"page"},
         {key:"slack", name:"摸鱼小记", desc:"摸鱼小记主页面", type:"page"},
         {key:"slackManage", name:"地点与状态", desc:"摸鱼小记的管理页面", type:"page"},
-        {key:"pat", name:"拍一拍", desc:"拍一拍字卡页面", type:"page"}
+        {key:"pat", name:"拍一拍", desc:"拍一拍字卡页面", type:"page"},
+        {key:"qq", name:"QQ 人", desc:"QQ 人对话页面", type:"page"},
+        {key:"qqManage", name:"QQ 人设置", desc:"上传小人、换发色瞳色、说话方式", type:"page"}
       ];
       Object.keys(cardImages).forEach(key => {
         const index = Number(key);
