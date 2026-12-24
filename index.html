@@ -25,6 +25,27 @@ body.page-open .status-clock{z-index:1100;left:10px;top:calc(env(safe-area-inset
 body.page-open .status-clock b{font-size:12px;letter-spacing:.02em}
 body.page-open .status-clock span{font-size:8px;letter-spacing:0;line-height:1.25}
 body.page-open .status-clock i{display:none}
+#slackPage{background:linear-gradient(180deg,#f6fafd,#e9f1f8)}
+#slackPage .word-topbar{left:0;right:0;top:0;width:100%;border-radius:0}
+.slack-title{font-size:16px;font-weight:600;color:#2b3a4b;letter-spacing:.02em;white-space:nowrap}
+.slack-body{position:absolute;left:0;right:0;top:calc(env(safe-area-inset-top) + 60px);bottom:0;width:100%;height:calc(100dvh - env(safe-area-inset-top) - 60px);padding:14px 14px calc(env(safe-area-inset-bottom) + 28px);overflow:auto;background:linear-gradient(180deg,#f6fafd,#e9f1f8);-webkit-overflow-scrolling:touch;overscroll-behavior:contain}
+.slack-card{background:#fff;border-radius:22px;padding:11px;box-shadow:0 12px 34px rgba(70,95,125,.14);max-width:460px;margin:0 auto}
+.slack-photo{position:relative;width:100%;aspect-ratio:1/1;border-radius:16px;overflow:hidden;background:linear-gradient(160deg,#eef4fa,#dde8f2)}
+.slack-photo img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block}
+.slack-photo img[hidden]{display:none}
+.slack-photo-empty{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:9px;color:#9db0c3;font-size:12px;text-align:center;padding:20px}
+.slack-photo-empty[hidden]{display:none}
+.slack-photo-empty svg{width:98px;height:auto;opacity:.8}
+.slack-photo-btn{position:absolute;right:10px;bottom:10px;border:0;border-radius:12px;padding:6px 12px;font-size:12px;color:#2b3a4b;background:rgba(255,255,255,.9);box-shadow:0 4px 12px rgba(30,50,70,.18);font-family:inherit}
+.slack-loc{margin-top:11px;display:flex;gap:9px;align-items:flex-start;padding:10px 12px;border-radius:14px;background:#f4f9fd;border:1px solid rgba(120,150,180,.16)}
+.slack-pin{position:relative;flex:0 0 16px;height:18px;margin-top:1px}
+.slack-pin::before{content:"";position:absolute;left:1px;top:0;width:11px;height:11px;border:2px solid #4d7ea8;border-radius:50% 50% 50% 0;transform:rotate(-45deg)}
+.slack-pin::after{content:"";position:absolute;left:5px;top:4px;width:3px;height:3px;border-radius:50%;background:#4d7ea8}
+.slack-loc-lines{flex:1 1 auto;min-width:0;display:flex;flex-direction:column;gap:1px}
+.slack-loc-lines input{width:100%;border:0;background:transparent;outline:none;font-family:inherit;padding:2px 0;text-overflow:ellipsis}
+#slackPlace{font-size:15px;font-weight:600;color:#263445}
+#slackDoing{font-size:12.5px;color:#6b7d90}
+.slack-hint{margin:13px 6px 0;font-size:11.5px;color:#8a9baa;line-height:1.65;text-align:center}
 .top-info{position:fixed;z-index:10;left:0;right:0;top:calc(env(safe-area-inset-top) + 177px);text-align:center;pointer-events:none}
 .top-en{font-family:Georgia,serif;font-size:11px;letter-spacing:.32em;text-indent:.32em;color:rgba(235,244,255,.52)}
 .top-cn{margin-top:10px;font-family:"STKaiti","KaiTi","Songti SC",serif;font-size:78px;line-height:1;letter-spacing:.12em;text-indent:.12em;font-weight:700;text-shadow:0 4px 20px rgba(130,170,220,.25)}
@@ -37,6 +58,15 @@ body.page-open .status-clock i{display:none}
 .stage{position:fixed;z-index:5;left:0;right:0;top:calc(env(safe-area-inset-top) + 105px);bottom:calc(env(safe-area-inset-bottom) + 142px);overflow:hidden;touch-action:pan-y pan-x}
 .track{position:absolute;left:50%;top:50%;width:0;height:0;will-change:transform}
 .card{touch-action:pan-y pan-x;position:absolute;left:0;top:0;width:min(82vw,360px);height:min(48dvh,470px);margin-left:calc(min(82vw,360px)/-2);margin-top:calc(min(42dvh,430px)/-2);border-radius:14px;overflow:hidden;cursor:pointer;transform-origin:center center;background:linear-gradient(135deg,rgba(235,246,255,.16),rgba(160,195,230,.05) 45%,rgba(255,255,255,.1)),url("https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/R4Dub1cFBoOPR9x5GpjcDzJjnPh") center 42%/cover,rgba(225,239,255,.055);border:1px solid rgba(255,255,255,.28);box-shadow:inset 0 1px 0 rgba(255,255,255,.34),0 18px 50px rgba(0,0,0,.55);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);transition:transform .34s cubic-bezier(.2,.82,.2,1),opacity .28s,box-shadow .25s;will-change:transform,opacity}
+.home-search-results{position:fixed;left:50%;transform:translateX(-50%);z-index:16;width:min(88vw,520px);max-height:40vh;overflow:auto;-webkit-overflow-scrolling:touch;padding:6px;border-radius:16px;background:rgba(16,22,32,.88);border:1px solid rgba(255,255,255,.16);box-shadow:0 18px 50px rgba(0,0,0,.48);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px)}
+.home-search-results[hidden]{display:none}
+.home-search-results button{display:flex;align-items:center;gap:10px;width:100%;padding:10px 12px;border:0;border-radius:11px;background:transparent;color:#eef4fb;text-align:left;font-size:14px;line-height:1.3;font-family:inherit}
+.home-search-results button:active,.home-search-results button.on{background:rgba(255,255,255,.13)}
+.home-search-results button .r-ico{flex:0 0 26px;font-size:16px;text-align:center}
+.home-search-results button strong{font-weight:600}
+.home-search-results button small{display:block;font-size:11px;color:rgba(235,244,255,.55);margin-top:2px;font-weight:400}
+.home-search-results .no-hit{padding:14px 12px;text-align:center;font-size:12px;color:rgba(235,244,255,.62)}
+.home-search-tip{position:fixed;left:50%;transform:translateX(-50%);z-index:16;padding:7px 14px;border-radius:12px;background:rgba(16,22,32,.86);color:#eef4fb;font-size:12px;box-shadow:0 10px 26px rgba(0,0,0,.4);pointer-events:none;animation:storageTipIn .2s ease both}
 .card.search-pop{box-shadow:inset 0 1px 0 rgba(255,255,255,.42),0 0 0 3px rgba(255,255,255,.55),0 22px 70px rgba(0,0,0,.62);animation:cardSearchPop .62s cubic-bezier(.2,.9,.25,1)}
 @keyframes cardSearchPop{0%{filter:brightness(1)}35%{filter:brightness(1.22)}100%{filter:brightness(1)}}
 .card::before{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(180deg,rgba(255,255,255,.08),rgba(255,255,255,.02) 45%,rgba(8,16,28,.42)),radial-gradient(circle at 22% 12%,rgba(255,255,255,.24),transparent 32%)}
@@ -657,8 +687,9 @@ body.page-open .status-clock i{display:none}
     <div class="top-date" id="topDate"></div>
     <label class="top-search" id="homeSearchWrap">
       <i class="search-icon"></i>
-      <input id="homeSearch" type="search" placeholder="搜索" autocomplete="off" aria-label="搜索当前功能" />
+      <input id="homeSearch" type="search" placeholder="搜索功能，如“回复”“美化”“系统”" autocomplete="off" aria-label="搜索功能" />
     </label>
+    <div class="home-search-results" id="homeSearchResults" hidden></div>
   </header>
 
   <main class="stage" id="stage" aria-label="功能卡片轮播">
@@ -1130,6 +1161,38 @@ body.page-open .status-clock i{display:none}
       </div>
     </div>
   </section>
+  <section class="app-page" id="slackPage" aria-label="摸鱼小记">
+    <header class="word-topbar">
+      <button class="page-back" id="slackBack" aria-label="返回">‹</button>
+      <div class="slack-title">摸鱼小记</div>
+    </header>
+    <div class="page-body slack-body">
+      <div class="slack-card">
+        <div class="slack-photo" id="slackPhoto">
+          <img id="slackPhotoImg" alt="此刻的照片" src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" hidden />
+          <div class="slack-photo-empty" id="slackPhotoEmpty">
+            <svg viewBox="0 0 120 92" fill="none" stroke="#9db0c3" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M28 34c0-6 3-10 8-10 3 0 5 2 6 4 5-3 11-4 18-4s13 1 18 4c1-2 3-4 6-4 5 0 8 4 8 10 0 3-1 6-2 8 2 4 3 9 3 14 0 14-12 24-33 24s-33-10-33-24c0-5 1-10 3-14-1-2-2-5-2-8Z"/>
+              <path d="M44 46c1.5 0 3 1 3 3M76 46c-1.5 0-3 1-3 3"/>
+              <path d="M58 56h4M60 56v3c0 2-2 3-4 3M60 59c0 2 2 3 4 3"/>
+              <path d="M40 60 20 57M40 66 18 67M80 60l20-3M80 66l22 1"/>
+            </svg>
+            <span>点这里放一张此刻的照片</span>
+          </div>
+          <button type="button" class="slack-photo-btn" id="slackPhotoBtn">换一张</button>
+        </div>
+        <div class="slack-loc">
+          <span class="slack-pin" aria-hidden="true"></span>
+          <div class="slack-loc-lines">
+            <input id="slackPlace" type="text" placeholder="此刻在哪里" autocomplete="off" />
+            <input id="slackDoing" type="text" placeholder="正在干什么" autocomplete="off" />
+          </div>
+        </div>
+      </div>
+      <p class="slack-hint">地点和正在做的事点一下就能改，照片也能随时换，都存在本机</p>
+    </div>
+  </section>
+  <input type="file" id="slackPhotoFile" accept="image/*" hidden />
   <section class="app-page" id="systemLandingPage" aria-label="系统">
     <header class="word-topbar">
       <button class="page-back" id="systemLandingBack" aria-label="返回">‹</button>
@@ -1340,6 +1403,14 @@ body.page-open .status-clock i{display:none}
         weather: { icon: "🌤️", temp: "21°C", text: "CLOUDY · 9 KM/H" },
         previewTitle: "偏好设置", previewText: "回复时长 · 通知 · 备份",
         primary: "进入系统", secondary: "返回长廊"
+      },
+      {
+        icon: "🐟", en: "SLACK LOG", title: "摸鱼小记",
+        desc: "放一张此刻的照片，标上你在哪儿、正在做什么，随手记下摸鱼的这一小会。",
+        footer: "A QUIET MOMENT, KEPT",
+        weather: { icon: "🍃", temp: "24°C", text: "LIGHT BREEZE · 5 KM/H" },
+        previewTitle: "此刻", previewText: "地点 · 正在做什么",
+        primary: "打开小记", secondary: "返回长廊"
       }
     ];
 
@@ -1356,7 +1427,8 @@ body.page-open .status-clock i{display:none}
       1: beautyImages[1],
       2: beautyImages[2],
       3: beautyImages[3],
-      4: beautyImages[0]
+      4: beautyImages[0],
+      5: beautyImages[1]
     };
     const defaultPageBackgrounds = {
       home:"radial-gradient(circle at 50% 42%,rgba(82,112,145,.16),transparent 45%),linear-gradient(180deg,#020304,#080b10 50%,#020304)",
@@ -3147,20 +3219,101 @@ box-shadow: 0 10px 28px rgba(70, 95, 125, .16), inset 0 1px 0 rgba(255, 255, 255
     const topCn = document.getElementById("topCn");
     const topDate = document.getElementById("topDate");
     const homeSearch = document.getElementById("homeSearch");
-    function searchFeatureCard(q) {
-      q = (q || "").trim().toLowerCase();
-      if (!q) return;
-      const matchIndex = features.findIndex(item => `${item.title} ${item.en} ${item.desc} ${item.previewTitle} ${item.previewText}`.toLowerCase().includes(q));
-      if (matchIndex >= 0) {
-        moveTo(matchIndex);
-        const card = track.children[matchIndex];
-        if (card) {
-          card.classList.add("search-pop");
-          setTimeout(() => card.classList.remove("search-pop"), 650);
-        }
+    const homeSearchResults = document.getElementById("homeSearchResults");
+    const FEATURE_ALIAS = ["传讯", "聊天", "联系方式", "通讯录", "字卡", "字卡库", "分组", "回复", "字卡回复", "美化", "外观", "气泡", "系统", "设置", "备份", "通知", "音效"];
+    function featureText(item) {
+      return `${item.title} ${item.en} ${item.desc} ${item.previewTitle} ${item.previewText} ${item.primary} ${item.secondary}`.toLowerCase();
+    }
+    function featureHits(q) {
+      const key = String(q || "").trim().toLowerCase();
+      if (!key) return [];
+      const chars = [...key].filter(char => char.trim());
+      return features.map((item, index) => ({ item, index }))
+        .map(entry => {
+          const text = featureText(entry.item);
+          const titleText = String(entry.item.title).toLowerCase();
+          let score = 0;
+          if (titleText.includes(key)) score += 100;
+          if (text.includes(key)) score += 40;
+          let hitAll = true;
+          chars.forEach(char => { if (text.includes(char)) score += 6; else hitAll = false; });
+          return { ...entry, score: hitAll || score > 0 ? score : -1 };
+        })
+        .filter(entry => entry.score > 0)
+        .sort((a, b) => b.score - a.score);
+    }
+    let searchTipTimer = null;
+    function showSearchTip(text) {
+      const old = document.getElementById("homeSearchTip");
+      if (old) old.remove();
+      const tip = document.createElement("div");
+      tip.id = "homeSearchTip";
+      tip.className = "home-search-tip";
+      tip.textContent = text;
+      tip.style.top = "calc(env(safe-area-inset-top) + 300px)";
+      document.body.appendChild(tip);
+      if (searchTipTimer) clearTimeout(searchTipTimer);
+      searchTipTimer = setTimeout(() => { const node = document.getElementById("homeSearchTip"); if (node) node.remove(); }, 1800);
+    }
+    function locateFeatureCard(index, note) {
+      moveTo(index);
+      const card = track.children[index];
+      if (card) {
+        card.classList.add("search-pop");
+        setTimeout(() => card.classList.remove("search-pop"), 900);
+      }
+      if (note !== false) showSearchTip("已定位到「" + features[index].title + "」");
+    }
+    function renderHomeSearchResults(q) {
+      if (!homeSearchResults) return;
+      const key = String(q || "").trim();
+      if (!key) { homeSearchResults.hidden = true; homeSearchResults.innerHTML = ""; return; }
+      const hits = featureHits(key);
+      const rect = homeSearch.getBoundingClientRect();
+      homeSearchResults.style.top = Math.round(rect.bottom + 8) + "px";
+      if (!hits.length) {
+        homeSearchResults.innerHTML = '<div class="no-hit">没有找到这个功能，试试“回复”“美化”“系统”</div>';
+        homeSearchResults.hidden = false;
+        return;
+      }
+      homeSearchResults.innerHTML = hits.map((entry, i) =>
+        '<button type="button" data-hit="' + entry.index + '" class="' + (i === 0 ? "on" : "") + '"><span class="r-ico">' + entry.item.icon + '</span><span><strong>' + entry.item.title + '</strong><small>' + entry.item.previewText + '</small></span></button>'
+      ).join("");
+      homeSearchResults.hidden = false;
+      if (!homeSearchResults.dataset.bound) {
+        homeSearchResults.dataset.bound = "1";
+        homeSearchResults.addEventListener("click", event => {
+          const btn = event.target.closest("[data-hit]");
+          if (!btn) return;
+          locateFeatureCard(Number(btn.dataset.hit));
+          homeSearchResults.hidden = true;
+          if (homeSearch.blur) homeSearch.blur();
+        });
       }
     }
-    homeSearch.addEventListener("input", () => searchFeatureCard(homeSearch.value));
+    function searchFeatureCard(q) {
+      const key = String(q || "").trim();
+      if (!key) { if (homeSearchResults) homeSearchResults.hidden = true; return; }
+      const hits = featureHits(key);
+      if (hits.length) locateFeatureCard(hits[0].index);
+      renderHomeSearchResults(key);
+    }
+    homeSearch.addEventListener("input", () => { renderHomeSearchResults(homeSearch.value); });
+    homeSearch.addEventListener("compositionend", () => { renderHomeSearchResults(homeSearch.value); });
+    homeSearch.addEventListener("keydown", event => {
+      if (event.key !== "Enter") return;
+      event.preventDefault();
+      const hits = featureHits(homeSearch.value);
+      if (hits.length) locateFeatureCard(hits[0].index);
+      if (homeSearchResults) homeSearchResults.hidden = true;
+      homeSearch.blur();
+    });
+    homeSearch.addEventListener("focus", () => { if (homeSearch.value.trim()) renderHomeSearchResults(homeSearch.value); });
+    document.addEventListener("pointerdown", event => {
+      if (!homeSearchResults || homeSearchResults.hidden) return;
+      if (event.target === homeSearch || homeSearchResults.contains(event.target) || homeSearch.closest("label").contains(event.target)) return;
+      homeSearchResults.hidden = true;
+    }, true);
     const now = new Date();
     topDate.textContent = `${now.getFullYear()}.${String(now.getMonth()+1).padStart(2,"0")}.${String(now.getDate()).padStart(2,"0")}`;
     features.forEach((item, i) => {
@@ -3375,6 +3528,7 @@ box-shadow: 0 10px 28px rgba(70, 95, 125, .16), inset 0 1px 0 rgba(255, 255, 255
       else if (item.title === "字卡美化") openBeautyPage();
       else if (item.title === "系统") openSystemLanding();
       else if (item.title === "传讯") showMessageList();
+      else if (item.title === "摸鱼小记") openSlackPage();
       else openSheet(activeIndex);
     });
     document.getElementById("primaryAction").addEventListener("click", () => {
@@ -3390,6 +3544,8 @@ box-shadow: 0 10px 28px rgba(70, 95, 125, .16), inset 0 1px 0 rgba(255, 255, 255
         openReplyPage();
       } else if (item.title === "传讯") {
         showMessageList();
+      } else if (item.title === "摸鱼小记") {
+        openSlackPage();
       } else {
         alert(`「${item.title}」入口已准备好，下一步接入原有功能页面。`);
       }
@@ -3911,6 +4067,79 @@ box-shadow: 0 10px 28px rgba(70, 95, 125, .16), inset 0 1px 0 rgba(255, 255, 255
       }
       saveWords(); closeWordPanels(); renderWordGroups();
     }
+    const slackPage = document.getElementById("slackPage");
+    const slackPhotoImg = document.getElementById("slackPhotoImg");
+    const slackPhotoEmpty = document.getElementById("slackPhotoEmpty");
+    const slackPlace = document.getElementById("slackPlace");
+    const slackDoing = document.getElementById("slackDoing");
+    const slackPhotoFile = document.getElementById("slackPhotoFile");
+    const SLACK_KEY = "glassSlack";
+    const slackState = { image: "", place: "", doing: "" };
+    try {
+      const savedSlack = JSON.parse(localStorage.getItem(SLACK_KEY) || "null");
+      if (savedSlack && typeof savedSlack === "object") {
+        slackState.image = String(savedSlack.image || "");
+        slackState.place = String(savedSlack.place || "");
+        slackState.doing = String(savedSlack.doing || "");
+      }
+    } catch (_) {}
+    let slackSaveTimer = null;
+    function saveSlack(immediate){
+      const write = () => {
+        slackSaveTimer = null;
+        try { localStorage.setItem(SLACK_KEY, JSON.stringify(slackState)); } catch (error) { storageTip("本地空间不够了，这张照片没存下来，换张小一点的试试"); }
+      };
+      if (slackSaveTimer) clearTimeout(slackSaveTimer);
+      if (immediate) write(); else slackSaveTimer = setTimeout(write, 320);
+    }
+    function renderSlack(){
+      if (slackPhotoImg) {
+        slackPhotoImg.hidden = !slackState.image;
+        slackPhotoImg.src = slackState.image || "data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7";
+      }
+      if (slackPhotoEmpty) slackPhotoEmpty.hidden = Boolean(slackState.image);
+      if (slackPlace && document.activeElement !== slackPlace) slackPlace.value = slackState.place || "";
+      if (slackDoing && document.activeElement !== slackDoing) slackDoing.value = slackState.doing || "";
+    }
+    function openSlackPage(){
+      renderSlack();
+      slackPage.classList.add("show");
+      document.body.classList.add("app-open");
+      const body = slackPage.querySelector(".page-body");
+      if (body) body.scrollTop = 0;
+      if (typeof syncClockTheme === "function") syncClockTheme();
+    }
+    function closeSlackPage(){
+      slackPage.classList.remove("show");
+      document.body.classList.remove("app-open");
+      showHomeEnter();
+      if (typeof syncClockTheme === "function") syncClockTheme();
+    }
+    document.getElementById("slackBack").addEventListener("click", closeSlackPage);
+    function pickSlackPhoto(){ if (slackPhotoFile) slackPhotoFile.click(); }
+    document.getElementById("slackPhotoBtn").addEventListener("click", event => { event.stopPropagation(); pickSlackPhoto(); });
+    document.getElementById("slackPhoto").addEventListener("click", event => { if (event.target.closest("#slackPhotoBtn")) return; pickSlackPhoto(); });
+    slackPhotoFile.addEventListener("change", async () => {
+      const file = (slackPhotoFile.files || [])[0];
+      slackPhotoFile.value = "";
+      if (!file || !file.type.startsWith("image/")) return;
+      storageTip("正在处理这张照片…");
+      const src = await compressImageFile(file, 900, 0.8);
+      if (!src) { storageTip("这张照片读取失败，换一张试试"); return; }
+      slackState.image = src;
+      saveSlack(true);
+      renderSlack();
+    });
+    [["slackPlace", "place"], ["slackDoing", "doing"]].forEach(pair => {
+      const input = document.getElementById(pair[0]);
+      input.addEventListener("input", () => {
+        slackState[pair[1]] = input.value;
+        saveSlack();
+      });
+      input.addEventListener("change", () => { slackState[pair[1]] = input.value; saveSlack(true); });
+    });
+    renderSlack();
+
     function openWordPage(){
       wordSearch.value = "";
       setWordMode("manage");
