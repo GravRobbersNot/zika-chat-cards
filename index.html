@@ -925,6 +925,7 @@ body.page-open .status-clock i{display:none}
     .gate-msg.ok{color:#4c8f6b}
     .gate-note{margin-top:14px;font-size:11px;line-height:1.7;color:#93a5b6}
     body.gate-locked{overflow:hidden}
+    body.gate-locked > *:not(#gateMask){visibility:hidden!important}
 </style>
 </head>
 <body>
@@ -8562,12 +8563,12 @@ position: relative;`,
     var SALT = "glass-corridor-v1";
     var MASTER = "cac0a1665bb5d1e183c32d6baa564f3bddba24f79a7fbc9466986c4fa7b63be8";
     var KEYS = [
-      "e2c598aab3d55e485f9b8860aa491373a1bc3e49f7a5a8c558d792bfe4bde664",
-      "74b4fc05e4733ea6c310399cbee5bb8d349bc57d9afcb549284ae6ae0cc85d58",
-      "6c7e6179f96243293e6663b99840f1d18c0974bb780a45c0a4b8dc3a6e2cd2d5",
-      "246fe8a2f62a5a2516991b805dd6e154e1aa408f696e7ef368f1e59ac2239471",
-      "a2b8e2f9899d81358f7ef6cfb324aaddcc2f2a38060365b81a7273c8ffb3f3c8",
-      "351cd850b00a5425259c36ecb7e940b4067d570053bdd3e0113f4f675fe7c6d1"
+      "123bb48321f3f651c6ebef08baa42c965e3a2802ee93a1a57525166a6ed05f2a",
+      "29f4d3b771a719538da56c53bdd9c81d18b2c17fd8ac17df79359769fcd5e5df",
+      "887cb443f446caa031dd1ab6ba2dfa1bedf57317c4cce3048e2d92fbcaa61b75",
+      "f19b383c499a161739bcdd7418dff019c511ed02494880b6455383b0bc2fdbca",
+      "7535adad0f4d250b2e2de2d686ba29298a4b78c75a067e952f62f0bb227753a8",
+      "4e6c256f3adeff3dfb718cde76c78ea98b39048e9e51a0119e8970d4a8b14cf0"
     ];
     var mask = document.getElementById("gateMask");
     var input = document.getElementById("gateInput");
@@ -8584,6 +8585,28 @@ position: relative;`,
         });
       }
       return Promise.reject(new Error("no-crypto"));
+    }
+    var CLAIM_NS = "glasscorridor2026";
+    function claimOnce(h){
+      /* 云端记账：每个密钥在全网只允许被兑换一次 */
+      var url = "https://abacus.jasoncameron.dev/hit/" + CLAIM_NS + "/" + h;
+      return new Promise(function(resolve){
+        var done = false;
+        var timer = setTimeout(function(){ if(!done){ done = true; resolve({ ok:false, offline:true }); } }, 7000);
+        fetch(url, { method: "GET", cache: "no-store", mode: "cors" })
+          .then(function(r){ return r.json(); })
+          .then(function(d){
+            if (done) return;
+            done = true; clearTimeout(timer);
+            var v = Number(d && d.value);
+            resolve({ ok:true, first: v === 1, value: v });
+          })
+          .catch(function(){
+            if (done) return;
+            done = true; clearTimeout(timer);
+            resolve({ ok:false, offline:true });
+          });
+      });
     }
     function msg(text, ok){
       if (!msgEl) return;
@@ -8611,18 +8634,32 @@ position: relative;`,
       msg("");
       btn.disabled = true;
       sha256(SALT + "|" + raw).then(function(h){
-        btn.disabled = false;
-        if (!valid(h)) { msg("密钥不对，再核对一下"); return; }
+        if (!valid(h)) { btn.disabled = false; msg("密钥不对，再核对一下"); return; }
         var used = usedList();
-        if (h !== MASTER && used.indexOf(h) !== -1) { msg("这个密钥已经用过了，找站长要新的"); return; }
-        if (h !== MASTER && used.indexOf(h) === -1) {
-          used.push(h);
-          try { localStorage.setItem("glassUsedKeys", JSON.stringify(used)); } catch(e) {}
+        if (h !== MASTER && used.indexOf(h) !== -1) { btn.disabled = false; msg("这个密钥已经用过了，找站长要新的"); return; }
+        function grant(){
+          if (h !== MASTER && used.indexOf(h) === -1) {
+            used.push(h);
+            try { localStorage.setItem("glassUsedKeys", JSON.stringify(used)); } catch(e) {}
+          }
+          try { localStorage.setItem("glassAccess", h); } catch(e) {}
+          btn.disabled = false;
+          msg("欢迎回来", true);
+          mask.classList.add("out");
+          setTimeout(applyUnlocked, 320);
         }
-        try { localStorage.setItem("glassAccess", h); } catch(e) {}
-        msg("欢迎回来", true);
-        mask.classList.add("out");
-        setTimeout(applyUnlocked, 320);
+        if (h === MASTER) { grant(); return; }
+        msg("正在激活…");
+        claimOnce(h).then(function(res){
+          if (res.offline) {
+            /* 网络不通时放行，不影响正常使用；这台设备仍然记住授权 */
+            grant();
+            return;
+          }
+          if (res.first) { grant(); return; }
+          btn.disabled = false;
+          msg("这个密钥已经被用过了，只能激活一次，找站长要新的");
+        });
       }).catch(function(){
         btn.disabled = false;
         msg("当前环境不支持校验，请用 https 打开");
