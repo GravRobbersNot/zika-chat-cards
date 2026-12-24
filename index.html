@@ -490,6 +490,8 @@ body.page-open .status-clock i{display:none}
     .app-page.bg-custom::after{background:transparent!important}
     .app-page.bg-custom > .word-topbar,
     .app-page.bg-custom > .message-blank-topbar{background:rgba(255,255,255,.82)!important}
+    #messageBlankPage.chat-bg .message-blank-body{background:transparent!important}
+    #messageBlankPage.chat-bg .message-blank-topbar{background:rgba(255,255,255,.86)!important}
     .chat-slack-card{display:flex;flex-direction:column;gap:0;width:min(208px,56vw);border-radius:14px;overflow:hidden;background:#fff;box-shadow:0 6px 18px rgba(60,85,115,.14)}
     .chat-slack-photo{display:block;width:100%;aspect-ratio:1;object-fit:cover;background:linear-gradient(160deg,#eef4fa,#dfe9f3)}
     .chat-slack-photo.empty{display:grid;place-items:center;color:#9db0c3;font-size:12px;letter-spacing:.06em}
@@ -1518,7 +1520,15 @@ body.page-open .status-clock i{display:none}
       const savedPageBg = JSON.parse(localStorage.getItem("glassPageBackgrounds") || "null");
       if (savedPageBg && typeof savedPageBg === "object") pageBackgrounds = Object.assign({}, defaultPageBackgrounds, savedPageBg);
     } catch (_) {}
-    function savePageBackgrounds(){ localStorage.setItem("glassPageBackgrounds", JSON.stringify(pageBackgrounds)); }
+    function savePageBackgrounds(){
+      try {
+        localStorage.setItem("glassPageBackgrounds", JSON.stringify(pageBackgrounds));
+        return true;
+      } catch (error) {
+        storageTip("本地空间不够，这张背景没存住，换张小一点的照片试试");
+        return false;
+      }
+    }
     function backgroundValue(value){
       if (!value) return "";
       if (value.startsWith("url(")) return value;
@@ -1527,20 +1537,33 @@ body.page-open .status-clock i{display:none}
       if (/^(rgb|rgba|hsl|hsla)\(/i.test(value)) return value;
       return `url("${value}") center/cover`;
     }
+    function applyBgTo(el, value, fallback){
+      if (!el) return;
+      if (!value) { el.style.background = fallback ? backgroundValue(fallback) : ""; return; }
+      if (value.startsWith("idb:")) {
+        el.style.background = fallback ? backgroundValue(fallback) : "";
+        getMediaUrl(value.slice(4)).then(url => {
+          el.style.background = url ? `url("${url}") center/cover` : (fallback ? backgroundValue(fallback) : "");
+        });
+        return;
+      }
+      el.style.background = backgroundValue(value);
+    }
     function applyPageBackgrounds(){
-      const home = document.querySelector(".cinema");
-      if (home) home.style.background = backgroundValue(pageBackgrounds.home);
-      const sheet = document.getElementById("sheet");
-      if (sheet) sheet.style.background = backgroundValue(pageBackgrounds.sheet);
-      const word = document.getElementById("wordPage");
-      if (word) word.style.background = backgroundValue(pageBackgrounds.word);
-      const beauty = document.getElementById("beautyPage");
-      if (beauty) beauty.style.background = backgroundValue(pageBackgrounds.beauty);
+      applyBgTo(document.querySelector(".cinema"), pageBackgrounds.home, defaultPageBackgrounds.home);
+      applyBgTo(document.getElementById("sheet"), pageBackgrounds.sheet, defaultPageBackgrounds.sheet);
+      applyBgTo(document.getElementById("wordPage"), pageBackgrounds.word, defaultPageBackgrounds.word);
+      applyBgTo(document.getElementById("beautyPage"), pageBackgrounds.beauty, defaultPageBackgrounds.beauty);
       Object.entries(pageBgTargets).forEach(([key, id]) => {
         const el = document.getElementById(id);
         if (!el) return;
-        el.style.background = backgroundValue(pageBackgrounds[key]);
+        applyBgTo(el, pageBackgrounds[key], defaultPageBackgrounds[key]);
         el.classList.add("bg-custom");
+      });
+      Object.keys(pageBackgrounds).forEach(key => {
+        if (!key.startsWith("card-")) return;
+        const index = Number(key.replace("card-", ""));
+        if (Number.isFinite(index)) cardImages[index] = pageBackgrounds[key];
       });
       Object.entries(cardImages).forEach(([i, src]) => applyCardImage(src, Number(i)));
     }
@@ -1549,14 +1572,16 @@ body.page-open .status-clock i{display:none}
     const beautyBgPreview = document.getElementById("beautyBgPreview");
     const beautyFile = document.getElementById("beautyFile");
 
-    function applyCardImage(src, index = activeIndex) {
+    async function applyCardImage(src, index = activeIndex) {
       const card = track.children[index];
       if (!card) return;
       cardImages[index] = src;
       beautyState.current = src;
+      const real = await resolveMediaSrc(src);
       const frame = card.querySelector("[data-upload]");
-      if (frame) frame.innerHTML = `<img src="${src}" alt="字卡美化图片" />`;
-      const bg = `linear-gradient(135deg,rgba(235,246,255,.10),rgba(160,195,230,.04) 45%,rgba(255,255,255,.08)), url("${src}")`;
+      if (frame && real) frame.innerHTML = `<img src="${real}" alt="字卡美化图片" />`;
+      if (!real) return;
+      const bg = `linear-gradient(135deg,rgba(235,246,255,.10),rgba(160,195,230,.04) 45%,rgba(255,255,255,.08)), url("${real}")`;
       card.style.backgroundImage = bg;
       card.style.backgroundSize = "cover";
       card.style.backgroundPosition = "center";
@@ -1568,8 +1593,8 @@ body.page-open .status-clock i{display:none}
         card.insertBefore(layer, card.firstChild);
       }
       const blur = card.querySelector(".card-blur-bg");
-      blur.style.backgroundImage = `url("${src}")`;
-      beautyBgPreview.src = src;
+      if (blur) blur.style.backgroundImage = `url("${real}")`;
+      if (beautyBgPreview) beautyBgPreview.src = real;
     }
 
     function applyAllCardImages() {
@@ -1733,22 +1758,20 @@ box-shadow: 0 10px 28px rgba(70, 95, 125, .16), inset 0 1px 0 rgba(255, 255, 255
       });
       fileInput.addEventListener("change", async e => {
         const file = [...(e.target.files || [])][0];
+        e.target.value = "";
         if (!file || !file.type.startsWith("image/")) return;
-        const dataUrl = await new Promise((resolve, reject) => {
-          const reader = new FileReader();
-          reader.onload = () => resolve(reader.result);
-          reader.onerror = reject;
-          reader.readAsDataURL(file);
-        });
+        storageTip("正在处理这张图片…");
+        const dataUrl = await compressImageFile(file, 1600, 0.82);
+        if (!dataUrl) { storageTip("这张图读取失败，换一张试试"); return; }
+        const ref = (await storeImageDataUrl(dataUrl, "bg")) || dataUrl;
+        pageBackgrounds[targetKey] = ref;
+        savePageBackgrounds();
         if (targetKey.startsWith("card-")) {
-          const index = Number(targetKey.replace("card-", ""));
-          applyCardImage(dataUrl, index);
+          applyCardImage(ref, Number(targetKey.replace("card-", "")));
         } else {
-          pageBackgrounds[targetKey] = `url("${dataUrl}") center/cover`;
-          savePageBackgrounds();
           applyPageBackgrounds();
         }
-        e.target.value = "";
+        storageTip("背景已替换，刷新也不会丢");
         renderBackgroundSettings();
       });
     }
@@ -2608,7 +2631,28 @@ box-shadow: 0 10px 28px rgba(70, 95, 125, .16), inset 0 1px 0 rgba(255, 255, 255
       const pad = n => String(n).padStart(2, "0");
       return "猫咪社备份_" + d.getFullYear() + pad(d.getMonth() + 1) + pad(d.getDate()) + "_" + pad(d.getHours()) + pad(d.getMinutes()) + ".json";
     }
-    function exportSelectedBackup(){
+    async function inlineMediaRefsInBackup(data){
+      const allText = JSON.stringify(data);
+      const ids = new Set();
+      (allText.match(/idb:[A-Za-z0-9_]+/g) || []).forEach(ref => ids.add(ref.slice(4)));
+      if (!ids.size) return data;
+      const map = {};
+      for (const id of ids) {
+        const dataUrl = await mediaRefToDataUrl("idb:" + id);
+        if (dataUrl) map[id] = dataUrl;
+      }
+      if (!Object.keys(map).length) return data;
+      const out = {};
+      Object.entries(data).forEach(([key, value]) => {
+        let str = String(value == null ? "" : value);
+        Object.entries(map).forEach(([id, dataUrl]) => {
+          str = str.split("idb:" + id).join(dataUrl);
+        });
+        out[key] = str;
+      });
+      return out;
+    }
+    async function exportSelectedBackup(){
       const all = collectBackupData();
       const categories = resolveBackupCategories(all);
       const ids = selectedBackupCategoryIds();
@@ -2619,12 +2663,16 @@ box-shadow: 0 10px 28px rgba(70, 95, 125, .16), inset 0 1px 0 rgba(255, 255, 255
       const keys = backupKeysOf(categories, ids);
       const data = {};
       keys.forEach(key => { if (all[key] != null) data[key] = all[key]; });
+      let withImages = data;
+      try {
+        withImages = await inlineMediaRefsInBackup(data);
+      } catch (error) { withImages = data; }
       const payload = {
         app: BACKUP_APP,
         schemaVersion: BACKUP_SCHEMA,
         exportedAt: new Date().toISOString(),
         categories: ids,
-        data
+        data: withImages
       };
       try {
         const blob = new Blob([JSON.stringify(payload)], { type: "application/json" });
@@ -2642,7 +2690,22 @@ box-shadow: 0 10px 28px rgba(70, 95, 125, .16), inset 0 1px 0 rgba(255, 255, 255
         backupStatus.textContent = "导出失败，请换浏览器再试";
       }
     }
-    function applySelectedBackup(){
+    async function externalizeInlineMedia(entries){
+      const imageKeys = new Set(["glassPageBackgrounds", "glassMessageContacts", "glassMessageProfiles"]);
+      const out = [];
+      for (const [key, value] of entries) {
+        let str = String(value == null ? "" : value);
+        if (!imageKeys.has(key) || str.indexOf("data:image/") < 0) { out.push([key, str]); continue; }
+        const matches = str.match(/data:image\/[a-zA-Z]+;base64,[A-Za-z0-9+/=]{20000,}/g) || [];
+        for (const dataUrl of matches) {
+          const ref = await storeImageDataUrl(dataUrl, "bg");
+          if (ref) str = str.split(dataUrl).join(ref);
+        }
+        out.push([key, str]);
+      }
+      return out;
+    }
+    async function applySelectedBackup(){
       const ids = selectedBackupCategoryIds();
       if (!pickData || !ids.length) {
         backupStatus.textContent = "请至少勾选一项要恢复的内容";
@@ -2653,10 +2716,13 @@ box-shadow: 0 10px 28px rgba(70, 95, 125, .16), inset 0 1px 0 rgba(255, 255, 255
       const snapshot = collectBackupData();
       try { sessionStorage.setItem("glassBackupFallback", JSON.stringify(snapshot)); } catch (error) {}
       try {
+        const entries = keys.map(key => [key, pickData[key]]).filter(([key, value]) => value != null && value !== "");
+        let prepared = entries;
+        try {
+          prepared = await externalizeInlineMedia(entries);
+        } catch (error) { prepared = entries; }
         keys.forEach(key => localStorage.removeItem(key));
-        keys.forEach(key => {
-          if (pickData[key] != null && pickData[key] !== "") localStorage.setItem(key, pickData[key]);
-        });
+        prepared.forEach(([key, value]) => localStorage.setItem(key, value));
         sessionStorage.setItem("glassRestoreNotice", String(ids.length));
         closeBackupPick();
         location.reload();
@@ -4384,6 +4450,41 @@ box-shadow: 0 10px 28px rgba(70, 95, 125, .16), inset 0 1px 0 rgba(255, 255, 255
       if (!slackState.image && !place && !doing) return;
       appendChatMessage(chat.id, { role: "contact", type: "slack", src: slackState.image || "", place, doing });
     }
+    async function migrateBigImagesToIDB(){
+      let bgChanged = false;
+      let contactChanged = false;
+      try {
+        for (const key of Object.keys(pageBackgrounds)) {
+          const value = pageBackgrounds[key];
+          if (typeof value !== "string") continue;
+          let dataUrl = "";
+          if (value.startsWith("data:")) dataUrl = value;
+          else {
+            const found = value.match(/url\("?(data:[^")]+)"?\)/);
+            if (found) dataUrl = found[1];
+          }
+          if (!dataUrl || dataUrl.length < 90000) continue;
+          const ref = await storeImageDataUrl(dataUrl, "bg");
+          if (ref) { pageBackgrounds[key] = ref; bgChanged = true; }
+        }
+        for (const item of messageContacts) {
+          const value = item.background || "";
+          if (!value.startsWith("data:") || value.length < 90000) continue;
+          const ref = await storeImageDataUrl(value, "chatbg");
+          if (ref) { item.background = ref; contactChanged = true; }
+        }
+        const contactProfile = messageProfileStore && messageProfileStore.contact ? messageProfileStore.contact : null;
+        if (contactProfile && typeof contactProfile.background === "string" && contactProfile.background.startsWith("data:") && contactProfile.background.length >= 90000) {
+          const ref = await storeImageDataUrl(contactProfile.background, "chatbg");
+          if (ref) { contactProfile.background = ref; contactChanged = true; }
+        }
+        if (bgChanged) { savePageBackgrounds(); applyPageBackgrounds(); }
+        if (contactChanged) { saveMessageContacts(); saveMessageProfiles(); if (typeof applyChatBackground === "function") applyChatBackground(); }
+        if (bgChanged || contactChanged) storageTip("大图已搬到本地大容量空间，以后换背景不会再占满存储");
+      } catch (_) {}
+    }
+    setTimeout(() => { migrateBigImagesToIDB(); }, 1600);
+
     scheduleSlackShare();
     document.addEventListener("visibilitychange", () => {
       if (document.hidden || !slackShareNextAt) return;
@@ -4668,21 +4769,22 @@ box-shadow: 0 10px 28px rgba(70, 95, 125, .16), inset 0 1px 0 rgba(255, 255, 255
       saveMessageProfiles();
       applyChatBackground();
     });
-    messageBackgroundFile.addEventListener("change", () => {
+    messageBackgroundFile.addEventListener("change", async () => {
       const file = messageBackgroundFile.files && messageBackgroundFile.files[0];
-      if (!file) return;
-      const reader = new FileReader();
-      reader.onload = () => {
-        const chat = currentChat();
-        if (!chat) return;
-        chat.background = String(reader.result || "");
-        if (chat.id === "contact") messageProfileStore.contact.background = chat.background;
-        saveMessageContacts();
-        saveMessageProfiles();
-        applyChatBackground();
-      };
-      reader.readAsDataURL(file);
       messageBackgroundFile.value = "";
+      if (!file) return;
+      storageTip("正在处理这张图片…");
+      const dataUrl = await compressImageFile(file, 1600, 0.82);
+      if (!dataUrl) { storageTip("这张图读取失败，换一张试试"); return; }
+      const ref = (await storeImageDataUrl(dataUrl, "chatbg")) || dataUrl;
+      const chat = currentChat();
+      if (!chat) return;
+      chat.background = ref;
+      if (chat.id === "contact") messageProfileStore.contact.background = ref;
+      saveMessageContacts();
+      saveMessageProfiles();
+      applyChatBackground();
+      storageTip("聊天背景已替换，刷新也不会丢");
     });
 
     const messageContacts = [];
@@ -5094,21 +5196,97 @@ box-shadow: 0 10px 28px rgba(70, 95, 125, .16), inset 0 1px 0 rgba(255, 255, 255
     });
     document.getElementById("messageInput").addEventListener("input", autoGrowInput);
 
-    // ---------- 视频存储（IndexedDB） ----------
+    // ---------- 媒体存储（IndexedDB）：视频与大图都放这里，localStorage 只存短引用 ----------
     const videoUrlCache = new Map();
-    let videoDBPromise = null;
-    function videoDB(){
-      if (!videoDBPromise) {
-        videoDBPromise = new Promise(resolve => {
+    const mediaUrlCache = new Map();
+    let mediaDBPromise = null;
+    function mediaDB(){
+      if (!mediaDBPromise) {
+        mediaDBPromise = new Promise(resolve => {
           try {
-            const req = indexedDB.open("glassMediaDB", 1);
-            req.onupgradeneeded = () => { req.result.createObjectStore("videos"); };
+            const req = indexedDB.open("glassMediaDB", 2);
+            req.onupgradeneeded = () => {
+              const db = req.result;
+              if (!db.objectStoreNames.contains("videos")) db.createObjectStore("videos");
+              if (!db.objectStoreNames.contains("media")) db.createObjectStore("media");
+            };
             req.onsuccess = () => resolve(req.result);
             req.onerror = () => resolve(null);
           } catch (_) { resolve(null); }
         });
       }
-      return videoDBPromise;
+      return mediaDBPromise;
+    }
+    function videoDB(){ return mediaDB(); }
+    function mediaStorePut(store, id, blob){
+      return mediaDB().then(db => {
+        if (!db) return false;
+        return new Promise(resolve => {
+          try {
+            const tx = db.transaction(store, "readwrite");
+            tx.objectStore(store).put(blob, id);
+            tx.oncomplete = () => resolve(true);
+            tx.onerror = () => resolve(false);
+          } catch (_) { resolve(false); }
+        });
+      });
+    }
+    function mediaStoreGet(store, id){
+      return mediaDB().then(db => {
+        if (!db) return null;
+        return new Promise(resolve => {
+          try {
+            const tx = db.transaction(store, "readonly");
+            const q = tx.objectStore(store).get(id);
+            q.onsuccess = () => resolve(q.result || null);
+            q.onerror = () => resolve(null);
+          } catch (_) { resolve(null); }
+        });
+      });
+    }
+    async function putMediaBlob(id, blob){ return mediaStorePut("media", id, blob); }
+    async function getMediaBlob(id){ return mediaStoreGet("media", id); }
+    async function getMediaUrl(id){
+      if (!id) return "";
+      if (mediaUrlCache.has(id)) return mediaUrlCache.get(id);
+      const blob = await getMediaBlob(id);
+      if (!blob) return "";
+      const url = URL.createObjectURL(blob);
+      mediaUrlCache.set(id, url);
+      return url;
+    }
+    function blobToDataUrl(blob){
+      return new Promise(resolve => {
+        if (!blob) { resolve(""); return; }
+        try {
+          const reader = new FileReader();
+          reader.onload = () => resolve(String(reader.result || ""));
+          reader.onerror = () => resolve("");
+          reader.readAsDataURL(blob);
+        } catch (_) { resolve(""); }
+      });
+    }
+    async function storeImageDataUrl(dataUrl, prefix){
+      if (!dataUrl || !dataUrl.startsWith("data:")) return "";
+      try {
+        const blob = await (await fetch(dataUrl)).blob();
+        const id = (prefix || "img") + "_" + Date.now() + "_" + Math.random().toString(36).slice(2, 7);
+        const ok = await putMediaBlob(id, blob);
+        return ok ? "idb:" + id : "";
+      } catch (_) {
+        return "";
+      }
+    }
+    async function resolveMediaSrc(src){
+      if (!src) return "";
+      if (src.startsWith("idb:")) return (await getMediaUrl(src.slice(4))) || "";
+      return src;
+    }
+    async function mediaRefToDataUrl(ref){
+      if (!ref) return "";
+      if (!ref.startsWith("idb:")) return ref;
+      const blob = await getMediaBlob(ref.slice(4));
+      return blobToDataUrl(blob);
     }
     async function storeVideoBlob(id, blob){
       const db = await videoDB();
@@ -5408,25 +5586,30 @@ box-shadow: 0 10px 28px rgba(70, 95, 125, .16), inset 0 1px 0 rgba(255, 255, 255
     function applyChatBackground(){
       let chat = null;
       try { chat = currentChat(); } catch (error) { chat = null; }
-      const chatPage = document.getElementById("messagePage");
+      const chatPage = document.getElementById("messageBlankPage") || document.getElementById("messagePage");
       const preview = document.getElementById("messageBackgroundPreview");
       const title = document.getElementById("messageBackgroundTitle");
       const tip = document.getElementById("messageBackgroundTip");
-      if (!title || !tip || !chatPage || !preview) return;
+      if (!chatPage) return;
       const label = chat && chat.type === "group" ? "群聊背景" : "聊天背景";
-      title.textContent = label;
-      tip.textContent = chat && chat.type === "group" ? "为当前群聊设置独立背景，重置后恢复默认浅蓝背景。" : "为当前聊天设置独立背景，重置后恢复默认浅蓝背景。";
+      if (title) title.textContent = label;
+      if (tip) tip.textContent = chat && chat.type === "group" ? "为当前群聊设置独立背景，重置后恢复默认浅蓝背景。" : "为当前聊天设置独立背景，重置后恢复默认浅蓝背景。";
       const bg = chat && chat.background ? chat.background : "";
       if (bg) {
-        chatPage.style.backgroundImage = `url("${bg}")`;
-        chatPage.style.backgroundSize = "cover";
-        chatPage.style.backgroundPosition = "center";
-        preview.style.backgroundImage = `url("${bg}")`;
+        resolveMediaSrc(bg).then(real => {
+          if (!real) return;
+          chatPage.style.backgroundImage = `url("${real}")`;
+          chatPage.style.backgroundSize = "cover";
+          chatPage.style.backgroundPosition = "center";
+          chatPage.classList.add("chat-bg");
+          if (preview) preview.style.backgroundImage = `url("${real}")`;
+        });
       } else {
         chatPage.style.backgroundImage = "";
         chatPage.style.backgroundSize = "";
         chatPage.style.backgroundPosition = "";
-        preview.style.backgroundImage = "";
+        chatPage.classList.remove("chat-bg");
+        if (preview) preview.style.backgroundImage = "";
       }
     }
     function renderMessageList(){
