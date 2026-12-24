@@ -45,6 +45,16 @@ body.page-open .status-clock i{display:none}
 .slack-loc-lines input{width:100%;border:0;background:transparent;outline:none;font-family:inherit;padding:2px 0;text-overflow:ellipsis}
 #slackPlace{font-size:15px;font-weight:600;color:#263445}
 #slackDoing{font-size:12.5px;color:#6b7d90}
+.slack-more{position:absolute;right:12px;top:calc(env(safe-area-inset-top) + 11px);width:38px;height:38px;border-radius:50%;border:0;background:rgba(255,255,255,.92);color:#33465b;font-size:19px;line-height:1;box-shadow:0 4px 14px rgba(70,95,125,.14);display:grid;place-items:center;letter-spacing:1px;z-index:1003}
+.slack-manage-card{background:#fff;border-radius:18px;padding:12px 12px 14px;box-shadow:0 10px 28px rgba(70,95,125,.12);margin:0 auto 12px;max-width:460px}
+.slack-manage-card h3{margin:2px 0 10px;font-size:14px;color:#2b3a4b;font-weight:600}
+.slack-chip-list{display:flex;flex-wrap:wrap;gap:7px;margin-bottom:10px}
+.slack-chip{display:inline-flex;align-items:center;gap:5px;padding:6px 8px 6px 10px;border-radius:11px;background:#f2f8fd;border:1px solid rgba(120,150,180,.18);font-size:12.5px;color:#33465b;max-width:100%}
+.slack-chip span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:190px}
+.slack-chip button{border:0;background:transparent;color:#9fb1c4;font-size:15px;line-height:1;padding:0 2px;font-family:inherit}
+.slack-chip-empty{font-size:12px;color:#9fb1c4;padding:2px 0 8px}
+.slack-batch{width:100%;min-height:62px;border-radius:12px;border:1px solid rgba(120,150,180,.22);background:#f8fbfe;padding:8px 10px;font-family:inherit;font-size:12.5px;line-height:1.6;color:#33465b;outline:none;resize:vertical;box-sizing:border-box}
+.slack-add{width:100%;margin-top:8px;min-height:38px;border:0;border-radius:12px;background:#e7f1fa;color:#2b3a4b;font-size:13px;font-weight:600;font-family:inherit}
 .slack-hint{margin:13px 6px 0;font-size:11.5px;color:#8a9baa;line-height:1.65;text-align:center}
 .top-info{position:fixed;z-index:10;left:0;right:0;top:calc(env(safe-area-inset-top) + 177px);text-align:center;pointer-events:none}
 .top-en{font-family:Georgia,serif;font-size:11px;letter-spacing:.32em;text-indent:.32em;color:rgba(235,244,255,.52)}
@@ -1165,6 +1175,7 @@ body.page-open .status-clock i{display:none}
     <header class="word-topbar">
       <button class="page-back" id="slackBack" aria-label="返回">‹</button>
       <div class="slack-title">摸鱼小记</div>
+      <button class="slack-more" id="slackMore" type="button" aria-label="地点与状态">⋯</button>
     </header>
     <div class="page-body slack-body">
       <div class="slack-card">
@@ -1193,6 +1204,27 @@ body.page-open .status-clock i{display:none}
     </div>
   </section>
   <input type="file" id="slackPhotoFile" accept="image/*" hidden />
+  <section class="app-page" id="slackManagePage" aria-label="地点与状态">
+    <header class="word-topbar">
+      <button class="page-back" id="slackManageBack" aria-label="返回">‹</button>
+      <div class="slack-title">地点与状态</div>
+    </header>
+    <div class="page-body slack-body">
+      <div class="slack-manage-card">
+        <h3>地址</h3>
+        <div class="slack-chip-list" id="slackPlaceList"></div>
+        <textarea class="slack-batch" id="slackPlaceBatch" placeholder="一行一个地址，批量添加"></textarea>
+        <button class="slack-add" type="button" id="slackPlaceAdd">批量添加地址</button>
+      </div>
+      <div class="slack-manage-card">
+        <h3>动作状态</h3>
+        <div class="slack-chip-list" id="slackDoingList"></div>
+        <textarea class="slack-batch" id="slackDoingBatch" placeholder="一行一个状态，批量添加"></textarea>
+        <button class="slack-add" type="button" id="slackDoingAdd">批量添加状态</button>
+      </div>
+      <p class="slack-hint">每 30 分钟会自动从这两组里换一组，点到 × 就能删掉</p>
+    </div>
+  </section>
   <section class="app-page" id="systemLandingPage" aria-label="系统">
     <header class="word-topbar">
       <button class="page-back" id="systemLandingBack" aria-label="返回">‹</button>
@@ -4102,7 +4134,9 @@ box-shadow: 0 10px 28px rgba(70, 95, 125, .16), inset 0 1px 0 rgba(255, 255, 255
       if (slackDoing && document.activeElement !== slackDoing) slackDoing.value = slackState.doing || "";
     }
     function openSlackPage(){
+      if (typeof checkSlackSwapDue === "function") checkSlackSwapDue();
       renderSlack();
+
       slackPage.classList.add("show");
       document.body.classList.add("app-open");
       const body = slackPage.querySelector(".page-body");
@@ -4115,6 +4149,134 @@ box-shadow: 0 10px 28px rgba(70, 95, 125, .16), inset 0 1px 0 rgba(255, 255, 255
       showHomeEnter();
       if (typeof syncClockTheme === "function") syncClockTheme();
     }
+
+
+    const SLACK_PLACES_KEY = "glassSlackPlaces";
+    const SLACK_DOINGS_KEY = "glassSlackDoings";
+    const SLACK_SWAP_KEY = "glassSlackSwapAt";
+    const SLACK_SWAP_MS = 30 * 60 * 1000;
+    const DEFAULT_SLACK_PLACES = ["工位", "图书馆三楼", "茶水间", "公司楼下", "宿舍床上", "地铁上", "咖啡店角落", "会议室后排", "阳台", "教室最后一排", "便利店门口", "公园长椅"];
+    const DEFAULT_SLACK_DOINGS = ["摸鱼刷手机", "假装在看文档", "偷偷吃零食", "发呆走神", "戴着耳机听歌", "假装写周报", "看窗外", "喝第三杯咖啡", "刷剧", "偷偷摸猫", "在等下班", "研究中午吃什么"];
+    function loadSlackPool(key, fallback){
+      try {
+        const raw = JSON.parse(localStorage.getItem(key) || "null");
+        if (Array.isArray(raw)) return raw.map(item => String(item || "").trim()).filter(Boolean);
+      } catch (_) {}
+      return fallback.slice();
+    }
+    let slackPlaces = loadSlackPool(SLACK_PLACES_KEY, DEFAULT_SLACK_PLACES);
+    let slackDoings = loadSlackPool(SLACK_DOINGS_KEY, DEFAULT_SLACK_DOINGS);
+    if (!localStorage.getItem(SLACK_PLACES_KEY)) localStorage.setItem(SLACK_PLACES_KEY, JSON.stringify(slackPlaces));
+    if (!localStorage.getItem(SLACK_DOINGS_KEY)) localStorage.setItem(SLACK_DOINGS_KEY, JSON.stringify(slackDoings));
+    function saveSlackPool(kind){
+      try {
+        localStorage.setItem(kind === "place" ? SLACK_PLACES_KEY : SLACK_DOINGS_KEY, JSON.stringify(kind === "place" ? slackPlaces : slackDoings));
+      } catch (error) { storageTip("本地空间不够了，没保存上"); }
+    }
+    function slackPool(kind){ return kind === "place" ? slackPlaces : slackDoings; }
+    function setSlackPool(kind, list){
+      if (kind === "place") slackPlaces = list; else slackDoings = list;
+    }
+    function renderSlackPool(kind){
+      const list = slackPool(kind);
+      const box = document.getElementById(kind === "place" ? "slackPlaceList" : "slackDoingList");
+      if (!box) return;
+      if (!list.length) { box.innerHTML = '<div class="slack-chip-empty">还没有内容，下面加几条</div>'; return; }
+      box.innerHTML = list.map((text, index) =>
+        '<span class="slack-chip"><span>' + text.replace(/</g, "&lt;") + '</span><button type="button" data-kind="' + kind + '" data-drop="' + index + '" aria-label="删除">×</button></span>'
+      ).join("");
+    }
+    function renderSlackPools(){ renderSlackPool("place"); renderSlackPool("doing"); }
+    function addSlackPoolBatch(kind){
+      const box = document.getElementById(kind === "place" ? "slackPlaceBatch" : "slackDoingBatch");
+      if (!box) return;
+      const lines = box.value.split(/\r?\n/).map(text => text.trim()).filter(Boolean);
+      if (!lines.length) { storageTip("先一行写一条，再点批量添加"); return; }
+      const list = slackPool(kind).slice();
+      let added = 0;
+      lines.forEach(text => { if (list.indexOf(text) < 0) { list.push(text); added += 1; } });
+      setSlackPool(kind, list);
+      saveSlackPool(kind);
+      box.value = "";
+      renderSlackPools();
+      storageTip(added ? "已添加 " + added + " 条" + (kind === "place" ? "地址" : "状态") : "这些都已经有了");
+    }
+    function randomSlackValue(list, fallback){
+      const pool = (list || []).filter(Boolean);
+      if (!pool.length) return fallback;
+      return pool[Math.floor(Math.random() * pool.length)];
+    }
+    function swapSlackStatus(notify){
+      const place = randomSlackValue(slackPlaces, slackState.place);
+      let doing = randomSlackValue(slackDoings, slackState.doing);
+      if (slackDoings.length > 1 && doing === slackState.doing) {
+        const others = slackDoings.filter(item => item !== doing);
+        doing = randomSlackValue(others, doing);
+      }
+      if (place === slackState.place && doing === slackState.doing) {
+        const otherPlace = slackPlaces.filter(item => item !== place);
+        if (otherPlace.length) {
+          const nextPlace = randomSlackValue(otherPlace, place);
+          slackState.place = nextPlace;
+        }
+      } else {
+        slackState.place = place;
+        slackState.doing = doing;
+      }
+      localStorage.setItem(SLACK_SWAP_KEY, String(Date.now()));
+      saveSlack(true);
+      renderSlack();
+      if (notify && slackPage.classList.contains("show")) storageTip("换了个地方：" + slackState.place + " · " + slackState.doing);
+    }
+    let slackSwapTimer = null;
+    function scheduleSlackSwap(){
+      if (slackSwapTimer) clearTimeout(slackSwapTimer);
+      const last = Number(localStorage.getItem(SLACK_SWAP_KEY) || 0) || Date.now();
+      if (!localStorage.getItem(SLACK_SWAP_KEY)) localStorage.setItem(SLACK_SWAP_KEY, String(last));
+      const remain = SLACK_SWAP_MS - (Date.now() - last);
+      slackSwapTimer = setTimeout(() => {
+        swapSlackStatus(true);
+        scheduleSlackSwap();
+      }, Math.max(6000, remain));
+    }
+    function checkSlackSwapDue(){
+      const last = Number(localStorage.getItem(SLACK_SWAP_KEY) || 0);
+      if (!last || Date.now() - last >= SLACK_SWAP_MS) swapSlackStatus(false);
+      scheduleSlackSwap();
+    }
+    let slackManagePage = document.getElementById("slackManagePage");
+    function openSlackManagePage(){
+      renderSlackPools();
+      slackManagePage.classList.add("show");
+      document.body.classList.add("app-open");
+      const body = slackManagePage.querySelector(".page-body");
+      if (body) body.scrollTop = 0;
+      if (typeof syncClockTheme === "function") syncClockTheme();
+    }
+    function closeSlackManagePage(){
+      slackManagePage.classList.remove("show");
+      if (!slackPage.classList.contains("show")) document.body.classList.remove("app-open");
+      if (typeof syncClockTheme === "function") syncClockTheme();
+    }
+    document.getElementById("slackMore").addEventListener("click", event => { event.stopPropagation(); openSlackManagePage(); });
+    document.getElementById("slackManageBack").addEventListener("click", closeSlackManagePage);
+    document.getElementById("slackPlaceAdd").addEventListener("click", () => addSlackPoolBatch("place"));
+    document.getElementById("slackDoingAdd").addEventListener("click", () => addSlackPoolBatch("doing"));
+    slackManagePage.addEventListener("click", event => {
+      const btn = event.target.closest("[data-drop]");
+      if (!btn) return;
+      const kind = btn.dataset.kind;
+      const index = Number(btn.dataset.drop);
+      const list = slackPool(kind).slice();
+      if (!Number.isFinite(index) || index < 0 || index >= list.length) return;
+      list.splice(index, 1);
+      setSlackPool(kind, list);
+      saveSlackPool(kind);
+      renderSlackPools();
+    });
+    renderSlackPools();
+    checkSlackSwapDue();
+    document.addEventListener("visibilitychange", () => { if (!document.hidden) checkSlackSwapDue(); });
     document.getElementById("slackBack").addEventListener("click", closeSlackPage);
     function pickSlackPhoto(){ if (slackPhotoFile) slackPhotoFile.click(); }
     document.getElementById("slackPhotoBtn").addEventListener("click", event => { event.stopPropagation(); pickSlackPhoto(); });
