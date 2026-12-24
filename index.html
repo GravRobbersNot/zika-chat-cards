@@ -7495,13 +7495,14 @@ position: relative;`,
 
     // ---------- QQ 人 ----------
     const QQ_HAIRS = [
-      { key: "ink", name: "墨黑", color: "#2E3A4F" },
-      { key: "cocoa", name: "可可", color: "#5B4032" },
-      { key: "caramel", name: "焦糖", color: "#8B5E3C" },
-      { key: "chestnut", name: "浅栗", color: "#C08552" },
-      { key: "silver", name: "银灰", color: "#C7CFD8" },
-      { key: "mist", name: "雾蓝", color: "#7E9BB8" },
-      { key: "rose", name: "雾粉", color: "#DCA6B0" }
+      { key: "ink", name: "墨黑", color: "#2B3240" },
+      { key: "cocoa", name: "深棕", color: "#4B3428" },
+      { key: "chestnut", name: "栗棕", color: "#6D4B33" },
+      { key: "linen", name: "亚麻棕", color: "#9C7A52" },
+      { key: "gold", name: "香槟金", color: "#C9A65F" },
+      { key: "lightgold", name: "浅金", color: "#E0C583" },
+      { key: "silver", name: "银灰", color: "#C3CBD4" },
+      { key: "coldsilver", name: "冷银", color: "#97A3B2" }
     ];
     const QQ_EYES = [
       { key: "ink", name: "墨黑", color: "#23303F" },
@@ -7791,6 +7792,7 @@ position: relative;`,
       }
     }
     function openQQPage(){
+      if (typeof hideHomeEnter === "function") hideHomeEnter();
       qqPage.classList.add("show");
       document.body.classList.add("app-open");
       qqRender(qqCurrentFace, false);
@@ -7898,6 +7900,7 @@ position: relative;`,
       if (box) box.innerHTML = qqFaceSVG("smile");
     }
     function openQQSettingsPage(){
+      if (typeof hideHomeEnter === "function") hideHomeEnter();
       qqRenderSwatches();
       qqUpdateQQPreview();
       qqSettingsPage.classList.add("show");
