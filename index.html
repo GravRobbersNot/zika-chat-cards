@@ -824,6 +824,33 @@ body.page-open .status-clock i{display:none}
     .tarot-history-item .t{flex:0 0 auto;color:#93a7ba;font-size:11px;white-space:nowrap}
     #tarotPage [hidden],#tarotSettingsPage [hidden],#tarotHistoryPage [hidden]{display:none!important}
     #tarotSettingsPage{z-index:62}
+    /* ===== QQ 人 ===== */
+    #qqPage .page-body,#qqSettingsPage .page-body{padding-top:calc(env(safe-area-inset-top) + 72px);padding-bottom:12px}
+    #qqPage [hidden],#qqSettingsPage [hidden]{display:none!important}
+    #qqSettingsPage{z-index:62}
+    .qq-body{display:flex;flex-direction:column;gap:12px;min-height:0}
+    .qq-stage{flex:1 1 auto;min-height:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:13px;padding:4px 0}
+    .qq-person-wrap{position:relative;display:grid;place-items:center;padding:8px}
+    .qq-person{width:min(46vw,184px)}
+    .qq-person svg{display:block;width:100%;height:auto;filter:drop-shadow(0 16px 26px rgba(52,80,110,.16))}
+    .qq-person.pop{animation:qqPop .46s cubic-bezier(.2,.86,.24,1)}
+    @keyframes qqPop{0%{transform:scale(.93) translateY(7px)}55%{transform:scale(1.05) translateY(-4px)}100%{transform:none}}
+    .qq-bubble{max-width:min(78vw,300px);text-align:center;font-size:13.5px;line-height:1.62;color:#2b3c4e;background:rgba(255,255,255,.95);border:1px solid rgba(120,150,180,.2);border-radius:15px;padding:9px 13px;box-shadow:0 10px 24px rgba(50,80,110,.1);position:relative}
+    .qq-bubble::after{content:"";position:absolute;left:50%;bottom:-6px;width:11px;height:11px;background:rgba(255,255,255,.95);border-right:1px solid rgba(120,150,180,.2);border-bottom:1px solid rgba(120,150,180,.2);transform:translateX(-50%) rotate(45deg);border-radius:0 0 3px 0}
+    .qq-tip{font-size:12.5px;color:#93a7ba;text-align:center;line-height:1.6}
+    .qq-composer{flex:0 0 auto;display:flex;align-items:flex-end;gap:9px;background:rgba(255,255,255,.96);border:1px solid rgba(120,150,180,.2);border-radius:18px;padding:9px 10px;box-shadow:0 -6px 26px rgba(40,60,85,.08)}
+    .qq-input{flex:1 1 auto;min-width:0;border:0;outline:0;resize:none;background:transparent;font-family:inherit;font-size:14px;line-height:1.6;color:#26374a;max-height:92px;min-height:24px;padding:5px 4px}
+    .qq-send{flex:0 0 auto;height:34px;padding:0 16px;border-radius:17px;border:0;background:#2b3c4e;color:#fff;font-size:13.5px;letter-spacing:.04em}
+    .qq-send:disabled{opacity:.5}
+    .qq-set-card{background:rgba(255,255,255,.9);border:1px solid rgba(120,150,180,.18);border-radius:18px;padding:13px 14px 13px;box-shadow:0 10px 26px rgba(60,85,115,.08)}
+    .qq-set-title{font-size:13.5px;color:#2b3c4e;margin-bottom:11px;letter-spacing:.02em}
+    .qq-swatches{display:flex;flex-wrap:wrap;gap:10px}
+    .qq-swatch{width:34px;height:34px;border-radius:50%;border:2px solid rgba(255,255,255,.92);box-shadow:0 3px 10px rgba(50,80,110,.16),0 0 0 1px rgba(120,150,180,.2);position:relative;padding:0}
+    .qq-swatch.active{box-shadow:0 0 0 2px #2b3c4e,0 4px 12px rgba(50,80,110,.22)}
+    .qq-preview{display:grid;place-items:center;padding:4px 0 2px}
+    .qq-preview svg{width:118px;height:auto;filter:drop-shadow(0 12px 20px rgba(52,80,110,.14))}
+    .chat-qqface{display:grid;place-items:center;padding:2px 0}
+    .chat-qqface svg{width:92px;height:auto;display:block}
     #tarotHistoryPage{z-index:63}
     .tarot-sheet-note{margin:0;font-size:11.5px;color:#8fa6bb;line-height:1.55}
     .tarot-sheet-save{height:42px;border-radius:21px;border:0;background:linear-gradient(135deg,#3d5a78,#24374c);color:#fff;font-size:14px;font-weight:600;letter-spacing:.04em}
@@ -1288,6 +1315,43 @@ body.page-open .status-clock i{display:none}
     </div>
   </section>
 
+  <section class="app-page" id="qqPage" aria-label="QQ 人">
+    <header class="word-topbar">
+      <button class="page-back" id="qqBack" aria-label="返回">‹</button>
+      <div class="tarot-head"><span class="tarot-head-en">QQ FACE</span><span class="tarot-head-title">QQ 人</span></div>
+      <button class="tarot-more" id="qqMore" type="button" aria-label="QQ 人设置">设置</button>
+    </header>
+    <div class="page-body qq-body">
+      <div class="qq-stage">
+        <div class="qq-bubble" id="qqBubble" hidden></div>
+        <div class="qq-person-wrap"><div class="qq-person" id="qqPerson"></div></div>
+        <div class="qq-tip" id="qqTip">跟它说句话，它会给你一个表情</div>
+      </div>
+      <div class="qq-composer">
+        <textarea id="qqInput" class="qq-input" rows="1" placeholder="跟它说点什么…"></textarea>
+        <button type="button" class="qq-send" id="qqSend">发送</button>
+      </div>
+    </div>
+  </section>
+  <section class="app-page" id="qqSettingsPage" aria-label="QQ 人设置">
+    <header class="word-topbar">
+      <button class="page-back" id="qqSettingsBack" aria-label="返回">‹</button>
+      <div class="tarot-head"><span class="tarot-head-en">QQ FACE</span><span class="tarot-head-title">QQ 人设置</span></div>
+    </header>
+    <div class="page-body qq-body">
+      <div class="qq-set-card">
+        <div class="qq-set-title">头发颜色</div>
+        <div class="qq-swatches" id="qqHairSwatches"></div>
+      </div>
+      <div class="qq-set-card">
+        <div class="qq-set-title">瞳孔颜色</div>
+        <div class="qq-swatches" id="qqEyeSwatches"></div>
+      </div>
+      <div class="qq-preview" id="qqPreview"></div>
+      <button type="button" class="tarot-sheet-save" id="qqSavePrefs">完成</button>
+    </div>
+  </section>
+
   <section class="app-page" id="tarotHistoryPage" aria-label="塔罗历史记录">
     <header class="word-topbar">
       <button class="page-back" id="tarotHistoryBack" aria-label="返回">‹</button>
@@ -1349,6 +1413,13 @@ body.page-open .status-clock i{display:none}
           <div class="reply-line">
             <span>回复图片概率</span>
             <input class="reply-num" id="replyImageChanceInput" type="number" inputmode="numeric" min="0" max="100" step="5" value="5" aria-label="回复图片概率" />
+            <span>%</span>
+          </div>
+        </div>
+        <div class="message-size-card" data-reply-card="qqface">
+          <div class="reply-line">
+            <span>出现 QQ 人概率</span>
+            <input class="reply-num" id="replyQQChanceInput" type="number" inputmode="numeric" min="0" max="100" step="5" value="8" aria-label="出现QQ人概率" />
             <span>%</span>
           </div>
         </div>
@@ -1776,6 +1847,14 @@ body.page-open .status-clock i{display:none}
         primary: "打开小记", secondary: "返回长廊"
       },
       {
+        icon: "🙂", en: "QQ FACE", title: "QQ 人",
+        desc: "跟它说一句话，它用脸上的表情回你，发色和瞳色都能换。",
+        footer: "ONE FACE, A HUNDRED ANSWERS",
+        weather: { icon: "☁️", temp: "23°C", text: "SOFT CLOUD · 6 KM/H" },
+        previewTitle: "此刻的脸色", previewText: "表情 · 发色 · 瞳色",
+        primary: "逗一逗它", secondary: "返回长廊"
+      },
+      {
         icon: "🔮", en: "TAROT", title: "塔罗",
         desc: "写下你想问的事，抽一张牌，让牌面说出那个还没落定的答案。",
         footer: "THE CARDS KNOW WHAT YOU ALREADY FEEL",
@@ -1793,7 +1872,8 @@ body.page-open .status-clock i{display:none}
       "assets/card-4.webp",
       "assets/card-5.webp",
       "assets/card-6.webp",
-      "assets/card-7.webp"
+      "assets/card-7.webp",
+      "assets/card-8.webp"
     ];
     const DEFAULT_PAGE_IMAGES = {
       sheet: "assets/bg-sheet.webp",
@@ -1816,7 +1896,8 @@ body.page-open .status-clock i{display:none}
       3: DEFAULT_CARD_IMAGES[3],
       4: DEFAULT_CARD_IMAGES[4],
       5: DEFAULT_CARD_IMAGES[5],
-      6: DEFAULT_CARD_IMAGES[6]
+      6: DEFAULT_CARD_IMAGES[6],
+      7: DEFAULT_CARD_IMAGES[7]
     };
     const defaultPageBackgrounds = {
       home:"radial-gradient(circle at 50% 42%,rgba(82,112,145,.16),transparent 45%),linear-gradient(180deg,#020304,#080b10 50%,#020304)",
@@ -2373,7 +2454,7 @@ position: relative;`,
     const replySearch = document.getElementById("replySearch");
     const replySearchResult = document.getElementById("replySearchResult");
     const replyContent = document.getElementById("replyContent");
-    const defaultReplyPrefs = { enabled: true, minDelay: 20, maxDelay: 40, minCount: 1, maxCount: 1, cardChance: 90, imageChance: 5, stickerChance: 5, phoneChance: 10, hangupChance: 20, patChance: 15, activeMin: 30, activeMax: 90, activeChance: 40, slackChance: 10 };
+    const defaultReplyPrefs = { enabled: true, minDelay: 20, maxDelay: 40, minCount: 1, maxCount: 1, cardChance: 90, imageChance: 5, stickerChance: 5, phoneChance: 10, hangupChance: 20, patChance: 15, activeMin: 30, activeMax: 90, activeChance: 40, slackChance: 10, qqChance: 8 };
     const replyPrefs = Object.assign({}, defaultReplyPrefs);
     try {
       const savedReply = JSON.parse(localStorage.getItem("glassReplyPrefs") || "null");
@@ -2406,6 +2487,7 @@ position: relative;`,
       replyPrefs.stickerChance = replyInt(replyPrefs.stickerChance, 5, 0, 100);
       replyPrefs.cardChance = replyInt(replyPrefs.cardChance, 90, 0, 100);
       replyPrefs.imageChance = replyInt(replyPrefs.imageChance, 5, 0, 100);
+      replyPrefs.qqChance = replyInt(replyPrefs.qqChance, 8, 0, 100);
       replyPrefs.phoneChance = replyInt(replyPrefs.phoneChance, 10, 0, 100);
       replyPrefs.hangupChance = replyInt(replyPrefs.hangupChance, 20, 0, 100);
       replyPrefs.patChance = replyInt(replyPrefs.patChance, 15, 0, 100);
@@ -2420,6 +2502,7 @@ position: relative;`,
       setReplyInput("replyStickerInput", replyPrefs.stickerChance);
       setReplyInput("replyCardChanceInput", replyPrefs.cardChance);
       setReplyInput("replyImageChanceInput", replyPrefs.imageChance);
+      setReplyInput("replyQQChanceInput", replyPrefs.qqChance);
       setReplyInput("replyPhoneInput", replyPrefs.phoneChance);
       setReplyInput("replyHangupInput", replyPrefs.hangupChance);
       setReplyInput("replyPatInput", replyPrefs.patChance);
@@ -2498,6 +2581,7 @@ position: relative;`,
       ["replyStickerInput", "stickerChance", 5, 100, 0],
       ["replyCardChanceInput", "cardChance", 90, 100, 0],
       ["replyImageChanceInput", "imageChance", 5, 100, 0],
+      ["replyQQChanceInput", "qqChance", 8, 100, 0],
       ["replyPhoneInput", "phoneChance", 10, 100, 0],
       ["replyHangupInput", "hangupChance", 20, 100, 0],
       ["replyPatInput", "patChance", 15, 100, 0],
@@ -2598,6 +2682,8 @@ position: relative;`,
       return pool;
     }
     function chooseReplyType(){
+      const qqRoll = Number(replyPrefs.qqChance) || 0;
+      if (qqRoll > 0 && Math.random() * 100 < qqRoll) return "qqface";
       const cardP = Number(replyPrefs.cardChance) || 0;
       const imageP = Number(replyPrefs.imageChance) || 0;
       const stickerP = Number(replyPrefs.stickerChance) || 0;
@@ -2648,6 +2734,7 @@ position: relative;`,
       const picked = [];
       for (let i = 0; i < count; i += 1) {
         let want = chooseReplyType();
+        if (want === "qqface") { picked.push(qqRandomFaceMessage()); continue; }
         if (want !== "text") {
           const picture = drawFromDeck("image");
           if (picture) { picked.push({ type: want, src: picture.src }); continue; }
@@ -2838,9 +2925,13 @@ position: relative;`,
       }, typingDelay);
       picked.forEach(word => {
         const timer = setTimeout(() => {
-          appendChatMessage(chatId, word.type === "text"
-            ? { role: "contact", type: "text", text: word.text }
-            : { role: "contact", type: word.type, src: word.src });
+          if (word.type === "qqface") {
+            appendChatMessage(chatId, { role: "contact", type: "qqface", face: word.face, text: word.text });
+          } else {
+            appendChatMessage(chatId, word.type === "text"
+              ? { role: "contact", type: "text", text: word.text }
+              : { role: "contact", type: word.type, src: word.src });
+          }
         }, delay);
         replyTimers.push(timer);
         delay += randomInt(700, 1600);
@@ -2928,6 +3019,8 @@ position: relative;`,
       { id: "unread", label: "未读红点", desc: "未读数", keys: ["glassUnread"] },
       { id: "beauty", label: "美化外观", desc: "气泡、字号、字体等外观设置", keys: ["glassBeautyPrefs"] },
       { id: "backgrounds", label: "页面背景", desc: "各页面自定义背景图", keys: ["glassPageBackgrounds"] },
+      { id: "tarot", label: "塔罗", desc: "抽牌时间、一次几张、历史记录", keys: ["glassTarotSettings", "glassTarotHistory"] },
+      { id: "qqface", label: "QQ 人", desc: "头发颜色、瞳孔颜色", keys: ["glassQQPrefs"] },
       { id: "settings", label: "保活与音效", desc: "后台保活、消息音效开关与自定义音效", keys: ["glassKeepAlive", "glassSoundEnabled", "glassSoundSend", "glassSoundRecv"] }
     ];
     const backupStatus = document.getElementById("backupStatus");
@@ -3220,7 +3313,7 @@ position: relative;`,
     const runDiagnoseBtn = document.getElementById("runDiagnoseBtn");
     const quickRepairBtn = document.getElementById("quickRepairBtn");
     const saveDiagnoseBtn = document.getElementById("saveDiagnoseBtn");
-    const DIAGNOSE_CORE_KEYS = ["glassWordGroups","glassMessageContacts","glassMessageHistory","glassMessageProfiles","glassStickers","glassWordImages","glassPageBackgrounds","glassBeautyPrefs","glassReplyPrefs","glassPats"];
+    const DIAGNOSE_CORE_KEYS = ["glassQQPrefs","glassWordGroups","glassMessageContacts","glassMessageHistory","glassMessageProfiles","glassStickers","glassWordImages","glassPageBackgrounds","glassBeautyPrefs","glassReplyPrefs","glassPats"];
 
     function lsSize(label, value){ return label + " " + Math.max(1, Math.round((String(value || "").length) / 1024)) + " KB"; }
 
@@ -3770,6 +3863,7 @@ position: relative;`,
       if (message.type === "video") return "[视频]";
       if (message.type === "pat") return message.text || "拍了拍你";
       if (message.type === "slack") return "[摸鱼小记]" + (message.place ? " · " + message.place : "");
+      if (message.type === "qqface") return "[QQ 人] " + String(message.text || "").slice(0, 40);
       return String(message.text || "收到一条新消息").slice(0, 80);
     }
     function openChatFromNotice(chatId){
@@ -4215,6 +4309,7 @@ position: relative;`,
           else if (features[i].title === "字卡回复") openReplyPage();
           else if (features[i].title === "传讯") showMessageList();
           else if (features[i].title === "塔罗") openTarotPage();
+          else if (features[i].title === "QQ 人") openQQPage();
           else openSheet(i);
         } else moveTo(i);
       });
@@ -4275,7 +4370,7 @@ position: relative;`,
         card.classList.toggle("far", abs >= step * 1.35);
       });
       [...dots.children].forEach((dot, i) => dot.classList.toggle("on", i === activeIndex));
-      const item = features[current];
+      const item = features[activeIndex] || features[current];
       topEn.textContent = item.en;
       topCn.textContent = item.title;
     }
@@ -4443,6 +4538,8 @@ position: relative;`,
         openSlackPage();
       } else if (item.title === "塔罗") {
         openTarotPage();
+      } else if (item.title === "QQ 人") {
+        openQQPage();
       } else {
         alert(`「${item.title}」入口已准备好，下一步接入原有功能页面。`);
       }
@@ -5622,9 +5719,10 @@ position: relative;`,
       list.push({
         id: "m_" + Date.now() + "_" + Math.random().toString(36).slice(2, 8),
         role: message.role === "mine" ? "mine" : "contact",
-        type: ["image", "sticker", "video", "pat"].indexOf(message.type) >= 0 ? message.type : "text",
+        type: ["image", "sticker", "video", "pat", "qqface"].indexOf(message.type) >= 0 ? message.type : "text",
         text: String(message.text || ""),
         src: String(message.src || ""),
+        face: message.face ? String(message.face) : "",
         time: message.time || new Date().toISOString()
       });
       saveMessageHistory();
@@ -5863,6 +5961,8 @@ position: relative;`,
         media = `<div class="chat-slack-card">${msg.src
           ? `<img class="chat-slack-photo" src="${msg.src}" alt="摸鱼小记" loading="lazy" decoding="async">`
           : `<div class="chat-slack-photo empty">这会儿没拍照</div>`}<div class="chat-slack-meta"><i class="chat-slack-pin" aria-hidden="true"></i><span class="chat-slack-lines"><b></b><em></em></span></div></div>`;
+      } else if (msg.type === "qqface") {
+        media = '<div class="chat-qqface">' + qqFaceSVG(msg.face || "smile", 92) + '</div>';
       } else if (msg.type === "video") {
         media = '<video class="message-chat-media video" controls playsinline preload="metadata"></video>';
       }
@@ -7383,6 +7483,271 @@ position: relative;`,
       }, Math.round(seconds * 1000));
     }
     tarotDrawBtn.addEventListener("click", tarotStartDraw);
+
+    // ---------- QQ 人 ----------
+    const QQ_HAIRS = [
+      { key: "ink", name: "墨黑", color: "#2E3A4F" },
+      { key: "cocoa", name: "可可", color: "#5B4032" },
+      { key: "caramel", name: "焦糖", color: "#8B5E3C" },
+      { key: "chestnut", name: "浅栗", color: "#C08552" },
+      { key: "silver", name: "银灰", color: "#C7CFD8" },
+      { key: "mist", name: "雾蓝", color: "#7E9BB8" },
+      { key: "rose", name: "雾粉", color: "#DCA6B0" }
+    ];
+    const QQ_EYES = [
+      { key: "ink", name: "墨黑", color: "#23303F" },
+      { key: "brown", name: "深棕", color: "#6B4A2F" },
+      { key: "amber", name: "琥珀", color: "#B5822F" },
+      { key: "green", name: "墨绿", color: "#3F6B5A" },
+      { key: "blue", name: "雾蓝", color: "#4E7BA6" },
+      { key: "violet", name: "紫", color: "#6F5A93" },
+      { key: "wine", name: "酒红", color: "#8E3B46" }
+    ];
+    let qqPrefs = { hair: "ink", eye: "ink" };
+    (function loadQQPrefs(){
+      try {
+        const raw = JSON.parse(localStorage.getItem("glassQQPrefs") || "{}");
+        if (raw && QQ_HAIRS.some(h => h.key === raw.hair)) qqPrefs.hair = raw.hair;
+        if (raw && QQ_EYES.some(e => e.key === raw.eye)) qqPrefs.eye = raw.eye;
+      } catch (e) {}
+    })();
+    function saveQQPrefs(){
+      try { localStorage.setItem("glassQQPrefs", JSON.stringify(qqPrefs)); } catch (e) {}
+    }
+    function qqHairColor(){ return (QQ_HAIRS.find(h => h.key === qqPrefs.hair) || QQ_HAIRS[0]).color; }
+    function qqEyeColor(){ return (QQ_EYES.find(e => e.key === qqPrefs.eye) || QQ_EYES[0]).color; }
+
+    const QQ_FACES = [
+      { key: "smile", name: "微笑", line: "嗯，我在听。", eyes: "open", mouth: "smile", blush: true },
+      { key: "laugh", name: "大笑", line: "哈哈哈哈，你也太可爱了。", eyes: "happy", mouth: "big", blush: true },
+      { key: "shy", name: "害羞", line: "别、别这样说啦……", eyes: "open", mouth: "small", blush: true },
+      { key: "speechless", name: "无语", line: "……你确定要这么说？", eyes: "line", mouth: "flat" },
+      { key: "angry", name: "生气", line: "哼，我有点生气了。", eyes: "sharp", mouth: "frown", extra: "anger" },
+      { key: "sad", name: "难过", line: "这句话让我有点难过。", eyes: "open", mouth: "frown", extra: "tear" },
+      { key: "cry", name: "大哭", line: "呜呜……你都不哄我。", eyes: "closed", mouth: "wail", extra: "tear" },
+      { key: "surprise", name: "惊讶", line: "真的吗！？", eyes: "wide", mouth: "o" },
+      { key: "confused", name: "疑惑", line: "嗯？是什么意思呀。", eyes: "open", mouth: "small", extra: "question" },
+      { key: "sleepy", name: "困了", line: "呼……好困，先眯一会儿。", eyes: "closed", mouth: "small", extra: "zzz" },
+      { key: "heart", name: "心动", line: "被你说得心跳好快。", eyes: "heart", mouth: "smile", blush: true, extra: "heart" },
+      { key: "smug", name: "得意", line: "那当然，我很厉害的。", eyes: "happy", mouth: "smirk", blush: true },
+      { key: "scared", name: "害怕", line: "有、有点怕怕的……", eyes: "wide", mouth: "wave", extra: "sweat" },
+      { key: "hello", name: "打招呼", line: "嗨，今天也见到你啦。", eyes: "happy", mouth: "smile", blush: true }
+    ];
+    const QQ_FACE_MAP = {};
+    QQ_FACES.forEach(f => { QQ_FACE_MAP[f.key] = f; });
+
+    function qqFaceSVG(faceKey, size){
+      const face = QQ_FACE_MAP[faceKey] || QQ_FACES[0];
+      const hair = qqHairColor();
+      const pupil = qqEyeColor();
+      const ink = "#2B3C55";
+      const skin = "#FFE8D6";
+      const S = size || 200;
+      const eyeY = 100;
+      const eyeL = 78;
+      const eyeR = 122;
+      const parts = [];
+      parts.push('<svg viewBox="0 0 200 226" width="' + S + '" height="' + Math.round(S * 226 / 200) + '" xmlns="http://www.w3.org/2000/svg">');
+      // 身体（衣服固定，浅蓝圆领）
+      parts.push('<path d="M42 224c0-40 26-62 58-62s58 22 58 62z" fill="#C9E0F6" stroke="' + ink + '" stroke-width="3" stroke-linejoin="round"/>');
+      parts.push('<path d="M86 165c7 7 21 7 28 0" stroke="' + ink + '" stroke-width="2.6" fill="none" stroke-linecap="round"/>');
+      // 耳朵
+      parts.push('<circle cx="36" cy="104" r="10" fill="' + skin + '" stroke="' + ink + '" stroke-width="2.6"/>');
+      parts.push('<circle cx="164" cy="104" r="10" fill="' + skin + '" stroke="' + ink + '" stroke-width="2.6"/>');
+      // 头
+      parts.push('<circle cx="100" cy="98" r="66" fill="' + skin + '" stroke="' + ink + '" stroke-width="3"/>');
+      // 头发
+      parts.push('<path d="M34 98c0-38 30-64 66-64s66 26 66 64c-5-17-16-28-30-31-11 9-23 13-38 13s-27-4-36-13c-13 4-23 15-28 31z" fill="' + hair + '" stroke="' + ink + '" stroke-width="2.6" stroke-linejoin="round"/>');
+      parts.push('<path d="M105 35c-1-11 6-16 14-17" stroke="' + hair + '" stroke-width="5.4" fill="none" stroke-linecap="round"/>');
+      // 眼睛
+      const openEye = cx => '<ellipse cx="' + cx + '" cy="' + eyeY + '" rx="9.6" ry="10.6" fill="' + pupil + '"/><circle cx="' + (cx - 3) + '" cy="' + (eyeY - 4) + '" r="3.2" fill="#fff" opacity=".92"/>';
+      const happyEye = cx => '<path d="M' + (cx - 10) + ' ' + (eyeY + 3) + 'c3-10 17-10 20 0" stroke="' + ink + '" stroke-width="3.6" fill="none" stroke-linecap="round"/>';
+      const closedEye = cx => '<path d="M' + (cx - 10) + ' ' + (eyeY - 2) + 'c3 9 17 9 20 0" stroke="' + ink + '" stroke-width="3.6" fill="none" stroke-linecap="round"/>';
+      const lineEye = cx => '<path d="M' + (cx - 11) + ' ' + eyeY + 'h22" stroke="' + ink + '" stroke-width="3.6" stroke-linecap="round"/>';
+      const sharpEye = cx => '<path d="M' + (cx - 11) + ' ' + (eyeY - 5) + 'l22 6" stroke="' + ink + '" stroke-width="4" stroke-linecap="round"/>';
+      const wideEye = cx => '<circle cx="' + cx + '" cy="' + eyeY + '" r="11.5" fill="#fff" stroke="' + ink + '" stroke-width="2.4"/><circle cx="' + cx + '" cy="' + eyeY + '" r="5.6" fill="' + pupil + '"/>';
+      const heartEye = cx => '<path d="M' + cx + ' ' + (eyeY + 6) + 'c-9-6-9-16-2-16 3 0 2 2 2 2s-1-2 2-2c7 0 7 10-2 16z" fill="#E4657F"/>';
+      let eyes = "";
+      if (face.eyes === "happy") eyes = happyEye(eyeL) + happyEye(eyeR);
+      else if (face.eyes === "closed") eyes = closedEye(eyeL) + closedEye(eyeR);
+      else if (face.eyes === "line") eyes = lineEye(eyeL) + lineEye(eyeR);
+      else if (face.eyes === "sharp") eyes = sharpEye(eyeL) + sharpEye(eyeR);
+      else if (face.eyes === "wide") eyes = wideEye(eyeL) + wideEye(eyeR);
+      else if (face.eyes === "heart") eyes = heartEye(eyeL) + heartEye(eyeR);
+      else eyes = openEye(eyeL) + openEye(eyeR);
+      parts.push(eyes);
+      // 嘴
+      let mouth = "";
+      if (face.mouth === "big") mouth = '<path d="M84 122c0 18 32 18 32 0z" fill="#C4666F" stroke="' + ink + '" stroke-width="2.4" stroke-linejoin="round"/>';
+      else if (face.mouth === "small") mouth = '<circle cx="100" cy="126" r="3.6" fill="' + ink + '"/>';
+      else if (face.mouth === "flat") mouth = '<path d="M88 126h24" stroke="' + ink + '" stroke-width="3.2" stroke-linecap="round"/>';
+      else if (face.mouth === "frown") mouth = '<path d="M88 130c4-7 20-7 24 0" stroke="' + ink + '" stroke-width="3.2" fill="none" stroke-linecap="round"/>';
+      else if (face.mouth === "o") mouth = '<circle cx="100" cy="128" r="7.5" fill="#C4666F" stroke="' + ink + '" stroke-width="2.2"/>';
+      else if (face.mouth === "wave") mouth = '<path d="M86 127q7-7 14 0t14 0" stroke="' + ink + '" stroke-width="3" fill="none" stroke-linecap="round"/>';
+      else if (face.mouth === "wail") mouth = '<path d="M82 122c2 22 34 22 36 0z" fill="#B8535F" stroke="' + ink + '" stroke-width="2.4" stroke-linejoin="round"/><path d="M92 122c2 8 14 8 16 0z" fill="#E79AA0"/>';
+      else if (face.mouth === "smirk") mouth = '<path d="M88 124c5 7 14 7 22-2" stroke="' + ink + '" stroke-width="3.2" fill="none" stroke-linecap="round"/>';
+      else mouth = '<path d="M90 122c4 7 16 7 20 0" stroke="' + ink + '" stroke-width="3.2" fill="none" stroke-linecap="round"/>';
+      parts.push(mouth);
+      // 腮红
+      if (face.blush) {
+        parts.push('<ellipse cx="60" cy="119" rx="9.5" ry="5.2" fill="#FFB6BE" opacity=".72"/>');
+        parts.push('<ellipse cx="140" cy="119" rx="9.5" ry="5.2" fill="#FFB6BE" opacity=".72"/>');
+      }
+      // 附加符号
+      if (face.extra === "tear") {
+        parts.push('<path d="M62 112c-4 7-4 12 0 12s4-5 0-12z" fill="#8FD0F0"/>');
+        parts.push('<path d="M138 112c-4 7-4 12 0 12s4-5 0-12z" fill="#8FD0F0"/>');
+      } else if (face.extra === "sweat") {
+        parts.push('<path d="M158 74c-6 10-6 16 0 16s6-6 0-16z" fill="#8FD0F0"/>');
+      } else if (face.extra === "anger") {
+        parts.push('<path d="M150 58l10 8M160 58l-10 8M150 70l10 8M160 70l-10 8" stroke="#E4657F" stroke-width="3" stroke-linecap="round"/>');
+      } else if (face.extra === "heart") {
+        parts.push('<path d="M162 62c-9-6-9-17-2-17 3 0 2 2 2 2s-1-2 2-2c7 0 7 11-2 17z" fill="#E4657F" opacity=".9"/>');
+      } else if (face.extra === "question") {
+        parts.push('<text x="158" y="66" font-size="30" font-weight="700" fill="#8FA6BB" font-family="Georgia,serif">?</text>');
+      } else if (face.extra === "zzz") {
+        parts.push('<text x="144" y="70" font-size="24" font-weight="700" fill="#9DB2C6" font-family="Georgia,serif">z</text>');
+        parts.push('<text x="160" y="52" font-size="18" font-weight="700" fill="#B7C7D6" font-family="Georgia,serif">z</text>');
+      }
+      parts.push('</svg>');
+      return parts.join("");
+    }
+
+    let qqCurrentFace = "hello";
+    let qqBusy = false;
+    let qqTimer = 0;
+    const qqPage = document.getElementById("qqPage");
+    const qqSettingsPage = document.getElementById("qqSettingsPage");
+    const qqPersonEl = document.getElementById("qqPerson");
+    const qqBubbleEl = document.getElementById("qqBubble");
+    const qqTipEl = document.getElementById("qqTip");
+    const qqInputEl = document.getElementById("qqInput");
+    const qqSendBtn = document.getElementById("qqSend");
+
+    function qqRender(faceKey, animate){
+      if (!qqPersonEl) return;
+      qqPersonEl.innerHTML = qqFaceSVG(faceKey);
+      if (animate !== false) {
+        qqPersonEl.classList.remove("pop");
+        void qqPersonEl.offsetWidth;
+        qqPersonEl.classList.add("pop");
+      }
+    }
+    function openQQPage(){
+      qqPage.classList.add("show");
+      document.body.classList.add("app-open");
+      qqRender(qqCurrentFace, false);
+      if (qqBubbleEl) qqBubbleEl.hidden = true;
+      if (qqTipEl) qqTipEl.hidden = false;
+      const dotsEl = document.getElementById("dots");
+      if (dotsEl) dotsEl.style.display = "none";
+      qqPage.scrollTop = 0;
+    }
+    function closeQQPage(){
+      if (qqTimer) { clearTimeout(qqTimer); qqTimer = 0; }
+      qqBusy = false;
+      if (qqSendBtn) { qqSendBtn.disabled = false; qqSendBtn.textContent = "发送"; }
+      if (qqSettingsPage) qqSettingsPage.classList.remove("show");
+      qqPage.classList.remove("show");
+      document.body.classList.remove("app-open");
+      const dotsEl = document.getElementById("dots");
+      if (dotsEl) dotsEl.style.display = "";
+      showHomeEnter();
+      syncHomeNav();
+    }
+    document.getElementById("qqBack").addEventListener("click", closeQQPage);
+
+    function qqAsk(){
+      if (qqBusy) return;
+      const text = (qqInputEl.value || "").trim();
+      qqInputEl.value = "";
+      qqInputEl.style.height = "24px";
+      qqBusy = true;
+      qqSendBtn.disabled = true;
+      qqSendBtn.textContent = "等…";
+      if (qqTipEl) qqTipEl.hidden = true;
+      if (qqBubbleEl) {
+        qqBubbleEl.hidden = false;
+        qqBubbleEl.textContent = text ? "「" + text.slice(0, 20) + "」……让我想想" : "让我想想……";
+      }
+      qqRender("confused");
+      const wait = 1100 + Math.random() * 1700;
+      if (qqTimer) clearTimeout(qqTimer);
+      qqTimer = setTimeout(() => {
+        qqTimer = 0;
+        const pool = QQ_FACES.filter(f => f.key !== qqCurrentFace);
+        const pick = pool[Math.floor(Math.random() * pool.length)] || QQ_FACES[0];
+        qqCurrentFace = pick.key;
+        qqRender(pick.key);
+        if (qqBubbleEl) qqBubbleEl.textContent = pick.line;
+        qqBusy = false;
+        qqSendBtn.disabled = false;
+        qqSendBtn.textContent = "再说一句";
+      }, wait);
+    }
+    qqSendBtn.addEventListener("click", qqAsk);
+    qqInputEl.addEventListener("input", () => {
+      qqInputEl.style.height = "24px";
+      qqInputEl.style.height = Math.min(92, Math.max(24, qqInputEl.scrollHeight)) + "px";
+    });
+    qqInputEl.addEventListener("keydown", e => {
+      if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); qqAsk(); }
+    });
+
+    function qqRenderSwatches(){
+      const hairBox = document.getElementById("qqHairSwatches");
+      const eyeBox = document.getElementById("qqEyeSwatches");
+      if (hairBox) {
+        hairBox.innerHTML = "";
+        QQ_HAIRS.forEach(h => {
+          const b = document.createElement("button");
+          b.type = "button";
+          b.className = "qq-swatch" + (qqPrefs.hair === h.key ? " active" : "");
+          b.style.background = h.color;
+          b.title = h.name;
+          b.setAttribute("aria-label", "头发颜色 " + h.name);
+          b.addEventListener("click", () => { qqPrefs.hair = h.key; qqRenderSwatches(); qqUpdateQQPreview(); });
+          hairBox.appendChild(b);
+        });
+      }
+      if (eyeBox) {
+        eyeBox.innerHTML = "";
+        QQ_EYES.forEach(e => {
+          const b = document.createElement("button");
+          b.type = "button";
+          b.className = "qq-swatch" + (qqPrefs.eye === e.key ? " active" : "");
+          b.style.background = e.color;
+          b.title = e.name;
+          b.setAttribute("aria-label", "瞳孔颜色 " + e.name);
+          b.addEventListener("click", () => { qqPrefs.eye = e.key; qqRenderSwatches(); qqUpdateQQPreview(); });
+          eyeBox.appendChild(b);
+        });
+      }
+    }
+    function qqUpdateQQPreview(){
+      const box = document.getElementById("qqPreview");
+      if (box) box.innerHTML = qqFaceSVG("smile");
+    }
+    function openQQSettingsPage(){
+      qqRenderSwatches();
+      qqUpdateQQPreview();
+      qqSettingsPage.classList.add("show");
+      qqSettingsPage.scrollTop = 0;
+    }
+    function closeQQSettingsPage(){
+      qqSettingsPage.classList.remove("show");
+    }
+    document.getElementById("qqMore").addEventListener("click", openQQSettingsPage);
+    document.getElementById("qqSettingsBack").addEventListener("click", closeQQSettingsPage);
+    document.getElementById("qqSavePrefs").addEventListener("click", () => {
+      saveQQPrefs();
+      qqRender(qqCurrentFace);
+      closeQQSettingsPage();
+    });
+    function qqRandomFaceMessage(){
+      const face = QQ_FACES[Math.floor(Math.random() * QQ_FACES.length)];
+      return { type: "qqface", face: face.key, text: face.line };
+    }
 
     // 预热默认图片：CDN 冷启动偶尔会 502，失败自动重试，成功后浏览器缓存住
     (function warmGlassImages(){
