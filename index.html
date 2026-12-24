@@ -747,7 +747,17 @@ body.page-open .status-clock i{display:none}
     .tarot-head-en{font-size:10px;letter-spacing:.24em;color:#93a7ba}
     .tarot-head-title{font-size:17px;font-weight:700;color:#2b3c4e;letter-spacing:.04em}
     .tarot-more{flex:0 0 auto;min-width:52px;height:32px;padding:0 13px;border-radius:16px;border:1px solid rgba(90,120,150,.22);background:rgba(255,255,255,.86);color:#4a5d70;font-size:12.5px;letter-spacing:.06em;line-height:1;display:grid;place-items:center}
-    #tarotPage .page-body,#tarotSettingsPage .page-body{padding-top:calc(env(safe-area-inset-top) + 72px);padding-bottom:12px}
+    #tarotPage .page-body,#tarotSettingsPage .page-body,#tarotHistoryPage .page-body{padding-top:calc(env(safe-area-inset-top) + 72px);padding-bottom:12px}
+    .tarot-link-row{display:flex;align-items:center;gap:8px;padding:4px 2px;cursor:pointer}
+    .tarot-link-row .lk{flex:1 1 auto;font-size:14px;color:#2b3c4e;letter-spacing:.02em}
+    .tarot-link-row .lv{font-size:12.5px;color:#93a7ba}
+    .tarot-link-row .ar{font-size:16px;color:#b3c3d3;line-height:1}
+    .tarot-hist-list{display:flex;flex-direction:column;gap:10px;padding-bottom:16px}
+    .tarot-hist-item{background:rgba(255,255,255,.92);border:1px solid rgba(120,150,180,.17);border-radius:15px;padding:12px 14px;box-shadow:0 8px 20px rgba(60,85,115,.07)}
+    .tarot-hist-item .hq{font-size:14px;line-height:1.55;color:#22364c;word-break:break-word}
+    .tarot-hist-item .hm{margin-top:6px;display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-size:12px;color:#6e8499}
+    .tarot-hist-item .hm .cards{color:#3d5570;letter-spacing:.02em}
+    .tarot-hist-item .hm .time{color:#9db0c2;font-size:11.5px}
     .tarot-body{display:flex;flex-direction:column;gap:12px;min-height:0}
     #tarotPage .tarot-body{display:flex;flex-direction:column;gap:0}
     .tarot-stage-area{flex:1 1 auto;min-height:0;overflow-y:auto;-webkit-overflow-scrolling:touch;display:flex;flex-direction:column;align-items:center;gap:12px;padding:2px 0 12px}
@@ -811,8 +821,9 @@ body.page-open .status-clock i{display:none}
     .tarot-history-item{display:flex;align-items:flex-start;gap:10px;padding:10px 12px;border-radius:14px;background:rgba(255,255,255,.72);border:1px solid rgba(120,150,180,.16);font-size:12.5px;color:#41556b;line-height:1.5}
     .tarot-history-item .q{flex:1 1 0;min-width:0;word-break:break-word}
     .tarot-history-item .t{flex:0 0 auto;color:#93a7ba;font-size:11px;white-space:nowrap}
-    #tarotPage [hidden],#tarotSettingsPage [hidden]{display:none!important}
+    #tarotPage [hidden],#tarotSettingsPage [hidden],#tarotHistoryPage [hidden]{display:none!important}
     #tarotSettingsPage{z-index:62}
+    #tarotHistoryPage{z-index:63}
     .tarot-sheet-note{margin:0;font-size:11.5px;color:#8fa6bb;line-height:1.55}
     .tarot-sheet-save{height:42px;border-radius:21px;border:0;background:linear-gradient(135deg,#3d5a78,#24374c);color:#fff;font-size:14px;font-weight:600;letter-spacing:.04em}
 </style>
@@ -1232,10 +1243,6 @@ body.page-open .status-clock i{display:none}
           <div class="tarot-verdict" id="tarotVerdict"></div>
           <div class="tarot-reading" id="tarotReading"></div>
         </div>
-        <div class="tarot-history-wrap" id="tarotHistoryWrap" hidden>
-          <div class="tarot-history-title">最近问过的</div>
-          <div class="tarot-history" id="tarotHistory"></div>
-        </div>
       </div>
       <div class="tarot-composer">
         <textarea id="tarotQuestion" class="tarot-question" rows="2" placeholder="想问什么？例如：我们还会再见面吗"></textarea>
@@ -1269,7 +1276,28 @@ body.page-open .status-clock i{display:none}
         </div>
       </div>
       <p class="tarot-sheet-note">写完问题点抽牌后，会先洗牌，等够这个时间范围才把牌翻出来。</p>
+      <div class="tarot-ask-card">
+        <div class="tarot-link-row" id="tarotHistoryEntry">
+          <span class="lk">历史记录</span>
+          <span class="lv" id="tarotHistoryCount">0 条</span>
+          <span class="ar">›</span>
+        </div>
+      </div>
       <button type="button" class="tarot-sheet-save" id="tarotSavePage">完成</button>
+    </div>
+  </section>
+
+  <section class="app-page" id="tarotHistoryPage" aria-label="塔罗历史记录">
+    <header class="word-topbar">
+      <button class="page-back" id="tarotHistoryBack" aria-label="返回">‹</button>
+      <div class="word-search">
+        <i class="word-search-icon"></i>
+        <input id="tarotHistorySearch" type="search" placeholder="搜问题、牌名或日期，比如 12-25" autocomplete="off" />
+      </div>
+    </header>
+    <div class="page-body tarot-body">
+      <div class="tarot-hist-list" id="tarotHistList"></div>
+      <div class="word-empty" id="tarotHistEmpty" hidden>还没有记录</div>
     </div>
   </section>
 
@@ -7121,6 +7149,7 @@ position: relative;`,
       tarotDrawBtn.textContent = "抽牌";
       tarotWait.hidden = true;
       tarotSettingsPage.classList.remove("show");
+      closeTarotHistoryPage();
       tarotPage.classList.remove("show");
       document.body.classList.remove("app-open");
       const dotsEl = document.getElementById("dots");
@@ -7141,6 +7170,9 @@ position: relative;`,
       tarotSettingsPage.classList.remove("show");
     }
     document.getElementById("tarotMore").addEventListener("click", openTarotSettingsPage);
+    document.getElementById("tarotHistoryEntry").addEventListener("click", openTarotHistoryPage);
+    document.getElementById("tarotHistoryBack").addEventListener("click", closeTarotHistoryPage);
+    document.getElementById("tarotHistorySearch").addEventListener("input", renderTarotHistory);
     document.getElementById("tarotSettingsBack").addEventListener("click", closeTarotSettingsPage);
     document.getElementById("tarotSavePage").addEventListener("click", () => {
       const minInput = document.getElementById("tarotMinDelay");
@@ -7168,36 +7200,82 @@ position: relative;`,
       try { const list = JSON.parse(localStorage.getItem(TAROT_HISTORY_KEY) || "[]"); return Array.isArray(list) ? list : []; }
       catch (e) { return []; }
     }
+    function tarotTimeText(ts){
+      const d = new Date(Number(ts) || Date.now());
+      const pad = n => (n < 10 ? "0" + n : "" + n);
+      return d.getFullYear() + "-" + pad(d.getMonth() + 1) + "-" + pad(d.getDate()) + " " + pad(d.getHours()) + ":" + pad(d.getMinutes());
+    }
+    function tarotCardText(item){
+      const name = item.name || "";
+      if (name.indexOf("/") >= 0) return name;
+      if (/[正逆]$/.test(name)) return name;
+      return name + "·" + (item.up ? "正" : "逆");
+    }
     function renderTarotHistory(){
-      const box = document.getElementById("tarotHistory");
-      const wrap = document.getElementById("tarotHistoryWrap");
-      if (!box || !wrap) return;
       const list = tarotHistoryList();
-      if (!list.length) { wrap.hidden = true; box.innerHTML = ""; return; }
-      wrap.hidden = false;
+      const countEl = document.getElementById("tarotHistoryCount");
+      if (countEl) countEl.textContent = list.length + " 条";
+      const box = document.getElementById("tarotHistList");
+      if (!box) return;
+      const input = document.getElementById("tarotHistorySearch");
+      let q = ((input && input.value) || "").trim().toLowerCase();
+      const pad = n => (n < 10 ? "0" + n : "" + n);
+      const now = new Date();
+      const dayStr = d => d.getFullYear() + "-" + pad(d.getMonth() + 1) + "-" + pad(d.getDate());
+      if (q === "今天") q = dayStr(now);
+      else if (q === "昨天") q = dayStr(new Date(now.getTime() - 86400000));
+      const shown = list.filter(item => {
+        if (!q) return true;
+        const hay = [(item.q || ""), (item.name || ""), tarotTimeText(item.time)].join(" ").toLowerCase();
+        return hay.indexOf(q) >= 0;
+      });
       box.innerHTML = "";
-      list.slice(0, 8).forEach(item => {
+      shown.forEach(item => {
         const row = document.createElement("div");
-        row.className = "tarot-history-item";
-        const q = document.createElement("div");
-        q.className = "q";
-        q.textContent = item.q || "（没写问题）";
-        const t = document.createElement("div");
-        t.className = "t";
-        t.textContent = (item.name && item.name.indexOf("/") >= 0)
-          ? item.name
-          : ((item.name || "") + "·" + (item.up ? "正" : "逆"));
-        row.appendChild(q);
-        row.appendChild(t);
+        row.className = "tarot-hist-item";
+        const qEl = document.createElement("div");
+        qEl.className = "hq";
+        qEl.textContent = item.q || "（没写问题）";
+        const mEl = document.createElement("div");
+        mEl.className = "hm";
+        const cards = document.createElement("span");
+        cards.className = "cards";
+        cards.textContent = tarotCardText(item);
+        const time = document.createElement("span");
+        time.className = "time";
+        time.textContent = tarotTimeText(item.time);
+        mEl.appendChild(cards);
+        mEl.appendChild(time);
+        row.appendChild(qEl);
+        row.appendChild(mEl);
         box.appendChild(row);
       });
+      const empty = document.getElementById("tarotHistEmpty");
+      if (empty) {
+        empty.hidden = shown.length > 0;
+        empty.textContent = list.length ? "没有找到符合条件的记录" : "还没有记录，去抽一次牌吧";
+      }
     }
+    function openTarotHistoryPage(){
+      const page = document.getElementById("tarotHistoryPage");
+      const input = document.getElementById("tarotHistorySearch");
+      if (input) input.value = "";
+      renderTarotHistory();
+      page.classList.add("show");
+      document.body.classList.add("app-open");
+      page.scrollTop = 0;
+    }
+    function closeTarotHistoryPage(){
+      const page = document.getElementById("tarotHistoryPage");
+      if (page) page.classList.remove("show");
+    }
+
     function saveTarotHistory(question, picks){
       const list = tarotHistoryList();
       const first = picks[0] || { card: { name: "" }, upright: true };
       const label = picks.map(p => p.card.name + (p.upright ? "正" : "逆")).join("/");
       list.unshift({ q: (question || "").slice(0, 120), name: label, up: !!first.upright, time: Date.now() });
-      try { localStorage.setItem(TAROT_HISTORY_KEY, JSON.stringify(list.slice(0, 20))); } catch (e) {}
+      try { localStorage.setItem(TAROT_HISTORY_KEY, JSON.stringify(list.slice(0, 200))); } catch (e) {}
       renderTarotHistory();
     }
 
@@ -7305,6 +7383,25 @@ position: relative;`,
       }, Math.round(seconds * 1000));
     }
     tarotDrawBtn.addEventListener("click", tarotStartDraw);
+
+    // 预热默认图片：CDN 冷启动偶尔会 502，失败自动重试，成功后浏览器缓存住
+    (function warmGlassImages(){
+      const list = [];
+      try {
+        DEFAULT_CARD_IMAGES.forEach(src => list.push(src));
+        Object.keys(DEFAULT_PAGE_IMAGES).forEach(k => list.push(DEFAULT_PAGE_IMAGES[k]));
+      } catch (e) { return; }
+      const uniq = list.filter((v, i) => v && list.indexOf(v) === i);
+      uniq.forEach((src, i) => {
+        let tries = 0;
+        const load = () => {
+          const img = new Image();
+          img.onerror = () => { tries += 1; if (tries < 4) setTimeout(load, 900 * tries); };
+          img.src = tries ? src + "?r=" + tries : src;
+        };
+        setTimeout(load, i * 70);
+      });
+    })();
 
   </script>
 
