@@ -456,7 +456,7 @@ body.page-open .status-clock i{display:none}
     #systemPage .beauty-inline-title{font-size:17px;color:#111;margin-bottom:12px}
     #systemPage .beauty-bg-row{padding:14px 0;border-bottom:1px solid #f2f2f2}
     #systemPage .beauty-bg-row:last-child{border-bottom:0}
-    .beauty-bg-list{display:flex;flex-direction:column;gap:9px;max-height:42vh;overflow:auto;padding:2px 2px 10px;scrollbar-width:none}
+    .beauty-bg-list{display:flex;flex-direction:column;gap:9px;max-height:none;overflow:visible;padding:2px 2px 10px;scrollbar-width:none}
     .beauty-bg-list::-webkit-scrollbar{display:none}
     .beauty-bg-row{display:flex;align-items:center;gap:10px;width:100%;min-height:62px;padding:9px 10px;border:1px solid rgba(90,120,150,.16);border-radius:15px;background:rgba(255,255,255,.9);box-shadow:0 7px 18px rgba(70,95,125,.07)}
     .beauty-bg-preview{flex:0 0 48px;width:48px;height:48px;border-radius:11px;background-size:cover;background-position:center;border:1px solid rgba(90,120,150,.14)}
@@ -479,7 +479,9 @@ body.page-open .status-clock i{display:none}
     .beauty-setting-hint{font-size:11px;color:#7a8b9d;line-height:1.6;margin:0 0 10px}
     .beauty-upload-btn{width:100%;min-height:42px;border:1px dashed rgba(90,120,150,.35);border-radius:13px;background:#f4f8fc;color:#526579;font-size:12px;font-weight:650;margin-bottom:10px}
     .beauty-setting-empty{padding:28px 10px;text-align:center;color:#8a9aa9;font-size:13px;line-height:1.8}
-    .beauty-blank{width:100%;height:100%;min-height:100%;display:flex;align-items:center;justify-content:center;color:#9aabba;font-size:13px;letter-spacing:.08em}
+    .beauty-blank{width:100%;height:100%;min-height:100%;display:flex;align-items:flex-start;justify-content:center;color:#9aabba;font-size:13px;letter-spacing:.08em}
+    #beautySettingOptions{width:100%;max-width:620px;margin:0 auto;padding:10px 16px 28px}
+    .beauty-bg-group-title{font-size:12px;font-weight:600;color:#7e93a6;letter-spacing:.14em;padding:10px 2px 6px}
     .word-input{width:100%;min-height:96px;border:1px solid rgba(90,120,150,.18);border-radius:16px;padding:13px;resize:none;outline:none;background:#fff;color:#263445;font-size:14px;line-height:1.7}
     .page-btn{min-height:44px;border:0;border-radius:14px;padding:0 18px;background:#7ea9d5;color:#fff;font-weight:650}
     .page-btn.secondary{background:#e7eef6;color:#40536a}
@@ -606,7 +608,7 @@ body.page-open .status-clock i{display:none}
     #systemPage .beauty-inline-title{font-size:17px;color:#111;margin-bottom:12px}
     #systemPage .beauty-bg-row{padding:14px 0;border-bottom:1px solid #f2f2f2}
     #systemPage .beauty-bg-row:last-child{border-bottom:0}
-    .beauty-bg-list{display:flex;flex-direction:column;max-height:58vh;overflow:auto;padding:0;scrollbar-width:none}
+    .beauty-bg-list{display:flex;flex-direction:column;max-height:none;overflow:visible;padding:0;scrollbar-width:none}
     .beauty-bg-list::-webkit-scrollbar{display:none}
     .beauty-bg-row{display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;min-height:64px;padding:12px 2px;border:0;background:transparent;border-radius:0;box-shadow:none}
     .beauty-bg-info{flex:1 1 auto;min-width:0}
@@ -627,7 +629,9 @@ body.page-open .status-clock i{display:none}
     .beauty-setting-hint{font-size:11px;color:#7a8b9d;line-height:1.6;margin:0 0 10px}
     .beauty-upload-btn{width:100%;min-height:42px;border:1px dashed rgba(90,120,150,.35);border-radius:13px;background:#f4f8fc;color:#526579;font-size:12px;font-weight:650;margin-bottom:10px}
     .beauty-setting-empty{padding:28px 10px;text-align:center;color:#8a9aa9;font-size:13px;line-height:1.8}
-    .beauty-blank{width:100%;height:100%;min-height:100%;display:flex;align-items:center;justify-content:center;color:#9aabba;font-size:13px;letter-spacing:.08em}
+    .beauty-blank{width:100%;height:100%;min-height:100%;display:flex;align-items:flex-start;justify-content:center;color:#9aabba;font-size:13px;letter-spacing:.08em}
+    #beautySettingOptions{width:100%;max-width:620px;margin:0 auto;padding:10px 16px 28px}
+    .beauty-bg-group-title{font-size:12px;font-weight:600;color:#7e93a6;letter-spacing:.14em;padding:10px 2px 6px}
     .word-input{width:100%;border:1px solid rgba(90,120,150,.18);border-radius:13px;padding:11px 12px;outline:none;font-size:13px;margin-bottom:10px}
 
     #homeEnter.bottom-info{position:fixed;z-index:90;left:0;right:0;bottom:calc(env(safe-area-inset-bottom) + 4px);text-align:center;pointer-events:none;color:rgba(235,244,255,.42)}
@@ -1618,28 +1622,36 @@ box-shadow: 0 10px 28px rgba(70, 95, 125, .16), inset 0 1px 0 rgba(255, 255, 255
     ];
     function backgroundItems(){
       const items = [
-        {key:"home", name:"主页背景", desc:"黑色电影首页底层背景", type:"page"},
-        {key:"sheet", name:"功能弹层背景", desc:"点击卡片后展开的大弹层", type:"page"},
-        {key:"word", name:"字卡页背景", desc:"字卡管理、分组、批量页面", type:"page"},
-        {key:"beauty", name:"美化页背景", desc:"字卡美化独立页面", type:"page"}
+        {key:"home", name:"首页", desc:"主页 · 黑色电影底层背景", type:"page"},
+        {key:"sheet", name:"功能弹层", desc:"点击卡片后展开的大弹层", type:"page"},
+        {key:"word", name:"字卡库", desc:"字卡管理、分组、批量页面", type:"page"},
+        {key:"beauty", name:"字卡美化", desc:"字卡美化独立页面", type:"page"}
       ];
-      Object.keys(cardImages).forEach((key, i) => {
-        items.push({key:`card-${key}`, name:`第 ${Number(key)+1} 张卡片小图`, desc:"中央小方框图片，大方框同步模糊", type:"card", index:Number(key)});
+      Object.keys(cardImages).forEach(key => {
+        const index = Number(key);
+        const feature = features[index];
+        const title = feature && feature.title ? feature.title : "卡片小图";
+        const en = feature && feature.en ? feature.en : "";
+        items.push({key:`card-${key}`, name:title, desc:(en ? en + " · " : "") + "这张卡片的中央小图，大方框同步模糊", type:"card", index:index});
       });
       return items;
     }
     function renderBackgroundSettings(){
       const items = backgroundItems();
-      beautySettingOptions.innerHTML = `
-        <div class="beauty-bg-list">${items.map(item => {
-          return `<div class="beauty-bg-row">
+      const rowHtml = item => `<div class="beauty-bg-row">
             <div class="beauty-bg-info"><strong>${item.name}</strong><span>${item.desc}</span></div>
             <div class="beauty-bg-actions">
               <button type="button" class="beauty-mini primary" data-change-bg="${item.key}">更换</button>
               <button type="button" class="beauty-mini danger" data-reset-bg="${item.key}">重置</button>
             </div>
           </div>`;
-        }).join("")}</div>
+      const pageItems = items.filter(item => item.type === "page");
+      const cardItems = items.filter(item => item.type === "card");
+      beautySettingOptions.innerHTML = `
+        <div class="beauty-bg-group-title">页面背景</div>
+        <div class="beauty-bg-list">${pageItems.map(rowHtml).join("")}</div>
+        <div class="beauty-bg-group-title">首页卡片小图</div>
+        <div class="beauty-bg-list">${cardItems.map(rowHtml).join("")}</div>
         <input type="file" id="beautyBgPickFile" accept="image/*" multiple hidden />`;
       const fileInput = document.getElementById("beautyBgPickFile");
       let targetKey = "";
