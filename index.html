@@ -490,6 +490,14 @@ body.page-open .status-clock i{display:none}
     .app-page.bg-custom::after{background:transparent!important}
     .app-page.bg-custom > .word-topbar,
     .app-page.bg-custom > .message-blank-topbar{background:rgba(255,255,255,.82)!important}
+    .chat-slack-card{display:flex;flex-direction:column;gap:0;width:min(208px,56vw);border-radius:14px;overflow:hidden;background:#fff;box-shadow:0 6px 18px rgba(60,85,115,.14)}
+    .chat-slack-photo{display:block;width:100%;aspect-ratio:1;object-fit:cover;background:linear-gradient(160deg,#eef4fa,#dfe9f3)}
+    .chat-slack-photo.empty{display:grid;place-items:center;color:#9db0c3;font-size:12px;letter-spacing:.06em}
+    .chat-slack-meta{display:flex;align-items:flex-start;gap:7px;padding:9px 11px 11px}
+    .chat-slack-pin{flex:0 0 auto;width:11px;height:14px;margin-top:2px;background:#5f8db8;clip-path:path("M5.5 0C2.46 0 0 2.46 0 5.5c0 3.8 5.5 8.5 5.5 8.5S11 9.3 11 5.5C11 2.46 8.54 0 5.5 0Z")}
+    .chat-slack-lines{display:flex;flex-direction:column;gap:2px;min-width:0}
+    .chat-slack-lines b{font-size:13.5px;font-weight:600;color:#26374a;line-height:1.3;word-break:break-word}
+    .chat-slack-lines em{font-style:normal;font-size:12px;color:#7b8b9b;line-height:1.35;word-break:break-word}
     .app-page.bg-custom .message-contact-row{background:rgba(255,255,255,.74)}
     .app-page.bg-custom .message-contact-row:active{background:rgba(240,245,250,.9)}
     .word-input{width:100%;min-height:96px;border:1px solid rgba(90,120,150,.18);border-radius:16px;padding:13px;resize:none;outline:none;background:#fff;color:#263445;font-size:14px;line-height:1.7}
@@ -1168,6 +1176,13 @@ body.page-open .status-clock i{display:none}
           <div class="reply-line">
             <span>拍一拍概率</span>
             <input class="reply-num" id="replyPatInput" type="number" inputmode="numeric" min="0" max="100" step="5" value="15" aria-label="拍一拍概率" />
+            <span>%</span>
+          </div>
+        </div>
+        <div class="message-size-card" data-reply-card="slackchance">
+          <div class="reply-line">
+            <span>摸鱼小记发到聊天概率</span>
+            <input class="reply-num" id="replySlackChanceInput" type="number" inputmode="numeric" min="0" max="100" step="5" value="10" aria-label="摸鱼小记发到聊天概率" />
             <span>%</span>
           </div>
         </div>
@@ -1919,7 +1934,7 @@ box-shadow: 0 10px 28px rgba(70, 95, 125, .16), inset 0 1px 0 rgba(255, 255, 255
     const replySearch = document.getElementById("replySearch");
     const replySearchResult = document.getElementById("replySearchResult");
     const replyContent = document.getElementById("replyContent");
-    const defaultReplyPrefs = { enabled: true, minDelay: 20, maxDelay: 40, minCount: 1, maxCount: 1, cardChance: 90, imageChance: 5, stickerChance: 5, phoneChance: 10, hangupChance: 20, patChance: 15, activeMin: 30, activeMax: 90, activeChance: 40 };
+    const defaultReplyPrefs = { enabled: true, minDelay: 20, maxDelay: 40, minCount: 1, maxCount: 1, cardChance: 90, imageChance: 5, stickerChance: 5, phoneChance: 10, hangupChance: 20, patChance: 15, activeMin: 30, activeMax: 90, activeChance: 40, slackChance: 10 };
     const replyPrefs = Object.assign({}, defaultReplyPrefs);
     try {
       const savedReply = JSON.parse(localStorage.getItem("glassReplyPrefs") || "null");
@@ -1978,8 +1993,11 @@ box-shadow: 0 10px 28px rgba(70, 95, 125, .16), inset 0 1px 0 rgba(255, 255, 255
       const activeText = replyPrefs.activeChance > 0
         ? "；另每 " + replyPrefs.activeMin + "–" + replyPrefs.activeMax + " 分钟有 " + replyPrefs.activeChance + "% 概率主动找你"
         : "；主动回复已关（概率 0%）";
+      const slackText = replyPrefs.slackChance > 0
+        ? "；约每 30 分钟有 " + replyPrefs.slackChance + "% 概率把摸鱼小记发到聊天"
+        : "";
       document.getElementById("replyStatus").textContent = replyPrefs.enabled
-        ? "对方会从你的字卡里抽取句子回复" + activeText
+        ? "对方会从你的字卡里抽取句子回复" + activeText + slackText
         : "已关闭，对方不会自动回复";
     }
     function openReplyPage(){
@@ -2046,7 +2064,8 @@ box-shadow: 0 10px 28px rgba(70, 95, 125, .16), inset 0 1px 0 rgba(255, 255, 255
       ["replyPatInput", "patChance", 15, 100, 0],
       ["replyActiveMinInput", "activeMin", 30, 99999, 1],
       ["replyActiveMaxInput", "activeMax", 90, 99999, 1],
-      ["replyActiveChanceInput", "activeChance", 40, 100, 0]
+      ["replyActiveChanceInput", "activeChance", 40, 100, 0],
+      ["replySlackChanceInput", "slackChance", 10, 100, 0]
     ];
     replyInputMap.forEach(([id, key, fallback, max, min]) => {
       const input = document.getElementById(id);
@@ -2056,6 +2075,7 @@ box-shadow: 0 10px 28px rgba(70, 95, 125, .16), inset 0 1px 0 rgba(255, 255, 255
         syncReplyUI();
         saveReplyPrefs();
         scheduleProactive();
+        scheduleSlackShare();
       };
       input.addEventListener("input", apply);
       input.addEventListener("change", apply);
@@ -2069,12 +2089,14 @@ box-shadow: 0 10px 28px rgba(70, 95, 125, .16), inset 0 1px 0 rgba(255, 255, 255
       btn.textContent = "已保存 ✓";
       setTimeout(() => { btn.textContent = "✓ 保存"; }, 1200);
       scheduleProactive();
+      scheduleSlackShare();
     });
     document.getElementById("replyReset").addEventListener("click", () => {
       Object.assign(replyPrefs, defaultReplyPrefs);
       saveReplyPrefs();
       syncReplyUI();
       scheduleProactive();
+      scheduleSlackShare();
     });
 
     let proactiveTimer = null;
@@ -2284,9 +2306,11 @@ box-shadow: 0 10px 28px rgba(70, 95, 125, .16), inset 0 1px 0 rgba(255, 255, 255
       list.push({
         id: "m_" + Date.now() + "_" + Math.random().toString(36).slice(2, 8),
         role: message.role === "mine" ? "mine" : "contact",
-        type: ["image", "sticker", "video", "pat"].indexOf(message.type) >= 0 ? message.type : "text",
+        type: ["image", "sticker", "video", "pat", "slack"].indexOf(message.type) >= 0 ? message.type : "text",
         text: String(message.text || ""),
         src: String(message.src || ""),
+        place: String(message.place || ""),
+        doing: String(message.doing || ""),
         time: new Date().toISOString()
       });
       saveMessageHistory();
@@ -2995,6 +3019,7 @@ box-shadow: 0 10px 28px rgba(70, 95, 125, .16), inset 0 1px 0 rgba(255, 255, 255
       if (message.type === "sticker") return "[表情包]";
       if (message.type === "video") return "[视频]";
       if (message.type === "pat") return message.text || "拍了拍你";
+      if (message.type === "slack") return "[摸鱼小记]" + (message.place ? " · " + message.place : "");
       return String(message.text || "收到一条新消息").slice(0, 80);
     }
     function openChatFromNotice(chatId){
@@ -4330,6 +4355,42 @@ box-shadow: 0 10px 28px rgba(70, 95, 125, .16), inset 0 1px 0 rgba(255, 255, 255
     renderSlackPools();
     checkSlackSwapDue();
     document.addEventListener("visibilitychange", () => { if (!document.hidden) checkSlackSwapDue(); });
+
+    const SLACK_SHARE_MS = 30 * 60 * 1000;
+    let slackShareTimer = null;
+    let slackShareNextAt = 0;
+    function scheduleSlackShare(){
+      if (slackShareTimer) { clearTimeout(slackShareTimer); slackShareTimer = null; }
+      slackShareNextAt = 0;
+      if (replyPrefs.enabled === false) return;
+      const chance = Number(replyPrefs.slackChance) || 0;
+      if (chance <= 0) return;
+      slackShareNextAt = Date.now() + SLACK_SHARE_MS;
+      slackShareTimer = setTimeout(() => {
+        slackShareTimer = null;
+        fireSlackShare();
+        scheduleSlackShare();
+      }, SLACK_SHARE_MS);
+    }
+    function fireSlackShare(){
+      if (replyPrefs.enabled === false) return;
+      const chance = Number(replyPrefs.slackChance) || 0;
+      if (chance <= 0) return;
+      if (Math.random() * 100 >= chance) return;
+      const chat = proactiveTargetChat();
+      if (!chat) return;
+      const place = slackState.place || "";
+      const doing = slackState.doing || "";
+      if (!slackState.image && !place && !doing) return;
+      appendChatMessage(chat.id, { role: "contact", type: "slack", src: slackState.image || "", place, doing });
+    }
+    scheduleSlackShare();
+    document.addEventListener("visibilitychange", () => {
+      if (document.hidden || !slackShareNextAt) return;
+      if (Date.now() < slackShareNextAt) return;
+      fireSlackShare();
+      scheduleSlackShare();
+    });
     document.getElementById("slackBack").addEventListener("click", closeSlackPage);
     function pickSlackPhoto(){ if (slackPhotoFile) slackPhotoFile.click(); }
     document.getElementById("slackPhotoBtn").addEventListener("click", event => { event.stopPropagation(); pickSlackPhoto(); });
@@ -4923,6 +4984,10 @@ box-shadow: 0 10px 28px rgba(70, 95, 125, .16), inset 0 1px 0 rgba(255, 255, 255
       let media = "";
       if (msg.type === "image" || msg.type === "sticker") {
         media = `<img class="message-chat-media ${msg.type}" src="${msg.src}" alt="${msg.type === "sticker" ? "表情包" : "图片"}" loading="lazy" decoding="async">`;
+      } else if (msg.type === "slack") {
+        media = `<div class="chat-slack-card">${msg.src
+          ? `<img class="chat-slack-photo" src="${msg.src}" alt="摸鱼小记" loading="lazy" decoding="async">`
+          : `<div class="chat-slack-photo empty">这会儿没拍照</div>`}<div class="chat-slack-meta"><i class="chat-slack-pin" aria-hidden="true"></i><span class="chat-slack-lines"><b></b><em></em></span></div></div>`;
       } else if (msg.type === "video") {
         media = '<video class="message-chat-media video" controls playsinline preload="metadata"></video>';
       }
@@ -4938,6 +5003,12 @@ box-shadow: 0 10px 28px rgba(70, 95, 125, .16), inset 0 1px 0 rgba(255, 255, 255
       }
       const text = row.querySelector(".message-chat-text");
       if (text) text.textContent = msg.text;
+      if (msg.type === "slack") {
+        const placeEl = row.querySelector(".chat-slack-lines b");
+        const doingEl = row.querySelector(".chat-slack-lines em");
+        if (placeEl) placeEl.textContent = msg.place || "在某个地方";
+        if (doingEl) doingEl.textContent = msg.doing || "正在摸鱼";
+      }
       if (msg.type === "video") {
         const video = row.querySelector("video");
         if (video) {
