@@ -849,9 +849,20 @@ body.page-open .status-clock i{display:none}
     .qq-swatch.active{box-shadow:0 0 0 2px #2b3c4e,0 4px 12px rgba(50,80,110,.22)}
     .qq-preview{display:grid;place-items:center;padding:4px 0 16px}
     .qq-preview svg{width:152px;height:auto;filter:drop-shadow(0 12px 20px rgba(52,80,110,.14))}
-    .chat-qqface{display:grid;place-items:center;padding:2px 0}
+
+    .qq-upload-row{display:flex;gap:8px;margin:6px 0 8px}
+    .qq-up-btn,.qq-up-clear{flex:1;height:36px;border-radius:11px;border:1px solid rgba(120,150,180,.3);background:#fff;font-size:13px;color:#2B3C55;font-family:inherit}
+    .qq-up-btn{background:#2B3C55;border-color:#2B3C55;color:#fff}
+    .qq-up-hint{font-size:11.5px;color:#93A6B9;line-height:1.55;margin-bottom:8px}
+    .qq-up-tol{display:flex;align-items:center;gap:9px;font-size:12.5px;color:#5A7089}
+    .qq-up-tol input{flex:1;min-width:0;accent-color:#4E7BA6}
+    .qq-up-tol b{font-weight:600;color:#2B3C55;min-width:22px;text-align:right}
+    .qq-avatar-img{display:block;width:100%;height:auto;pointer-events:none}
+    #qqPerson .qq-avatar-img{max-height:290px;object-fit:contain}
+    .qq-pet .qq-avatar-img{max-height:132px;object-fit:contain}
+    #qqPreview .qq-avatar-img{max-height:170px;object-fit:contain}    .chat-qqface{display:grid;place-items:center;padding:2px 0}
     .chat-qqface svg{width:92px;height:auto;display:block}
-    .qq-pet{position:fixed;z-index:59;left:0;top:0;width:92px;touch-action:none;user-select:none;-webkit-user-select:none;cursor:grab;filter:drop-shadow(0 8px 14px rgba(38,60,90,.26));will-change:left,top}
+    .qq-pet{position:fixed;z-index:66;left:0;top:0;width:92px;touch-action:none;user-select:none;-webkit-user-select:none;cursor:grab;filter:drop-shadow(0 8px 14px rgba(38,60,90,.26));will-change:left,top}
     .qq-pet[hidden]{display:none!important}
     .qq-pet.qq-drag{cursor:grabbing}
     .qq-pet.qq-pop .qq-pet-body{animation:qqPop .34s cubic-bezier(.2,.86,.24,1)}
@@ -1354,6 +1365,16 @@ body.page-open .status-clock i{display:none}
       <div class="qq-set-card">
         <div class="qq-set-title">瞳孔颜色</div>
         <div class="qq-swatches" id="qqEyeSwatches"></div>
+      </div>
+      <div class="qq-set-card">
+        <div class="qq-set-title">上传自己的小人</div>
+        <div class="qq-upload-row">
+          <button type="button" class="qq-up-btn" id="qqUploadBtn">从相册上传</button>
+          <button type="button" class="qq-up-clear" id="qqClearBtn">用回默认</button>
+        </div>
+        <div class="qq-up-hint" id="qqUpHint">上传后会自动抠掉背景，只留下人；底色越干净抠得越干净</div>
+        <div class="qq-up-tol"><span>抠图强度</span><input id="qqTol" type="range" min="8" max="90" value="36" /><b id="qqTolVal">36</b></div>
+        <input type="file" id="qqUploadFile" accept="image/*" hidden />
       </div>
       <div class="qq-preview" id="qqPreview"></div>
       <button type="button" class="tarot-sheet-save" id="qqSavePrefs">完成</button>
@@ -2935,7 +2956,7 @@ position: relative;`,
         const timer = setTimeout(() => {
           if (word.type === "qqface") {
             appendChatMessage(chatId, { role: "contact", type: "text", text: word.text });
-            try { qqPetSay(word.face, word.text, 6000); } catch (e) {}
+            try { qqPetSay(word.face, qqKaomoji(word.face), 6000); } catch (e) {}
           } else {
             appendChatMessage(chatId, word.type === "text"
               ? { role: "contact", type: "text", text: word.text }
@@ -7544,6 +7565,26 @@ position: relative;`,
       { key: "scared", name: "害怕", line: "有、有点怕怕的……", eyes: "wide", mouth: "wave", extra: "sweat" },
       { key: "hello", name: "打招呼", line: "嗨，今天也见到你啦。", eyes: "happy", mouth: "smile", blush: true }
     ];
+    const QQ_KAOMOJI = {
+      smile: ["(＾▽＾)", "( ˘ω˘ )", "(´｡• ᵕ •｡`)", "(＾ω＾)"],
+      laugh: ["(≧▽≦)", "(๑>ᴗ<๑)", "(￣▽￣)ノ", "٩(◕‿◕)۶"],
+      shy: ["(〃ω〃)", "(⁄ ⁄•⁄ω⁄•⁄ ⁄)", "(*/ω＼*)"],
+      speechless: ["(￣_￣)", "(・_・;)", "(ー_ーゞ)"],
+      angry: ["(╬ Ò﹏Ó)", "(｀へ´)", "(￣^￣)"],
+      sad: ["(｡•́︿•̀｡)", "(╥﹏╥)", "(´-ω-`)"],
+      cry: ["(இ﹏இ`｡)", "(╥_╥)", "(｡ﾉω＼｡)"],
+      surprise: ["(⊙_⊙)", "Σ(°△°|||)", "(°o°)"],
+      confused: ["(・_・?)", "(￣～￣?)", "(´･_･`)"],
+      sleepy: ["(－_－) zzZ", "(∪.∪ )…zzz", "(￣o￣)"],
+      heart: ["(♡ω♡ )", "(´｡• ω •｡`)♡", "(灬ºωº灬)"],
+      smug: ["(￣▽￣)", "(｀∀´)", "(⌐■_■)"],
+      scared: ["(；ω；)", "(ﾟдﾟ)", "(๑•﹏•)"],
+      hello: ["(°▽°)/", "(＾◡＾)ﾉ", "(・ω・)ノ"]
+    };
+    function qqKaomoji(faceKey){
+      const list = QQ_KAOMOJI[faceKey] || QQ_KAOMOJI.hello;
+      return list[Math.floor(Math.random() * list.length)];
+    }
     const QQ_FACE_MAP = {};
     QQ_FACES.forEach(f => { QQ_FACE_MAP[f.key] = f; });
 
@@ -7684,7 +7725,7 @@ position: relative;`,
     function qqPetRender(){
       const body = document.getElementById("qqPetBody");
       if (!body) return;
-      body.innerHTML = qqFaceSVG(qqPetFaceKey, 92);
+      body.innerHTML = qqAvatarMarkup(qqPetFaceKey, 92);
       const el = qqPetElRef();
       if (el) { el.classList.remove("qq-pop"); void el.offsetWidth; el.classList.add("qq-pop"); }
     }
@@ -7728,8 +7769,6 @@ position: relative;`,
       const qp = document.getElementById("qqPage");
       const qs = document.getElementById("qqSettingsPage");
       if ((qp && qp.classList.contains("show")) || (qs && qs.classList.contains("show"))) return false;
-      if (typeof chatPageVisible === "function" && chatPageVisible()) return true;
-      if (typeof anyAppPageOpen === "function" && anyAppPageOpen()) return false;
       return true;
     }
     (function qqPetBoot(){
@@ -7798,7 +7837,7 @@ position: relative;`,
 
     function qqRender(faceKey, animate){
       if (!qqPersonEl) return;
-      qqPersonEl.innerHTML = qqFaceSVG(faceKey);
+      qqPersonEl.innerHTML = qqAvatarMarkup(faceKey);
       if (animate !== false) {
         qqPersonEl.classList.remove("pop");
         void qqPersonEl.offsetWidth;
@@ -7860,7 +7899,7 @@ position: relative;`,
           const pick = pool[Math.floor(Math.random() * pool.length)] || QQ_FACES[0];
           qqCurrentFace = pick.key;
           qqRender(pick.key);
-          if (qqBubbleEl) { qqBubbleEl.hidden = false; qqBubbleEl.textContent = qqWordLine() || pick.line; }
+          if (qqBubbleEl) { qqBubbleEl.hidden = false; qqBubbleEl.textContent = qqKaomoji(pick.key); }
           if (i === count - 1) {
             qqBusy = false;
             if (qqSendBtn) { qqSendBtn.disabled = false; qqSendBtn.textContent = "再说一句"; }
@@ -7911,8 +7950,153 @@ position: relative;`,
     }
     function qqUpdateQQPreview(){
       const box = document.getElementById("qqPreview");
-      if (box) box.innerHTML = qqFaceSVG("smile");
+      if (box) box.innerHTML = qqAvatarMarkup("smile");
     }
+    // ===== 上传自己的小人（自动抠背景）=====
+    let qqAvatarUrl = "";
+    let qqLastAvatarFile = null;
+    function qqAvatarMarkup(faceKey, size){
+      if (qqAvatarUrl) return '<img class="qq-avatar-img" src="' + qqAvatarUrl + '" alt="QQ 人" />';
+      return qqFaceSVG(faceKey, size);
+    }
+    function qqRefreshAvatarUI(){
+      try { qqRender(qqCurrentFace, false); } catch (e) {}
+      try { qqPetRender(); } catch (e) {}
+      try { qqUpdateQQPreview(); } catch (e) {}
+      const hint = document.getElementById("qqUpHint");
+      if (hint) hint.textContent = qqAvatarUrl
+        ? "已换成你上传的小人（背景已经抠掉），想换再点上传"
+        : "上传后会自动抠掉背景，只留下人；底色越干净抠得越干净";
+      const clr = document.getElementById("qqClearBtn");
+      if (clr) { clr.disabled = !qqAvatarUrl; clr.style.opacity = qqAvatarUrl ? "1" : ".45"; }
+    }
+    function qqLoadImageFile(file){
+      return new Promise((resolve, reject) => {
+        const fr = new FileReader();
+        fr.onload = () => {
+          const img = new Image();
+          img.onload = () => resolve(img);
+          img.onerror = reject;
+          img.src = fr.result;
+        };
+        fr.onerror = reject;
+        fr.readAsDataURL(file);
+      });
+    }
+    function qqCutout(img, tol){
+      const MAX = 640;
+      let w = img.naturalWidth || img.width, h = img.naturalHeight || img.height;
+      const scale = Math.min(1, MAX / Math.max(w, h));
+      w = Math.max(1, Math.round(w * scale));
+      h = Math.max(1, Math.round(h * scale));
+      const cv = document.createElement("canvas");
+      cv.width = w; cv.height = h;
+      const ctx = cv.getContext("2d");
+      ctx.drawImage(img, 0, 0, w, h);
+      const data = ctx.getImageData(0, 0, w, h);
+      const px = data.data;
+      let br = 0, bgc = 0, bb = 0, n = 0;
+      const sample = (x, y) => { const k = (y * w + x) * 4; br += px[k]; bgc += px[k + 1]; bb += px[k + 2]; n++; };
+      const sx = Math.max(1, Math.floor(w / 40)), sy = Math.max(1, Math.floor(h / 40));
+      for (let x = 0; x < w; x += sx) { sample(x, 0); sample(x, h - 1); }
+      for (let y = 0; y < h; y += sy) { sample(0, y); sample(w - 1, y); }
+      br /= n; bgc /= n; bb /= n;
+      const thr = tol * 2.6;
+      const visited = new Uint8Array(w * h);
+      const queue = new Int32Array(w * h);
+      let head = 0, tail = 0;
+      const push = idx => { if (!visited[idx]) { visited[idx] = 1; queue[tail++] = idx; } };
+      for (let x = 0; x < w; x++) { push(x); push((h - 1) * w + x); }
+      for (let y = 0; y < h; y++) { push(y * w); push(y * w + w - 1); }
+      while (head < tail) {
+        const idx = queue[head++];
+        const k = idx * 4;
+        const dr = px[k] - br, dg = px[k + 1] - bgc, db = px[k + 2] - bb;
+        if (Math.sqrt(dr * dr + dg * dg + db * db) > thr) continue;
+        px[k + 3] = 0;
+        const x = idx % w, y = (idx / w) | 0;
+        if (x > 0) push(idx - 1);
+        if (x < w - 1) push(idx + 1);
+        if (y > 0) push(idx - w);
+        if (y < h - 1) push(idx + w);
+      }
+      const alpha = new Uint8ClampedArray(w * h);
+      for (let i = 0; i < w * h; i++) alpha[i] = px[i * 4 + 3];
+      for (let y = 0; y < h; y++) {
+        for (let x = 0; x < w; x++) {
+          const i = y * w + x;
+          let sum = alpha[i], cnt = 1;
+          if (x > 0) { sum += alpha[i - 1]; cnt++; }
+          if (x < w - 1) { sum += alpha[i + 1]; cnt++; }
+          if (y > 0) { sum += alpha[i - w]; cnt++; }
+          if (y < h - 1) { sum += alpha[i + w]; cnt++; }
+          px[i * 4 + 3] = sum / cnt;
+        }
+      }
+      ctx.putImageData(data, 0, 0);
+      return cv;
+    }
+    async function qqApplyAvatar(){
+      if (!qqLastAvatarFile) return;
+      const tolEl = document.getElementById("qqTol");
+      const hint = document.getElementById("qqUpHint");
+      const tol = Number(tolEl && tolEl.value) || 36;
+      if (hint) hint.textContent = "正在抠图…";
+      try {
+        const img = await qqLoadImageFile(qqLastAvatarFile);
+        const cv = qqCutout(img, tol);
+        const blob = await new Promise(res => cv.toBlob(b => res(b), "image/png"));
+        if (!blob) throw new Error("no blob");
+        await putMediaBlob("qqAvatar", blob);
+        if (qqAvatarUrl) URL.revokeObjectURL(qqAvatarUrl);
+        qqAvatarUrl = URL.createObjectURL(blob);
+        qqRefreshAvatarUI();
+      } catch (e) {
+        if (hint) hint.textContent = "这张图没抠好，换一张或者调一下抠图强度";
+      }
+    }
+    (function qqAvatarBind(){
+      const btn = document.getElementById("qqUploadBtn");
+      const file = document.getElementById("qqUploadFile");
+      const clr = document.getElementById("qqClearBtn");
+      const tol = document.getElementById("qqTol");
+      const tolVal = document.getElementById("qqTolVal");
+      if (btn && file) btn.addEventListener("click", () => file.click());
+      if (file) file.addEventListener("change", () => {
+        const f = file.files && file.files[0];
+        file.value = "";
+        if (!f) return;
+        qqLastAvatarFile = f;
+        qqApplyAvatar();
+      });
+      if (tol && tolVal) {
+        tol.addEventListener("input", () => { tolVal.textContent = tol.value; });
+        tol.addEventListener("change", () => { if (qqLastAvatarFile) qqApplyAvatar(); });
+      }
+      if (clr) clr.addEventListener("click", async () => {
+        qqLastAvatarFile = null;
+        try {
+          const db = await mediaDB();
+          if (db) {
+            const tx = db.transaction("media", "readwrite");
+            tx.objectStore("media").delete("qqAvatar");
+          }
+        } catch (e) {}
+        if (qqAvatarUrl) { URL.revokeObjectURL(qqAvatarUrl); qqAvatarUrl = ""; }
+        qqRefreshAvatarUI();
+      });
+    })();
+    async function qqAvatarInit(){
+      try {
+        const blob = await getMediaBlob("qqAvatar");
+        if (blob) {
+          if (qqAvatarUrl) URL.revokeObjectURL(qqAvatarUrl);
+          qqAvatarUrl = URL.createObjectURL(blob);
+          qqRefreshAvatarUI();
+        }
+      } catch (e) {}
+    }
+    qqAvatarInit();
     function openQQSettingsPage(){
       if (typeof hideHomeEnter === "function") hideHomeEnter();
       qqRenderSwatches();
@@ -7939,7 +8123,7 @@ position: relative;`,
     }
     function qqRandomFaceMessage(){
       const face = QQ_FACES[Math.floor(Math.random() * QQ_FACES.length)];
-      return { type: "qqface", face: face.key, text: qqWordLine() || face.line };
+      return { type: "qqface", face: face.key, text: qqKaomoji(face.key) };
     }
 
     // 预热默认图片：CDN 冷启动偶尔会 502，失败自动重试，成功后浏览器缓存住
