@@ -744,8 +744,16 @@ body.page-open .status-clock i{display:none}
     .tarot-head{flex:1 1 auto;display:flex;align-items:baseline;gap:9px;min-width:0;padding-left:2px}
     .tarot-head-en{font-size:10px;letter-spacing:.24em;color:#93a7ba}
     .tarot-head-title{font-size:17px;font-weight:700;color:#2b3c4e;letter-spacing:.04em}
-    .tarot-more{flex:0 0 auto;width:34px;height:34px;border-radius:50%;border:1px solid rgba(90,120,150,.22);background:rgba(255,255,255,.8);color:#4a5d70;font-size:17px;line-height:1;display:grid;place-items:center;padding:0}
-    .tarot-body{display:flex;flex-direction:column;gap:14px}
+    .tarot-more{flex:0 0 auto;min-width:52px;height:32px;padding:0 13px;border-radius:16px;border:1px solid rgba(90,120,150,.22);background:rgba(255,255,255,.86);color:#4a5d70;font-size:12.5px;letter-spacing:.06em;line-height:1;display:grid;place-items:center}
+    #tarotPage .page-body,#tarotSettingsPage .page-body{padding-top:calc(env(safe-area-inset-top) + 72px);padding-bottom:12px}
+    .tarot-body{display:flex;flex-direction:column;gap:12px;min-height:0}
+    #tarotPage .tarot-body{display:flex;flex-direction:column;gap:0}
+    .tarot-stage-area{flex:1 1 auto;min-height:0;overflow-y:auto;-webkit-overflow-scrolling:touch;display:flex;flex-direction:column;align-items:center;gap:12px;padding:2px 0 12px}
+    .tarot-stage-area>*{flex:0 0 auto}
+    .tarot-tip{font-size:12.5px;color:#93a7ba;text-align:center;line-height:1.6;padding:22px 10px 0}
+    .tarot-composer{flex:0 0 auto;background:rgba(255,255,255,.95);border:1px solid rgba(120,150,180,.2);border-radius:18px;padding:10px 12px 9px;box-shadow:0 -6px 26px rgba(40,60,85,.08);margin-top:6px}
+    .tarot-composer .tarot-question{min-height:42px;max-height:92px}
+    .tarot-composer .tarot-ask-row{margin-top:2px}
     .tarot-ask-card{background:rgba(255,255,255,.86);border:1px solid rgba(120,150,180,.18);border-radius:18px;padding:12px 13px 10px;box-shadow:0 10px 26px rgba(60,85,115,.10)}
     .tarot-question{display:block;width:100%;border:0;outline:0;resize:none;background:transparent;font-size:14px;line-height:1.6;color:#26374a;font-family:inherit;min-height:62px}
     .tarot-question::placeholder{color:#a3b5c7}
@@ -786,13 +794,10 @@ body.page-open .status-clock i{display:none}
     .tarot-history-item{display:flex;align-items:flex-start;gap:10px;padding:10px 12px;border-radius:14px;background:rgba(255,255,255,.72);border:1px solid rgba(120,150,180,.16);font-size:12.5px;color:#41556b;line-height:1.5}
     .tarot-history-item .q{flex:1 1 0;min-width:0;word-break:break-word}
     .tarot-history-item .t{flex:0 0 auto;color:#93a7ba;font-size:11px;white-space:nowrap}
-    .tarot-sheet-mask{position:fixed;inset:0;z-index:70;background:rgba(12,20,30,.42)}
-    .tarot-sheet{position:fixed;left:0;right:0;bottom:0;z-index:71;background:#f7fbff;border-radius:22px 22px 0 0;padding:16px 16px calc(env(safe-area-inset-bottom) + 18px);box-shadow:0 -18px 48px rgba(20,35,55,.28);display:flex;flex-direction:column;gap:12px}
-    .tarot-sheet-head{display:flex;align-items:center;justify-content:space-between;font-size:15px;font-weight:700;color:#2b3c4e}
-    .tarot-sheet-close{width:30px;height:30px;border-radius:50%;border:1px solid rgba(120,150,180,.24);background:#fff;color:#5d7288;font-size:13px;padding:0}
-    .tarot-sheet-note{margin:0;font-size:11.5px;color:#8fa6bb;line-height:1.5}
-    .tarot-sheet-save{height:42px;border-radius:21px;border:0;background:linear-gradient(135deg,#3d5a78,#24374c);color:#fff;font-size:14px;font-weight:600}
-    #tarotPage [hidden]{display:none!important}
+    #tarotPage [hidden],#tarotSettingsPage [hidden]{display:none!important}
+    #tarotSettingsPage{z-index:62}
+    .tarot-sheet-note{margin:0;font-size:11.5px;color:#8fa6bb;line-height:1.55}
+    .tarot-sheet-save{height:42px;border-radius:21px;border:0;background:linear-gradient(135deg,#3d5a78,#24374c);color:#fff;font-size:14px;font-weight:600;letter-spacing:.04em}
 </style>
 </head>
 <body>
@@ -1199,50 +1204,60 @@ body.page-open .status-clock i{display:none}
     <header class="word-topbar">
       <button class="page-back" id="tarotBack" aria-label="返回">‹</button>
       <div class="tarot-head"><span class="tarot-head-en">TAROT</span><span class="tarot-head-title">塔罗</span></div>
-      <button class="tarot-more" id="tarotMore" type="button" aria-label="塔罗设置">⋯</button>
+      <button class="tarot-more" id="tarotMore" type="button" aria-label="塔罗设置">设置</button>
     </header>
     <div class="page-body tarot-body">
-      <div class="tarot-ask-card">
-        <textarea id="tarotQuestion" class="tarot-question" rows="3" placeholder="想问什么？例如：我们还会再见面吗"></textarea>
+      <div class="tarot-stage-area">
+        <div class="tarot-tip" id="tarotTip">在下面写下想问的事，抽一张牌</div>
+        <div class="tarot-wait" id="tarotWait" hidden><span class="tarot-shuffle"><i></i><i></i><i></i></span><span id="tarotWaitText">正在洗牌…</span></div>
+        <div class="tarot-stage" id="tarotStage" hidden>
+          <div class="tarot-card" id="tarotCard">
+            <div class="tarot-card-inner">
+              <div class="tarot-face">
+                <span class="tarot-card-num" id="tarotNum"></span>
+                <span class="tarot-card-symbol" id="tarotSymbol"></span>
+                <span class="tarot-card-name" id="tarotName"></span>
+              </div>
+              <div class="tarot-back" id="tarotBack"></div>
+            </div>
+          </div>
+          <div class="tarot-verdict" id="tarotVerdict"></div>
+          <div class="tarot-reading" id="tarotReading"></div>
+        </div>
+        <div class="tarot-history-wrap" id="tarotHistoryWrap" hidden>
+          <div class="tarot-history-title">最近问过的</div>
+          <div class="tarot-history" id="tarotHistory"></div>
+        </div>
+      </div>
+      <div class="tarot-composer">
+        <textarea id="tarotQuestion" class="tarot-question" rows="2" placeholder="想问什么？例如：我们还会再见面吗"></textarea>
         <div class="tarot-ask-row">
           <span class="tarot-hint" id="tarotHint">一个问题，一张牌</span>
           <button type="button" class="tarot-draw" id="tarotDraw">抽牌</button>
         </div>
       </div>
-      <div class="tarot-wait" id="tarotWait" hidden><span class="tarot-shuffle"><i></i><i></i><i></i></span><span id="tarotWaitText">正在洗牌…</span></div>
-      <div class="tarot-stage" id="tarotStage" hidden>
-        <div class="tarot-card" id="tarotCard">
-          <div class="tarot-card-inner">
-            <div class="tarot-face">
-              <span class="tarot-card-num" id="tarotNum"></span>
-              <span class="tarot-card-symbol" id="tarotSymbol"></span>
-              <span class="tarot-card-name" id="tarotName"></span>
-            </div>
-            <div class="tarot-back" id="tarotBack"></div>
-          </div>
-        </div>
-        <div class="tarot-verdict" id="tarotVerdict"></div>
-        <div class="tarot-reading" id="tarotReading"></div>
-      </div>
-      <div class="tarot-history-wrap" id="tarotHistoryWrap" hidden>
-        <div class="tarot-history-title">最近问过的</div>
-        <div class="tarot-history" id="tarotHistory"></div>
-      </div>
-    </div>
-    <div class="tarot-sheet-mask" id="tarotSheetMask" hidden></div>
-    <div class="tarot-sheet" id="tarotSheet" hidden>
-      <div class="tarot-sheet-head"><span>塔罗回复时间</span><button type="button" class="tarot-sheet-close" id="tarotSheetClose" aria-label="关闭">✕</button></div>
-      <div class="message-size-card"><div class="reply-line">
-        <span>最快回复</span>
-        <input class="reply-num" id="tarotMinDelay" type="number" inputmode="numeric" min="1" step="1" value="6" aria-label="最快回复秒数" />
-        <span>秒到最慢回复</span>
-        <input class="reply-num" id="tarotMaxDelay" type="number" inputmode="numeric" min="1" step="1" value="14" aria-label="最慢回复秒数" />
-        <span>秒</span>
-      </div></div>
-      <p class="tarot-sheet-note">抽牌后在这个时间范围内等待，牌才翻开。</p>
-      <button type="button" class="tarot-sheet-save" id="tarotSave">完成</button>
     </div>
   </section>
+  <section class="app-page" id="tarotSettingsPage" aria-label="塔罗设置">
+    <header class="word-topbar">
+      <button class="page-back" id="tarotSettingsBack" aria-label="返回">‹</button>
+      <div class="tarot-head"><span class="tarot-head-en">TAROT</span><span class="tarot-head-title">塔罗设置</span></div>
+    </header>
+    <div class="page-body tarot-body">
+      <div class="tarot-ask-card">
+        <div class="reply-line">
+          <span>最快抽出</span>
+          <input class="reply-num" id="tarotMinDelay" type="number" inputmode="numeric" min="1" step="1" value="6" aria-label="最快抽出秒数" />
+          <span>秒到最慢抽出</span>
+          <input class="reply-num" id="tarotMaxDelay" type="number" inputmode="numeric" min="1" step="1" value="14" aria-label="最慢抽出秒数" />
+          <span>秒</span>
+        </div>
+      </div>
+      <p class="tarot-sheet-note">写完问题点抽牌后，会先洗牌，等够这个时间范围才把牌翻出来。</p>
+      <button type="button" class="tarot-sheet-save" id="tarotSavePage">完成</button>
+    </div>
+  </section>
+
   <section class="app-page" id="replyPage" aria-label="字卡回复">
     <header class="word-topbar">
       <button class="page-back" id="replyPageBack" aria-label="返回">‹</button>
@@ -6906,7 +6921,7 @@ box-shadow: 0 10px 28px rgba(70, 95, 125, .16), inset 0 1px 0 rgba(255, 255, 255
     /* ===== 塔罗 ===== */
     const TAROT_SETTINGS_KEY = "glassTarotSettings";
     const TAROT_HISTORY_KEY = "glassTarotHistory";
-    const TAROT_DECK = [
+    const TAROT_MAJOR = [
       { n: "0", name: "愚人", sym: "🌱", word: "新的开始", up: "这张牌在说：现在最需要的不是计划，而是先迈出那一小步。别急着把整条路看清，走一步，路会自己长出来。", rev: "牌压着的一张是犹疑——你想了很多种可能，却一直没动。挑一个最小的动作先做，答案会在做的过程中出现。" },
       { n: "I", name: "魔术师", sym: "✨", word: "手里的工具", up: "你其实已经握着够用的东西了：会说出口的话、能拨出去的电话、愿意回应的人。缺的不是条件，是开口的那一下。", rev: "牌翻过来提示：想法很热闹，落地太少。把“等一等”换成一件今天就能完成的小事。" },
       { n: "II", name: "女祭司", sym: "🌙", word: "先听自己", up: "这张牌不催你行动。它更想让你安静一会儿——你心里其实已有答案，只是被别人的说法盖住了。", rev: "你听见的可能不是直觉，而是担心。把那个反复冒出来的念头写下来，看看它是事实，还是害怕。" },
@@ -6930,6 +6945,42 @@ box-shadow: 0 10px 28px rgba(70, 95, 125, .16), inset 0 1px 0 rgba(255, 255, 255
       { n: "XX", name: "审判", sym: "📯", word: "重新听见", up: "这张牌在召唤。有件旧事、旧人，重新回到你心上，它值得你回应一次。", rev: "不愿回头。你知道它在叫你，但你还没准备好。" },
       { n: "XXI", name: "世界", sym: "🌍", word: "一个阶段圆满", up: "牌走到最后一格：这一程要收尾了，好好道一次谢，然后往前走。", rev: "差最后一步。别在终点前松手，收尾也要收干净。" }
     ];
+    const TAROT_SUITS = [
+      { key: "wands", name: "权杖", sym: "🔥", code: "WANDS", up: "权杖讲的是火气和行动。", rev: "权杖倒过来了，那股热气有点往下走。" },
+      { key: "cups", name: "圣杯", sym: "💧", code: "CUPS", up: "圣杯讲的是心里那点情绪。", rev: "圣杯倒过来了，情绪在往外漏。" },
+      { key: "swords", name: "宝剑", sym: "🗡", code: "SWORDS", up: "宝剑讲的是想法和说出口的话。", rev: "宝剑倒过来了，话容易变成刺。" },
+      { key: "pentacles", name: "星币", sym: "🪙", code: "PENTACLES", up: "星币讲的是能摸得着的现实。", rev: "星币倒过来了，现实那头有点松。" }
+    ];
+    const TAROT_RANKS = [
+      { label: "Ace", word: "起点", up: "一切刚好开始，还没定型，先别急着给它下定义。", rev: "起点被压住了，想动又没动起来。" },
+      { label: "2", word: "权衡", up: "两边都在手上，需要你选一个方向了。", rev: "来回摇摆，谁也不想先放下。" },
+      { label: "3", word: "雏形", up: "事情开始有样子了，已经能看见一点回响。", rev: "刚有雏形就被打断，别急着下结论。" },
+      { label: "4", word: "稳住", up: "暂时稳住了，先把眼下这个局面守住。", rev: "太想稳住，反而把自己困住。" },
+      { label: "5", word: "摩擦", up: "有点乱、有点疼，但这只是在过关。", rev: "乱得有点撑不住，允许自己先停一下。" },
+      { label: "6", word: "流通", up: "顺过来了，人情也好运气也好，都在往你这来。", rev: "被人情拖着走，记得把界限拿回来。" },
+      { label: "7", word: "坚持", up: "还要守一会儿，别在这个节骨眼松手。", rev: "守得太累了，先看看值不值得再守。" },
+      { label: "8", word: "推进", up: "进展比你想的快，跟上节奏就好。", rev: "在原地打转，换个方法比再加力有用。" },
+      { label: "9", word: "临近", up: "快到尽头了，还差最后一口气。", rev: "差一点却提不起劲，先歇一歇再收尾。" },
+      { label: "10", word: "完成", up: "这件事走到一个完整的段落，可以收下了。", rev: "形式上是完成了，心里还没落地。" },
+      { label: "侍从", word: "消息", up: "有消息在路上，也可能是你要先开口。", rev: "消息没落地，别靠猜。" },
+      { label: "骑士", word: "行动", up: "有人或有什么事，正在很快地靠近。", rev: "冲得太快，容易把细节撞掉。" },
+      { label: "王后", word: "照顾", up: "温柔而稳的力量，先把自己照顾好。", rev: "照顾过头了，把自己那份忘了。" },
+      { label: "国王", word: "掌控", up: "局面在你手里，但要担得起。", rev: "控制欲冒头，抓太紧反而会散。" }
+    ];
+    const TAROT_MINOR = [];
+    TAROT_SUITS.forEach(suit => {
+      TAROT_RANKS.forEach(rank => {
+        TAROT_MINOR.push({
+          n: suit.code + " · " + rank.label,
+          name: suit.name + " " + rank.label,
+          sym: suit.sym,
+          word: rank.word,
+          up: suit.up + rank.up,
+          rev: suit.rev + rank.rev
+        });
+      });
+    });
+    const TAROT_DECK = TAROT_MAJOR.concat(TAROT_MINOR);
 
     function tarotLoadSettings(){
       try {
@@ -6944,14 +6995,14 @@ box-shadow: 0 10px 28px rgba(70, 95, 125, .16), inset 0 1px 0 rgba(255, 255, 255
     let tarotTick = 0;
     let tarotBusy = false;
     const tarotPage = document.getElementById("tarotPage");
+    const tarotSettingsPage = document.getElementById("tarotSettingsPage");
     const tarotQuestion = document.getElementById("tarotQuestion");
     const tarotDrawBtn = document.getElementById("tarotDraw");
     const tarotStage = document.getElementById("tarotStage");
     const tarotWait = document.getElementById("tarotWait");
     const tarotWaitText = document.getElementById("tarotWaitText");
     const tarotHint = document.getElementById("tarotHint");
-    const tarotSheet = document.getElementById("tarotSheet");
-    const tarotSheetMask = document.getElementById("tarotSheetMask");
+    const tarotTip = document.getElementById("tarotTip");
 
     (function tarotInitBack(){
       const el = document.getElementById("tarotBack");
@@ -6963,18 +7014,19 @@ box-shadow: 0 10px 28px rgba(70, 95, 125, .16), inset 0 1px 0 rgba(255, 255, 255
       img.style.backgroundPosition = "center";
       el.appendChild(img);
     })();
+
     function tarotUpdateHint(){
-      tarotHint.textContent = "抽牌后约 " + tarotSettings.min + "–" + tarotSettings.max + " 秒翻开";
+      tarotHint.textContent = "抽牌后约 " + tarotSettings.min + "–" + tarotSettings.max + " 秒翻开 · 共 " + TAROT_DECK.length + " 张";
     }
     function openTarotPage(){
       tarotPage.classList.add("show");
       document.body.classList.add("app-open");
-      tarotPage.scrollTop = 0;
+      if (tarotStage.hidden) tarotTip.hidden = false;
+      tarotUpdateHint();
+      renderTarotHistory();
       syncHomeNav();
       const dotsEl = document.getElementById("dots");
       if (dotsEl) dotsEl.style.display = "none";
-      tarotUpdateHint();
-      renderTarotHistory();
     }
     function closeTarotPage(){
       if (tarotTimer) { clearTimeout(tarotTimer); tarotTimer = 0; }
@@ -6983,6 +7035,7 @@ box-shadow: 0 10px 28px rgba(70, 95, 125, .16), inset 0 1px 0 rgba(255, 255, 255
       tarotDrawBtn.disabled = false;
       tarotDrawBtn.textContent = "抽牌";
       tarotWait.hidden = true;
+      tarotSettingsPage.classList.remove("show");
       tarotPage.classList.remove("show");
       document.body.classList.remove("app-open");
       const dotsEl = document.getElementById("dots");
@@ -6991,6 +7044,32 @@ box-shadow: 0 10px 28px rgba(70, 95, 125, .16), inset 0 1px 0 rgba(255, 255, 255
       syncHomeNav();
     }
     document.getElementById("tarotBack").addEventListener("click", closeTarotPage);
+
+    function openTarotSettingsPage(){
+      document.getElementById("tarotMinDelay").value = tarotSettings.min;
+      document.getElementById("tarotMaxDelay").value = tarotSettings.max;
+      tarotSettingsPage.classList.add("show");
+      tarotSettingsPage.scrollTop = 0;
+    }
+    function closeTarotSettingsPage(){
+      tarotSettingsPage.classList.remove("show");
+    }
+    document.getElementById("tarotMore").addEventListener("click", openTarotSettingsPage);
+    document.getElementById("tarotSettingsBack").addEventListener("click", closeTarotSettingsPage);
+    document.getElementById("tarotSavePage").addEventListener("click", () => {
+      const minInput = document.getElementById("tarotMinDelay");
+      const maxInput = document.getElementById("tarotMaxDelay");
+      let min = Math.floor(Number(minInput.value));
+      let max = Math.floor(Number(maxInput.value));
+      if (!Number.isFinite(min) || min < 1) min = 6;
+      if (!Number.isFinite(max) || max < min) max = min;
+      tarotSettings = { min: min, max: max };
+      try { localStorage.setItem(TAROT_SETTINGS_KEY, JSON.stringify(tarotSettings)); } catch (e) {}
+      minInput.value = min;
+      maxInput.value = max;
+      tarotUpdateHint();
+      closeTarotSettingsPage();
+    });
 
     function tarotHistoryList(){
       try { const list = JSON.parse(localStorage.getItem(TAROT_HISTORY_KEY) || "[]"); return Array.isArray(list) ? list : []; }
@@ -7013,7 +7092,8 @@ box-shadow: 0 10px 28px rgba(70, 95, 125, .16), inset 0 1px 0 rgba(255, 255, 255
         const t = document.createElement("div");
         t.className = "t";
         t.textContent = (item.name || "") + "·" + (item.up ? "正" : "逆");
-        row.appendChild(q); row.appendChild(t);
+        row.appendChild(q);
+        row.appendChild(t);
         box.appendChild(row);
       });
     }
@@ -7027,7 +7107,7 @@ box-shadow: 0 10px 28px rgba(70, 95, 125, .16), inset 0 1px 0 rgba(255, 255, 255
     function tarotReveal(question){
       const card = TAROT_DECK[Math.floor(Math.random() * TAROT_DECK.length)];
       const upright = Math.random() < 0.5;
-      document.getElementById("tarotNum").textContent = "NO. " + card.n;
+      document.getElementById("tarotNum").textContent = String(card.n);
       document.getElementById("tarotSymbol").textContent = card.sym;
       document.getElementById("tarotName").textContent = card.name;
       document.getElementById("tarotVerdict").textContent = card.name + " · " + (upright ? "正位" : "逆位") + " · " + card.word;
@@ -7043,6 +7123,7 @@ box-shadow: 0 10px 28px rgba(70, 95, 125, .16), inset 0 1px 0 rgba(255, 255, 255
       const cardEl = document.getElementById("tarotCard");
       cardEl.classList.remove("flipped");
       cardEl.classList.toggle("reversed", !upright);
+      tarotTip.hidden = true;
       tarotStage.hidden = false;
       tarotStage.classList.remove("shown");
       cardEl.style.animation = "none";
@@ -7051,6 +7132,8 @@ box-shadow: 0 10px 28px rgba(70, 95, 125, .16), inset 0 1px 0 rgba(255, 255, 255
       setTimeout(() => cardEl.classList.add("flipped"), 300);
       setTimeout(() => tarotStage.classList.add("shown"), 1000);
       saveTarotHistory(question, card, upright);
+      const area = document.querySelector("#tarotPage .tarot-stage-area");
+      if (area) area.scrollTop = 0;
     }
 
     function tarotStartDraw(){
@@ -7060,6 +7143,7 @@ box-shadow: 0 10px 28px rgba(70, 95, 125, .16), inset 0 1px 0 rgba(255, 255, 255
       tarotDrawBtn.disabled = true;
       tarotDrawBtn.textContent = "等牌…";
       tarotStage.hidden = true;
+      tarotTip.hidden = true;
       tarotWait.hidden = false;
       const steps = ["正在洗牌…", "正在切牌…", "牌面正在翻开…"];
       let step = 0;
@@ -7083,33 +7167,6 @@ box-shadow: 0 10px 28px rgba(70, 95, 125, .16), inset 0 1px 0 rgba(255, 255, 255
       }, Math.round(seconds * 1000));
     }
     tarotDrawBtn.addEventListener("click", tarotStartDraw);
-
-    function openTarotSheet(){
-      document.getElementById("tarotMinDelay").value = tarotSettings.min;
-      document.getElementById("tarotMaxDelay").value = tarotSettings.max;
-      tarotSheetMask.hidden = false;
-      tarotSheet.hidden = false;
-    }
-    function closeTarotSheet(){
-      tarotSheetMask.hidden = true;
-      tarotSheet.hidden = true;
-    }
-    document.getElementById("tarotMore").addEventListener("click", openTarotSheet);
-    document.getElementById("tarotSheetClose").addEventListener("click", closeTarotSheet);
-    tarotSheetMask.addEventListener("click", closeTarotSheet);
-    document.getElementById("tarotSave").addEventListener("click", () => {
-      const minInput = document.getElementById("tarotMinDelay");
-      const maxInput = document.getElementById("tarotMaxDelay");
-      let min = Math.floor(Number(minInput.value));
-      let max = Math.floor(Number(maxInput.value));
-      if (!Number.isFinite(min) || min < 1) min = 6;
-      if (!Number.isFinite(max) || max < min) max = min;
-      tarotSettings = { min: min, max: max };
-      try { localStorage.setItem(TAROT_SETTINGS_KEY, JSON.stringify(tarotSettings)); } catch (e) {}
-      minInput.value = min; maxInput.value = max;
-      tarotUpdateHint();
-      closeTarotSheet();
-    });
 
   </script>
 
