@@ -836,6 +836,7 @@ body.page-open .status-clock i{display:none}
     .qq-person.pop{animation:qqPop .46s cubic-bezier(.2,.86,.24,1)}
     @keyframes qqPop{0%{transform:scale(.93) translateY(7px)}55%{transform:scale(1.05) translateY(-4px)}100%{transform:none}}
     .qq-bubble{max-width:min(78vw,300px);text-align:center;font-size:13.5px;line-height:1.62;color:#2b3c4e;background:rgba(255,255,255,.95);border:1px solid rgba(120,150,180,.2);border-radius:15px;padding:9px 13px;box-shadow:0 10px 24px rgba(50,80,110,.1);position:relative}
+    .qq-bubble{z-index:4}
     .qq-bubble::after{content:"";position:absolute;left:50%;bottom:-6px;width:11px;height:11px;background:rgba(255,255,255,.95);border-right:1px solid rgba(120,150,180,.2);border-bottom:1px solid rgba(120,150,180,.2);transform:translateX(-50%) rotate(45deg);border-radius:0 0 3px 0}
     .qq-tip{font-size:12.5px;color:#93a7ba;text-align:center;line-height:1.6}
     .qq-composer{flex:0 0 auto;display:flex;align-items:flex-end;gap:9px;background:rgba(255,255,255,.96);border:1px solid rgba(120,150,180,.2);border-radius:18px;padding:9px 10px;box-shadow:0 -6px 26px rgba(40,60,85,.08)}
@@ -893,8 +894,9 @@ body.page-open .status-clock i{display:none}
     .qq-pet.qq-drag{cursor:grabbing}
     .qq-pet.qq-pop .qq-pet-body{animation:qqPop .34s cubic-bezier(.2,.86,.24,1)}
     .qq-pet-body svg{display:block;width:100%;height:auto;pointer-events:none}
-    .qq-pet-bubble{position:absolute;left:50%;bottom:calc(100% - 10px);transform:translateX(-50%);max-width:210px;width:max-content;background:#fff;border:1.5px solid #CFE1F3;border-radius:13px;padding:6px 10px;font-size:12.5px;line-height:1.45;color:#2B3C55;box-shadow:0 8px 18px rgba(40,70,110,.18);text-align:center}
+    .qq-pet-bubble{position:absolute;left:50%;bottom:calc(100% + 2px);z-index:6;transform:translateX(-50%);max-width:210px;width:max-content;background:#fff;border:1.5px solid #CFE1F3;border-radius:13px;padding:6px 10px;font-size:12.5px;line-height:1.45;color:#2B3C55;box-shadow:0 8px 18px rgba(40,70,110,.18);text-align:center}
     .qq-pet-bubble[hidden]{display:none!important}
+    .qq-pet-bubble::before{content:"";position:absolute;left:50%;top:100%;margin-top:-1px;transform:translateX(-50%);border:7px solid transparent;border-top-color:#CFE1F3}
     .qq-pet-bubble::after{content:"";position:absolute;left:50%;top:100%;margin-top:-1px;transform:translateX(-50%);border:6px solid transparent;border-top-color:#fff}
     #tarotHistoryPage{z-index:63}
     .tarot-sheet-note{margin:0;font-size:11.5px;color:#8fa6bb;line-height:1.55}
