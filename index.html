@@ -1158,6 +1158,28 @@ body{user-select:none}
             <button type="button" class="beauty-mini" id="soundTestBtn">试听</button>
           </div>
         </div>
+        <div class="beauty-bg-row vertical">
+          <div class="beauty-bg-info">
+            <strong>发送音效</strong>
+            <span id="sendSoundStatus">默认“嗖”</span>
+          </div>
+          <div class="beauty-bg-actions">
+            <button type="button" class="beauty-mini" id="sendSoundUpload">上传替换</button>
+            <button type="button" class="beauty-mini" id="sendSoundReset">默认</button>
+          </div>
+        </div>
+        <div class="beauty-bg-row vertical">
+          <div class="beauty-bg-info">
+            <strong>接收音效</strong>
+            <span id="recvSoundStatus">默认“叮咚”</span>
+          </div>
+          <div class="beauty-bg-actions">
+            <button type="button" class="beauty-mini" id="recvSoundUpload">上传替换</button>
+            <button type="button" class="beauty-mini" id="recvSoundReset">默认</button>
+          </div>
+        </div>
+        <input type="file" id="sendSoundFile" accept="audio/*" hidden />
+        <input type="file" id="recvSoundFile" accept="audio/*" hidden />
         <h3 class="beauty-inline-title">后台保活</h3>
         <div class="beauty-bg-row vertical">
           <div class="beauty-bg-info">
@@ -2272,7 +2294,7 @@ box-shadow: 0 10px 28px rgba(70, 95, 125, .16), inset 0 1px 0 rgba(255, 255, 255
       { id: "unread", label: "未读红点", desc: "未读数", keys: ["glassUnread"] },
       { id: "beauty", label: "美化外观", desc: "气泡、字号、字体等外观设置", keys: ["glassBeautyPrefs"] },
       { id: "backgrounds", label: "页面背景", desc: "各页面自定义背景图", keys: ["glassPageBackgrounds"] },
-      { id: "settings", label: "保活与音效", desc: "后台保活、消息音效开关", keys: ["glassKeepAlive", "glassSoundEnabled"] }
+      { id: "settings", label: "保活与音效", desc: "后台保活、消息音效开关与自定义音效", keys: ["glassKeepAlive", "glassSoundEnabled", "glassSoundSend", "glassSoundRecv"] }
     ];
     const backupStatus = document.getElementById("backupStatus");
     const exportBackupBtn = document.getElementById("exportBackupBtn");
@@ -2511,8 +2533,32 @@ box-shadow: 0 10px 28px rgba(70, 95, 125, .16), inset 0 1px 0 rgba(255, 255, 255
       }
       return audioCtx;
     }
+    const CUSTOM_SOUND_KEYS = { send: "glassSoundSend", recv: "glassSoundRecv" };
+    const customSoundCache = { send: { url: null, el: null }, recv: { url: null, el: null } };
+    function customSoundEl(kind){
+      let url = "";
+      try { url = localStorage.getItem(CUSTOM_SOUND_KEYS[kind]) || ""; } catch (error) { url = ""; }
+      const cache = customSoundCache[kind];
+      if (cache.url !== url) {
+        cache.url = url;
+        try { cache.el = url ? new Audio(url) : null; } catch (error) { cache.el = null; }
+        if (cache.el) cache.el.volume = 1;
+      }
+      return cache.el;
+    }
+    function playCustomSound(kind){
+      const el = customSoundEl(kind);
+      if (!el) return false;
+      try {
+        el.currentTime = 0;
+        const played = el.play();
+        if (played && played.catch) played.catch(() => {});
+        return true;
+      } catch (error) { return false; }
+    }
     function playSendSound(){
       if (!soundEnabled()) return;
+      if (playCustomSound("send")) return;
       const ctx = getAudioCtx();
       if (!ctx) return;
       const now = ctx.currentTime;
@@ -2533,6 +2579,7 @@ box-shadow: 0 10px 28px rgba(70, 95, 125, .16), inset 0 1px 0 rgba(255, 255, 255
     }
     function playReceiveSound(){
       if (!soundEnabled()) return;
+      if (playCustomSound("recv")) return;
       const ctx = getAudioCtx();
       if (!ctx) return;
       const now = ctx.currentTime;
@@ -2635,8 +2682,48 @@ box-shadow: 0 10px 28px rgba(70, 95, 125, .16), inset 0 1px 0 rgba(255, 255, 255
     function refreshSoundUI(){
       const on = soundEnabled();
       if (soundToggleBtn) soundToggleBtn.textContent = on ? "关闭音效" : "开启音效";
-      if (soundStatus) soundStatus.textContent = on ? "已开启；发送“嗖”，收到“叮咚”" : "默认关闭，点开启后才有收发提示音";
+      const sendCustom = Boolean(customSoundEl("send"));
+      const recvCustom = Boolean(customSoundEl("recv"));
+      if (soundStatus) soundStatus.textContent = (on ? "已开启" : "已关闭（点开启才有提示音）") + "；发送" + (sendCustom ? "自定义音频" : "“嗖”") + "，收到" + (recvCustom ? "自定义音频" : "“叮咚”");
+      const sendStatus = document.getElementById("sendSoundStatus");
+      const recvStatus = document.getElementById("recvSoundStatus");
+      if (sendStatus) sendStatus.textContent = sendCustom ? "已换成你上传的音频" : "默认“嗖”";
+      if (recvStatus) recvStatus.textContent = recvCustom ? "已换成你上传的音频" : "默认“叮咚”";
     }
+    const SOUND_UPLOAD_LIMIT = 600 * 1024;
+    function bindCustomSound(kind, fileInput, uploadBtn, resetBtn){
+      if (uploadBtn && fileInput) uploadBtn.addEventListener("click", () => fileInput.click());
+      if (fileInput) fileInput.addEventListener("change", () => {
+        const file = (fileInput.files || [])[0];
+        fileInput.value = "";
+        if (!file) return;
+        if (!file.type.startsWith("audio/")) { storageTip("请选择音频文件（mp3、m4a、wav 等）"); return; }
+        if (file.size > SOUND_UPLOAD_LIMIT) { storageTip("音频太大（超过 600KB），换一个短一点的，或者先剪辑一下"); return; }
+        const reader = new FileReader();
+        reader.onload = () => {
+          const dataUrl = String(reader.result || "");
+          try {
+            localStorage.setItem(CUSTOM_SOUND_KEYS[kind], dataUrl);
+          } catch (error) {
+            storageTip("本地空间不够了，音频没存下，请先清理一些图片或聊天记录");
+            return;
+          }
+          customSoundCache[kind].url = null;
+          refreshSoundUI();
+          storageTip("已替换" + (kind === "send" ? "发送" : "接收") + "音效，点试听听听看");
+        };
+        reader.onerror = () => storageTip("读取音频失败，换一个文件试试");
+        reader.readAsDataURL(file);
+      });
+      if (resetBtn) resetBtn.addEventListener("click", () => {
+        try { localStorage.removeItem(CUSTOM_SOUND_KEYS[kind]); } catch (error) {}
+        customSoundCache[kind].url = null;
+        refreshSoundUI();
+        storageTip("已恢复默认音效");
+      });
+    }
+    bindCustomSound("send", document.getElementById("sendSoundFile"), document.getElementById("sendSoundUpload"), document.getElementById("sendSoundReset"));
+    bindCustomSound("recv", document.getElementById("recvSoundFile"), document.getElementById("recvSoundUpload"), document.getElementById("recvSoundReset"));
     if (soundToggleBtn) soundToggleBtn.addEventListener("click", () => {
       const on = soundEnabled();
       localStorage.setItem(SOUND_KEY, on ? "0" : "1");
