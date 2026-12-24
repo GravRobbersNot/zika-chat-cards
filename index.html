@@ -848,7 +848,9 @@ body.page-open .status-clock i{display:none}
     .qq-swatches{display:flex;flex-wrap:wrap;gap:10px}
     .qq-swatch{width:34px;height:34px;border-radius:50%;border:2px solid rgba(255,255,255,.92);box-shadow:0 3px 10px rgba(50,80,110,.16),0 0 0 1px rgba(120,150,180,.2);position:relative;padding:0}
     .qq-swatch.active{box-shadow:0 0 0 2px #2b3c4e,0 4px 12px rgba(50,80,110,.22)}
-    .qq-sw-row{display:flex;align-items:center;gap:10px;margin:9px 0 0}
+    .qq-toggle-row{display:flex;align-items:center;gap:10px;margin-top:8px}
+    .qq-toggle-hint{flex:1;margin:0}
+        .qq-sw-row{display:flex;align-items:center;gap:10px;margin:9px 0 0}
     .qq-sw-row>span{flex:none;width:30px;font-size:12px;color:#7b8fa3;letter-spacing:.06em}
     .qq-sw-compact{gap:7px;flex:1}
     .qq-sw-compact .qq-swatch{width:29px;height:29px;border-width:2px}
@@ -1401,6 +1403,13 @@ body.page-open .status-clock i{display:none}
         <div class="qq-sw-row"><span>头发</span><div class="qq-swatches qq-sw-compact" id="qqHairSwatches"></div></div>
         <div class="qq-sw-row"><span>瞳孔</span><div class="qq-swatches qq-sw-compact" id="qqEyeSwatches"></div></div>
         <div class="qq-up-hint">只改默认小人的颜色；上传了自己的图时，这里不生效</div>
+      </div>
+      <div class="qq-set-card">
+        <div class="qq-set-title">出现在其他页面</div>
+        <div class="qq-toggle-row">
+          <div class="qq-up-hint qq-toggle-hint">开启后它会浮在任意页面上，可以拖着走；关掉就只待在 QQ 人页面</div>
+          <button type="button" class="reply-toggle on" id="qqPetShowBtn">已开启</button>
+        </div>
       </div>
       <div class="qq-set-card">
         <div class="qq-set-title">它说什么话</div>
@@ -7586,12 +7595,13 @@ position: relative;`,
       { key: "blue", name: "蓝色", color: "#3C6FA8" },
       { key: "lightblue", name: "浅蓝", color: "#7FB4DC" }
     ];
-    let qqPrefs = { hair: "ink", eye: "ink" };
+    let qqPrefs = { hair: "ink", eye: "ink", petOn: true };
     (function loadQQPrefs(){
       try {
         const raw = JSON.parse(localStorage.getItem("glassQQPrefs") || "{}");
         if (raw && QQ_HAIRS.some(h => h.key === raw.hair)) qqPrefs.hair = raw.hair;
         if (raw && QQ_EYES.some(e => e.key === raw.eye)) qqPrefs.eye = raw.eye;
+        if (raw && raw.petOn === false) qqPrefs.petOn = false;
       } catch (e) {}
     })();
     function saveQQPrefs(){
@@ -7842,11 +7852,31 @@ position: relative;`,
       return { x: x, y: y };
     }
     function qqPetShouldShow(){
+      if (qqPrefs.petOn === false) return false;
       const qp = document.getElementById("qqPage");
       const qs = document.getElementById("qqSettingsPage");
       if ((qp && qp.classList.contains("show")) || (qs && qs.classList.contains("show"))) return false;
       return true;
     }
+    function qqPetOnSyncUI(){
+      const btn = document.getElementById("qqPetShowBtn");
+      if (!btn) return;
+      const on = qqPrefs.petOn !== false;
+      btn.textContent = on ? "已开启" : "已关闭";
+      btn.classList.toggle("on", on);
+    }
+    (function qqPetOnBoot(){
+      const btn = document.getElementById("qqPetShowBtn");
+      if (!btn) return;
+      qqPetOnSyncUI();
+      btn.addEventListener("click", () => {
+        qqPrefs.petOn = qqPrefs.petOn === false;
+        saveQQPrefs();
+        qqPetOnSyncUI();
+        const el = qqPetElRef();
+        if (el) el.hidden = !qqPetShouldShow();
+      });
+    })();
     (function qqPetBoot(){
       const el = qqPetElRef();
       if (!el) return;
