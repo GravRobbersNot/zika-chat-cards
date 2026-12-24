@@ -372,6 +372,29 @@ body.page-open .status-clock i{display:none}
     .typing-bubble span:nth-child(2){animation-delay:.16s}
     .typing-bubble span:nth-child(3){animation-delay:.32s}
     @keyframes typingDot{0%,60%,100%{transform:translateY(0);opacity:.4}30%{transform:translateY(-4px);opacity:1}}
+    .guide-mask[hidden]{display:none}
+    .guide-mask{position:fixed;inset:0;z-index:1200;display:flex;align-items:center;justify-content:center;padding:20px;background:rgba(20,28,38,.42);opacity:0;transition:opacity .22s ease}
+    .guide-mask.show{opacity:1}
+    .guide-card{position:relative;width:100%;max-width:340px;max-height:80vh;overflow:auto;background:linear-gradient(180deg,#fdfeff,#f1f6fb);border-radius:24px;padding:20px 20px 16px;box-shadow:0 24px 60px rgba(25,40,60,.34);color:#26374a}
+    .guide-head{display:flex;align-items:center;justify-content:space-between;gap:10px}
+    .guide-stepno{font-size:11.5px;letter-spacing:.16em;color:#8ba0b4}
+    .guide-skip{border:0;background:transparent;color:#93a5b6;font-size:12.5px;padding:6px 4px}
+    .guide-icon{font-size:30px;line-height:1;margin:14px 0 8px}
+    .guide-title{font-size:19px;font-weight:700;letter-spacing:.02em;margin:0 0 8px}
+    .guide-text{font-size:13.5px;line-height:1.72;color:#4c5f72;margin:0;white-space:pre-line}
+    .guide-dots{display:flex;gap:6px;justify-content:center;margin:16px 0 12px;flex-wrap:wrap}
+    .guide-dots i{width:7px;height:7px;border-radius:50%;background:#d3e0eb}
+    .guide-dots i.on{background:#6f9ec7;width:16px;border-radius:4px}
+    .guide-actions{display:flex;gap:10px}
+    .guide-actions button{flex:1;height:42px;border-radius:14px;border:1px solid #dbe6f0;background:#fff;color:#3c5369;font-size:14px}
+    .guide-actions button.primary{background:#8fb8d8;border-color:#8fb8d8;color:#fff;font-weight:600}
+    .guide-actions button:disabled{opacity:.45}
+    .about-list{margin:10px 0 0;padding:0;list-style:none;display:flex;flex-direction:column;gap:8px}
+    .about-list li{font-size:13px;line-height:1.6;color:#4c5f72;background:#fff;border:1px solid #e6eef6;border-radius:12px;padding:9px 12px}
+    .about-list li b{color:#2f4a63}
+    .about-thanks{margin-top:12px;padding:12px;border-radius:14px;background:#fff7ef;border:1px solid #f0dfcc}
+    .about-thanks h4{margin:0 0 6px;font-size:13px;color:#9a6c3c;letter-spacing:.04em}
+    .about-thanks p{margin:0;font-size:12.5px;line-height:1.7;color:#7c6248}
     .storage-tip{position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom) + 100px);transform:translateX(-50%);max-width:86vw;padding:10px 16px;border-radius:14px;background:rgba(38,44,56,.93);color:#fff;font-size:13px;line-height:1.5;text-align:center;z-index:9999;box-shadow:0 8px 24px rgba(0,0,0,.28);animation:storageTipIn .22s ease both;pointer-events:none}
     @keyframes storageTipIn{from{opacity:0;transform:translateX(-50%) translateY(8px)}to{opacity:1;transform:translateX(-50%) translateY(0)}}
     .message-unread-dot{flex:0 0 auto;min-width:17px;height:17px;padding:0 5px;border-radius:9px;background:#f0483f;color:#fff;font-size:10px;font-weight:600;line-height:17px;text-align:center;margin-left:6px}
@@ -1264,6 +1287,17 @@ body.page-open .status-clock i{display:none}
     <div class="page-body system-blank-body">
       <div id="systemSearchResult" class="word-empty" hidden></div>
       <div id="systemSettingsContent" class="beauty-inline-section">
+        <h3 class="beauty-inline-title">指引与说明</h3>
+        <div class="beauty-bg-row vertical">
+          <div class="beauty-bg-info">
+            <strong>新手引导</strong>
+            <span id="guideEntryStatus">从封面到每个界面：点哪里、能干什么，随时能再看</span>
+          </div>
+          <div class="beauty-bg-actions">
+            <button type="button" class="beauty-mini primary" id="guideOpenBtn">看指引</button>
+            <button type="button" class="beauty-mini" id="aboutOpenBtn">网站说明</button>
+          </div>
+        </div>
         <h3 class="beauty-inline-title">备份与恢复</h3>
         <div class="beauty-bg-row vertical">
           <div class="beauty-bg-info">
@@ -1384,6 +1418,49 @@ body.page-open .status-clock i{display:none}
   </div>
 
   <script src="sw.js" defer></script>
+  <div class="guide-mask" id="guideMask" hidden aria-hidden="true">
+    <div class="guide-card" role="dialog" aria-modal="true" aria-labelledby="guideTitle">
+      <div class="guide-head">
+        <span class="guide-stepno" id="guideStepNo">1 / 8</span>
+        <button type="button" class="guide-skip" id="guideSkip">跳过</button>
+      </div>
+      <div class="guide-icon" id="guideIcon">✉️</div>
+      <h3 class="guide-title" id="guideTitle">封面 · 传讯</h3>
+      <p class="guide-text" id="guideText"></p>
+      <div class="guide-dots" id="guideDots"></div>
+      <div class="guide-actions">
+        <button type="button" id="guidePrev">上一步</button>
+        <button type="button" class="primary" id="guideNext">下一步</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="guide-mask" id="aboutMask" hidden aria-hidden="true">
+    <div class="guide-card" role="dialog" aria-modal="true" aria-labelledby="aboutTitle">
+      <div class="guide-head">
+        <span class="guide-stepno">关于本站</span>
+        <button type="button" class="guide-skip" id="aboutCloseTop">关闭</button>
+      </div>
+      <h3 class="guide-title" id="aboutTitle">猫咪社 · 传讯字卡</h3>
+      <p class="guide-text">所有联系人、字卡、聊天记录、背景和表情包都存在你这台手机里，不会上传到任何服务器。换手机或换链接前，记得去「系统 → 全部数据备份」导出一份。</p>
+      <div class="about-thanks">
+        <h4>鸣谢</h4>
+        <p>「勾选聊天记录生成图片」这个功能是 <b>milk 老师</b> 的；「摸鱼小记」的玩法也借鉴自 <b>milk 老师</b>。感谢分享。</p>
+      </div>
+      <ul class="about-list">
+        <li><b>传讯</b> · 和联系人（或群聊）聊天，对方会从你的字卡里抽句子回你</li>
+        <li><b>字卡库</b> · 一行一句批量加字卡、导入 TXT、加图片字卡、拍一拍文案</li>
+        <li><b>字卡回复</b> · 回复快慢、条数、字卡/图片/表情包/电话/拍一拍/主动回复/摸鱼小记的概率</li>
+        <li><b>字卡美化</b> · 聊天背景、字体、气泡，以及各页面和首页卡片的背景图</li>
+        <li><b>系统</b> · 备份恢复、消息通知、音效、保活、指引与说明</li>
+        <li><b>摸鱼小记</b> · 一张此刻的照片 + 地点 + 正在干嘛，每 30 分钟自动换</li>
+      </ul>
+      <div class="guide-actions" style="margin-top:14px">
+        <button type="button" class="primary" id="aboutClose">知道了</button>
+      </div>
+    </div>
+  </div>
+
   <script>
     (function(){
       const currentVersion = (document.querySelector('meta[name="app-version"]') || {}).content || "";
@@ -2691,7 +2768,7 @@ box-shadow: 0 10px 28px rgba(70, 95, 125, .16), inset 0 1px 0 rgba(255, 255, 255
       }
     }
     async function externalizeInlineMedia(entries){
-      const imageKeys = new Set(["glassPageBackgrounds", "glassMessageContacts", "glassMessageProfiles"]);
+      const imageKeys = new Set(["glassPageBackgrounds", "glassMessageContacts", "glassMessageProfiles", "glassMessageHistory"]);
       const out = [];
       for (const [key, value] of entries) {
         let str = String(value == null ? "" : value);
@@ -2731,7 +2808,10 @@ box-shadow: 0 10px 28px rgba(70, 95, 125, .16), inset 0 1px 0 rgba(255, 255, 255
           Object.keys(snapshot).forEach(key => localStorage.setItem(key, snapshot[key]));
         } catch (restoreError) {}
         closeBackupPick();
-        backupStatus.textContent = "恢复失败，原数据已还原";
+        const quota = error && (error.name === "QuotaExceededError" || error.code === 22 || String(error).indexOf("quota") >= 0);
+        backupStatus.textContent = quota
+          ? "本地空间不够，恢复中断，已还原原来的数据。先去字卡库删掉一些图片再试"
+          : "恢复失败，原数据已还原";
       }
     }
     exportBackupBtn.addEventListener("click", () => {
@@ -2763,12 +2843,25 @@ box-shadow: 0 10px 28px rgba(70, 95, 125, .16), inset 0 1px 0 rgba(255, 255, 255
       reader.onload = () => {
         let parsed = null;
         try { parsed = JSON.parse(String(reader.result || "")); } catch (error) { parsed = null; }
-        if (!parsed || typeof parsed !== "object" || parsed.app !== BACKUP_APP || typeof parsed.schemaVersion !== "number" || !parsed.data || typeof parsed.data !== "object") {
+        const parsedData = parsed && typeof parsed === "object" && parsed.data && typeof parsed.data === "object" ? parsed.data : null;
+        const dataKeys = parsedData ? Object.keys(parsedData) : [];
+        const ours = parsed && typeof parsed === "object" && (parsed.app === BACKUP_APP || dataKeys.some(key => key.indexOf("glass") === 0));
+        if (!parsedData || !ours) {
           backupStatus.textContent = "这个文件不是猫咪社的备份，没有改动任何数据";
           return;
         }
-        if (!Object.keys(parsed.data).length) {
+        if (!dataKeys.length) {
           backupStatus.textContent = "备份文件里没有数据";
+          return;
+        }
+        if (parsed.app !== BACKUP_APP) {
+          const strictKeys = {};
+          dataKeys.filter(key => key.indexOf("glass") === 0).forEach(key => { strictKeys[key] = parsedData[key]; });
+          if (!Object.keys(strictKeys).length) {
+            backupStatus.textContent = "这个文件里没有猫咪社的数据";
+            return;
+          }
+          renderBackupPick("import", strictKeys);
           return;
         }
         renderBackupPick("import", parsed.data);
@@ -3696,7 +3789,17 @@ box-shadow: 0 10px 28px rgba(70, 95, 125, .16), inset 0 1px 0 rgba(255, 255, 255
     mask.addEventListener("click", closeSheet);
     document.getElementById("secondaryAction").addEventListener("click", closeSheet);
     const homeEnter = document.getElementById("homeEnter");
+    setInterval(() => {
+      const shouldHide = !!document.querySelector(".app-page.show");
+      const cur = homeEnter.style.display;
+      if (shouldHide && cur !== "none") { homeEnter.style.display = "none"; }
+      else if (!shouldHide && cur === "none") { homeEnter.style.display = "block"; }
+    }, 800);
+    function anyAppPageOpen(){
+      return !!document.querySelector(".app-page.show");
+    }
     function showHomeEnter(){
+      if (anyAppPageOpen()) { homeEnter.style.display = "none"; return; }
       homeEnter.style.display = "block";
       homeEnter.style.visibility = "visible";
       homeEnter.style.opacity = "1";
@@ -4516,8 +4619,29 @@ box-shadow: 0 10px 28px rgba(70, 95, 125, .16), inset 0 1px 0 rgba(255, 255, 255
         if (wordChanged || stickerChanged) storageTip("已把旧图片压缩瘦身，腾出了一些本地空间");
       } catch (_) {}
     }
+    async function migrateHistoryImagesToIDB(){
+      let changed = 0;
+      try {
+        for (const chatId of Object.keys(messageHistoryStore)) {
+          const list = messageHistoryStore[chatId];
+          if (!Array.isArray(list)) continue;
+          for (const msg of list) {
+            if (changed >= 40) break;
+            if (!msg || typeof msg.src !== "string" || !msg.src.startsWith("data:image/") || msg.src.length < 90000) continue;
+            const ref = await storeImageDataUrl(msg.src, "chatimg");
+            if (ref) { msg.src = ref; changed += 1; }
+          }
+        }
+        if (changed) {
+          saveMessageHistory(true);
+          if (typeof chatPageVisible === "function" && chatPageVisible()) renderChatMessages();
+          storageTip("聊天里的旧照片已搬到本地大容量空间（" + changed + " 张）");
+        }
+      } catch (_) {}
+    }
     setTimeout(() => { migrateBigImagesToIDB(); }, 1600);
     setTimeout(() => { shrinkStoredImages(); }, 3000);
+    setTimeout(() => { migrateHistoryImagesToIDB(); }, 4600);
 
     scheduleSlackShare();
     document.addEventListener("visibilitychange", () => {
@@ -4920,7 +5044,7 @@ box-shadow: 0 10px 28px rgba(70, 95, 125, .16), inset 0 1px 0 rgba(255, 255, 255
           const media = msg.type === "video"
             ? '<span class="message-history-media video-tag">视频</span>'
             : msg.type === "image" || msg.type === "sticker"
-            ? `<img class="message-history-media" src="${msg.src}" alt="${msg.type === "sticker" ? "表情包" : "图片"}" />`
+            ? `<img class="message-history-media" alt="${msg.type === "sticker" ? "表情包" : "图片"}" />`
             : "";
           row.innerHTML = `<input type="checkbox" data-history-id="${msg.id}" ${checked ? "checked" : ""} />
             <span class="message-history-content">
@@ -4930,6 +5054,8 @@ box-shadow: 0 10px 28px rgba(70, 95, 125, .16), inset 0 1px 0 rgba(255, 255, 255
             </span>`;
           const textEl = row.querySelector(".message-history-text");
           if (textEl) textEl.textContent = msg.text;
+          const thumb = row.querySelector(".message-history-media:not(.video-tag)");
+          if (thumb && msg.src) applyMediaToImg(thumb, msg.src);
           list.appendChild(row);
         });
       }
@@ -5012,7 +5138,8 @@ box-shadow: 0 10px 28px rgba(70, 95, 125, .16), inset 0 1px 0 rgba(255, 255, 255
         let mediaW = 0, mediaH = 0, img = null;
         if ((msg.type === "image" || msg.type === "sticker") && msg.src) {
           try {
-            img = await loadImage(msg.src);
+            const realSrc = (await resolveMediaSrc(msg.src)) || msg.src;
+            img = await loadImage(realSrc);
             const maxMediaW = msg.type === "sticker" ? 190 : 300;
             const maxMediaH = msg.type === "sticker" ? 190 : 300;
             const ratio = Math.min(maxMediaW / img.naturalWidth, maxMediaH / img.naturalHeight, 1);
@@ -5119,7 +5246,7 @@ box-shadow: 0 10px 28px rgba(70, 95, 125, .16), inset 0 1px 0 rgba(255, 255, 255
       const avatarHtml = avatar ? `<img src="${avatar}" alt="">` : "";
       let media = "";
       if (msg.type === "image" || msg.type === "sticker") {
-        media = `<img class="message-chat-media ${msg.type}" src="${msg.src}" alt="${msg.type === "sticker" ? "表情包" : "图片"}" loading="lazy" decoding="async">`;
+        media = `<img class="message-chat-media ${msg.type}" alt="${msg.type === "sticker" ? "表情包" : "图片"}" loading="lazy" decoding="async">`;
       } else if (msg.type === "slack") {
         media = `<div class="chat-slack-card">${msg.src
           ? `<img class="chat-slack-photo" src="${msg.src}" alt="摸鱼小记" loading="lazy" decoding="async">`
@@ -5139,6 +5266,8 @@ box-shadow: 0 10px 28px rgba(70, 95, 125, .16), inset 0 1px 0 rgba(255, 255, 255
       }
       const text = row.querySelector(".message-chat-text");
       if (text) text.textContent = msg.text;
+      const mediaImg = row.querySelector(".message-chat-media");
+      if (mediaImg && msg.src) applyMediaToImg(mediaImg, msg.src);
       if (msg.type === "slack") {
         const placeEl = row.querySelector(".chat-slack-lines b");
         const doingEl = row.querySelector(".chat-slack-lines em");
@@ -5310,6 +5439,14 @@ box-shadow: 0 10px 28px rgba(70, 95, 125, .16), inset 0 1px 0 rgba(255, 255, 255
       } catch (_) {
         return "";
       }
+    }
+    function applyMediaToImg(img, src){
+      if (!img || !src) return;
+      if (src.startsWith("idb:")) {
+        getMediaUrl(src.slice(4)).then(url => { if (url) img.src = url; });
+        return;
+      }
+      img.src = src;
     }
     async function resolveMediaSrc(src){
       if (!src) return "";
@@ -6080,6 +6217,93 @@ box-shadow: 0 10px 28px rgba(70, 95, 125, .16), inset 0 1px 0 rgba(255, 255, 255
         console.error(err);
       }
     }
+    // ---------- 新手引导 & 网站说明 ----------
+    const GUIDE_STEPS = [
+      { icon: "✉️", title: "封面 · 传讯", text: "打开就是这张竖版邮票。上半放你自己的照片，点一下就能从相册换；下半是日期和“在一起多少天”。左右滑动可以翻到报纸式的导航页。" },
+      { icon: "🗂", title: "首页六张卡片", text: "传讯、字卡库、字卡回复、字卡美化、系统、摸鱼小记。左右滑动切换，点「点击进入」进当前这张。\n顶上的搜索框能直接搜功能，点结果会跳到对应卡片。" },
+      { icon: "👥", title: "传讯 → 通讯录", text: "点「点击进入」先到通讯录。右上「＋」建联系人或群聊（建群时勾选成员）；点某个联系人才进聊天；右上「⋯」里能删联系人。" },
+      { icon: "💬", title: "聊天页", text: "左下「＋」发图片、发视频、打电话、拍一拍；右下是表情包，可以本地上传和删除。\n你发什么对方都会接，回复快慢和概率去「字卡回复」调。" },
+      { icon: "🃏", title: "字卡库", text: "一行一句批量加字卡，也能导入 TXT（文件名就是分组名）。可以加图片字卡；分组能单独开关，分组右上「×」删整组；拍一拍文案也在这页。" },
+      { icon: "⏱", title: "字卡回复", text: "最快/最慢多少秒回、一次回几条，还有字卡、图片、表情包、电话、拍一拍、主动回复、摸鱼小记发到聊天的概率。数字点一下就能改。" },
+      { icon: "🎨", title: "字卡美化", text: "聊天背景、字体、气泡三栏。背景里能给每个页面单独换图（首页、通讯录、系统、摸鱼小记……），也能换首页卡片小图；图片会自动压缩并长期保存。" },
+      { icon: "🐟", title: "摸鱼小记 · 系统", text: "摸鱼小记：放一张此刻的照片，写地点和正在做什么，每 30 分钟自动换，右上「⋯」管理地址和状态。\n系统页：备份恢复、通知、音效、保活，还有「指引与说明」，随时能再看一遍。" }
+    ];
+    const guideMask = document.getElementById("guideMask");
+    const aboutMask = document.getElementById("aboutMask");
+    let guideIndex = 0;
+    let guideFromSystem = false;
+    function guideSeen(){ return localStorage.getItem("glassGuideDone") === "1"; }
+    function markGuideSeen(){
+      try { localStorage.setItem("glassGuideDone", "1"); } catch (error) {}
+      const status = document.getElementById("guideEntryStatus");
+      if (status) status.textContent = "已看过，随时能再看一遍";
+    }
+    function renderGuideStep(){
+      const step = GUIDE_STEPS[guideIndex] || GUIDE_STEPS[0];
+      document.getElementById("guideStepNo").textContent = (guideIndex + 1) + " / " + GUIDE_STEPS.length;
+      document.getElementById("guideIcon").textContent = step.icon;
+      document.getElementById("guideTitle").textContent = step.title;
+      document.getElementById("guideText").textContent = step.text;
+      const dots = document.getElementById("guideDots");
+      dots.innerHTML = GUIDE_STEPS.map((item, index) => '<i' + (index === guideIndex ? ' class="on"' : '') + '></i>').join("");
+      const prev = document.getElementById("guidePrev");
+      prev.disabled = guideIndex === 0;
+      document.getElementById("guideNext").textContent = guideIndex === GUIDE_STEPS.length - 1 ? "看完了" : "下一步";
+    }
+    function openGuide(fromSystem){
+      guideFromSystem = Boolean(fromSystem);
+      guideIndex = 0;
+      renderGuideStep();
+      guideMask.hidden = false;
+      guideMask.setAttribute("aria-hidden", "false");
+      requestAnimationFrame(() => guideMask.classList.add("show"));
+    }
+    function closeGuide(){
+      guideMask.classList.remove("show");
+      setTimeout(() => { guideMask.hidden = true; guideMask.setAttribute("aria-hidden", "true"); }, 220);
+    }
+    function openAbout(){
+      aboutMask.hidden = false;
+      aboutMask.setAttribute("aria-hidden", "false");
+      requestAnimationFrame(() => aboutMask.classList.add("show"));
+    }
+    function closeAbout(){
+      aboutMask.classList.remove("show");
+      setTimeout(() => { aboutMask.hidden = true; aboutMask.setAttribute("aria-hidden", "true"); }, 220);
+    }
+    document.getElementById("guideNext").addEventListener("click", () => {
+      if (guideIndex >= GUIDE_STEPS.length - 1) {
+        markGuideSeen();
+        closeGuide();
+        setTimeout(openAbout, 260);
+        return;
+      }
+      guideIndex += 1;
+      renderGuideStep();
+    });
+    document.getElementById("guidePrev").addEventListener("click", () => {
+      if (guideIndex <= 0) return;
+      guideIndex -= 1;
+      renderGuideStep();
+    });
+    document.getElementById("guideSkip").addEventListener("click", () => {
+      markGuideSeen();
+      closeGuide();
+      setTimeout(openAbout, 260);
+    });
+    document.getElementById("aboutClose").addEventListener("click", closeAbout);
+    document.getElementById("aboutCloseTop").addEventListener("click", closeAbout);
+    aboutMask.addEventListener("click", event => { if (event.target === aboutMask) closeAbout(); });
+    const guideOpenBtn = document.getElementById("guideOpenBtn");
+    if (guideOpenBtn) guideOpenBtn.addEventListener("click", () => openGuide(true));
+    const aboutOpenBtn = document.getElementById("aboutOpenBtn");
+    if (aboutOpenBtn) aboutOpenBtn.addEventListener("click", openAbout);
+    if (guideSeen()) {
+      const status = document.getElementById("guideEntryStatus");
+      if (status) status.textContent = "已看过，随时能再看一遍";
+    }
+    setTimeout(() => { if (!guideSeen()) openGuide(false); }, 1100);
+
     layoutHome();
     requestAnimationFrame(layoutHome);
     [50, 120, 250, 500, 1000, 1800].forEach(delay => setTimeout(layoutHome, delay));
@@ -6090,5 +6314,6 @@ box-shadow: 0 10px 28px rgba(70, 95, 125, .16), inset 0 1px 0 rgba(255, 255, 255
       window.visualViewport.addEventListener("scroll", layoutHome);
     }
   </script>
+
 </body>
 </html>
