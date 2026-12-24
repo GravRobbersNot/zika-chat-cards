@@ -907,6 +907,24 @@ body.page-open .status-clock i{display:none}
     #tarotHistoryPage{z-index:63}
     .tarot-sheet-note{margin:0;font-size:11.5px;color:#8fa6bb;line-height:1.55}
     .tarot-sheet-save{height:42px;border-radius:21px;border:0;background:linear-gradient(135deg,#3d5a78,#24374c);color:#fff;font-size:14px;font-weight:600;letter-spacing:.04em}
+
+    /* ===== 入口密钥墙 ===== */
+    .gate-mask{position:fixed;inset:0;z-index:3000;display:flex;align-items:center;justify-content:center;padding:26px 20px;background:radial-gradient(circle at 50% 30%,#20303f,#0a1119 70%);overflow:hidden}
+    .gate-mask::after{content:"";position:absolute;inset:0;background-image:radial-gradient(rgba(255,255,255,.10) 1px,transparent 1px);background-size:22px 22px;opacity:.5;pointer-events:none}
+    .gate-mask.out{opacity:0;transition:opacity .35s ease;pointer-events:none}
+    .gate-card{position:relative;z-index:2;width:100%;max-width:330px;background:linear-gradient(180deg,#fbfdff,#eef5fb);border-radius:22px;padding:26px 22px 20px;box-shadow:0 28px 70px rgba(0,0,0,.55);border:1px solid rgba(255,255,255,.6);text-align:center;color:#26374a}
+    .gate-card::before{content:"";position:absolute;inset:7px;border:1px dashed rgba(120,155,190,.5);border-radius:16px;pointer-events:none}
+    .gate-kicker{font-size:10.5px;letter-spacing:.34em;color:#8fa6bb;margin-bottom:8px}
+    .gate-title{font-size:22px;font-weight:800;letter-spacing:.14em;margin:0 0 4px;color:#20313f}
+    .gate-sub{font-size:12px;color:#7e93a8;letter-spacing:.06em;margin:0 0 18px}
+    .gate-input{width:100%;height:46px;border-radius:13px;border:1px solid #d6e3ee;background:#fff;text-align:center;font-size:15px;letter-spacing:.16em;color:#26374a;outline:none;box-shadow:inset 0 2px 6px rgba(90,120,150,.10)}
+    .gate-input:focus{border-color:#9dc2dd;box-shadow:inset 0 2px 6px rgba(90,120,150,.10),0 0 0 3px rgba(157,194,221,.22)}
+    .gate-btn{width:100%;height:46px;margin-top:12px;border-radius:13px;border:0;background:#8fb8d8;color:#fff;font-size:15px;font-weight:700;letter-spacing:.12em}
+    .gate-btn:active{transform:scale(.985)}
+    .gate-msg{min-height:17px;margin:11px 0 0;font-size:12px;line-height:1.5;color:#c0554e}
+    .gate-msg.ok{color:#4c8f6b}
+    .gate-note{margin-top:14px;font-size:11px;line-height:1.7;color:#93a5b6}
+    body.gate-locked{overflow:hidden}
 </style>
 </head>
 <body>
@@ -1638,6 +1656,17 @@ body.page-open .status-clock i{display:none}
             <button type="button" class="beauty-mini primary" id="guideOpenBtn">看指引</button>
             <button type="button" class="beauty-mini" id="aboutOpenBtn">网站说明</button>
           </div>
+        </div>
+        <h3 class="beauty-inline-title">访问密钥</h3>
+        <div class="beauty-bg-row vertical">
+          <div class="beauty-bg-info">
+            <strong>本机授权</strong>
+            <span id="gateStatus">已授权，这台设备可以用</span>
+          </div>
+          <div class="beauty-bg-actions">
+            <button type="button" class="beauty-mini" id="gateLogoutBtn">退出授权</button>
+          </div>
+          <p class="backup-note">这个站只有拿着密钥的人能打开。一个密钥只能激活一台设备，激活后就作废；要加人、换密钥，跟造这个站的人说一声。</p>
         </div>
         <h3 class="beauty-inline-title">备份与恢复</h3>
         <div class="beauty-bg-row vertical">
@@ -7156,7 +7185,7 @@ position: relative;`,
     let guidePending = false;
     function openGuide(fromSystem){
       /* 自动弹的指引不许盖在功能页或弹层上，先记下来，等回到主页再弹 */
-      if (!fromSystem && (document.querySelector(".app-page.show") || document.querySelector(".sheet.show"))) {
+      if (!fromSystem && (document.querySelector(".app-page.show") || document.querySelector(".sheet.show") || document.body.classList.contains("gate-locked"))) {
         guidePending = true;
         return;
       }
@@ -8517,5 +8546,104 @@ position: relative;`,
 
   </script>
 
+  <div class="gate-mask" id="gateMask" hidden>
+    <div class="gate-card">
+      <div class="gate-kicker">PRIVATE</div>
+      <h3 class="gate-title">玻璃长廊</h3>
+      <p class="gate-sub">私人小站 · 需要密钥才能进入</p>
+      <input class="gate-input" id="gateInput" type="text" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="输 入 密 钥" />
+      <button class="gate-btn" type="button" id="gateEnter">进入</button>
+      <p class="gate-msg" id="gateMsg"></p>
+      <p class="gate-note">一个密钥只能激活一台设备，用过就失效。<br>进来以后这台手机会记住授权，不用每次都输。</p>
+    </div>
+  </div>
+  <script>
+  (function(){
+    var SALT = "glass-corridor-v1";
+    var MASTER = "cac0a1665bb5d1e183c32d6baa564f3bddba24f79a7fbc9466986c4fa7b63be8";
+    var KEYS = [
+      "e2c598aab3d55e485f9b8860aa491373a1bc3e49f7a5a8c558d792bfe4bde664",
+      "74b4fc05e4733ea6c310399cbee5bb8d349bc57d9afcb549284ae6ae0cc85d58",
+      "6c7e6179f96243293e6663b99840f1d18c0974bb780a45c0a4b8dc3a6e2cd2d5",
+      "246fe8a2f62a5a2516991b805dd6e154e1aa408f696e7ef368f1e59ac2239471",
+      "a2b8e2f9899d81358f7ef6cfb324aaddcc2f2a38060365b81a7273c8ffb3f3c8",
+      "351cd850b00a5425259c36ecb7e940b4067d570053bdd3e0113f4f675fe7c6d1"
+    ];
+    var mask = document.getElementById("gateMask");
+    var input = document.getElementById("gateInput");
+    var msgEl = document.getElementById("gateMsg");
+    var btn = document.getElementById("gateEnter");
+    function valid(h){ return h === MASTER || KEYS.indexOf(h) !== -1; }
+    function usedList(){ try { return JSON.parse(localStorage.getItem("glassUsedKeys") || "[]"); } catch(e){ return []; } }
+    function sha256(text){
+      if (window.crypto && crypto.subtle && crypto.subtle.digest) {
+        return crypto.subtle.digest("SHA-256", new TextEncoder().encode(text)).then(function(buf){
+          var b = new Uint8Array(buf), out = "";
+          for (var i = 0; i < b.length; i++) out += (b[i] < 16 ? "0" : "") + b[i].toString(16);
+          return out;
+        });
+      }
+      return Promise.reject(new Error("no-crypto"));
+    }
+    function msg(text, ok){
+      if (!msgEl) return;
+      msgEl.textContent = text || "";
+      msgEl.className = "gate-msg" + (ok ? " ok" : "");
+    }
+    function applyUnlocked(){
+      document.body.classList.remove("gate-locked");
+      mask.hidden = true;
+      mask.classList.remove("out");
+      var st = document.getElementById("gateStatus");
+      if (st) st.textContent = "已授权，这台设备可以用";
+      if (typeof layoutHome === "function") setTimeout(layoutHome, 80);
+      if (typeof guideAutoOpenTick === "function") guideAutoOpenTick();
+    }
+    function lockUI(){
+      document.body.classList.add("gate-locked");
+      mask.hidden = false;
+      mask.classList.remove("out");
+      setTimeout(function(){ try { input.focus(); } catch(e) {} }, 260);
+    }
+    function submit(){
+      var raw = (input.value || "").trim().toUpperCase().replace(/\s+/g, "");
+      if (!raw) { msg("请输入密钥"); return; }
+      msg("");
+      btn.disabled = true;
+      sha256(SALT + "|" + raw).then(function(h){
+        btn.disabled = false;
+        if (!valid(h)) { msg("密钥不对，再核对一下"); return; }
+        var used = usedList();
+        if (h !== MASTER && used.indexOf(h) !== -1) { msg("这个密钥已经用过了，找站长要新的"); return; }
+        if (h !== MASTER && used.indexOf(h) === -1) {
+          used.push(h);
+          try { localStorage.setItem("glassUsedKeys", JSON.stringify(used)); } catch(e) {}
+        }
+        try { localStorage.setItem("glassAccess", h); } catch(e) {}
+        msg("欢迎回来", true);
+        mask.classList.add("out");
+        setTimeout(applyUnlocked, 320);
+      }).catch(function(){
+        btn.disabled = false;
+        msg("当前环境不支持校验，请用 https 打开");
+      });
+    }
+    if (btn) btn.addEventListener("click", submit);
+    if (input) input.addEventListener("keydown", function(e){ if (e.key === "Enter") submit(); });
+    var outBtn = document.getElementById("gateLogoutBtn");
+    if (outBtn) outBtn.addEventListener("click", function(){
+      var cur = localStorage.getItem("glassAccess") || "";
+      var used = usedList().filter(function(h){ return h !== cur; });
+      try {
+        localStorage.setItem("glassUsedKeys", JSON.stringify(used));
+        localStorage.removeItem("glassAccess");
+      } catch(e) {}
+      location.reload();
+    });
+    var saved = "";
+    try { saved = localStorage.getItem("glassAccess") || ""; } catch(e) {}
+    if (saved && valid(saved)) applyUnlocked(); else lockUI();
+  })();
+  </script>
 </body>
 </html>
