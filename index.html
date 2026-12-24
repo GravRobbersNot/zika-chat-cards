@@ -8652,8 +8652,9 @@ position: relative;`,
         msg("正在激活…");
         claimOnce(h).then(function(res){
           if (res.offline) {
-            /* 网络不通时放行，不影响正常使用；这台设备仍然记住授权 */
-            grant();
+            /* 联网核验不成功就一律不放行，避免断网绕过一次性 */
+            btn.disabled = false;
+            msg("现在连不上验证服务器，联网后再试一次");
             return;
           }
           if (res.first) { grant(); return; }
