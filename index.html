@@ -826,6 +826,10 @@ body.page-open .status-clock i{display:none}
     #tarotSettingsPage{z-index:62}
     /* ===== QQ 人 ===== */
     #qqPage .page-body,#qqSettingsPage .page-body{padding-top:calc(env(safe-area-inset-top) + 72px);padding-bottom:12px}
+    #qqPage .word-topbar,#qqSettingsPage .word-topbar{z-index:9}
+    #qqMore{flex:0 0 auto;white-space:nowrap;position:relative;z-index:3}
+    #qqPage .tarot-head,#qqSettingsPage .tarot-head{overflow:hidden}
+    #qqPage .tarot-head-title,#qqSettingsPage .tarot-head-title{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
     #qqPage [hidden],#qqSettingsPage [hidden]{display:none!important}
     #qqSettingsPage{z-index:62}
     .qq-body{display:flex;flex-direction:column;gap:12px;min-height:0}
@@ -854,7 +858,7 @@ body.page-open .status-clock i{display:none}
     .qq-sw-row>span{flex:none;width:30px;font-size:12px;color:#7b8fa3;letter-spacing:.06em}
     .qq-sw-compact{gap:7px;flex:1}
     .qq-sw-compact .qq-swatch{width:29px;height:29px;border-width:2px}
-    .qq-base-img{filter:drop-shadow(0 10px 18px rgba(52,80,110,.16))}
+    #qqPreview .qq-base-img{filter:drop-shadow(0 8px 14px rgba(52,80,110,.14))}
     #qqPerson .qq-base-img{-webkit-mask-image:linear-gradient(180deg,#000 84%,rgba(0,0,0,.55) 94%,transparent 100%);mask-image:linear-gradient(180deg,#000 84%,rgba(0,0,0,.55) 94%,transparent 100%)}
     .qq-avatar-wait{width:150px;height:180px}
     .qq-base-img[data-face="laugh"],.qq-base-img[data-face="heart"],.qq-base-img[data-face="hello"]{animation:qqHop .82s ease-in-out 2}
@@ -891,7 +895,7 @@ body.page-open .status-clock i{display:none}
     #qqPreview .qq-avatar-img{max-height:170px;object-fit:contain}    .chat-qqface{display:grid;place-items:center;padding:2px 0}
     .chat-qqface .qq-avatar-img{width:auto;max-width:96px;max-height:96px;object-fit:contain}
     .chat-qqface svg{width:92px;height:auto;display:block}
-    .qq-pet{position:fixed;z-index:66;left:0;top:0;width:92px;touch-action:none;user-select:none;-webkit-user-select:none;cursor:grab;filter:drop-shadow(0 8px 14px rgba(38,60,90,.26));will-change:left,top}
+    .qq-pet{position:fixed;z-index:66;left:0;top:0;width:92px;touch-action:none;user-select:none;-webkit-user-select:none;cursor:grab;will-change:transform;transform:translate3d(0,0,0)}
     .qq-pet[hidden]{display:none!important}
     .qq-pet.qq-drag{cursor:grabbing}
     .qq-pet.qq-pop .qq-pet-body{animation:qqPop .34s cubic-bezier(.2,.86,.24,1)}
@@ -1394,7 +1398,7 @@ body.page-open .status-clock i{display:none}
           <button type="button" class="qq-up-btn" id="qqUploadBtn">从相册上传</button>
           <button type="button" class="qq-up-clear" id="qqClearBtn">用回默认</button>
         </div>
-        <div class="qq-up-hint" id="qqUpHint">上传后会自动抠掉背景，只留下人；底色越干净抠得越干净</div>
+        <div class="qq-up-hint" id="qqUpHint">上传后会自动抠掉背景，只留下人；底色越干净越好，若头发也被抠掉就把强度调小</div>
         <div class="qq-up-tol"><span>抠图强度</span><input id="qqTol" type="range" min="8" max="90" value="36" /><b id="qqTolVal">36</b></div>
         <input type="file" id="qqUploadFile" accept="image/*" hidden />
       </div>
@@ -2107,7 +2111,10 @@ body.page-open .status-clock i{display:none}
       beautyState.current = src;
       const real = await resolveMediaSrc(src);
       const frame = card.querySelector("[data-upload]");
-      if (frame && real) frame.innerHTML = `<img src="${real}" alt="字卡美化图片" />`;
+      if (frame && real) {
+        const fallback = DEFAULT_CARD_IMAGES[index] || DEFAULT_CARD_IMAGES[0];
+        frame.innerHTML = `<img src="${real}" alt="字卡美化图片" onerror="this.onerror=null;this.src='${fallback}'" />`;
+      }
       if (!real) return;
       const bg = `linear-gradient(180deg,rgba(250,253,255,.92),rgba(233,243,254,.88))`;
       card.style.backgroundImage = bg;
@@ -7845,10 +7852,8 @@ position: relative;`,
       const w = el.offsetWidth || 92, h = el.offsetHeight || 112;
       x = Math.max(2, Math.min(window.innerWidth - w - 2, x));
       y = Math.max(52, Math.min(window.innerHeight - h - 2, y));
-      el.style.left = x + "px";
-      el.style.top = y + "px";
-      el.style.right = "auto";
-      el.style.bottom = "auto";
+      el.dataset.qx = x; el.dataset.qy = y;
+      el.style.transform = "translate3d(" + x + "px," + y + "px,0)";
       return { x: x, y: y };
     }
     function qqPetShouldShow(){
@@ -7901,8 +7906,7 @@ position: relative;`,
         drag = null;
         el.classList.remove("qq-drag");
         if (moved) {
-          const r = el.getBoundingClientRect();
-          try { localStorage.setItem("glassQQPetPos", JSON.stringify({ x: Math.round(r.left), y: Math.round(r.top) })); } catch (err) {}
+          try { localStorage.setItem("glassQQPetPos", JSON.stringify({ x: Number(el.dataset.qx) || 0, y: Number(el.dataset.qy) || 0 })); } catch (err) {}
         } else {
           qqPetPoke();
         }
@@ -7910,8 +7914,7 @@ position: relative;`,
       el.addEventListener("pointerup", finish);
       el.addEventListener("pointercancel", finish);
       const saved = qqPetLoadPos();
-      el.style.left = saved.x + "px";
-      el.style.top = saved.y + "px";
+      qqPetApplyPos(saved.x, saved.y);
       qqPetFaceKey = "hello";
       setInterval(() => {
         const want = qqPetShouldShow();
@@ -7920,12 +7923,12 @@ position: relative;`,
         el.hidden = !want;
         if (want) {
           const p = qqPetLoadPos();
-          qqPetApplyPos(parseFloat(el.style.left) || p.x, parseFloat(el.style.top) || p.y);
+          qqPetApplyPos(Number(el.dataset.qx) || p.x, Number(el.dataset.qy) || p.y);
           qqPetRender();
         }
-      }, 240);
+      }, 500);
       window.addEventListener("resize", () => {
-        qqPetApplyPos(parseFloat(el.style.left) || 0, parseFloat(el.style.top) || 0);
+        qqPetApplyPos(Number(el.dataset.qx) || 0, Number(el.dataset.qy) || 0);
       });
     })();
 
@@ -7950,8 +7953,24 @@ position: relative;`,
         qqPersonEl.classList.add("pop");
       }
     }
+    function qqPageTopbarFix(){
+      const bar = qqPage.querySelector(".word-topbar");
+      if (bar) { bar.hidden = false; bar.style.display = ""; bar.style.visibility = "visible"; }
+      const more = document.getElementById("qqMore");
+      if (more) { more.hidden = false; more.style.display = ""; more.style.visibility = "visible"; more.style.opacity = "1"; }
+      const back = document.getElementById("qqSettingsBack");
+      if (back) { back.hidden = false; back.style.display = ""; }
+    }
+    function qqPageSyncAll(){
+      try { qqRenderSwatches(); } catch (e) {}
+      try { qqPetOnSyncUI(); } catch (e) {}
+      try { qqTalkSyncUI(); } catch (e) {}
+      try { qqRefreshAvatarUI(); } catch (e) {}
+    }
     function openQQPage(){
       if (typeof hideHomeEnter === "function") hideHomeEnter();
+      qqPageTopbarFix();
+      qqPageSyncAll();
       qqPage.classList.add("show");
       document.body.classList.add("app-open");
       qqRender(qqCurrentFace, false);
@@ -8071,11 +8090,14 @@ position: relative;`,
     function qqComposeAvatar(){
       const key = qqPrefs.hair + "|" + qqPrefs.eye;
       if (qqComposeCache[key]) return qqComposeCache[key];
-      const img = qqBaseImg, W = img.naturalWidth, H = img.naturalHeight;
+      const img = qqBaseImg;
+      const scale = Math.min(1, 300 / Math.max(img.naturalWidth, img.naturalHeight));
+      const W = Math.max(1, Math.round(img.naturalWidth * scale));
+      const H = Math.max(1, Math.round(img.naturalHeight * scale));
       const cv = document.createElement("canvas");
       cv.width = W; cv.height = H;
       const ctx = cv.getContext("2d");
-      ctx.drawImage(img, 0, 0);
+      ctx.drawImage(img, 0, 0, W, H);
       const id = ctx.getImageData(0, 0, W, H), px = id.data;
       const lum = new Float32Array(W * H);
       for (let i = 0, k = 0; i < px.length; i += 4, k++) lum[k] = 0.299 * px[i] + 0.587 * px[i + 1] + 0.114 * px[i + 2];
@@ -8123,7 +8145,7 @@ position: relative;`,
       const url = cv.toDataURL("image/png");
       qqComposeCache[key] = url;
       qqComposeOrder.push(key);
-      while (qqComposeOrder.length > 6) delete qqComposeCache[qqComposeOrder.shift()];
+      while (qqComposeOrder.length > 4) delete qqComposeCache[qqComposeOrder.shift()];
       return url;
     }
     function qqLoadBaseAvatar(){
@@ -8157,7 +8179,7 @@ position: relative;`,
       const hint = document.getElementById("qqUpHint");
       if (hint) hint.textContent = qqAvatarUrl
         ? "已换成你上传的小人（背景已经抠掉），想换再点上传"
-        : "上传后会自动抠掉背景，只留下人；底色越干净抠得越干净";
+        : "上传后会自动抠掉背景，只留下人；底色越干净越好，若头发也被抠掉就把强度调小";
       const clr = document.getElementById("qqClearBtn");
       if (clr) { clr.disabled = !qqAvatarUrl; clr.style.opacity = qqAvatarUrl ? "1" : ".45"; }
     }
@@ -8186,15 +8208,55 @@ position: relative;`,
       ctx.drawImage(img, 0, 0, w, h);
       const data = ctx.getImageData(0, 0, w, h);
       const px = data.data;
-      let br = 0, bgc = 0, bb = 0, n = 0;
-      const sample = (x, y) => { const k = (y * w + x) * 4; br += px[k]; bgc += px[k + 1]; bb += px[k + 2]; n++; };
-      const sx = Math.max(1, Math.floor(w / 40)), sy = Math.max(1, Math.floor(h / 40));
-      for (let x = 0; x < w; x += sx) { sample(x, 0); sample(x, h - 1); }
-      for (let y = 0; y < h; y += sy) { sample(0, y); sample(w - 1, y); }
-      br /= n; bgc /= n; bb /= n;
-      const thr = tol * 2.6;
-      const visited = new Uint8Array(w * h);
-      const queue = new Int32Array(w * h);
+      const total = w * h;
+      // 取边框中位数色作为背景色（比平均值抗干扰）
+      const rs = [], gs = [], bs = [];
+      const stepX = Math.max(1, Math.floor(w / 60)), stepY = Math.max(1, Math.floor(h / 60));
+      const grab = (x, y) => { const k = (y * w + x) * 4; rs.push(px[k]); gs.push(px[k + 1]); bs.push(px[k + 2]); };
+      for (let x = 0; x < w; x += stepX) { grab(x, 0); grab(x, h - 1); }
+      for (let y = 0; y < h; y += stepY) { grab(0, y); grab(w - 1, y); }
+      const mid = arr => { arr.sort((a, b) => a - b); return arr[Math.floor(arr.length / 2)] || 0; };
+      const br = mid(rs), bgc = mid(gs), bb = mid(bs);
+      // 灰度 + Sobel 边缘：强边缘当作围栏，防止顺着头发高光一路抠进脸里
+      const gray = new Float32Array(total);
+      for (let k = 0; k < total; k++) {
+        const i = k * 4;
+        gray[k] = 0.299 * px[i] + 0.587 * px[i + 1] + 0.114 * px[i + 2];
+      }
+      const edge = new Float32Array(total);
+      for (let y = 1; y < h - 1; y++) {
+        for (let x = 1; x < w - 1; x++) {
+          const o = y * w + x;
+          const gx = (gray[o - w + 1] + 2 * gray[o + 1] + gray[o + w + 1]) - (gray[o - w - 1] + 2 * gray[o - 1] + gray[o + w - 1]);
+          const gy = (gray[o + w - 1] + 2 * gray[o + w] + gray[o + w + 1]) - (gray[o - w - 1] + 2 * gray[o - w] + gray[o - w + 1]);
+          edge[o] = Math.abs(gx) + Math.abs(gy);
+        }
+      }
+      // 局部平整度：头发/眼睛这类有纹理的地方即使颜色接近底色也不动，避免整片抠掉
+      const flat = new Uint8Array(total);
+      for (let y = 1; y < h - 1; y++) {
+        for (let x = 1; x < w - 1; x++) {
+          const o = y * w + x;
+          const m = (gray[o - w - 1] + gray[o - w] + gray[o - w + 1] + gray[o - 1] + gray[o] + gray[o + 1] + gray[o + w - 1] + gray[o + w] + gray[o + w + 1]) / 9;
+          const dev = (Math.abs(gray[o - w - 1] - m) + Math.abs(gray[o - w] - m) + Math.abs(gray[o - w + 1] - m) + Math.abs(gray[o - 1] - m) + Math.abs(gray[o] - m) + Math.abs(gray[o + 1] - m) + Math.abs(gray[o + w - 1] - m) + Math.abs(gray[o + w] - m) + Math.abs(gray[o + w + 1] - m)) / 9;
+          flat[o] = dev < 6.5 ? 1 : 0;
+        }
+      }
+      // 脸/皮肤保护：暖色调的肤色一律保留，避免白底浅肤的人被整张抠掉（只保护不贴边的内部区域）
+      const mar = Math.max(6, Math.round(Math.min(w, h) * 0.05));
+      const skin = new Uint8Array(total);
+      for (let y = 0; y < h; y++) {
+        for (let x = 0; x < w; x++) {
+          if (x < mar || y < mar || x > w - 1 - mar || y > h - 1 - mar) continue;
+          const i = (y * w + x) * 4;
+          const r = px[i], g = px[i + 1], b = px[i + 2];
+          if (r > 115 && r - b >= 13 && r - g >= 9 && r - g < 70) skin[y * w + x] = 1;
+        }
+      }
+      const thr = tol * 2.2;
+      const EDGE_BAR = Math.max(52, tol * 1.5);
+      const visited = new Uint8Array(total);
+      const queue = new Int32Array(total);
       let head = 0, tail = 0;
       const push = idx => { if (!visited[idx]) { visited[idx] = 1; queue[tail++] = idx; } };
       for (let x = 0; x < w; x++) { push(x); push((h - 1) * w + x); }
@@ -8204,15 +8266,39 @@ position: relative;`,
         const k = idx * 4;
         const dr = px[k] - br, dg = px[k + 1] - bgc, db = px[k + 2] - bb;
         if (Math.sqrt(dr * dr + dg * dg + db * db) > thr) continue;
+        if (skin[idx]) continue;
         px[k + 3] = 0;
         const x = idx % w, y = (idx / w) | 0;
-        if (x > 0) push(idx - 1);
-        if (x < w - 1) push(idx + 1);
-        if (y > 0) push(idx - w);
-        if (y < h - 1) push(idx + w);
+        const grow = (nb, ex, ey) => {
+          if (visited[nb]) return;
+          if (ex >= 0 && ey >= 0 && (edge[nb] > EDGE_BAR || !flat[nb] || skin[nb])) { visited[nb] = 1; return; }
+          push(nb);
+        };
+        if (x > 0) grow(idx - 1, x - 1, y);
+        if (x < w - 1) grow(idx + 1, x + 1, y);
+        if (y > 0) grow(idx - w, x, y - 1);
+        if (y < h - 1) grow(idx + w, x, y + 1);
       }
-      const alpha = new Uint8ClampedArray(w * h);
-      for (let i = 0; i < w * h; i++) alpha[i] = px[i * 4 + 3];
+      // 洞补：从边框出发走不到、但被判定成透明的内部区域，说明是被误伤的脸/头发，还原回来
+      const outside = new Uint8Array(total);
+      let oh = 0, ot = 0;
+      const push2 = idx => { if (!outside[idx]) { outside[idx] = 1; queue[ot++] = idx; } };
+      for (let x = 0; x < w; x++) { push2(x); push2((h - 1) * w + x); }
+      for (let y = 0; y < h; y++) { push2(y * w); push2(y * w + w - 1); }
+      while (oh < ot) {
+        const idx = queue[oh++];
+        if (px[idx * 4 + 3] !== 0) continue;
+        const x = idx % w, y = (idx / w) | 0;
+        if (x > 0) push2(idx - 1);
+        if (x < w - 1) push2(idx + 1);
+        if (y > 0) push2(idx - w);
+        if (y < h - 1) push2(idx + w);
+      }
+      for (let k = 0; k < total; k++) {
+        if (px[k * 4 + 3] === 0 && !outside[k]) px[k * 4 + 3] = 255;
+      }
+      const alpha = new Uint8ClampedArray(total);
+      for (let i = 0; i < total; i++) alpha[i] = px[i * 4 + 3];
       for (let y = 0; y < h; y++) {
         for (let x = 0; x < w; x++) {
           const i = y * w + x;
@@ -8225,6 +8311,9 @@ position: relative;`,
         }
       }
       ctx.putImageData(data, 0, 0);
+      let cleared = 0;
+      for (let i = 3; i < px.length; i += 4) if (px[i] < 12) cleared++;
+      if (cleared / total > 0.93) throw new Error("cutout-too-much");
       return cv;
     }
     async function qqApplyAvatar(){
@@ -8356,10 +8445,13 @@ position: relative;`,
     qqLoadBaseAvatar();
     function openQQSettingsPage(){
       if (typeof hideHomeEnter === "function") hideHomeEnter();
-      qqRenderSwatches();
+      qqPageTopbarFix();
+      qqPageSyncAll();
       qqUpdateQQPreview();
       qqSettingsPage.classList.add("show");
       qqSettingsPage.scrollTop = 0;
+      const body = qqSettingsPage.querySelector(".page-body");
+      if (body) body.scrollTop = 0;
     }
     function closeQQSettingsPage(){
       qqSettingsPage.classList.remove("show");
