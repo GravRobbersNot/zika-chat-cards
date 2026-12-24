@@ -18,6 +18,13 @@ body{user-select:none}
 .status-clock.on-light{background:rgba(255,255,255,.78);border-color:rgba(150,175,200,.3);box-shadow:0 4px 14px rgba(70,95,125,.12)}
 .status-clock.on-light b{color:#2b3a4b}
 .status-clock.on-light span{color:#6b7d90}
+.status-clock i{font-style:normal;font-size:10px;color:rgba(255,255,255,.68)}
+.status-clock.on-light i{color:#6b7d90}
+body.page-open .word-topbar{padding-left:80px}
+body.page-open .status-clock{z-index:1100;left:10px;top:calc(env(safe-area-inset-top) + 8px);padding:3px 8px;gap:0;border-radius:11px}
+body.page-open .status-clock b{font-size:12px;letter-spacing:.02em}
+body.page-open .status-clock span{font-size:8px;letter-spacing:0;line-height:1.25}
+body.page-open .status-clock i{display:none}
 .top-info{position:fixed;z-index:10;left:0;right:0;top:calc(env(safe-area-inset-top) + 177px);text-align:center;pointer-events:none}
 .top-en{font-family:Georgia,serif;font-size:11px;letter-spacing:.32em;text-indent:.32em;color:rgba(235,244,255,.52)}
 .top-cn{margin-top:10px;font-family:"STKaiti","KaiTi","Songti SC",serif;font-size:78px;line-height:1;letter-spacing:.12em;text-indent:.12em;font-weight:700;text-shadow:0 4px 20px rgba(130,170,220,.25)}
@@ -642,7 +649,7 @@ body{user-select:none}
     </div>
   </div>
   <div class="cinema"></div>
-  <div class="status-clock" id="statusClock"><b id="clockTime">--:--</b><span id="clockDate">--</span></div>
+  <div class="status-clock" id="statusClock"><b id="clockTime">--:--</b><span id="clockDate">--</span><i id="clockWeek"></i></div>
 
   <header class="top-info">
     <div class="top-en" id="topEn">MESSAGE</div>
@@ -2526,14 +2533,22 @@ box-shadow: 0 10px 28px rgba(70, 95, 125, .16), inset 0 1px 0 rgba(255, 255, 255
     const statusClock = document.getElementById("statusClock");
     const clockTimeEl = document.getElementById("clockTime");
     const clockDateEl = document.getElementById("clockDate");
+    const clockWeekEl = document.getElementById("clockWeek");
+    function syncClockTheme(){
+      const pageOpen = Boolean(document.querySelector(".app-page.show"));
+      document.body.classList.toggle("page-open", pageOpen);
+      if (statusClock) statusClock.classList.toggle("on-light", pageOpen || document.body.classList.contains("app-open"));
+    }
     function refreshStatusClock(){
       const now = new Date();
       if (clockTimeEl) clockTimeEl.textContent = String(now.getHours()).padStart(2, "0") + ":" + String(now.getMinutes()).padStart(2, "0");
-      if (clockDateEl) clockDateEl.textContent = (now.getMonth() + 1) + "月" + now.getDate() + "日 周" + "日一二三四五六"[now.getDay()];
-      if (statusClock) statusClock.classList.toggle("on-light", document.body.classList.contains("app-open"));
+      if (clockDateEl) clockDateEl.textContent = (now.getMonth() + 1) + "月" + now.getDate() + "日";
+      if (clockWeekEl) clockWeekEl.textContent = " 周" + "日一二三四五六"[now.getDay()];
+      syncClockTheme();
       setTimeout(refreshStatusClock, Math.max(5000, 60000 - (Date.now() % 60000)));
     }
     refreshStatusClock();
+    setInterval(syncClockTheme, 400);
     document.addEventListener("visibilitychange", () => { if (!document.hidden) refreshStatusClock(); });
     const SOUND_KEY = "glassSoundEnabled";
     let audioCtx = null;
