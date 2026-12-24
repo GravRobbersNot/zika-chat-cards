@@ -682,6 +682,13 @@ body.page-open .status-clock i{display:none}
     .bottom-sub{display:none}
 .home-enter{position:fixed!important;left:50%!important;bottom:calc(env(safe-area-inset-bottom) + 34px)!important;transform:translateX(-50%)!important;z-index:80!important;display:block!important;min-width:148px!important;height:44px!important;padding:0 26px!important;border-radius:22px!important;border:1px solid rgba(255,255,255,.45)!important;background:rgba(255,255,255,.2)!important;color:#fff!important;font-size:15px!important;font-weight:700!important;letter-spacing:.08em!important;line-height:44px!important;text-align:center!important;backdrop-filter:blur(14px)!important;-webkit-backdrop-filter:blur(14px)!important;box-shadow:0 12px 30px rgba(0,0,0,.28)!important;pointer-events:auto!important;opacity:1!important;visibility:visible!important;z-index:100!important}
     #homeEnter.home-enter:active{transform:translateX(-50%) scale(.97)!important}
+    .home-arrow{position:fixed;bottom:calc(env(safe-area-inset-bottom) + 34px);width:44px;height:44px;border-radius:50%;display:flex;align-items:center;justify-content:center;border:1px solid rgba(255,255,255,.42);background:rgba(255,255,255,.16);color:#fff;backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);box-shadow:0 10px 26px rgba(0,0,0,.26);z-index:104;cursor:pointer;transition:transform .16s ease,background .16s ease;padding:0}
+    .home-arrow:active{transform:scale(.94);background:rgba(255,255,255,.3)}
+    .home-arrow[disabled]{opacity:.35;pointer-events:none}
+    #homePrev{left:14px}
+    #homeNext{right:14px}
+    @media (min-width:760px){#homePrev{left:calc(50% - 300px)}#homeNext{right:calc(50% - 300px)}}
+
     body.app-open #homeEnter{display:none!important}
 
     .backup-mask{position:fixed;inset:0;z-index:99998;display:flex;align-items:center;justify-content:center;padding:26px;background:rgba(20,28,38,.42);backdrop-filter:blur(2px);}
@@ -754,6 +761,12 @@ body.page-open .status-clock i{display:none}
   </main>
 
 
+  <button class="home-arrow" id="homePrev" type="button" aria-label="上一张卡片">
+    <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M15 4l-8 8 8 8" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+  </button>
+  <button class="home-arrow" id="homeNext" type="button" aria-label="下一张卡片">
+    <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M9 4l8 8-8 8" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+  </button>
   <button class="home-enter" id="homeEnter" type="button">点击进入</button>
 
   <div class="dots" id="dots"></div>
@@ -3792,20 +3805,32 @@ box-shadow: 0 10px 28px rgba(70, 95, 125, .16), inset 0 1px 0 rgba(255, 255, 255
     setInterval(() => {
       const shouldHide = !!document.querySelector(".app-page.show");
       const cur = homeEnter.style.display;
-      if (shouldHide && cur !== "none") { homeEnter.style.display = "none"; }
-      else if (!shouldHide && cur === "none") { homeEnter.style.display = "block"; }
+      if (shouldHide && cur !== "none") { syncHomeNav(); }
+      else if (!shouldHide && cur === "none") { syncHomeNav(); }
     }, 800);
+    const homePrev = document.getElementById("homePrev");
+    const homeNext = document.getElementById("homeNext");
     function anyAppPageOpen(){
       return !!document.querySelector(".app-page.show");
     }
+    function syncHomeNav(){
+      const hide = anyAppPageOpen();
+      homeEnter.style.display = hide ? "none" : "block";
+      homePrev.style.display = hide ? "none" : "flex";
+      homeNext.style.display = hide ? "none" : "flex";
+    }
+    homePrev.addEventListener("click", () => { if (sheet.classList.contains("show")) return; moveTo(activeIndex - 1); });
+    homeNext.addEventListener("click", () => { if (sheet.classList.contains("show")) return; moveTo(activeIndex + 1); });
     function showHomeEnter(){
-      if (anyAppPageOpen()) { homeEnter.style.display = "none"; return; }
+      if (anyAppPageOpen()) { homeEnter.style.display = "none"; homePrev.style.display = "none"; homeNext.style.display = "none"; return; }
       homeEnter.style.display = "block";
       homeEnter.style.visibility = "visible";
       homeEnter.style.opacity = "1";
     }
     function hideHomeEnter(){
       homeEnter.style.display = "none";
+      homePrev.style.display = "none";
+      homeNext.style.display = "none";
     }
     homeEnter.addEventListener("click", () => {
       const item = features[activeIndex];
