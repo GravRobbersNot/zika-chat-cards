@@ -15,7 +15,8 @@
 <div class="w">正在进入玻璃长廊<div class="d"></div></div>
 <script>
 (function(){
-  var target = function(v){ return "index.html?v=" + encodeURIComponent(v || String(Date.now())); };
+  var extra = location.search || "";
+  var target = function(v){ return "index.html?v=" + encodeURIComponent(v || String(Date.now())) + (extra ? "&" + extra.replace(/^\?/, "") : ""); };
   function go(v){ location.replace(target(v)); }
   var done = false;
   var timer = setTimeout(function(){ if(!done){ done = true; go(); } }, 2500);
