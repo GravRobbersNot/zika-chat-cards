@@ -19,6 +19,11 @@
     var req = event.request;
     if (req.method !== "GET") return;
 
+    try {
+      var u0 = new URL(req.url);
+      if (/reset\.html$/.test(u0.pathname)) return; // 救急页面永远直连网络
+    } catch (e) {}
+
     if (req.mode === "navigate") {
       var url;
       try { url = new URL(req.url); } catch (e) { url = null; }
