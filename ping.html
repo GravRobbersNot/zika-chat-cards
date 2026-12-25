@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
+<title>自检</title>
+<style>
+  body{margin:0;padding:20px;font-family:-apple-system,"PingFang SC","Microsoft YaHei",sans-serif;background:#0f1720;color:#dbe9f7;-webkit-text-size-adjust:100%}
+  h1{font-size:16px;letter-spacing:.08em;margin:0 0 14px;font-weight:700}
+  .box{background:#182634;border-radius:14px;padding:14px;margin-bottom:12px;font-size:13px;line-height:1.9;word-break:break-all}
+  .k{color:#8fb6d6}
+  button{width:100%;height:52px;border:0;border-radius:14px;background:#8fb8d8;color:#fff;font-size:16px;font-weight:700;letter-spacing:.1em;margin-bottom:10px}
+  button:active{transform:scale(.99)}
+  .num{font-size:30px;font-weight:800;color:#a9d4f5;text-align:center;padding:8px 0}
+  a{display:block;text-align:center;color:#a9d4f5;font-size:13px;margin-top:6px}
+</style>
+</head>
+<body>
+<h1>页面自检</h1>
+<div class="box" id="info">读取中…</div>
+<div class="box"><div class="num" id="cnt">0</div><div style="text-align:center;font-size:12px;color:#8fb6d6">下面按钮点一次这个数字加一</div></div>
+<button id="tap">点我测试</button>
+<button id="go">直接打开玻璃长廊</button>
+<a href="./index.html">（备用：普通方式打开）</a>
+<script>
+var n = 0;
+document.getElementById("tap").addEventListener("click", function(){
+  n++;
+  document.getElementById("cnt").textContent = n;
+});
+document.getElementById("go").addEventListener("click", function(){
+  location.href = "./index.html?open=1&t=" + Date.now();
+});
+function line(k, v){ return '<span class="k">' + k + '：</span>' + v + '<br>'; }
+var out = '';
+out += line('打点', String(Date.now()));
+out += line('地址', location.href);
+out += line('浏览器', (navigator.userAgent || '').slice(0, 90));
+out += line('屏幕', window.innerWidth + '×' + window.innerHeight + '，像素比 ' + (window.devicePixelRatio || 1));
+var st = '';
+try { localStorage.setItem('ping', '1'); localStorage.removeItem('ping'); st = '可用'; } catch(e) { st = '不可用（' + e.name + '）'; }
+out += line('本地存储', st);
+out += line('加密接口', (window.crypto && crypto.subtle) ? '有' : '没有（用备用方案）');
+out += line('安全上下文', window.isSecureContext ? '是' : '不是');
+out += line('页面脚本', '正常执行');
+document.getElementById("info").innerHTML = out;
+</script>
+</body>
+</html>
