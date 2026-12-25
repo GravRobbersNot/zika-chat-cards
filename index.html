@@ -8555,7 +8555,7 @@ position: relative;`,
       <input class="gate-input" id="gateInput" type="text" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="输 入 密 钥" />
       <button class="gate-btn" type="button" id="gateEnter">进入</button>
       <p class="gate-msg" id="gateMsg"></p>
-      <p class="gate-note">一个密钥只能激活一台设备，用过就失效。<br>进来以后这台手机会记住授权，不用每次都输。</p>
+      <p class="gate-note">一个密钥只能激活一台设备，用过就失效。<br>进来以后这台手机会记住授权，不用每次都输。<br>建议用手机自带浏览器打开；在微信里点开可能连不上验证。</p>
     </div>
   </div>
   <script>
@@ -8590,22 +8590,29 @@ position: relative;`,
     function claimOnce(h){
       /* 云端记账：每个密钥在全网只允许被兑换一次 */
       var url = "https://abacus.jasoncameron.dev/hit/" + CLAIM_NS + "/" + h;
-      return new Promise(function(resolve){
-        var done = false;
-        var timer = setTimeout(function(){ if(!done){ done = true; resolve({ ok:false, offline:true }); } }, 7000);
-        fetch(url, { method: "GET", cache: "no-store", mode: "cors" })
-          .then(function(r){ return r.json(); })
-          .then(function(d){
-            if (done) return;
-            done = true; clearTimeout(timer);
-            var v = Number(d && d.value);
-            resolve({ ok:true, first: v === 1, value: v });
-          })
-          .catch(function(){
-            if (done) return;
-            done = true; clearTimeout(timer);
-            resolve({ ok:false, offline:true });
-          });
+      function once(){
+        return new Promise(function(resolve){
+          var done = false;
+          var timer = setTimeout(function(){ if(!done){ done = true; resolve({ ok:false }); } }, 12000);
+          fetch(url, { method: "GET", cache: "no-store", mode: "cors" })
+            .then(function(r){ return r.json(); })
+            .then(function(d){
+              if (done) return;
+              done = true; clearTimeout(timer);
+              var v = Number(d && d.value);
+              if (!v || isNaN(v)) { resolve({ ok:false }); return; }
+              resolve({ ok:true, first: v === 1, value: v });
+            })
+            .catch(function(){
+              if (done) return;
+              done = true; clearTimeout(timer);
+              resolve({ ok:false });
+            });
+        });
+      }
+      return once().then(function(r){
+        if (r.ok) return r;
+        return new Promise(function(res){ setTimeout(function(){ once().then(res); }, 1200); });
       });
     }
     function msg(text, ok){
@@ -8629,7 +8636,9 @@ position: relative;`,
       setTimeout(function(){ try { input.focus(); } catch(e) {} }, 260);
     }
     function submit(){
-      var raw = (input.value || "").trim().toUpperCase().replace(/\s+/g, "");
+      var raw = (input.value || "");
+      try { raw = raw.normalize("NFKC"); } catch(e) {}
+      raw = raw.replace(/[\s\u200b-\u200d\ufeff]/g, "").replace(/[—–－_]/g, "-").toUpperCase();
       if (!raw) { msg("请输入密钥"); return; }
       msg("");
       btn.disabled = true;
@@ -8654,7 +8663,7 @@ position: relative;`,
           if (res.offline) {
             /* 联网核验不成功就一律不放行，避免断网绕过一次性 */
             btn.disabled = false;
-            msg("现在连不上验证服务器，联网后再试一次");
+            msg("连不上验证服务器，换个网络（流量或 WiFi）再试一次");
             return;
           }
           if (res.first) { grant(); return; }
