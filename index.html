@@ -921,7 +921,7 @@ body.page-open .status-clock i{display:none}
     .gate-input:focus{border-color:#9dc2dd;box-shadow:inset 0 2px 6px rgba(90,120,150,.10),0 0 0 3px rgba(157,194,221,.22)}
     .gate-btn{width:100%;height:46px;margin-top:12px;border-radius:13px;border:0;background:#8fb8d8;color:#fff;font-size:15px;font-weight:700;letter-spacing:.12em}
     .gate-btn:active{transform:scale(.985)}
-    .gate-msg{min-height:17px;margin:11px 0 0;font-size:12px;line-height:1.5;color:#c0554e}
+    .gate-msg{min-height:34px;margin:11px 0 0;font-size:12px;line-height:1.5;color:#c0554e}
     .gate-msg.ok{color:#4c8f6b}
     .gate-note{margin-top:14px;font-size:11px;line-height:1.7;color:#93a5b6}
     body.gate-locked{overflow:hidden}
@@ -7241,11 +7241,12 @@ position: relative;`,
       const status = document.getElementById("guideEntryStatus");
       if (status) status.textContent = "已看过，随时能再看一遍";
     }
-    setTimeout(() => { if (!guideSeen()) { openGuide(false); guideAutoOpenTick(); } }, 1600);
+    setTimeout(() => { if (!guideSeen() && !window.glassJustUnlocked) { openGuide(false); guideAutoOpenTick(); } }, 1600);
     let guideTickTimer = 0;
     function guideAutoOpenTick(){
       if (guideTickTimer) return;
       guideTickTimer = setInterval(() => {
+        if (window.glassJustUnlocked) { clearInterval(guideTickTimer); guideTickTimer = 0; guidePending = false; return; }
         if (!guidePending || guideSeen()) { clearInterval(guideTickTimer); guideTickTimer = 0; return; }
         if (document.querySelector(".app-page.show") || document.querySelector(".sheet.show")) return;
         guidePending = false;
@@ -8563,11 +8564,11 @@ position: relative;`,
     var SALT = "glass-corridor-v1";
     var MASTER = "cac0a1665bb5d1e183c32d6baa564f3bddba24f79a7fbc9466986c4fa7b63be8";
     var KEYS = [
-      "123bb48321f3f651c6ebef08baa42c965e3a2802ee93a1a57525166a6ed05f2a",
-      "29f4d3b771a719538da56c53bdd9c81d18b2c17fd8ac17df79359769fcd5e5df",
-      "887cb443f446caa031dd1ab6ba2dfa1bedf57317c4cce3048e2d92fbcaa61b75",
+      "ead9c90959248eb2f5e8fe53ad787dfe8e2a8d81d85516e45292044bf8014030",
+      "e1a1bf7eb6911721364b5a9bd0012cbdb8a70659bc863e1e7baab2c520ac141f",
+      "4ec247a208d64e15f9115e24f56d3578703c36b12d3eae6c01ec333aaf4d81eb",
       "7c81fa269b738fdfc5109c002deca771b516c34ef2117c6b75c8486a4b6a50c5",
-      "7535adad0f4d250b2e2de2d686ba29298a4b78c75a067e952f62f0bb227753a8",
+      "0d0ec7943f049ffa2d189920d369b94b79260b69766070077dc93769db42583e",
       "4e6c256f3adeff3dfb718cde76c78ea98b39048e9e51a0119e8970d4a8b14cf0"
     ];
     var mask = document.getElementById("gateMask");
@@ -8587,32 +8588,50 @@ position: relative;`,
       return Promise.reject(new Error("no-crypto"));
     }
     var CLAIM_NS = "glasscorridor2026";
+    var CLAIM_BASE = "https://abacus.jasoncameron.dev/";
+    function netJson(url, ms){
+      return new Promise(function(resolve){
+        var done = false;
+        var timer = setTimeout(function(){ if(!done){ done = true; resolve({ ok:false }); } }, ms || 7000);
+        fetch(url, { method: "GET", cache: "no-store", mode: "cors" })
+          .then(function(r){ return r.json(); })
+          .then(function(d){
+            if (done) return;
+            done = true; clearTimeout(timer);
+            resolve({ ok:true, data:d });
+          })
+          .catch(function(){
+            if (done) return;
+            done = true; clearTimeout(timer);
+            resolve({ ok:false });
+          });
+      });
+    }
+    function readCount(h){
+      /* 读当前计数：未使用过返回 0（服务端对该 key 尚无记录） */
+      return netJson(CLAIM_BASE + "get/" + CLAIM_NS + "/" + h).then(function(r){
+        if (!r.ok) return { ok:false };
+        var v = Number(r.data && r.data.value);
+        return { ok:true, value: (isNaN(v) || v < 0) ? 0 : v };
+      });
+    }
     function claimOnce(h){
-      /* 云端记账：每个密钥在全网只允许被兑换一次 */
-      var url = "https://abacus.jasoncameron.dev/hit/" + CLAIM_NS + "/" + h;
-      function once(){
-        return new Promise(function(resolve){
-          var done = false;
-          var timer = setTimeout(function(){ if(!done){ done = true; resolve({ ok:false }); } }, 12000);
-          fetch(url, { method: "GET", cache: "no-store", mode: "cors" })
-            .then(function(r){ return r.json(); })
-            .then(function(d){
-              if (done) return;
-              done = true; clearTimeout(timer);
-              var v = Number(d && d.value);
-              if (!v || isNaN(v)) { resolve({ ok:false }); return; }
-              resolve({ ok:true, first: v === 1, value: v });
-            })
-            .catch(function(){
-              if (done) return;
-              done = true; clearTimeout(timer);
-              resolve({ ok:false });
-            });
+      /* 一次性：先查、再占。查不到才占，占位回包丢了就再查一次确认，尽量不让网络抖动误伤 */
+      return readCount(h).then(function(before){
+        if (!before.ok) return { ok:false };
+        if (before.value >= 1) return { ok:true, first:false };
+        return netJson(CLAIM_BASE + "hit/" + CLAIM_NS + "/" + h).then(function(r){
+          if (r.ok) {
+            var v = Number(r.data && r.data.value);
+            return { ok:true, first: v === 1, value: v };
+          }
+          return readCount(h).then(function(after){
+            if (!after.ok) return { ok:false };
+            /* 我们的这次占位其实已经写进去了 */
+            if (after.value >= 1) return { ok:true, first:true };
+            return { ok:false };
+          });
         });
-      }
-      return once().then(function(r){
-        if (r.ok) return r;
-        return new Promise(function(res){ setTimeout(function(){ once().then(res); }, 1200); });
       });
     }
     function msg(text, ok){
@@ -8627,13 +8646,29 @@ position: relative;`,
       var st = document.getElementById("gateStatus");
       if (st) st.textContent = "已授权，这台设备可以用";
       if (typeof layoutHome === "function") setTimeout(layoutHome, 80);
-      if (typeof guideAutoOpenTick === "function") guideAutoOpenTick();
+      /* 输对密钥进来的人先看主页，不硬弹说明；只给一条可点的提示，避免和密码墙混在一起 */
+      setTimeout(showGateTip, 900);
+    }
+    function showGateTip(){
+      if (document.getElementById("gateTip")) return;
+      var tip = document.createElement("div");
+      tip.id = "gateTip";
+      tip.style.cssText = "position:fixed;left:50%;bottom:calc(18px + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:2600;max-width:86%;padding:9px 14px;border-radius:999px;background:rgba(28,44,60,.92);color:#eaf3ff;font-size:12px;letter-spacing:.04em;box-shadow:0 10px 26px rgba(0,0,0,.28);display:flex;gap:10px;align-items:center";
+      tip.innerHTML = '<span>第一次来？</span><b style="color:#a9d4f5">看说明</b><span style="opacity:.55">×</span>';
+      tip.addEventListener("click", function(e){
+        var t = e.target;
+        if (t && t.tagName === "SPAN" && t.textContent === "×") { tip.remove(); return; }
+        tip.remove();
+        if (typeof openGuide === "function") openGuide(true);
+      });
+      document.body.appendChild(tip);
+      setTimeout(function(){ if (tip.parentNode) tip.remove(); }, 9000);
     }
     function lockUI(){
       document.body.classList.add("gate-locked");
       mask.hidden = false;
       mask.classList.remove("out");
-      setTimeout(function(){ try { input.focus(); } catch(e) {} }, 260);
+      setTimeout(function(){ try { if (!('ontouchstart' in window)) input.focus(); } catch(e) {} }, 260);
     }
     function submit(){
       var raw = (input.value || "");
@@ -8641,17 +8676,22 @@ position: relative;`,
       raw = raw.replace(/[\s\u200b-\u200d\ufeff]/g, "").replace(/[—–－_]/g, "-").toUpperCase();
       if (!raw) { msg("请输入密钥"); return; }
       msg("");
+      try { input.blur(); } catch(e) {}
       btn.disabled = true;
+      var slowTimer = setTimeout(function(){ msg("网络有点慢，正在确认…", true); }, 2600);
       sha256(SALT + "|" + raw).then(function(h){
-        if (!valid(h)) { btn.disabled = false; msg("密钥不对，再核对一下"); return; }
+        if (!valid(h)) { clearTimeout(slowTimer); btn.disabled = false; msg("密钥不对，再核对一下"); return; }
         var used = usedList();
-        if (h !== MASTER && used.indexOf(h) !== -1) { btn.disabled = false; msg("这个密钥已经用过了，找站长要新的"); return; }
+        if (h !== MASTER && used.indexOf(h) !== -1) { clearTimeout(slowTimer); btn.disabled = false; msg("这个密钥已经用过了，找站长要新的"); return; }
         function grant(){
+          clearTimeout(slowTimer);
           if (h !== MASTER && used.indexOf(h) === -1) {
             used.push(h);
             try { localStorage.setItem("glassUsedKeys", JSON.stringify(used)); } catch(e) {}
           }
           try { localStorage.setItem("glassAccess", h); } catch(e) {}
+          window.glassJustUnlocked = true;
+          try { guidePending = false; } catch(e) {}
           btn.disabled = false;
           msg("欢迎回来", true);
           mask.classList.add("out");
@@ -8660,17 +8700,20 @@ position: relative;`,
         if (h === MASTER) { grant(); return; }
         msg("正在激活…");
         claimOnce(h).then(function(res){
-          if (res.offline) {
+          if (!res.ok) {
             /* 联网核验不成功就一律不放行，避免断网绕过一次性 */
+            clearTimeout(slowTimer);
             btn.disabled = false;
-            msg("连不上验证服务器，换个网络（流量或 WiFi）再试一次");
+            msg("连不上验证服务器，请切到流量或换个 WiFi，再点一次进入");
             return;
           }
           if (res.first) { grant(); return; }
+          clearTimeout(slowTimer);
           btn.disabled = false;
           msg("这个密钥已经被用过了，只能激活一次，找站长要新的");
         });
       }).catch(function(){
+        clearTimeout(slowTimer);
         btn.disabled = false;
         msg("当前环境不支持校验，请用 https 打开");
       });
