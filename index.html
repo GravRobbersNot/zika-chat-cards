@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-  <meta name="app-version" content="20261226-53" />
+  <meta name="app-version" content="20261226-54" />
   <title>玻璃长廊 · 传讯字卡</title>
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20128%20128%22%3E%3Cdefs%3E%3ClinearGradient%20id%3D%22bg%22%20x1%3D%220%22%20y1%3D%220%22%20x2%3D%220%22%20y2%3D%221%22%3E%3Cstop%20offset%3D%220%22%20stop-color%3D%22%2314222f%22%2F%3E%3Cstop%20offset%3D%22.55%22%20stop-color%3D%22%230a121b%22%2F%3E%3Cstop%20offset%3D%221%22%20stop-color%3D%22%2305080c%22%2F%3E%3C%2FlinearGradient%3E%3ClinearGradient%20id%3D%22glass%22%20x1%3D%220%22%20y1%3D%220%22%20x2%3D%220%22%20y2%3D%221%22%3E%3Cstop%20offset%3D%220%22%20stop-color%3D%22%23f2fbff%22%20stop-opacity%3D%22.95%22%2F%3E%3Cstop%20offset%3D%221%22%20stop-color%3D%22%239dcdec%22%20stop-opacity%3D%22.55%22%2F%3E%3C%2FlinearGradient%3E%3ClinearGradient%20id%3D%22floor%22%20x1%3D%220%22%20y1%3D%220%22%20x2%3D%220%22%20y2%3D%221%22%3E%3Cstop%20offset%3D%220%22%20stop-color%3D%22%23d9efff%22%20stop-opacity%3D%22.55%22%2F%3E%3Cstop%20offset%3D%221%22%20stop-color%3D%22%23d9efff%22%20stop-opacity%3D%22.05%22%2F%3E%3C%2FlinearGradient%3E%3CradialGradient%20id%3D%22glow%22%20cx%3D%22.5%22%20cy%3D%22.38%22%20r%3D%22.5%22%3E%3Cstop%20offset%3D%220%22%20stop-color%3D%22%23ffffff%22%20stop-opacity%3D%22.55%22%2F%3E%3Cstop%20offset%3D%221%22%20stop-color%3D%22%23ffffff%22%20stop-opacity%3D%220%22%2F%3E%3C%2FradialGradient%3E%3C%2Fdefs%3E%3Crect%20width%3D%22128%22%20height%3D%22128%22%20rx%3D%2230%22%20fill%3D%22url%28%23bg%29%22%2F%3E%3Cellipse%20cx%3D%2264%22%20cy%3D%2252%22%20rx%3D%2242%22%20ry%3D%2238%22%20fill%3D%22url%28%23glow%29%22%2F%3E%3Cpath%20d%3D%22M0%20128%20L33%20112%20L33%2052%20L0%2034%20Z%22%20fill%3D%22url%28%23glass%29%22%20opacity%3D%22.16%22%2F%3E%3Cpath%20d%3D%22M128%20128%20L95%20112%20L95%2052%20L128%2034%20Z%22%20fill%3D%22url%28%23glass%29%22%20opacity%3D%22.16%22%2F%3E%3Cpath%20d%3D%22M33%20112%20L95%20112%20L120%20128%20L8%20128%20Z%22%20fill%3D%22url%28%23floor%29%22%2F%3E%3Cpath%20d%3D%22M34%20112%20V58%20a30%2030%200%200%201%2060%200%20v54%20z%22%20fill%3D%22url%28%23glass%29%22%20opacity%3D%22.3%22%2F%3E%3Cpath%20d%3D%22M34%20112%20V58%20a30%2030%200%200%201%2060%200%20v54%22%20fill%3D%22none%22%20stroke%3D%22%23eef9ff%22%20stroke-width%3D%223%22%20stroke-opacity%3D%22.95%22%2F%3E%3Cpath%20d%3D%22M46%20112%20V61%20a18%2018%200%200%201%2036%200%20v51%22%20fill%3D%22none%22%20stroke%3D%22%23ffffff%22%20stroke-width%3D%222%22%20stroke-opacity%3D%22.72%22%2F%3E%3Cpath%20d%3D%22M56%20112%20V64%20a8%208%200%200%201%2016%200%20v48%22%20fill%3D%22none%22%20stroke%3D%22%23ffffff%22%20stroke-width%3D%221.4%22%20stroke-opacity%3D%22.55%22%2F%3E%3Cpath%20d%3D%22M64%2025%20v87%22%20stroke%3D%22%23ffffff%22%20stroke-width%3D%221.3%22%20stroke-opacity%3D%22.4%22%2F%3E%3Cpath%20d%3D%22M40%2034%20v78%20M88%2034%20v78%22%20stroke%3D%22%23eaf7ff%22%20stroke-width%3D%221%22%20stroke-opacity%3D%22.22%22%2F%3E%3Cellipse%20cx%3D%2264%22%20cy%3D%22114%22%20rx%3D%2226%22%20ry%3D%224%22%20fill%3D%22%23eaf7ff%22%20opacity%3D%22.45%22%2F%3E%3C%2Fsvg%3E" />
   <meta name="theme-color" content="#070b10" />
@@ -13239,17 +13239,33 @@ const makeQrMatrix = (function () {
     const plBack = document.getElementById("musicPlBack");
     const plClose = document.getElementById("musicPlClose");
 
-    function addAndPlay(song) {
-      if (song && song.ok === false) {
-        try { storageTip("这首取不到声音，没添加"); } catch (e) {}
-        return;
-      }
+    async function addAndPlay(song) {
       const exist = st.songs.findIndex(x => String(x.id) === String(song.id));
-      if (exist >= 0) { playAt(exist); return; }
+      if (exist >= 0) { playAt(exist); return true; }
+      const numId = /^\d+$/.test(String(song && song.id || ""));
+      // 壳内：加之前先真问一次网易云要直链，拿得到才进歌单
+      if (isAppShell() && numId) {
+        try { if (searchMsg) searchMsg.textContent = "正在确认《" + (song.name || "") + "》能不能播…"; } catch (e) {}
+        if (plMsg && !plMask.hidden) { try { plMsg.textContent = "正在确认能不能播…"; } catch (e) {} }
+        const raw = await neRequest("songurl", String(song.id), 16000);
+        let obj = null;
+        try { obj = JSON.parse(raw || "{}"); } catch (e) { obj = null; }
+        const link = obj && obj.url ? String(obj.url) : "";
+        if (!link) {
+          try { storageTip("《" + (song.name || "") + "》网易云没给音频（会员或版权曲），没添加"); } catch (e) {}
+          return false;
+        }
+        st.songs.push({ id: String(song.id), name: song.name, artist: song.artist, url: link });
+        save();
+        renderList();
+        playAt(st.songs.length - 1);
+        return true;
+      }
       st.songs.push({ id: String(song.id), name: song.name, artist: song.artist });
       save();
       renderList();
       playAt(st.songs.length - 1);
+      return true;
     }
 
     // 批量问壳：哪些歌能拿到直链（能响的），返回 Set
@@ -13279,14 +13295,16 @@ const makeQrMatrix = (function () {
           + (song.ok === true ? '<span class="ok-badge">可添加</span>' : '');
         row.querySelector(".n").textContent = song.name;
         row.querySelector(".a").textContent = song.artist;
-        row.addEventListener("click", () => {
-          if (song.ok === false) {
-            try { storageTip("《" + (song.name || "") + "》取不到声音（会员或版权曲），没添加"); } catch (e) {}
+        row.addEventListener("click", async () => {
+          const okay = await addAndPlay(song);
+          if (okay) {
+            searchMask.hidden = true;
+            plMask.hidden = true;
             return;
           }
-          addAndPlay(song);
-          searchMask.hidden = true;
-          plMask.hidden = true;
+          row.classList.add("no-play");
+          const badge = row.querySelector(".ok-badge");
+          if (badge) badge.remove();
         });
         container.appendChild(row);
       });
@@ -13320,7 +13338,7 @@ const makeQrMatrix = (function () {
       if (okSet) list.forEach(s => { s.ok = okSet.has(String(s.id)); });
       const okCount = list.filter(s => s.ok === true).length;
       searchMsg.textContent = okSet
-        ? ("红色「可添加」的 " + okCount + " 首能听，点一下加进歌单；其余取不到声音，不能加")
+        ? ("红色「可添加」的 " + okCount + " 首确认能听；没标的也可能能放，点一下会再确认，放不了就不会加进歌单")
         : "点一下直接播放，并加进歌单";
       renderPickList(searchListEl, list, "没有结果");
     }
@@ -13445,7 +13463,7 @@ const makeQrMatrix = (function () {
       if (okSet2) mapped.forEach(s => { s.ok = okSet2.has(String(s.id)); });
       const okCount2 = mapped.filter(s => s.ok === true).length;
       plMsg.textContent = okSet2
-        ? ("红色「可添加」的 " + okCount2 + " 首能听；不能响的已置灰，不会加进歌单")
+        ? ("红色「可添加」的 " + okCount2 + " 首确认能听；没标的点一下会再确认，放不了的不加进歌单")
         : "点一下直接播放，并加进歌单";
       renderPickList(plListEl, mapped, "这个歌单没读到歌");
     }
