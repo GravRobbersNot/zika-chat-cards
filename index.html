@@ -13150,8 +13150,10 @@ const makeQrMatrix = (function () {
       const acc = await neRequest("account", "");
       let uid = 0, nick = "";
       try {
-        uid = (acc && acc.profile && acc.profile.userId) || (acc && acc.account && acc.account.id) || 0;
-        nick = (acc && acc.profile && acc.profile.nickname) || (acc && acc.account && acc.account.userName) || "";
+        uid = (acc && acc.profile && acc.profile.userId) || (acc && acc.account && acc.account.id)
+           || (acc && acc.userId) || 0;
+        nick = (acc && acc.profile && acc.profile.nickname) || (acc && acc.account && acc.account.userName)
+           || (acc && acc.nickname) || "";
       } catch (e) {}
       if (!uid && st.uid) uid = st.uid;
       if (!nick && st.nick) nick = st.nick;
