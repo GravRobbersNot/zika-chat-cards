@@ -8577,6 +8577,26 @@ position: relative;`,
     var btn = document.getElementById("gateEnter");
     function valid(h){ return h === MASTER || KEYS.indexOf(h) !== -1; }
     function usedList(){ try { return JSON.parse(localStorage.getItem("glassUsedKeys") || "[]"); } catch(e){ return []; } }
+    /* 通行证双写：localStorage 之外再写一份 cookie，浏览器清本地存储时也有兜底 */
+    function passGet(){
+      var v = "";
+      try { v = localStorage.getItem("glassAccess") || ""; } catch(e) {}
+      if (!v) {
+        try {
+          var m = document.cookie.match(/(?:^|; )glassPass=([0-9a-f]{64})/);
+          if (m) v = m[1];
+        } catch(e) {}
+      }
+      return v;
+    }
+    function passSet(h){
+      try { localStorage.setItem("glassAccess", h); } catch(e) {}
+      try { document.cookie = "glassPass=" + h + ";path=/;max-age=63072000;samesite=lax" + (location.protocol === "https:" ? ";secure" : ""); } catch(e) {}
+    }
+    function passClear(){
+      try { localStorage.removeItem("glassAccess"); } catch(e) {}
+      try { document.cookie = "glassPass=;path=/;max-age=0;samesite=lax"; } catch(e) {}
+    }
     function sha256(text){
       if (window.crypto && crypto.subtle && crypto.subtle.digest) {
         return crypto.subtle.digest("SHA-256", new TextEncoder().encode(text)).then(function(buf){
@@ -8640,6 +8660,7 @@ position: relative;`,
       msgEl.className = "gate-msg" + (ok ? " ok" : "");
     }
     function applyUnlocked(){
+      window.__gateUnlocked = true;
       document.body.classList.remove("gate-locked");
       mask.hidden = true;
       mask.classList.remove("out");
@@ -8665,6 +8686,7 @@ position: relative;`,
       setTimeout(function(){ if (tip.parentNode) tip.remove(); }, 9000);
     }
     function lockUI(){
+      if (window.__gateUnlocked) return;
       document.body.classList.add("gate-locked");
       mask.hidden = false;
       mask.classList.remove("out");
@@ -8689,7 +8711,7 @@ position: relative;`,
             used.push(h);
             try { localStorage.setItem("glassUsedKeys", JSON.stringify(used)); } catch(e) {}
           }
-          try { localStorage.setItem("glassAccess", h); } catch(e) {}
+          try { passSet(h); } catch(e) {}
           window.glassJustUnlocked = true;
           try { guidePending = false; } catch(e) {}
           btn.disabled = false;
@@ -8722,17 +8744,18 @@ position: relative;`,
     if (input) input.addEventListener("keydown", function(e){ if (e.key === "Enter") submit(); });
     var outBtn = document.getElementById("gateLogoutBtn");
     if (outBtn) outBtn.addEventListener("click", function(){
-      var cur = localStorage.getItem("glassAccess") || "";
+      var cur = passGet();
       var used = usedList().filter(function(h){ return h !== cur; });
       try {
         localStorage.setItem("glassUsedKeys", JSON.stringify(used));
-        localStorage.removeItem("glassAccess");
       } catch(e) {}
+      passClear();
       location.reload();
     });
-    var saved = "";
-    try { saved = localStorage.getItem("glassAccess") || ""; } catch(e) {}
-    if (saved && valid(saved)) applyUnlocked(); else lockUI();
+    var saved = passGet();
+    /* 这台设备只要拿到过通行证就直接放行：不拿它去和当前密钥表比对，
+       否则我把已用过的码从表里换掉时，会把已经进来的设备又关到门外 */
+    if (saved && /^[0-9a-f]{64}$/.test(saved)) applyUnlocked(); else lockUI();
   })();
   </script>
 </body>
