@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
+<title>玻璃长廊</title>
+<style>
+  html,body{height:100%;margin:0;background:radial-gradient(circle at 50% 30%,#20303f,#0a1119 70%);color:#cfe3f5;font-family:-apple-system,"PingFang SC","Microsoft YaHei",sans-serif;display:flex;align-items:center;justify-content:center}
+  .w{text-align:center;font-size:13px;letter-spacing:.14em;opacity:.85}
+  .d{margin-top:14px;width:26px;height:26px;border-radius:50%;border:2px solid rgba(207,227,245,.25);border-top-color:#a9d4f5;margin:0 auto;animation:s .8s linear infinite}
+  @keyframes s{to{transform:rotate(360deg)}}
+</style>
+</head>
+<body>
+<div class="w">正在进入玻璃长廊<div class="d"></div></div>
+<script>
+(function(){
+  var target = function(v){ return "index.html?v=" + encodeURIComponent(v || String(Date.now())); };
+  function go(v){ location.replace(target(v)); }
+  var done = false;
+  var timer = setTimeout(function(){ if(!done){ done = true; go(); } }, 2500);
+  fetch("version.json?t=" + Date.now(), { cache: "no-store" })
+    .then(function(r){ return r.json(); })
+    .then(function(d){ if(done) return; done = true; clearTimeout(timer); go(d && d.v); })
+    .catch(function(){ if(done) return; done = true; clearTimeout(timer); go(); });
+})();
+</script>
+</body>
+</html>
