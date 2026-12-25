@@ -3,6 +3,17 @@
   if (typeof window !== "undefined") return;
   if (typeof self === "undefined" || !self.addEventListener) return;
 
+  // 让浏览器把站点当成可安装的 App：只做网络直连，不缓存页面，避免版本更新后拿到旧页面
+  self.addEventListener("fetch", function (event) {
+    if (event.request.method !== "GET") return;
+    if (event.request.mode === "navigate") return;
+    event.respondWith(fetch(event.request).catch(function () {
+      return caches.match(event.request).then(function (hit) {
+        return hit || new Response("", { status: 504, statusText: "offline" });
+      });
+    }));
+  });
+
   self.addEventListener("install", function (event) {
     self.skipWaiting();
   });
