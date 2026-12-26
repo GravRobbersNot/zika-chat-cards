@@ -1,9 +1,39 @@
 <!DOCTYPE html>
 <html lang="zh-CN">
 <head>
+<script>
+/* ===== 门禁总闸：没输对密钥之前，网页里所有「后台」都不启动 =====
+   - 长延时任务（>1.5 秒）和所有循环定时器一律先扣住，不执行
+   - 主动消息、摸鱼小记、通知、音乐、计时都不会跑
+   - 输对密钥那一刻统一放行，功能才真正开始工作 */
+(function(){
+  window.__glassGateReady = false;
+  window.__glassHeld = [];
+  var realSI = window.setInterval, realST = window.setTimeout;
+  window.__realSetInterval = realSI;
+  window.__realSetTimeout = realST;
+  window.setInterval = function(fn, ms){
+    if (!window.__glassGateReady) { window.__glassHeld.push({ t: "i", fn: fn, ms: ms }); return -1; }
+    return realSI.apply(window, arguments);
+  };
+  window.setTimeout = function(fn, ms){
+    if (!window.__glassGateReady && !(ms <= 1500)) { window.__glassHeld.push({ t: "t", fn: fn, ms: ms }); return -1; }
+    return realST.apply(window, arguments);
+  };
+  window.__glassReleaseTimers = function(){
+    if (window.__glassGateReady) return 0;
+    window.__glassGateReady = true;
+    var list = window.__glassHeld.splice(0);
+    list.forEach(function(x){
+      try { (x.t === "i" ? realSI : realST)(x.fn, x.ms); } catch (e) {}
+    });
+    return list.length;
+  };
+})();
+</script>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-  <meta name="app-version" content="20261226-94" />
+  <meta name="app-version" content="20261226-95" />
   <title>玻璃长廊 · 传讯字卡</title>
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20128%20128%22%3E%3Cdefs%3E%3ClinearGradient%20id%3D%22bg%22%20x1%3D%220%22%20y1%3D%220%22%20x2%3D%220%22%20y2%3D%221%22%3E%3Cstop%20offset%3D%220%22%20stop-color%3D%22%2314222f%22%2F%3E%3Cstop%20offset%3D%22.55%22%20stop-color%3D%22%230a121b%22%2F%3E%3Cstop%20offset%3D%221%22%20stop-color%3D%22%2305080c%22%2F%3E%3C%2FlinearGradient%3E%3ClinearGradient%20id%3D%22glass%22%20x1%3D%220%22%20y1%3D%220%22%20x2%3D%220%22%20y2%3D%221%22%3E%3Cstop%20offset%3D%220%22%20stop-color%3D%22%23f2fbff%22%20stop-opacity%3D%22.95%22%2F%3E%3Cstop%20offset%3D%221%22%20stop-color%3D%22%239dcdec%22%20stop-opacity%3D%22.55%22%2F%3E%3C%2FlinearGradient%3E%3ClinearGradient%20id%3D%22floor%22%20x1%3D%220%22%20y1%3D%220%22%20x2%3D%220%22%20y2%3D%221%22%3E%3Cstop%20offset%3D%220%22%20stop-color%3D%22%23d9efff%22%20stop-opacity%3D%22.55%22%2F%3E%3Cstop%20offset%3D%221%22%20stop-color%3D%22%23d9efff%22%20stop-opacity%3D%22.05%22%2F%3E%3C%2FlinearGradient%3E%3CradialGradient%20id%3D%22glow%22%20cx%3D%22.5%22%20cy%3D%22.38%22%20r%3D%22.5%22%3E%3Cstop%20offset%3D%220%22%20stop-color%3D%22%23ffffff%22%20stop-opacity%3D%22.55%22%2F%3E%3Cstop%20offset%3D%221%22%20stop-color%3D%22%23ffffff%22%20stop-opacity%3D%220%22%2F%3E%3C%2FradialGradient%3E%3C%2Fdefs%3E%3Crect%20width%3D%22128%22%20height%3D%22128%22%20rx%3D%2230%22%20fill%3D%22url%28%23bg%29%22%2F%3E%3Cellipse%20cx%3D%2264%22%20cy%3D%2252%22%20rx%3D%2242%22%20ry%3D%2238%22%20fill%3D%22url%28%23glow%29%22%2F%3E%3Cpath%20d%3D%22M0%20128%20L33%20112%20L33%2052%20L0%2034%20Z%22%20fill%3D%22url%28%23glass%29%22%20opacity%3D%22.16%22%2F%3E%3Cpath%20d%3D%22M128%20128%20L95%20112%20L95%2052%20L128%2034%20Z%22%20fill%3D%22url%28%23glass%29%22%20opacity%3D%22.16%22%2F%3E%3Cpath%20d%3D%22M33%20112%20L95%20112%20L120%20128%20L8%20128%20Z%22%20fill%3D%22url%28%23floor%29%22%2F%3E%3Cpath%20d%3D%22M34%20112%20V58%20a30%2030%200%200%201%2060%200%20v54%20z%22%20fill%3D%22url%28%23glass%29%22%20opacity%3D%22.3%22%2F%3E%3Cpath%20d%3D%22M34%20112%20V58%20a30%2030%200%200%201%2060%200%20v54%22%20fill%3D%22none%22%20stroke%3D%22%23eef9ff%22%20stroke-width%3D%223%22%20stroke-opacity%3D%22.95%22%2F%3E%3Cpath%20d%3D%22M46%20112%20V61%20a18%2018%200%200%201%2036%200%20v51%22%20fill%3D%22none%22%20stroke%3D%22%23ffffff%22%20stroke-width%3D%222%22%20stroke-opacity%3D%22.72%22%2F%3E%3Cpath%20d%3D%22M56%20112%20V64%20a8%208%200%200%201%2016%200%20v48%22%20fill%3D%22none%22%20stroke%3D%22%23ffffff%22%20stroke-width%3D%221.4%22%20stroke-opacity%3D%22.55%22%2F%3E%3Cpath%20d%3D%22M64%2025%20v87%22%20stroke%3D%22%23ffffff%22%20stroke-width%3D%221.3%22%20stroke-opacity%3D%22.4%22%2F%3E%3Cpath%20d%3D%22M40%2034%20v78%20M88%2034%20v78%22%20stroke%3D%22%23eaf7ff%22%20stroke-width%3D%221%22%20stroke-opacity%3D%22.22%22%2F%3E%3Cellipse%20cx%3D%2264%22%20cy%3D%22114%22%20rx%3D%2226%22%20ry%3D%224%22%20fill%3D%22%23eaf7ff%22%20opacity%3D%22.45%22%2F%3E%3C%2Fsvg%3E" />
   <meta name="theme-color" content="#070b10" />
@@ -5904,6 +5934,7 @@ position: relative;`,
       if (el) el.textContent = "最近一次通知：" + text;
     }
     function notifyIncomingMessage(chatId, message){
+      if (!window.__glassGateReady) return;
       const chat = messageContacts.find(item => String(item.id) === String(chatId)) || null;
       const viewingThisChat = String(currentChatId) === String(chatId) && chatPageVisible();
       // App 里：一律走原生通知（网页的 Notification 在 WebView 后台弹不出来）
@@ -12502,6 +12533,7 @@ position: relative;`,
     }
     function applyUnlocked(){
       window.__gateUnlocked = true;
+      try { if (window.__glassReleaseTimers) window.__glassReleaseTimers(); } catch(e) {}
       try { sessionStorage.removeItem("glassGateDraft"); } catch(e) {}
       window.glassJustUnlocked = false;
       document.body.classList.remove("gate-locked");
