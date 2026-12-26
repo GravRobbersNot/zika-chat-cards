@@ -2720,7 +2720,12 @@ body.page-open .status-clock i{display:none}
           if (!unlocked()) return;
           if (updateLoopGuard(next)) return;
           const real = await realHtmlVersion();
-          if (!real || real === myV) return; // 线上页面还没换成新版，先不提示，等它同步
+          if (!real || real === myV) {
+            // 版本号已更新，但线上文件还在发布中：必须给一句反馈，
+            // 否则点了“检查更新”看起来像按钮坏了（以前就是这样）
+            showUpdatePill(next, "新版正在发布 · 等一下再点");
+            return;
+          }
           // 在首页、没在输入、没有弹层时，直接强制换成新版页面（不用点确认）
           if (!subPageOpen() && !typing() && !blocking()) {
             try {
@@ -2753,11 +2758,17 @@ body.page-open .status-clock i{display:none}
         if (rec && rec.v === next && Date.now() - (rec.t || 0) < 3 * 60 * 1000) return true;
         return false;
       }
-      function showUpdatePill(next){
+      function showUpdatePill(next, label){
         latest = next;
         if (!pill) return;
         pill.hidden = false;
-        pill.textContent = "有新版本 · 点这里更新";
+        if (label) {
+          pill.textContent = label;
+          pill.dataset.pending = "1";
+        } else {
+          pill.textContent = "有新版本 · 点这里更新";
+          pill.dataset.pending = "";
+        }
       }
       /* 更新前清掉 Service Worker 与页面缓存，避免跳到旧壳里卡住 */
       async function clearShellCache(){
@@ -2778,6 +2789,18 @@ body.page-open .status-clock i{display:none}
       window.__showUpdatePill = showUpdatePill;
       let updating = false;
       if (pill) pill.addEventListener("click", async () => {
+        if (pill.dataset.pending === "1") {
+          // 还在发布中：点一下只是重新查，不跳到旧版本上
+          pill.textContent = "正在检查…";
+          pill.disabled = true;
+          lastCheck = 0;
+          await check();
+          if (pill.disabled) {
+            pill.disabled = false;
+            if (pill.textContent === "正在检查…") pill.textContent = "还没发布完 · 再等一会";
+          }
+          return;
+        }
         if (!latest || updating) return;
         updating = true;
         pill.textContent = "正在更新…";
