@@ -1509,6 +1509,14 @@ body.page-open .status-clock i{display:none}
         </div>
         <p class="night-tip">仅作用于传讯聊天页：背景变黑；使用微信气泡时对方为深灰、我方保持绿色，其它页面不受影响。</p>
       </div>
+      <div class="message-size-card night-card" id="autoGreetCard">
+        <div class="night-head">
+          <div class="message-size-title">上线自动打招呼</div>
+          <button type="button" id="autoGreetToggle" class="night-switch" role="switch" aria-checked="false" aria-label="上线自动打招呼"><i></i></button>
+        </div>
+        <p class="night-tip">打开后，进入应用或从后台回来时，会自动给这位联系人发一句打招呼的话；短时间内重复进出不会连发，对方也会按字卡回复设置回话。</p>
+        <input class="message-name-input" id="autoGreetText" type="text" maxlength="30" placeholder="我上线啦" style="margin-top:12px;margin-bottom:0" />
+      </div>
       <div class="message-history-card">
         <div class="message-history-head">
           <div>
@@ -8271,6 +8279,7 @@ backdrop-filter: none;
         const nameInput = document.getElementById("messageContactName");
         if (nameInput) nameInput.value = messageProfileStore.contact.name;
       }
+      try { syncGreetSettings(chatNow); } catch (e) {}
       messageBlankPage.classList.remove("show");
       messageBlankPage.style.display = "none";
       messageMorePage.classList.add("show");
@@ -8284,6 +8293,93 @@ backdrop-filter: none;
       messageMorePage.style.display = "none";
       showMessageBlank();
     }
+
+    /* —— 上线自动打招呼：按联系人保存，未解锁不启动 —— */
+    let greetChatId = "";
+    const GREET_COOLDOWN_MS = 2 * 60 * 1000;   // 两次打招呼最短间隔，防连发/抖动
+    const GREET_AWAY_MS = 3 * 60 * 1000;       // 离开多久再回来算一次“上线”
+    let greetHiddenAt = 0;
+    function greetChat(){
+      return messageContacts.find(item => String(item.id) === String(greetChatId)) || currentChat();
+    }
+    function syncGreetSettings(chat){
+      const card = document.getElementById("autoGreetCard");
+      const toggle = document.getElementById("autoGreetToggle");
+      const text = document.getElementById("autoGreetText");
+      const isGroup = !!(chat && chat.type === "group");
+      if (card) card.style.display = isGroup ? "none" : "";
+      const on = !!(chat && chat.autoGreet === true);
+      if (toggle) {
+        toggle.classList.toggle("on", on);
+        toggle.setAttribute("aria-checked", on ? "true" : "false");
+      }
+      if (text) text.value = (chat && chat.greetText) ? String(chat.greetText) : "我上线啦";
+      greetChatId = chat ? String(chat.id) : "";
+    }
+    const greetToggleEl = document.getElementById("autoGreetToggle");
+    if (greetToggleEl) {
+      greetToggleEl.addEventListener("click", () => {
+        const chat = greetChat();
+        if (!chat) return;
+        chat.autoGreet = chat.autoGreet === true ? false : true;
+        try { saveMessageContacts(); } catch (e) {}
+        syncGreetSettings(chat);
+      });
+    }
+    const greetTextEl = document.getElementById("autoGreetText");
+    if (greetTextEl) {
+      greetTextEl.addEventListener("input", () => {
+        const chat = greetChat();
+        if (!chat) return;
+        chat.greetText = greetTextEl.value;
+        try { saveMessageContacts(); } catch (e) {}
+      });
+    }
+    function greetUnlocked(){
+      try { return window.__gateUnlocked === true && !document.body.classList.contains("gate-locked"); }
+      catch (e) { return false; }
+    }
+    function greetLastAt(){
+      try { return Number(localStorage.getItem("glassLastGreetAt") || 0) || 0; }
+      catch (e) { return 0; }
+    }
+    function setGreetLastAt(t){
+      try { localStorage.setItem("glassLastGreetAt", String(t)); } catch (e) {}
+    }
+    function greetTargets(){
+      if (!greetUnlocked()) return [];
+      try {
+        return messageContacts.filter(item => item && item.type !== "group" && item.autoGreet === true);
+      } catch (e) { return []; }
+    }
+    function sendAutoGreet(chat){
+      if (!chat) return;
+      const text = String(chat.greetText || "").trim() || "我上线啦";
+      try {
+        appendChatMessage(chat.id, { role: "mine", type: "text", text: text });
+      } catch (e) { return; }
+      // 按字卡回复设置让对方回话；非当前会话会进入待发队列，回前台/后台唤醒后补发
+      try { if (typeof scheduleReply === "function") scheduleReply(chat.id); } catch (e) {}
+    }
+    function maybeAutoGreet(){
+      if (!greetUnlocked()) return;
+      const now = Date.now();
+      if (now - greetLastAt() < GREET_COOLDOWN_MS) return;
+      const targets = greetTargets();
+      if (!targets.length) return;
+      setGreetLastAt(now);
+      // 多个联系人错开，避免互相清掉“正在输入”和待发队列
+      targets.forEach((chat, i) => {
+        setTimeout(() => { try { sendAutoGreet(chat); } catch (e) {} }, 500 + i * 2200);
+      });
+    }
+    document.addEventListener("visibilitychange", () => {
+      if (document.hidden) { greetHiddenAt = Date.now(); return; }
+      if (!greetUnlocked()) return;
+      const away = greetHiddenAt ? Date.now() - greetHiddenAt : 0;
+      if (away >= GREET_AWAY_MS) maybeAutoGreet();
+    });
+    window.addEventListener("pageshow", () => { try { maybeAutoGreet(); } catch (e) {} });
 
     messageBlankBack.addEventListener("pointerdown", event => {
       event.preventDefault();
@@ -8573,7 +8669,7 @@ backdrop-filter: none;
     try {
       const savedContacts = JSON.parse(localStorage.getItem("glassMessageContacts") || "[]");
       if (Array.isArray(savedContacts)) savedContacts.forEach(item => {
-        if (item && item.id && item.name) messageContacts.push({ id: String(item.id), name: String(item.name), avatar: String(item.avatar || ""), background: String(item.background || ""), type: item.type === "group" ? "group" : "contact", members: Array.isArray(item.members) ? item.members.map(String) : [] });
+        if (item && item.id && item.name) messageContacts.push({ id: String(item.id), name: String(item.name), avatar: String(item.avatar || ""), background: String(item.background || ""), type: item.type === "group" ? "group" : "contact", members: Array.isArray(item.members) ? item.members.map(String) : [], autoGreet: item.autoGreet === true, greetText: String(item.greetText || "") });
       });
     } catch (_) {}
     const contactsInitialized = localStorage.getItem("glassContactsInited") === "1";
@@ -13130,6 +13226,8 @@ backdrop-filter: none;
           try { openGuide(false); guideAutoOpenTick(); } catch(e) {}
         }, 2000);
       }
+      /* 解锁进入后，若有联系人开启了上线打招呼，延迟发送（未输密钥不启动） */
+      try { setTimeout(function(){ if (typeof maybeAutoGreet === "function") maybeAutoGreet(); }, 2600); } catch(e) {}
     }
     function lockUI(){
       if (window.__gateUnlocked) return;
