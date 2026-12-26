@@ -33,7 +33,7 @@
 </script>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-  <meta name="app-version" content="20261226-113" />
+  <meta name="app-version" content="20261226-114" />
   <title>玻璃长廊 · 传讯字卡</title>
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20128%20128%22%3E%3Cdefs%3E%3ClinearGradient%20id%3D%22bg%22%20x1%3D%220%22%20y1%3D%220%22%20x2%3D%220%22%20y2%3D%221%22%3E%3Cstop%20offset%3D%220%22%20stop-color%3D%22%2314222f%22%2F%3E%3Cstop%20offset%3D%22.55%22%20stop-color%3D%22%230a121b%22%2F%3E%3Cstop%20offset%3D%221%22%20stop-color%3D%22%2305080c%22%2F%3E%3C%2FlinearGradient%3E%3ClinearGradient%20id%3D%22glass%22%20x1%3D%220%22%20y1%3D%220%22%20x2%3D%220%22%20y2%3D%221%22%3E%3Cstop%20offset%3D%220%22%20stop-color%3D%22%23f2fbff%22%20stop-opacity%3D%22.95%22%2F%3E%3Cstop%20offset%3D%221%22%20stop-color%3D%22%239dcdec%22%20stop-opacity%3D%22.55%22%2F%3E%3C%2FlinearGradient%3E%3ClinearGradient%20id%3D%22floor%22%20x1%3D%220%22%20y1%3D%220%22%20x2%3D%220%22%20y2%3D%221%22%3E%3Cstop%20offset%3D%220%22%20stop-color%3D%22%23d9efff%22%20stop-opacity%3D%22.55%22%2F%3E%3Cstop%20offset%3D%221%22%20stop-color%3D%22%23d9efff%22%20stop-opacity%3D%22.05%22%2F%3E%3C%2FlinearGradient%3E%3CradialGradient%20id%3D%22glow%22%20cx%3D%22.5%22%20cy%3D%22.38%22%20r%3D%22.5%22%3E%3Cstop%20offset%3D%220%22%20stop-color%3D%22%23ffffff%22%20stop-opacity%3D%22.55%22%2F%3E%3Cstop%20offset%3D%221%22%20stop-color%3D%22%23ffffff%22%20stop-opacity%3D%220%22%2F%3E%3C%2FradialGradient%3E%3C%2Fdefs%3E%3Crect%20width%3D%22128%22%20height%3D%22128%22%20rx%3D%2230%22%20fill%3D%22url%28%23bg%29%22%2F%3E%3Cellipse%20cx%3D%2264%22%20cy%3D%2252%22%20rx%3D%2242%22%20ry%3D%2238%22%20fill%3D%22url%28%23glow%29%22%2F%3E%3Cpath%20d%3D%22M0%20128%20L33%20112%20L33%2052%20L0%2034%20Z%22%20fill%3D%22url%28%23glass%29%22%20opacity%3D%22.16%22%2F%3E%3Cpath%20d%3D%22M128%20128%20L95%20112%20L95%2052%20L128%2034%20Z%22%20fill%3D%22url%28%23glass%29%22%20opacity%3D%22.16%22%2F%3E%3Cpath%20d%3D%22M33%20112%20L95%20112%20L120%20128%20L8%20128%20Z%22%20fill%3D%22url%28%23floor%29%22%2F%3E%3Cpath%20d%3D%22M34%20112%20V58%20a30%2030%200%200%201%2060%200%20v54%20z%22%20fill%3D%22url%28%23glass%29%22%20opacity%3D%22.3%22%2F%3E%3Cpath%20d%3D%22M34%20112%20V58%20a30%2030%200%200%201%2060%200%20v54%22%20fill%3D%22none%22%20stroke%3D%22%23eef9ff%22%20stroke-width%3D%223%22%20stroke-opacity%3D%22.95%22%2F%3E%3Cpath%20d%3D%22M46%20112%20V61%20a18%2018%200%200%201%2036%200%20v51%22%20fill%3D%22none%22%20stroke%3D%22%23ffffff%22%20stroke-width%3D%222%22%20stroke-opacity%3D%22.72%22%2F%3E%3Cpath%20d%3D%22M56%20112%20V64%20a8%208%200%200%201%2016%200%20v48%22%20fill%3D%22none%22%20stroke%3D%22%23ffffff%22%20stroke-width%3D%221.4%22%20stroke-opacity%3D%22.55%22%2F%3E%3Cpath%20d%3D%22M64%2025%20v87%22%20stroke%3D%22%23ffffff%22%20stroke-width%3D%221.3%22%20stroke-opacity%3D%22.4%22%2F%3E%3Cpath%20d%3D%22M40%2034%20v78%20M88%2034%20v78%22%20stroke%3D%22%23eaf7ff%22%20stroke-width%3D%221%22%20stroke-opacity%3D%22.22%22%2F%3E%3Cellipse%20cx%3D%2264%22%20cy%3D%22114%22%20rx%3D%2226%22%20ry%3D%224%22%20fill%3D%22%23eaf7ff%22%20opacity%3D%22.45%22%2F%3E%3C%2Fsvg%3E" />
   <meta name="theme-color" content="#070b10" />
@@ -8660,11 +8660,21 @@ position: relative;`,
       ctx.font = font;
       const layout = [];
       let height = 126;
+      const MEDIA_TYPES = { image: 1, sticker: 1, slack: 1 };
       for (const msg of messages) {
         const isMine = msg.role === "mine";
-        const textLines = msg.text ? wrapCanvasText(ctx, msg.text, maxBubbleWidth - 36) : [];
+        let displayText = msg.text || "";
+        if (!displayText) {
+          if (msg.type === "voice") displayText = "[语音]" + (msg.dur ? " " + Math.round(msg.dur) + " 秒" : "");
+          else if (msg.type === "video") displayText = "[视频]";
+          else if (msg.type === "quiz") displayText = "[问卷]";
+          else if (msg.type === "call") displayText = "[通话]";
+          else if (msg.type === "pat") displayText = "[拍一拍]";
+        }
+        ctx.font = font;
+        const textLines = displayText ? wrapCanvasText(ctx, displayText, maxBubbleWidth - 36) : [];
         let mediaW = 0, mediaH = 0, img = null;
-        if ((msg.type === "image" || msg.type === "sticker") && msg.src) {
+        if (MEDIA_TYPES[msg.type] && msg.src) {
           try {
             const realSrc = (await resolveMediaSrc(msg.src)) || msg.src;
             img = await loadImage(realSrc);
@@ -8675,9 +8685,11 @@ position: relative;`,
             mediaH = Math.max(40, img.naturalHeight * ratio);
           } catch (_) {}
         }
-        const textH = textLines.length * 40 + (textLines.length ? 28 : 0);
-        const mediaHWithGap = mediaH ? mediaH + (textLines.length ? 12 : 0) : 0;
-        const rowH = Math.max(58, textH + mediaHWithGap + 22);
+        const padTop = 16, padBottom = 16, lineH = 40;
+        const gap = textLines.length && mediaH ? 10 : 0;
+        const textH = textLines.length * lineH;
+        const contentH = textH + gap + mediaH;
+        const rowH = textLines.length ? contentH + padTop + padBottom : mediaH + 12;
         layout.push({msg,isMine,textLines,img,mediaW,mediaH,rowH});
         height += rowH + 18;
       }
@@ -8699,50 +8711,68 @@ position: relative;`,
       for (const item of layout) {
         const avatarSize = 48;
         const x = item.isMine ? width - padding - avatarSize : padding;
+        let avatarSrc = item.isMine ? messageProfileStore.mine.avatar : (chat.avatar || messageProfileStore.contact.avatar);
+        if (avatarSrc) {
+          try { avatarSrc = await resolveMediaSrc(avatarSrc); } catch (_) {}
+        }
         ctx.save();
         ctx.beginPath();
-        ctx.arc(x + avatarSize/2, y + 4, avatarSize/2, 0, Math.PI*2);
+        ctx.arc(x + avatarSize/2, y + 4 + avatarSize/2, avatarSize/2, 0, Math.PI*2);
         ctx.clip();
-        ctx.fillStyle = "#d9e2ea";
-        ctx.fillRect(x,y+4,avatarSize,avatarSize);
-        ctx.fillStyle = "#aebbc7";
+        ctx.fillStyle = "#cdd9e4";
+        ctx.fillRect(x, y + 4, avatarSize, avatarSize);
+        ctx.fillStyle = "#8fa3b5";
         ctx.beginPath();
-        ctx.arc(x+avatarSize/2,y+18,10,0,Math.PI*2);
+        ctx.arc(x + avatarSize/2, y + 21, 9, 0, Math.PI*2);
         ctx.fill();
         ctx.beginPath();
-        ctx.ellipse(x+avatarSize/2,y+48,19,14,0,0,Math.PI*2);
+        ctx.ellipse(x + avatarSize/2, y + 44, 18, 13, 0, 0, Math.PI*2);
         ctx.fill();
-        const avatarSrc = item.isMine ? messageProfileStore.mine.avatar : (chat.avatar || messageProfileStore.contact.avatar);
         if (avatarSrc) {
           try {
             const av = await loadImage(avatarSrc);
-            ctx.drawImage(av,x,y+4,avatarSize,avatarSize);
+            ctx.drawImage(av, x, y + 4, avatarSize, avatarSize);
           } catch (_) {}
         }
         ctx.restore();
-        const bubbleX = item.isMine ? width - padding - avatarSize - 12 - maxBubbleWidth : padding + avatarSize + 12;
-        const bubbleW = item.textLines.length ? Math.min(maxBubbleWidth, Math.max(120, ...item.textLines.map(line => ctx.measureText(line).width + 36))) : item.mediaW + 24;
-        const bubbleH = item.textLines.length * 40 + 28 + (item.mediaH ? item.mediaH + 12 : 0);
-        ctx.fillStyle = item.isMine ? "rgba(198,224,244,.78)" : "rgba(255,255,255,.82)";
-        ctx.strokeStyle = item.isMine ? "rgba(224,239,250,.9)" : "rgba(255,255,255,.95)";
-        ctx.lineWidth = 1;
-        drawRoundedRect(ctx,bubbleX,y,bubbleW,bubbleH,18);
-        ctx.fill();
-        ctx.stroke();
-        let contentY = y + 28;
+        const hasText = item.textLines.length > 0;
+        const hasMedia = !!item.img;
+        const padX = 18, padTop = 16, padBottom = 16, lineH = 40;
+        let bubbleW = 0, bubbleH = 0;
+        if (hasText) {
+          ctx.font = font;
+          const textW = Math.max.apply(null, item.textLines.map(line => ctx.measureText(line).width));
+          bubbleW = Math.min(maxBubbleWidth, Math.max(120, textW + padX * 2));
+          bubbleH = item.textLines.length * lineH + padTop + padBottom + (hasMedia ? 10 + item.mediaH : 0);
+        } else if (hasMedia) {
+          bubbleW = item.mediaW;
+          bubbleH = item.mediaH;
+        }
+        const bubbleX = item.isMine
+          ? width - padding - avatarSize - 12 - bubbleW
+          : padding + avatarSize + 12;
+        if (hasText) {
+          ctx.fillStyle = item.isMine ? "#cfe8fb" : "#ffffff";
+          ctx.strokeStyle = item.isMine ? "rgba(140,190,232,.95)" : "rgba(214,226,238,.95)";
+          ctx.lineWidth = 1;
+          drawRoundedRect(ctx, bubbleX, y, bubbleW, bubbleH, 18);
+          ctx.fill();
+          ctx.stroke();
+        }
+        let contentY = y + padTop + 28;
         ctx.fillStyle = "#263445";
         ctx.font = font;
         item.textLines.forEach(line => {
-          ctx.fillText(line,bubbleX+18,contentY);
-          contentY += 40;
+          ctx.fillText(line, bubbleX + padX, contentY);
+          contentY += lineH;
         });
-        if (item.img) {
-          const imgX = bubbleX + 12;
-          const imgY = contentY + 4;
+        if (hasMedia) {
+          const imgX = hasText ? bubbleX + padX : bubbleX;
+          const imgY = hasText ? contentY + 2 : y + 4;
           ctx.save();
-          drawRoundedRect(ctx,imgX,imgY,item.mediaW,item.mediaH,12);
+          drawRoundedRect(ctx, imgX, imgY, item.mediaW, item.mediaH, 12);
           ctx.clip();
-          ctx.drawImage(item.img,imgX,imgY,item.mediaW,item.mediaH);
+          ctx.drawImage(item.img, imgX, imgY, item.mediaW, item.mediaH);
           ctx.restore();
         }
         y += item.rowH + 18;
