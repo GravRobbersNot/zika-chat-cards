@@ -70,11 +70,6 @@ body{user-select:none}
 .status-clock.on-light b{color:#2b3a4b}
 .status-clock.on-light span{color:#6b7d90}
 .status-clock i{font-style:normal;font-size:10px;color:rgba(255,255,255,.68)}
-    .presence-line{display:flex;align-items:center;justify-content:center;gap:6px;margin:9px auto 0;max-width:84%;font-size:11.5px;color:rgba(255,255,255,.66);letter-spacing:.03em;line-height:1.45;text-align:center}
-    .presence-line i{font-style:normal;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-    .presence-dot{flex:0 0 5px;width:5px;height:5px;border-radius:50%;background:#8fd3aa;box-shadow:0 0 7px rgba(143,211,170,.85);animation:presencePulse 2.6s ease-in-out infinite}
-    @keyframes presencePulse{0%,100%{opacity:.5}50%{opacity:1}}
-    body.page-open .presence-line{display:none}
 .status-clock.on-light i{color:#6b7d90}
 body.page-open .word-topbar{padding-left:80px}
 body.page-open .status-clock{z-index:1100;left:10px;top:calc(env(safe-area-inset-top) + 8px);padding:3px 8px;gap:0;border-radius:11px}
@@ -99,6 +94,11 @@ body.page-open .status-clock i{display:none}
 .slack-pin::before{content:"";position:absolute;left:1px;top:0;width:11px;height:11px;border:2px solid #4d7ea8;border-radius:50% 50% 50% 0;transform:rotate(-45deg)}
 .slack-pin::after{content:"";position:absolute;left:5px;top:4px;width:3px;height:3px;border-radius:50%;background:#4d7ea8}
 .slack-loc-lines{flex:1 1 auto;min-width:0;display:flex;flex-direction:column;gap:1px}
+.slack-loc-inline{flex-direction:row!important;align-items:center;gap:6px}
+.slack-loc-inline input{flex:0 0 auto}
+#slackPlace{width:5em}
+#slackDoing{width:3em}
+.slack-loc-dot{flex:0 0 auto;opacity:.5;font-size:13px}
 .slack-loc-lines input{width:100%;border:0;background:transparent;outline:none;font-family:inherit;padding:2px 0;text-overflow:ellipsis}
 #slackPlace{font-size:15px;font-weight:600;color:#263445}
 #slackDoing{font-size:12.5px;color:#6b7d90}
@@ -1351,7 +1351,7 @@ body.page-open .status-clock i{display:none}
     <div class="top-en" id="topEn">MESSAGE</div>
     <div class="top-cn" id="topCn">传讯</div>
     <div class="top-date" id="topDate"></div>
-    <div class="presence-line" id="presenceLine"><span class="presence-dot"></span><i id="presenceText"></i></div>
+
     <label class="top-search" id="homeSearchWrap">
       <i class="search-icon"></i>
       <input id="homeSearch" type="search" placeholder="搜索功能，如“回复”“美化”“系统”" autocomplete="off" aria-label="搜索功能" />
@@ -2240,9 +2240,10 @@ body.page-open .status-clock i{display:none}
         </div>
         <div class="slack-loc">
           <span class="slack-pin" aria-hidden="true"></span>
-          <div class="slack-loc-lines">
-            <input id="slackPlace" type="text" placeholder="此刻在哪里" autocomplete="off" />
-            <input id="slackDoing" type="text" placeholder="正在干什么" autocomplete="off" />
+          <div class="slack-loc-lines slack-loc-inline">
+            <input id="slackPlace" type="text" maxlength="6" placeholder="在你身边" autocomplete="off" />
+            <span class="slack-loc-dot">·</span>
+            <input id="slackDoing" type="text" maxlength="4" placeholder="发呆" autocomplete="off" />
           </div>
         </div>
       </div>
@@ -5695,44 +5696,6 @@ position: relative;`,
     refreshStatusClock();
     setInterval(syncClockTheme, 1000);
 
-    /* 他现在在做什么：按作息走，不是随机乱跳，久了会觉得那头有个人在过日子 */
-    (function presence(){
-      const label = document.getElementById("presenceText");
-      if (!label) return;
-      const POOL = {
-        night: ["已经睡了，被子拉到肩膀", "睡着了，手机扣在枕头边"],
-        dawn: ["刚醒，声音还有点哑", "醒了，赖在被子里没动"],
-        morning: ["在洗漱，水还没擦干", "刚出门，路上有点风", "在忙，手边放着一杯水"],
-        noon: ["在吃饭，吃得有点急", "吃完了，在阳台上站一会儿"],
-        afternoon: ["在忙，偶尔看一眼手机", "在发呆，窗外很亮", "刚泡了茶，还烫着"],
-        evening: ["在下班路上，人有点多", "到家了，换了件宽松的衣服", "在吃饭，手机放在桌角"],
-        lateEve: ["在翻你以前说过的话", "在听歌，房间只开了一盏灯", "刚洗完澡，头发还湿着", "在收拾东西，准备睡了"]
-      };
-      function bucket(h){
-        if (h < 5) return "night";
-        if (h < 8) return "dawn";
-        if (h < 12) return "morning";
-        if (h < 14) return "noon";
-        if (h < 18) return "afternoon";
-        if (h < 21) return "evening";
-        return "lateEve";
-      }
-      let lastText = "";
-      function paint(){
-        const list = POOL[bucket(new Date().getHours())] || POOL.afternoon;
-        let text = list[Math.floor(Math.random() * list.length)];
-        if (text === lastText && list.length > 1) text = list[(list.indexOf(text) + 1) % list.length];
-        lastText = text;
-        label.textContent = "他" + text;
-      }
-      paint();
-      (function loop(){
-        setTimeout(function(){ paint(); loop(); }, 20000 + Math.random() * 40000);
-      })();
-      document.addEventListener("visibilitychange", function(){
-        if (!document.hidden) paint();
-      });
-    })();
     document.addEventListener("visibilitychange", () => { if (!document.hidden) refreshStatusClock(); });
     const SOUND_KEY = "glassSoundEnabled";
     let audioCtx = null;
@@ -7699,6 +7662,14 @@ position: relative;`,
       if (slackPhotoEmpty) slackPhotoEmpty.hidden = Boolean(slackState.image);
       if (slackPlace && document.activeElement !== slackPlace) slackPlace.value = slackState.place || "";
       if (slackDoing && document.activeElement !== slackDoing) slackDoing.value = slackState.doing || "";
+      /* 输入框只占自己那几个字的宽度，别在“床上”后面空一大片 */
+      const fitSlackWidth = (el, min) => {
+        if (!el) return;
+        const n = (el.value || el.placeholder || "").length;
+        el.style.width = Math.max(min, n + 0.6) + "em";
+      };
+      fitSlackWidth(slackPlace, 2.6);
+      fitSlackWidth(slackDoing, 2.2);
     }
     function openSlackPage(){
       if (typeof checkSlackSwapDue === "function") checkSlackSwapDue();
@@ -7722,8 +7693,11 @@ position: relative;`,
     const SLACK_DOINGS_KEY = "glassSlackDoings";
     const SLACK_SWAP_KEY = "glassSlackSwapAt";
     const SLACK_SWAP_MS = 30 * 60 * 1000;
-    const DEFAULT_SLACK_PLACES = ["工位", "图书馆三楼", "茶水间", "公司楼下", "宿舍床上", "地铁上", "咖啡店角落", "会议室后排", "阳台", "教室最后一排", "便利店门口", "公园长椅"];
-    const DEFAULT_SLACK_DOINGS = ["摸鱼刷手机", "假装在看文档", "偷偷吃零食", "发呆走神", "戴着耳机听歌", "假装写周报", "看窗外", "喝第三杯咖啡", "刷剧", "偷偷摸猫", "在等下班", "研究中午吃什么"];
+    const DEFAULT_SLACK_PLACES = ["你身边", "床上", "窗边", "工位", "家里", "路上", "沙发", "咖啡店", "阳台", "地铁", "便利店", "长椅上"];
+    const DEFAULT_SLACK_DOINGS = ["发呆", "听歌", "写字", "喝茶", "看雨", "想你", "躺着", "走神", "摸鱼", "看窗外"];
+    /* 深夜和清晨只说这几个地方、这几件事，别的时段正常换 */
+    const SLACK_NIGHT_PLACES = ["你身边", "床上", "窗边"];
+    const SLACK_NIGHT_DOINGS = ["睡了", "没醒", "发呆", "听歌"];
     function loadSlackPool(key, fallback){
       try {
         const raw = JSON.parse(localStorage.getItem(key) || "null");
@@ -7731,6 +7705,23 @@ position: relative;`,
       } catch (_) {}
       return fallback.slice();
     }
+    (function migrateSlackWords(){
+      try {
+        if (localStorage.getItem("glassSlackV2") === "2") return;
+        localStorage.setItem(SLACK_PLACES_KEY, JSON.stringify(DEFAULT_SLACK_PLACES));
+        localStorage.setItem(SLACK_DOINGS_KEY, JSON.stringify(DEFAULT_SLACK_DOINGS));
+        // 当前那句也可能还是“图书馆三楼”，一起换掉，下一次打开就是短词
+        try {
+          const raw = JSON.parse(localStorage.getItem("glassSlack") || "null");
+          if (raw && typeof raw === "object") {
+            raw.place = "";
+            raw.doing = "";
+            localStorage.setItem("glassSlack", JSON.stringify(raw));
+          }
+        } catch (e2) {}
+        localStorage.setItem("glassSlackV2", "2");
+      } catch (e) {}
+    })();
     let slackPlaces = loadSlackPool(SLACK_PLACES_KEY, DEFAULT_SLACK_PLACES);
     let slackDoings = loadSlackPool(SLACK_DOINGS_KEY, DEFAULT_SLACK_DOINGS);
     if (!localStorage.getItem(SLACK_PLACES_KEY)) localStorage.setItem(SLACK_PLACES_KEY, JSON.stringify(slackPlaces));
@@ -7774,8 +7765,14 @@ position: relative;`,
       return pool[Math.floor(Math.random() * pool.length)];
     }
     function swapSlackStatus(notify){
-      const place = randomSlackValue(slackPlaces, slackState.place);
-      let doing = randomSlackValue(slackDoings, slackState.doing);
+      const hour = new Date().getHours();
+      const deepNight = hour < 7 || hour >= 22;
+      const place = deepNight
+        ? randomSlackValue(SLACK_NIGHT_PLACES, slackState.place)
+        : randomSlackValue(slackPlaces, slackState.place);
+      let doing = deepNight
+        ? randomSlackValue(SLACK_NIGHT_DOINGS, slackState.doing)
+        : randomSlackValue(slackDoings, slackState.doing);
       if (slackDoings.length > 1 && doing === slackState.doing) {
         const others = slackDoings.filter(item => item !== doing);
         doing = randomSlackValue(others, doing);
@@ -7795,6 +7792,8 @@ position: relative;`,
       renderSlack();
       if (notify && slackPage.classList.contains("show")) storageTip("换了个地方：" + slackState.place + " · " + slackState.doing);
     }
+    if (slackPlace) slackPlace.addEventListener("input", () => { const n=(slackPlace.value||"").length; slackPlace.style.width = Math.max(2.6, n+1) + "em"; });
+    if (slackDoing) slackDoing.addEventListener("input", () => { const n=(slackDoing.value||"").length; slackDoing.style.width = Math.max(2.2, n+1) + "em"; });
     let slackSwapTimer = null;
     function scheduleSlackSwap(){
       if (slackSwapTimer) clearTimeout(slackSwapTimer);
