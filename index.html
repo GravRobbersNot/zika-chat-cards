@@ -18545,11 +18545,11 @@ const makeQrMatrix = (function () {
   function css(){
     var st = document.createElement('style');
     st.textContent =
-      '#gtRing{position:fixed;z-index:99998;border:2px solid #8fc7f0;border-radius:16px;pointer-events:none;'
+      '#gtRing{position:fixed;z-index:2147483000;border:2px solid #8fc7f0;border-radius:16px;pointer-events:none;'
       + 'box-shadow:0 0 0 9999px rgba(16,32,48,.52),0 0 22px rgba(143,199,240,.9);opacity:0;'
       + 'transition:left .26s,top .26s,width .26s,height .26s,opacity .2s;display:none}'
       + '#gtRing.on{opacity:1;display:block}'
-      + '#gtCard{position:fixed;left:50%;transform:translateX(-50%) translateY(12px);z-index:99999;width:min(336px,88vw);'
+      + '#gtCard{position:fixed;left:50%;transform:translateX(-50%) translateY(12px);z-index:2147483001;width:min(336px,88vw);'
       + 'background:rgba(255,255,255,.99);border:1px solid rgba(178,205,226,.95);border-radius:18px;'
       + 'padding:14px 15px 12px;box-shadow:0 16px 40px rgba(20,50,80,.3);opacity:0;pointer-events:none;'
       + 'transition:.24s;font-family:"AR PL UKai CN","Noto Serif CJK SC",serif;color:#1f3c56}'
@@ -18564,7 +18564,7 @@ const makeQrMatrix = (function () {
       + '#gtSkip{background:rgba(255,255,255,.9);border:1px dashed rgba(150,185,215,.95);color:#5d7d97}'
       + '#gtPrev{background:rgba(240,248,255,.95);border:1px solid rgba(178,205,226,.9);color:#4f7c9f}'
       + '#gtNext{flex:1;background:linear-gradient(160deg,#78b6e6,#4f8fc4);color:#fff}'
-      + '#gtHow{position:fixed;right:13px;bottom:calc(98px + env(safe-area-inset-bottom));z-index:9996;'
+      + '#gtHow{position:fixed;right:13px;bottom:calc(98px + env(safe-area-inset-bottom));z-index:2147482000;'
       + 'background:rgba(255,255,255,.94);border:1px solid rgba(178,205,226,.95);border-radius:999px;'
       + 'padding:8px 13px;font-size:12.5px;color:#4f7c9f;box-shadow:0 6px 16px rgba(50,90,130,.14);'
       + 'font-family:"AR PL UKai CN","Noto Serif CJK SC",serif}'
@@ -18585,6 +18585,12 @@ const makeQrMatrix = (function () {
     document.getElementById('gtPrev').onclick = function(){ idx = Math.max(0, idx - 1); show(); };
     document.getElementById('gtSkip').onclick = function(){ end(true); };
     how.onclick = function(){ idx = 0; show(); };
+    /* 万一卡住：点卡片以外任何地方都算看完了，绝不会把人锁在弹窗里 */
+    document.addEventListener('pointerdown', function(ev){
+      if (!card || !card.classList.contains('on')) return;
+      if (ev.target.closest && ev.target.closest('#gtCard')) return;
+      end(true);
+    }, true);
   }
 
   function box(sel){
@@ -18643,14 +18649,7 @@ const makeQrMatrix = (function () {
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', build);
   else setTimeout(build, 0);
 
-  setTimeout(function(){
-    try {
-      if (localStorage.getItem(KEY) === '1') return;
-      if (document.querySelector('.app-page.show')) return;
-      if (document.getElementById('gateMask') && !window.__gateUnlocked) return;
-      start();
-    } catch (e) {}
-  }, 2400);
+
 })();
 
 </script>
