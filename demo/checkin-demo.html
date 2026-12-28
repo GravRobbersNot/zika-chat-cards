@@ -196,10 +196,28 @@
   var dim=$('dim'),pop1=$('pop1'),sheet=$('sheet'),tip=$('tip'),msgs=$('msgs');
   var countdown=null, mode='photo';
 
-  var ASK=[ '给我看看你现在在哪儿。','在干嘛呢？拍一张给我看看。','你这个点，在哪儿呀？' ];
-  var SOFT=[ '好，那我不看了。(｡･ω･｡)','行，我不看。(￣▽￣)','那不看了，你忙着。(´･ω･`)' ];
-  var OKP=[ '看见了。','嗯，看清了。(｡･ω･｡)','行，我信你。' ];
-  var OKL=[ '离我 1.8 公里。那还行。','有点远啊。','好，知道你在哪儿了。' ];
+  // ===== 话术库（跟字卡一样：每次打乱抽，允许重复，不会连着两句一样）=====
+  var ASK_P=[ '给我看看你现在在哪儿。拍一张。','在干嘛呢？拍一张我看看。','这个点了，你在哪儿？',
+              '拍一张吧，就一张。','我想看看你现在什么样。','你在哪儿呀，给我看一眼。' ];
+  var ASK_L=[ '你在哪儿？给我看看位置。','发个位置给我呗。','你现在离我多远？',
+              '我看看你在哪儿。','位置给我一下。','你在哪一带呀？' ];
+  var ASK_B=[ '拍一张，顺便把位置也发我。','又要照片又要位置，你给不给。','让你拍一张，再说你在哪儿。',
+              '我想看你，也想知道你在哪儿。' ];
+  var SOFT=[ '好，那我不看了。(｡･ω･｡)','行，我不看。(￣▽￣)','那不看了，你忙着。(´･ω･`)',
+             '哦，随便你。','我又不是非看不可。','那我就不看了嘛。','好吧…那不看了。','嗯。' ];
+  var OKP=[ '看见了。','嗯，看清了。(｡･ω･｡)','行，我信你。','这样就够了。',
+            '看到了，那我不烦你了。','嗯，你比我想的还好看。','这张我留着。' ];
+  var OKL=[ '离我 1.8 公里。那还行。','有点远啊。','好，知道你在哪儿了。',
+            '这么近？','行，那你别走远。','嗯，位置收到了。(´｡• ᵕ •｡`)' ];
+  var OKB=[ '看见了，也看到位置了。','行，两样都齐了。','那我知道了。' ];
+  var LOCKS=[ '说一句好听的，就给你开。','不给我看，那就说句话给我听。','锁上了，自己想办法。',
+              '先说句好听的，我再考虑。' ];
+  var last={};
+  function pickShuf(key, arr){   // 打乱抽，避免和上一次抽到同一句
+    var v=arr[Math.floor(Math.random()*arr.length)];
+    if(arr.length>1 && v===last[key]) v=arr[(arr.indexOf(v)+1)%arr.length];
+    last[key]=v; return v;
+  }
 
   function pick(a){return a[Math.floor(Math.random()*a.length)]}
   function show(el){el.classList.add('on')}
@@ -221,8 +239,8 @@
     // 随机要照片 / 要位置 / 两样都要
     var r=Math.random();
     mode = r<0.5 ? 'photo' : (r<0.85 ? 'loc' : 'both');
-    $('askline').textContent = mode==='photo' ? '给我看看你现在在哪儿。拍一张。'
-      : mode==='loc' ? '你在哪儿？给我看看位置。' : '拍一张，顺便把位置也发我。';
+    $('askline').textContent = mode==='photo' ? pickShuf('ap',ASK_P)
+      : mode==='loc' ? pickShuf('al',ASK_L) : pickShuf('ab',ASK_B);
     $('shtip').textContent = mode==='photo' ? '它想看一眼你现在的样子。'
       : mode==='loc' ? '它只想知道你在哪，不用拍照。' : '它想看你，也想看你在哪儿。';
     $('ph').style.display = (mode==='loc') ? 'none' : 'flex';
@@ -245,7 +263,7 @@
     clearInterval(countdown);
     hide(pop1);
     if(Math.random()<0.2){ setTimeout(openLock,260); return; }
-    $('tipline').textContent=pick(SOFT);
+    $('tipline').textContent=pickShuf('sf',SOFT);
     $('tipok').textContent='嗯';
     $('tip').dataset.next='refuse';
     show(tip);
@@ -266,7 +284,7 @@
   };
   function finishReport(){
     sheet.classList.remove('on');
-    var line = mode==='photo' ? pick(OKP) : pick(OKL);
+    var line = mode==='photo' ? pickShuf('op',OKP) : mode==='loc' ? pickShuf('ol',OKL) : pickShuf('ob',OKB);
     $('tipline').textContent=line;
     $('tipok').textContent='嗯';
     $('tip').dataset.next='done';
@@ -316,7 +334,7 @@
   var lockEl=$('lock'), lockTip=$('locktip'), lockTries=0, lockOpen=false;
   function openLock(){
     lockTries=0;lockOpen=true;
-    $('lockq').textContent='说一句好听的，就给你开。';
+    $('lockq').textContent=pickShuf('lk',LOCKS);
     $('locks').innerHTML='它不生气，就是想听你说一句。<br>有概率一次就开，也可能要多说一句。';
     $('lockinp').innerHTML='<span>想对它说的话…</span>';
     lockEl.classList.add('on');
