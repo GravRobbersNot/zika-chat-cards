@@ -134,17 +134,22 @@
   .edit .tip{font-size:12px;color:#9db2c6;margin-top:8px;line-height:1.6}
   .edit .sv{margin-top:auto;padding-top:14px;display:flex;gap:10px}
   .edit .sv b{flex:1;text-align:center;font-weight:400;font-size:15px;padding:14px 0;border-radius:14px}
+
+  .bg{position:absolute;inset:0;background:
+      radial-gradient(120% 70% at 50% 0%,#fbfdff 0%,#eef6fd 45%,#dfedf8 100%)}
+  .bg:after{content:"";position:absolute;inset:0;background-image:repeating-linear-gradient(0deg,rgba(255,255,255,.5) 0 1px,transparent 1px 26px);opacity:.5}
+  .tool{position:absolute;left:0;right:0;bottom:calc(14px + env(safe-area-inset-bottom));display:flex;gap:8px;
+    justify-content:center;z-index:9}
+  .tool .pill{font-weight:400;font-size:12.5px;color:#4f7c9f;padding:9px 13px;border-radius:20px;
+    background:rgba(255,255,255,.9);border:1px solid rgba(180,205,225,.95);box-shadow:0 3px 10px rgba(70,110,150,.08)}
 </style>
 </head>
 <body>
 <div class="app">
   <div class="bar"><span id="clk">15:20</span><span>12月28日</span></div>
-  <div class="msgs" id="msgs">
-    <div class="b">周报交了没？我猜你又在改图。</div><div class="t">15:18</div>
-    <div class="b me">还没，图有点多</div><div class="t r">15:19</div>
-    <div class="b">那你现在是不是在改图？</div><div class="t">15:20</div>
-  </div>
-  <div class="plusp" id="plusp"><div class="hd"></div><div class="grid"><div class="it hi" id="itcha"><div class="ic">🔍</div>查岗</div><div class="it" style="opacity:.55"><div class="ic">🖼</div>图片</div><div class="it" style="opacity:.55"><div class="ic">😊</div>表情</div><div class="it" style="opacity:.55"><div class="ic">🎵</div>音乐</div></div></div><div class="inbar"><div class="fd">说点什么…</div><div class="plus" id="plus">＋</div><div class="sd">发送</div></div>
+  <div class="bg"></div>
+  <div class="plusp" id="plusp"><div class="hd"></div><div class="grid"><div class="it hi" id="itcha"><div class="ic">🔍</div>查岗</div><div class="it" style="opacity:.55"><div class="ic">🖼</div>图片</div><div class="it" style="opacity:.55"><div class="ic">😊</div>表情</div><div class="it" style="opacity:.55"><div class="ic">🎵</div>音乐</div></div></div>
+  <div class="tool"><b class="pill" id="plus">＋ 查岗</b><b class="pill" id="locktip">🔒 试锁屏</b><b class="pill" id="again">↻ 再来一遍</b></div>
 
   <div class="dim" id="dim"></div>
 
@@ -223,16 +228,14 @@
       <div class="esc" id="lockesc">不想玩就点这里 · 直接开锁</div>
     </div>
   </div>
-  <div class="locktip" id="locktip">🔒 试锁屏</div>
 
-  <div class="hint" id="hint">点一下「报备」，试试流程</div>
-  <div class="again" id="again">↻ 再试一次</div>
+  <div class="hint" id="hint">点弹窗任意处 → 直接进选项</div>
 </div>
 
 <script>
 (function(){
   var $=function(id){return document.getElementById(id)};
-  var dim=$('dim'),pop1=$('pop1'),sheet=$('sheet'),tip=$('tip'),msgs=$('msgs');
+  var dim=$('dim'),pop1=$('pop1'),sheet=$('sheet'),tip=$('tip'),msgs=document.createElement('div');
   var countdown=null, mode='photo';
 
   // ===== 话术库（跟字卡一样：每次打乱抽，允许重复，不会连着两句一样）=====
@@ -308,6 +311,9 @@
     show(tip);
   };
   $('agree').onclick=openSheet;
+  pop1.style.cursor='pointer';
+  pop1.addEventListener('click',function(e){ if(e.target.id==='refuse') return; openSheet(); });
+  $('refuse').addEventListener('click',function(e){ e.stopPropagation(); });
   $('sbk').onclick=function(){ sheet.classList.remove('on'); show(pop1); };
   $('ph').onclick=function(){
     var img=$('phimg');
@@ -349,7 +355,6 @@
   /* ===== ＋ 面板 → 查岗 ===== */
   var plusp=$('plusp'), plus=$('plus'), pop2=$('pop2');
   plus.onclick=function(){ plusp.classList.add('on'); };
-  msgs.onclick=function(){ plusp.classList.remove('on'); };
   $('itcha').onclick=function(){
     plusp.classList.remove('on');
     refreshQs();
