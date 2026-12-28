@@ -85,6 +85,24 @@
     box-shadow:0 6px 14px rgba(60,100,140,.12)}
   .hint{position:absolute;left:0;right:0;bottom:calc(104px + env(safe-area-inset-bottom));text-align:center;font-size:12px;
     color:#9db2c6;z-index:2}
+
+  .lock{position:absolute;inset:0;z-index:8;display:none;align-items:center;justify-content:center;padding:0 24px;
+    background:rgba(24,42,60,.34)}
+  .lock.on{display:flex}
+  .lock .card{width:100%;border-radius:22px;padding:24px 20px 16px;text-align:center;
+    background:linear-gradient(180deg,#fbfdff,#eef6fd);box-shadow:0 18px 44px rgba(30,70,110,.28)}
+  .lock .lk{font-size:32px;margin-bottom:6px}
+  .lock .q{font-size:18px;line-height:1.55}
+  .lock .s{font-size:13px;color:#8299ad;margin-top:8px;line-height:1.6}
+  .lock .inp{margin-top:14px;border:1.4px dashed rgba(150,185,215,.95);border-radius:14px;padding:13px 14px;background:#fff;
+    text-align:left;font-size:14px;color:#22455f;min-height:46px;display:flex;align-items:center}
+  .lock .inp span{color:#9db2c6}
+  .lock .go{margin-top:10px;font-size:15px;color:#fff;padding:12px 0;border-radius:13px;
+    background:linear-gradient(160deg,#5b9fd8,#3f7fb5)}
+  .lock .esc{margin-top:10px;font-size:12px;color:#9db2c6}
+  .locktip{position:absolute;left:14px;bottom:calc(74px + env(safe-area-inset-bottom));z-index:9;font-size:12px;color:#4f7c9f;
+    background:rgba(255,255,255,.9);border:1px solid rgba(150,190,225,.9);border-radius:999px;padding:7px 13px;
+    box-shadow:0 6px 14px rgba(60,100,140,.12)}
 </style>
 </head>
 <body>
@@ -130,6 +148,19 @@
     <div class="ok" id="tipok">嗯</div>
     <div class="ok2">点一下，它就退回去</div>
   </div>
+
+  
+  <div class="lock" id="lock">
+    <div class="card">
+      <div class="lk">🔒</div>
+      <div class="q" id="lockq">说一句好听的，就给你开。</div>
+      <div class="s" id="locks">它不生气，就是想听你说一句。<br>有概率一次就开，也可能要多说一句。</div>
+      <div class="inp" id="lockinp"><span>想对它说的话…</span></div>
+      <div class="go" id="lockgo">发出去</div>
+      <div class="esc" id="lockesc">不想玩就点这里 · 直接开锁</div>
+    </div>
+  </div>
+  <div class="locktip" id="locktip">🔒 试锁屏</div>
 
   <div class="hint" id="hint">点一下「报备」，试试流程</div>
   <div class="again" id="again">↻ 再试一次</div>
@@ -203,6 +234,7 @@
   $('refuse').onclick=function(){
     clearInterval(countdown);
     hide(pop1);
+    if(Math.random()<0.2){ setTimeout(openLock,260); return; }
     $('tipline').textContent=pick(SOFT);
     $('tipok').textContent='嗯';
     $('tip').dataset.next='refuse';
@@ -246,6 +278,43 @@
     $('hint').style.display='none';
   };
   $('again').onclick=function(){ reset(); setTimeout(startRefuse,600); };
+
+
+  /* ===== 锁聊天 ===== */
+  var lockEl=$('lock'), lockTip=$('locktip'), lockTries=0, lockOpen=false;
+  function openLock(){
+    lockTries=0;lockOpen=true;
+    $('lockq').textContent='说一句好听的，就给你开。';
+    $('locks').innerHTML='它不生气，就是想听你说一句。<br>有概率一次就开，也可能要多说一句。';
+    $('lockinp').innerHTML='<span>想对它说的话…</span>';
+    lockEl.classList.add('on');
+  }
+  function closeLock(){
+    lockEl.classList.remove('on');lockOpen=false;
+    msgs.innerHTML+='<div class="b">嗯，这才对。(｡･ω･｡)</div><div class="t">15:26</div>';
+  }
+  $('locktip').onclick=function(){ if(!lockOpen) openLock(); };
+  $('lockinp').onclick=function(){
+    var t=$('lockinp');
+    if(t.dataset.filled) return;
+    t.dataset.filled='1';
+    t.innerHTML='<span style="color:#22455f">我在呢，别锁着我 (´･ω･`)</span>';
+  };
+  $('lockgo').onclick=function(){
+    var t=$('lockinp');
+    if(!t.dataset.filled){ t.dataset.filled='1'; t.innerHTML='<span style="color:#22455f">我在呢，别锁着我 (´･ω･`)</span>'; return; }
+    lockTries++;
+    if(lockTries===1 && Math.random()<0.7){
+      closeLock();
+    }else if(lockTries===1){
+      $('lockq').textContent='这句不够，再说一句。(￣▽￣)ノ';
+      $('lockinp').innerHTML='<span>再说一句…</span>';
+      t.dataset.filled='';
+    }else{
+      closeLock();
+    }
+  };
+  $('lockesc').onclick=closeLock;
 
   // 进场：1.4 秒后它来问
   setTimeout(startRefuse,1400);
