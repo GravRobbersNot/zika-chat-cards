@@ -110,6 +110,7 @@
     background:linear-gradient(180deg,#fbfdff,#eef6fd);box-shadow:0 -14px 40px rgba(40,80,120,.20);
     transform:translateY(105%);transition:.3s cubic-bezier(.2,.9,.2,1)}
   .plusp.on{transform:translateY(0)}
+  .plusp .xd{display:flex;gap:18px;justify-content:center;margin-top:14px;font-size:12px;color:#6d90aa}
   .plusp .hd{width:44px;height:4px;border-radius:4px;background:#c9d9e6;margin:0 auto 14px}
   .plusp .grid{display:grid;grid-template-columns:repeat(4,1fr);gap:12px 8px}
   .plusp .it{text-align:center;font-size:11px;color:#5d7d97;line-height:1.4}
@@ -143,14 +144,31 @@
   .tool.off{opacity:0;pointer-events:none;transition:opacity .2s}
   .tool .pill{font-weight:400;font-size:12.5px;color:#4f7c9f;padding:9px 13px;border-radius:20px;
     background:rgba(255,255,255,.9);border:1px solid rgba(180,205,225,.95);box-shadow:0 3px 10px rgba(70,110,150,.08)}
+
+  .bar2{position:absolute;left:0;right:0;bottom:0;display:flex;align-items:center;gap:8px;padding:10px 14px calc(10px + env(safe-area-inset-bottom));
+    background:rgba(255,255,255,.92);border-top:1px solid rgba(186,210,228,.9);z-index:4}
+  .bar2 .pl{width:38px;height:38px;flex:0 0 38px;display:flex;align-items:center;justify-content:center;font-weight:400;
+    font-size:22px;color:#2f6f9e;background:#eaf5ff;border:1px solid rgba(150,190,220,.95);border-radius:50%}
+  .bar2 .fd{flex:1;background:#fff;border:1px solid rgba(186,210,228,.95);border-radius:14px;padding:11px 14px;font-size:14px;color:#9db2c6}
+  .bar2 .sd{font-size:13px;color:#9db2c6;padding:10px 12px;border-radius:12px;background:#eef4fa}
+  .bar2.off{opacity:0;pointer-events:none;transition:opacity .2s}
 </style>
 </head>
 <body>
 <div class="app">
   <div class="bar"><span id="clk">15:20</span><span>12月28日</span></div>
   <div class="bg"></div>
-  <div class="plusp" id="plusp"><div class="hd"></div><div class="grid"><div class="it hi" id="itcha"><div class="ic">🔍</div>查岗</div><div class="it" style="opacity:.55"><div class="ic">🖼</div>图片</div><div class="it" style="opacity:.55"><div class="ic">😊</div>表情</div><div class="it" style="opacity:.55"><div class="ic">🎵</div>音乐</div></div></div>
-  <div class="tool"><b class="pill" id="plus">＋ 查岗</b><b class="pill" id="locktip">🔒 试锁屏</b><b class="pill" id="again">↻ 再来一遍</b></div>
+  <div class="plusp" id="plusp">
+    <div class="hd"></div>
+    <div class="grid">
+      <div class="it hi" id="itcha"><div class="ic">🔍</div>查岗</div>
+      <div class="it" style="opacity:.55"><div class="ic">🖼</div>图片</div>
+      <div class="it" style="opacity:.55"><div class="ic">😊</div>表情</div>
+      <div class="it" style="opacity:.55"><div class="ic">🎵</div>音乐</div>
+    </div>
+    <div class="xd"><b id="locktip">🔒 试锁屏</b><b id="again">↻ 再来一遍</b></div>
+  </div>
+  <div class="bar2"><b class="pl" id="plus">＋</b><div class="fd">说点什么…</div><div class="sd">发送</div></div>
 
   <div class="dim" id="dim"></div>
 
@@ -297,7 +315,7 @@
 
   // 超时不答：一句话小框收住，然后消失
 
-  var toolEl=document.querySelector('.tool');
+  var toolEl=document.querySelector('.bar2');
   setInterval(function(){
     var busy = document.body.contains(document.querySelector('.sheet.on')) ||
                !!document.querySelector('.lock.on') || !!document.querySelector('.edit.on');
@@ -356,7 +374,7 @@
     }
     $('hint').style.display='none';
   };
-  $('again').onclick=function(){ reset(); setTimeout(startRefuse,600); toolEl.classList.remove('off'); };
+  $('again').onclick=function(){ plusp.classList.remove('on'); reset(); setTimeout(startRefuse,600); };
 
 
 
@@ -446,7 +464,7 @@
     lockEl.classList.remove('on');lockOpen=false;
     msgs.innerHTML+='<div class="b">嗯，这才对。(｡･ω･｡)</div><div class="t">15:26</div>';
   }
-  $('locktip').onclick=function(){ if(!lockOpen) openLock(); };
+  $('locktip').onclick=function(){ plusp.classList.remove('on'); if(!lockOpen) openLock(); };
   $('lockinp').onclick=function(){
     var t=$('lockinp');
     if(t.dataset.filled) return;
