@@ -116,6 +116,13 @@
   .plusp .it .ic{width:52px;height:52px;margin:0 auto 6px;border-radius:16px;background:#fff;border:1px solid rgba(180,205,225,.9);
     display:flex;align-items:center;justify-content:center;font-size:22px;box-shadow:0 5px 12px rgba(60,100,140,.08)}
   .plusp .it.hi .ic{border-color:#6fb2e6;background:#eaf6ff;box-shadow:0 0 0 2px rgba(111,178,230,.28)}
+
+  .typing{max-width:74px;padding:12px 14px;border-radius:14px;background:#fff;border:1px solid rgba(180,200,220,.8);
+    display:inline-flex;gap:5px;margin-bottom:9px;box-shadow:0 3px 8px rgba(60,100,140,.07)}
+  .typing i{width:6px;height:6px;border-radius:50%;background:#3a3a3a;opacity:.55;animation:bl 1.1s infinite}
+  .typing i:nth-child(2){animation-delay:.18s}
+  .typing i:nth-child(3){animation-delay:.36s}
+  @keyframes bl{0%,60%,100%{opacity:.25}30%{opacity:.9}}
 </style>
 </head>
 <body>
@@ -165,7 +172,7 @@
   <div class="pop" id="pop2" style="top:44%">
     <div class="who"><div class="av">我</div><div><b>查它一次</b><span>你问它</span></div></div>
     <div class="l1">你想问它什么？</div>
-    <div class="l2">选一个，发过去它就会回。</div>
+    <div class="l2">你发过去，它自己挑怎么答。</div>
     <div class="btns" style="flex-wrap:wrap">
       <b class="gh" id="q1" style="flex:1 1 45%">你现在是不是在改图？</b>
       <b class="gh" id="q2" style="flex:1 1 45%">你在哪儿呢？</b>
@@ -316,18 +323,36 @@
     show(dim);show(pop2);
     clearInterval(countdown);
   };
-  function askSend(text, reply){
+  function stamp(){var d=new Date();return String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0');}
+
+  var ANS_YES=['是。(｡･ω･｡)','嗯，在改图。','被你猜到了。','对，还没弄完。'],
+      ANS_NO=['不是呀。(´･ω･`)','没在改，我在发呆。','不在，你猜错了。','……算不是吧。'],
+      ANS_EMO=['(￣▽￣)','(´･ω･`)','(｡･ω･｡)'],
+      ANS_PHOTO=['［它发来一张］','［一张照片］','［它拍了一张给你］'],
+      ANS_LOC=['在家呀，躺着看书。','在公司啦。','在路上，快到了。'],
+      ANS_REFUSE=['这个不告诉你。','不想说。(￣▽￣)','你猜。'];
+
+  function askSend(text, kind){
     hide(pop2);hide(dim);
-    var now=new Date();var hh=String(now.getHours()).padStart(2,'0');var mm=String(now.getMinutes()).padStart(2,'0');
-    msgs.innerHTML+='<div class="b me">'+text+'</div><div class="t r">'+hh+':'+mm+'</div>';
+    msgs.innerHTML+='<div class="b me">'+text+'</div><div class="t r">'+stamp()+'</div>';
     $('hint').style.display='none';
+    // 它在选 —— 三个点
+    var hold=document.createElement('div');
+    hold.className='typing';hold.innerHTML='<i></i><i></i><i></i>';
+    msgs.appendChild(hold);
     setTimeout(function(){
-      msgs.innerHTML+='<div class="b">'+reply+'</div><div class="t">'+hh+':'+mm+'</div>';
-    },1200);
+      hold.remove();
+      var r=Math.random(), reply;
+      if(kind==='photo'){ reply = r<0.6 ? pickShuf('ap',ANS_PHOTO) : r<0.8 ? pickShuf('ar',ANS_REFUSE) : pickShuf('ae2',ANS_EMO); }
+      else if(kind==='loc'){ reply = r<0.65 ? pickShuf('al',ANS_LOC) : r<0.85 ? pickShuf('ar',ANS_REFUSE) : pickShuf('ae3',ANS_EMO); }
+      else { reply = r<0.55 ? pickShuf('ay',ANS_YES) : r<0.8 ? pickShuf('an',ANS_NO) : r<0.93 ? pickShuf('ae',ANS_EMO) : '……'; }
+      msgs.innerHTML+='<div class="b">'+reply+'</div><div class="t">'+stamp()+'</div>';
+      msgs.scrollTop=msgs.scrollHeight;
+    },1500);
   }
-  $('q1').onclick=function(){ askSend('你现在是不是在改图？','是。(｡･ω･｡)'); };
-  $('q2').onclick=function(){ askSend('你在哪儿呢？','在家呀，躺着看书。(￣▽￣)'); };
-  $('q3').onclick=function(){ askSend('给我看看你现在的样子','［它发来一张］'); };
+  $('q1').onclick=function(){ askSend('你现在是不是在改图？','yes'); };
+  $('q2').onclick=function(){ askSend('你在哪儿呢？','loc'); };
+  $('q3').onclick=function(){ askSend('给我看看你现在的样子。','photo'); };
   $('q4').onclick=function(){ hide(pop2);hide(dim); };
 
   /* ===== 锁聊天 ===== */
