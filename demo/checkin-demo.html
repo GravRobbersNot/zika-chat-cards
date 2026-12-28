@@ -1,0 +1,255 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>查岗 · 试玩</title>
+<style>
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html,body{margin:0;height:100%}
+  body{background:linear-gradient(180deg,#eef6fd,#e3eff9);font-family:"AR PL UKai CN","Noto Serif CJK SC",serif;
+    color:#1f3c56;overflow:hidden}
+  .app{position:relative;height:100%;display:flex;flex-direction:column}
+  .bar{height:44px;display:flex;align-items:center;justify-content:space-between;padding:0 16px;font-size:13px;color:#69829a}
+  .msgs{flex:1;overflow:auto;padding:6px 16px 90px;position:relative;z-index:1}
+  .b{max-width:78%;padding:11px 14px;border-radius:14px;font-size:15px;line-height:1.5;margin-bottom:9px;background:#fff;
+    border:1px solid rgba(180,200,220,.8);box-shadow:0 3px 8px rgba(60,100,140,.07)}
+  .b.me{margin-left:auto;background:#95EC69;border-color:#8bd95f}
+  .t{font-size:11px;color:#9fb2c4;margin:-4px 0 10px 2px}
+  .t.r{text-align:right}
+  .inbar{position:absolute;left:0;right:0;bottom:0;display:flex;gap:8px;padding:10px 14px calc(10px + env(safe-area-inset-bottom));
+    background:linear-gradient(180deg,rgba(238,246,253,0),#eef6fd 40%)}
+  .inbar .fd{flex:1;background:#fff;border:1px solid rgba(180,205,225,.9);border-radius:14px;padding:11px 14px;font-size:14px;color:#9db2c6}
+  .inbar .sd{width:56px;text-align:center;font-size:14px;color:#fff;padding:11px 0;border-radius:14px;
+    background:linear-gradient(160deg,#5b9fd8,#3f7fb5)}
+  /* 遮罩与卡片 */
+  .dim{position:absolute;inset:0;background:rgba(24,42,60,.40);opacity:0;pointer-events:none;transition:.28s;z-index:5}
+  .dim.on{opacity:1;pointer-events:auto}
+  .pop{position:absolute;left:22px;right:22px;top:34%;transform:translateY(-50%) scale(.94);opacity:0;pointer-events:none;
+    transition:.3s cubic-bezier(.2,.9,.2,1);z-index:6;border-radius:22px;padding:20px 20px 16px;
+    background:linear-gradient(180deg,#fbfdff,#eef6fd);box-shadow:0 20px 46px rgba(30,70,110,.30)}
+  .pop.on{opacity:1;pointer-events:auto;transform:translateY(-50%) scale(1)}
+  .who{display:flex;align-items:center;gap:10px}
+  .av{width:38px;height:38px;border-radius:50%;background:linear-gradient(160deg,#cfe3f5,#b7d3ec);flex:none;
+    display:flex;align-items:center;justify-content:center;font-size:15px;color:#5b7c98}
+  .who b{font-weight:400;font-size:15px;color:#23455f}
+  .who span{font-size:12px;color:#8ba3b8;margin-left:6px}
+  .l1{margin-top:14px;font-size:17px;color:#1f3c56;line-height:1.5}
+  .l2{margin-top:6px;font-size:13px;color:#8299ad;line-height:1.65}
+  .btns{display:flex;gap:10px;margin-top:16px}
+  .btns b{flex:1;text-align:center;font-weight:400;font-size:14px;padding:12px 0;border-radius:13px}
+  .gh{border:1.3px dashed rgba(150,185,215,.9);background:rgba(255,255,255,.72);color:#6b8ba4}
+  .pr{background:linear-gradient(160deg,#5b9fd8,#3f7fb5);color:#fff;box-shadow:0 8px 18px rgba(60,120,170,.26)}
+  /* 报备页 */
+  .sheet{position:absolute;inset:0;z-index:7;background:linear-gradient(175deg,#f7fbff,#e6f1fa 60%,#dcebf7);
+    padding:14px 18px 18px;display:none;flex-direction:column;overflow:auto}
+  .sheet.on{display:flex}
+  .sh{display:flex;align-items:center;justify-content:space-between;font-size:14px;color:#48708d}
+  .sh .bk{width:34px;height:34px;border-radius:50%;background:#fff;display:flex;align-items:center;justify-content:center;
+    box-shadow:0 4px 12px rgba(60,100,140,.13);font-size:16px}
+  .ph{margin:14px 0 12px;border-radius:18px;height:300px;background:linear-gradient(140deg,#dfeaf4,#cfe0ef);
+    border:1.5px dashed rgba(150,185,215,.9);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;
+    color:#7996ad;font-size:14px;flex:none}
+  .ph .cam{width:54px;height:54px;border-radius:50%;background:#fff;display:flex;align-items:center;justify-content:center;
+    font-size:22px;color:#7ba6c8;box-shadow:0 6px 14px rgba(60,110,160,.16)}
+  .ph img{width:100%;height:100%;object-fit:cover;border-radius:16px;display:none}
+  .place{margin-top:12px;border-radius:16px;padding:14px 16px;background:#fff;border:1px solid rgba(180,205,225,.85);
+    box-shadow:0 8px 18px rgba(60,100,140,.08)}
+  .place .k{font-size:12px;color:#8aa3b8;letter-spacing:.1em}
+  .place .km{font-size:26px;color:#2c5477;margin-top:2px}
+  .place .km small{font-size:14px;color:#7f9ab0;margin-left:6px}
+  .tags{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap}
+  .tags b{font-weight:400;font-size:12px;color:#4f7c9f;background:#eaf4fc;border:1px solid rgba(150,190,225,.8);
+    border-radius:999px;padding:4px 12px}
+  .send{margin-top:auto;display:flex;gap:10px;padding-top:14px}
+  .send b{flex:1;text-align:center;font-weight:400;font-size:15px;padding:14px 0;border-radius:14px}
+  /* 一句话小框 */
+  .tip{position:absolute;left:30px;right:30px;top:38%;transform:translateY(-50%) scale(.94);opacity:0;pointer-events:none;
+    transition:.3s cubic-bezier(.2,.9,.2,1);z-index:8;border-radius:20px;padding:22px 20px 16px;text-align:center;
+    background:linear-gradient(180deg,#fbfdff,#eff7fe);box-shadow:0 18px 44px rgba(30,70,110,.28)}
+  .tip.on{opacity:1;pointer-events:auto;transform:translateY(-50%) scale(1)}
+  .tip .av{margin:0 auto 12px;width:44px;height:44px;font-size:16px}
+  .tip .one{font-size:19px;line-height:1.55}
+  .tip .one em{font-style:normal;background:linear-gradient(transparent 62%,rgba(255,224,120,.9) 62%)}
+  .tip .ok{margin-top:16px;font-size:15px;color:#fff;padding:12px 0;border-radius:13px;
+    background:linear-gradient(160deg,#5b9fd8,#3f7fb5);box-shadow:0 8px 18px rgba(60,120,170,.26)}
+  .tip .ok2{margin-top:8px;font-size:12px;color:#9db2c6}
+  /* 环形倒计时 */
+  .ring{margin:16px auto 0;width:74px;height:74px;border-radius:50%;display:flex;align-items:center;justify-content:center;
+    background:conic-gradient(#6fb2e6 0turn 1turn,rgba(160,195,225,.28) 1turn 1turn)}
+  .ring i{width:60px;height:60px;border-radius:50%;background:#f8fcff;display:flex;align-items:center;justify-content:center;
+    font-style:normal;font-size:16px;color:#35618a}
+  /* 重播 */
+  .again{position:absolute;right:14px;bottom:calc(74px + env(safe-area-inset-bottom));z-index:9;font-size:12px;color:#4f7c9f;
+    background:rgba(255,255,255,.9);border:1px solid rgba(150,190,225,.9);border-radius:999px;padding:7px 13px;
+    box-shadow:0 6px 14px rgba(60,100,140,.12)}
+  .hint{position:absolute;left:0;right:0;bottom:calc(104px + env(safe-area-inset-bottom));text-align:center;font-size:12px;
+    color:#9db2c6;z-index:2}
+</style>
+</head>
+<body>
+<div class="app">
+  <div class="bar"><span id="clk">15:20</span><span>12月28日</span></div>
+  <div class="msgs" id="msgs">
+    <div class="b">周报交了没？我猜你又在改图。</div><div class="t">15:18</div>
+    <div class="b me">还没，图有点多</div><div class="t r">15:19</div>
+    <div class="b">那你现在是不是在改图？</div><div class="t">15:20</div>
+  </div>
+  <div class="inbar"><div class="fd">说点什么…</div><div class="sd">发送</div></div>
+
+  <div class="dim" id="dim"></div>
+
+  <!-- 第一层：要求报备的小弹窗 -->
+  <div class="pop" id="pop1">
+    <div class="who"><div class="av">沈</div><div><b id="pname">沈砚</b><span>要求你报备</span></div></div>
+    <div class="l1" id="askline">给我看看你现在在哪儿。</div>
+    <div class="l2">它只说一句，剩下的等你选。</div>
+    <div class="ring" id="ring"><i id="ringn">7</i></div>
+    <div class="btns"><b class="gh" id="refuse">拒绝</b><b class="pr" id="agree">报备</b></div>
+  </div>
+
+  <!-- 报备页 -->
+  <div class="sheet" id="sheet">
+    <div class="sh"><div class="bk" id="sbk">‹</div><div>报 备</div><div style="width:34px"></div></div>
+    <div class="l2" style="margin-top:10px;font-size:14px;color:#5d7d97" id="shtip">它想看看你现在在哪儿。</div>
+    <div class="ph" id="ph"><div class="cam">◎</div><div>点这里拍一张 / 从相册选</div>
+      <div style="font-size:12px;color:#9ab2c6">这是试玩，点一下就当拍了</div>
+      <img id="phimg" alt=""></div>
+    <div class="place" id="place">
+      <div class="k">位置 · 距离</div>
+      <div class="km"><span id="km">1.8</span> <small id="kmtxt">公里 · 公司</small></div>
+      <div class="tags"><b id="ptime">15:20 的</b><b>可以只给它看</b><b>不发给别人</b></div>
+    </div>
+    <div class="send"><b class="gh" id="sonly">只发位置</b><b class="pr" id="sgo">发出去</b></div>
+  </div>
+
+  <!-- 第二层：一句话小框 -->
+  <div class="tip" id="tip">
+    <div class="av">沈</div>
+    <div class="one" id="tipline">看见了。</div>
+    <div class="ok" id="tipok">嗯</div>
+    <div class="ok2">点一下，它就退回去</div>
+  </div>
+
+  <div class="hint" id="hint">点一下「报备」，试试流程</div>
+  <div class="again" id="again">↻ 再试一次</div>
+</div>
+
+<script>
+(function(){
+  var $=function(id){return document.getElementById(id)};
+  var dim=$('dim'),pop1=$('pop1'),sheet=$('sheet'),tip=$('tip'),msgs=$('msgs');
+  var countdown=null, mode='photo', tick=7;
+
+  var ASK=[ '给我看看你现在在哪儿。','在干嘛呢？拍一张给我看看。','你这个点，在哪儿呀？' ];
+  var SOFT=[ '好，那我不看了。(｡･ω･｡)','行，我不看。(￣▽￣)','那不看了，你忙着。(´･ω･`)' ];
+  var OKP=[ '看见了。','嗯，看清了。(｡･ω･｡)','行，我信你。' ];
+  var OKL=[ '离我 1.8 公里。那还行。','有点远啊。','好，知道你在哪儿了。' ];
+
+  function pick(a){return a[Math.floor(Math.random()*a.length)]}
+  function show(el){el.classList.add('on')}
+  function hide(el){el.classList.remove('on')}
+
+  function reset(){
+    clearInterval(countdown);
+    hide(dim);hide(pop1);hide(tip);sheet.classList.remove('on');
+    $('phimg').style.display='none';
+    countdown=null;
+    msgs.innerHTML='<div class="b">周报交了没？我猜你又在改图。</div><div class="t">15:18</div>'+
+      '<div class="b me">还没，图有点多</div><div class="t r">15:19</div>'+
+      '<div class="b">那你现在是不是在改图？</div><div class="t">15:20</div>';
+    $('hint').style.display='';
+  }
+
+  function startRefuse(){
+    clearInterval(countdown);
+    // 随机要照片 / 要位置 / 两样都要
+    var r=Math.random();
+    mode = r<0.5 ? 'photo' : (r<0.85 ? 'loc' : 'both');
+    $('askline').textContent = mode==='photo' ? '给我看看你现在在哪儿。拍一张。'
+      : mode==='loc' ? '你在哪儿？给我看看位置。' : '拍一张，顺便把位置也发我。';
+    $('shtip').textContent = mode==='photo' ? '它想看一眼你现在的样子。'
+      : mode==='loc' ? '它只想知道你在哪，不用拍照。' : '它想看你，也想看你在哪儿。';
+    $('ph').style.display = (mode==='loc') ? 'none' : 'flex';
+    $('place').style.display = (mode==='photo') ? 'none' : 'block';
+    $('sonly').style.display = (mode==='both') ? 'block' : 'none';
+    $('sgo').textContent = mode==='loc' ? '发出去' : '发出去';
+    $('km').textContent = (Math.random()*2.6+0.4).toFixed(1);
+    msgs.innerHTML += '<div class="b">'+$('askline').textContent+'</div><div class="t">15:20</div>';
+    show(dim);show(pop1);
+    tick=7;$('ringn').textContent=tick;
+    countdown=setInterval(function(){
+      tick--;
+      $('ringn').textContent=Math.max(0,tick);
+      $('ring').style.background='conic-gradient(#6fb2e6 0turn '+(tick/7).toFixed(3)+'turn,rgba(160,195,225,.28) '+(tick/7).toFixed(3)+'turn 1turn)';
+      if(tick<=0){clearInterval(countdown); autoLetGo();}
+    },1000);
+  }
+
+  // 超时不答：一句话小框收住，然后消失
+  function autoLetGo(){
+    hide(pop1);
+    $('tipline').innerHTML='不等了，我先自己待着。<br>(´･ω･`)';
+    $('tipok').textContent='好';
+    $('tip').dataset.next='go';
+    show(tip);
+  }
+
+  function openSheet(){
+    clearInterval(countdown);
+    hide(pop1);show(sheet);
+  }
+
+  $('refuse').onclick=function(){
+    clearInterval(countdown);
+    hide(pop1);
+    $('tipline').textContent=pick(SOFT);
+    $('tipok').textContent='嗯';
+    $('tip').dataset.next='refuse';
+    show(tip);
+  };
+  $('agree').onclick=openSheet;
+  $('sbk').onclick=function(){ sheet.classList.remove('on'); show(pop1); };
+  $('ph').onclick=function(){
+    var img=$('phimg');
+    if(img.style.display==='block'){
+      // 第二次点：当作重拍，随机换个柔和底
+      img.src='data:image/svg+xml;utf8,'+encodeURIComponent(
+        '<svg xmlns="http://www.w3.org/2000/svg" width="600" height="600"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#cfe0ef"/><stop offset="1" stop-color="#a9c6dd"/></linearGradient></defs><rect width="600" height="600" fill="url(#g)"/><circle cx="300" cy="250" r="86" fill="#eef6fd"/><rect x="180" y="352" width="240" height="150" rx="70" fill="#eef6fd"/><text x="300" y="560" font-size="26" fill="#7f9ab0" text-anchor="middle">（试玩：假装是照片）</text></svg>');
+      return;
+    }
+    img.src='data:image/svg+xml;utf8,'+encodeURIComponent(
+      '<svg xmlns="http://www.w3.org/2000/svg" width="600" height="600"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#cfe0ef"/><stop offset="1" stop-color="#a9c6dd"/></linearGradient></defs><rect width="600" height="600" fill="url(#g)"/><circle cx="300" cy="250" r="86" fill="#eef6fd"/><rect x="180" y="352" width="240" height="150" rx="70" fill="#eef6fd"/><text x="300" y="560" font-size="26" fill="#7f9ab0" text-anchor="middle">（试玩：假装是照片）</text></svg>');
+    img.style.display='block';
+  };
+  function finishReport(){
+    sheet.classList.remove('on');
+    var line = mode==='photo' ? pick(OKP) : pick(OKL);
+    $('tipline').textContent=line;
+    $('tipok').textContent='嗯';
+    $('tip').dataset.next='done';
+    show(tip);
+  }
+  $('sgo').onclick=finishReport;
+  $('sonly').onclick=finishReport;
+  $('tipok').onclick=function(){
+    var n=$('tip').dataset.next;
+    hide(tip);hide(dim);
+    if(n==='refuse'){
+      msgs.innerHTML+='<div class="b me">不想说</div><div class="t r">15:21</div>';
+    }else if(n==='go'){
+      msgs.innerHTML+='<div class="t" style="text-align:center">— 你没回，它就自己收住了 —</div>';
+    }else{
+      msgs.innerHTML+='<div class="b me">［报备］</div><div class="t r">15:21</div>'+
+        '<div class="b">'+(mode==='loc'?'知道你在哪儿了。':mode==='photo'?'看见了，我信你。':'看见了，也看到位置了。')+'</div><div class="t">15:21</div>';
+    }
+    $('hint').style.display='none';
+  };
+  $('again').onclick=function(){ reset(); setTimeout(startRefuse,600); };
+
+  // 进场：1.4 秒后它来问
+  setTimeout(startRefuse,1400);
+})();
+</script>
+</body>
+</html>
