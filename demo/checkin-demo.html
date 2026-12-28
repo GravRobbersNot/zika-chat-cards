@@ -123,6 +123,17 @@
   .typing i:nth-child(2){animation-delay:.18s}
   .typing i:nth-child(3){animation-delay:.36s}
   @keyframes bl{0%,60%,100%{opacity:.25}30%{opacity:.9}}
+
+  .edit{position:absolute;inset:0;z-index:10;display:none;flex-direction:column;padding:14px 18px 18px;overflow:auto;
+    background:linear-gradient(175deg,#f7fbff,#e6f1fa 60%,#dcebf7)}
+  .edit.on{display:flex}
+  .edit h4{margin:14px 0 6px;font-weight:400;font-size:14px;color:#23455f}
+  .edit h4 span{font-size:12px;color:#8fa7bb;margin-left:6px}
+  .edit textarea{width:100%;min-height:104px;border:1px dashed rgba(150,185,215,.95);border-radius:14px;padding:12px 14px;
+    font-family:inherit;font-size:14px;line-height:1.7;color:#23455f;background:rgba(255,255,255,.92);outline:none;resize:none}
+  .edit .tip{font-size:12px;color:#9db2c6;margin-top:8px;line-height:1.6}
+  .edit .sv{margin-top:auto;padding-top:14px;display:flex;gap:10px}
+  .edit .sv b{flex:1;text-align:center;font-weight:400;font-size:15px;padding:14px 0;border-radius:14px}
 </style>
 </head>
 <body>
@@ -179,6 +190,27 @@
       <b class="gh" id="q3" style="flex:1 1 45%">给我看看你现在的样子</b>
       <b class="gh" id="q4" style="flex:1 1 45%">算了，不问</b>
     </div>
+    <div class="l2" style="text-align:center;margin-top:12px"><span id="toedit" style="color:#4f7c9f;border-bottom:1px dashed #8fbcdd">改这两份清单</span></div>
+  </div>
+
+  <!-- 添加内容：两个方向 -->
+  <div class="edit" id="edit">
+    <div class="sh"><div class="bk" id="ebk">‹</div><div>添 加 内 容</div><div style="width:34px"></div></div>
+    <div class="tip" style="margin-top:10px">一行一句，两边的都能抽。它问你的时候就从上面那份抽；你想问它的时候就从下面那份抽。</div>
+    <h4>它问你<span>你每天大概在做什么</span></h4>
+    <textarea id="ta1">在你是不是在改图
+你现在是不是在开会
+你吃饭了没
+你现在是不是在摸鱼
+你准备睡了吗</textarea>
+    <h4>你问它<span>你想知道它什么</span></h4>
+    <textarea id="ta2">你现在是不是在改图
+你在哪儿呢
+给我看看你现在的样子
+你在干嘛呢
+吃饭了没</textarea>
+    <div class="tip">改完点保存，下一次弹窗就用新的句子。</div>
+    <div class="sv"><b class="gh" id="ecancel">不改了</b><b class="pr" id="esave">保存</b></div>
   </div>
 
   <div class="lock" id="lock">
@@ -320,9 +352,42 @@
   msgs.onclick=function(){ plusp.classList.remove('on'); };
   $('itcha').onclick=function(){
     plusp.classList.remove('on');
+    refreshQs();
     show(dim);show(pop2);
     clearInterval(countdown);
   };
+
+  /* ===== 两份清单 ===== */
+  var MINE=['你现在是不是在改图？','你现在是不是在开会？','你吃饭了没？','你现在是不是在摸鱼？','你准备睡了吗？'];
+  var THEIRS=['你现在是不是在改图？','你在哪儿呢？','给我看看你现在的样子。','你在干嘛呢？','吃饭了没？'];
+  var editEl=$('edit');
+  $('toedit').onclick=function(){ hide(pop2);hide(dim); editEl.classList.add('on'); };
+  $('ebk').onclick=function(){ editEl.classList.remove('on'); };
+  $('ecancel').onclick=function(){ editEl.classList.remove('on'); };
+  $('esave').onclick=function(){
+    var a=$('ta1').value.split('\n').map(function(x){return x.trim()}).filter(Boolean);
+    var b=$('ta2').value.split('\n').map(function(x){return x.trim()}).filter(Boolean);
+    if(a.length) MINE=a.map(function(x){return /[？?]$/.test(x)?x:x+'？'});
+    if(b.length) THEIRS=b.map(function(x){return /[？?]$/.test(x)?x:x+'？'});
+    editEl.classList.remove('on');
+    refreshQs();
+  };
+  function refreshQs(){
+    var items=[];
+    for(var i=0;i<2;i++){
+      var q=THEIRS[(i+Math.floor(Math.random()*THEIRS.length))%THEIRS.length];
+      items.push({t:q,k:/照片|样子/.test(q)?'photo':/哪儿|位置/.test(q)?'loc':'yes'});
+    }
+    items.push({t:pickShuf('mq',MINE),k:'yes'});
+    items.push({t:'算了，不问',k:''});
+    var ids=['q1','q2','q3','q4'];
+    ids.forEach(function(id,idx){
+      var el=$(id), it=items[idx];
+      el.textContent=it.t;
+      el.onclick = it.k ? function(){ askSend(it.t, it.k); } : function(){ hide(pop2);hide(dim); };
+    });
+  }
+
   function stamp(){var d=new Date();return String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0');}
 
   var ANS_YES=['是。(｡･ω･｡)','嗯，在改图。','被你猜到了。','对，还没弄完。'],
