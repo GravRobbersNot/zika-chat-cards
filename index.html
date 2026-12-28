@@ -1966,6 +1966,7 @@ body.page-open .status-clock i{display:none}
       </div>
     </div>
     <div class="word-tools" id="wordTools">
+      <button class="word-round" id="wordExport" aria-label="导出字卡">⇩</button>
       <button class="word-round" id="wordAdd" aria-label="导入字卡">+</button>
       <button class="word-round trash" id="wordDelete" aria-label="删除">🗑</button>
     </div>
@@ -12394,13 +12395,49 @@ html.chat-night .message-chat-bubble,html.chat-night .message-chat-text{color:#1
           });
         }
       } else {
+        // 支持「# 分组名」写法：这一行是分组，下面每行都是一张属于它的字卡
+        let cur = fallbackGroup;
         text.split(/\r?\n/).forEach(line => {
           const clean = line.trim();
-          if (clean) add(fallbackGroup, clean);
+          if (!clean) return;
+          const head = clean.match(/^#{1,6}\s*(.+)$/) || clean.match(/^【(.+)】$/);
+          if (head) { cur = String(head[1] || "").trim() || fallbackGroup; return; }
+          add(cur, clean);
         });
       }
       return result;
     }
+    /* 导出成「# 分组名 + 每行一张」的 txt，导回来能按分组还原 */
+    function wordExportText(){
+      const lines = [];
+      Object.keys(wordStore || {}).forEach(group => {
+        const arr = (wordStore[group] || []).filter(v => typeof v === "string" && v.trim());
+        if (!arr.length) return;
+        if (lines.length) lines.push("");
+        lines.push("# " + group);
+        arr.forEach(v => lines.push(v.replace(/\r?\n/g, " ").trim()));
+      });
+      return lines.join("\n") + (lines.length ? "\n" : "");
+    }
+    window.__wordExportText = wordExportText;
+    (function bindWordExport(){
+      const btn = document.getElementById("wordExport");
+      if (!btn) return;
+      btn.addEventListener("click", function(){
+        try {
+          const text = wordExportText();
+          if (!text.trim()) { alert("字卡库还是空的，先导入或添加一些字卡吧"); return; }
+          const d = new Date();
+          const pad = n => String(n).padStart(2, "0");
+          const name = "字卡_" + d.getFullYear() + pad(d.getMonth() + 1) + pad(d.getDate()) + "_" + pad(d.getHours()) + pad(d.getMinutes()) + ".txt";
+          const blob = new Blob([text], { type: "text/plain;charset=utf-8" });
+          saveFileBlob(blob, name, msg => { try { alert(msg); } catch (e) {} });
+        } catch (e) {
+          try { alert("导出失败：" + (e && e.message ? e.message : e)); } catch (x) {}
+        }
+      });
+    })();
+
     function mergeImported(imported){
       let added = 0;
       const exist = new Set(allWords().filter(item => item.type === "text").map(item => item.text));
