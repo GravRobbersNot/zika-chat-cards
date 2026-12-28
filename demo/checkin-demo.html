@@ -134,8 +134,7 @@
   <div class="pop" id="pop1">
     <div class="who"><div class="av">沈</div><div><b id="pname">沈砚</b><span>要求你报备</span></div></div>
     <div class="l1" id="askline">给我看看你现在在哪儿。</div>
-    <div class="l2">它只说一句，剩下的等你选。</div>
-    <div class="ring" id="ring"><i id="ringn">7</i></div>
+    <div class="l2">它只说一句，剩下的等你选。<br>不点它就一直等着。</div>
     <div class="btns"><b class="gh" id="refuse">拒绝</b><b class="pr" id="agree">报备</b></div>
   </div>
 
@@ -195,7 +194,7 @@
 (function(){
   var $=function(id){return document.getElementById(id)};
   var dim=$('dim'),pop1=$('pop1'),sheet=$('sheet'),tip=$('tip'),msgs=$('msgs');
-  var countdown=null, mode='photo', tick=7;
+  var countdown=null, mode='photo';
 
   var ASK=[ '给我看看你现在在哪儿。','在干嘛呢？拍一张给我看看。','你这个点，在哪儿呀？' ];
   var SOFT=[ '好，那我不看了。(｡･ω･｡)','行，我不看。(￣▽￣)','那不看了，你忙着。(´･ω･`)' ];
@@ -233,23 +232,9 @@
     $('km').textContent = (Math.random()*2.6+0.4).toFixed(1);
     msgs.innerHTML += '<div class="b">'+$('askline').textContent+'</div><div class="t">15:20</div>';
     show(dim);show(pop1);
-    tick=7;$('ringn').textContent=tick;
-    countdown=setInterval(function(){
-      tick--;
-      $('ringn').textContent=Math.max(0,tick);
-      $('ring').style.background='conic-gradient(#6fb2e6 0turn '+(tick/7).toFixed(3)+'turn,rgba(160,195,225,.28) '+(tick/7).toFixed(3)+'turn 1turn)';
-      if(tick<=0){clearInterval(countdown); autoLetGo();}
-    },1000);
   }
 
   // 超时不答：一句话小框收住，然后消失
-  function autoLetGo(){
-    hide(pop1);
-    $('tipline').innerHTML='不等了，我先自己待着。<br>(´･ω･`)';
-    $('tipok').textContent='好';
-    $('tip').dataset.next='go';
-    show(tip);
-  }
 
   function openSheet(){
     clearInterval(countdown);
@@ -294,8 +279,6 @@
     hide(tip);hide(dim);
     if(n==='refuse'){
       msgs.innerHTML+='<div class="b me">不想说</div><div class="t r">15:21</div>';
-    }else if(n==='go'){
-      msgs.innerHTML+='<div class="t" style="text-align:center">— 你没回，它就自己收住了 —</div>';
     }else{
       msgs.innerHTML+='<div class="b me">［报备］</div><div class="t r">15:21</div>'+
         '<div class="b">'+(mode==='loc'?'知道你在哪儿了。':mode==='photo'?'看见了，我信你。':'看见了，也看到位置了。')+'</div><div class="t">15:21</div>';
@@ -314,7 +297,6 @@
     plusp.classList.remove('on');
     show(dim);show(pop2);
     clearInterval(countdown);
-    tick=8;$('ringn').textContent=tick;   // 复用圆环只在 pop1 里，这里只展示
   };
   function askSend(text, reply){
     hide(pop2);hide(dim);
