@@ -474,6 +474,10 @@
     background:#fff;border:2px solid #4a5f8c;box-shadow:0 2px 6px rgba(40,60,90,.25)}
   .sldv{text-align:center;margin-top:6px}
   .sldv b{font-size:12px;color:#4a5f8c;font-weight:600}
+  .tarotcard.shuffling{opacity:.55;transform:scale(.98);transition:.3s}
+  .rline{display:flex;align-items:center;gap:7px;font-size:12.5px;color:#39424f;flex-wrap:wrap}
+  .rnum{width:64px;height:34px;border-radius:10px;border:1px solid rgba(120,140,180,.3);
+    background:rgba(255,255,255,.8);text-align:center;font-size:13px;color:#39424f}
   .tagw{position:relative;display:inline-block}
   .tagx{position:absolute;top:-6px;right:-6px;width:17px;height:17px;border-radius:50%;background:rgba(92,110,138,.88);box-shadow:0 1px 4px rgba(40,60,90,.25);
     color:#fff;font-size:11px;line-height:16px;text-align:center;font-weight:400}
@@ -1804,7 +1808,11 @@
 
   function actBtn(html){ if(window.__dcAct) window.__dcAct(html); }
   function dcApplyBg(k){
-    dcApplyBg(k);
+    try{
+      var gm=LSK('dc_bgmap',{}), pg=gm[k];
+      var src=pg?(pg.indexOf('data:')===0?pg:((window.IMGS||IMGS||{})[pg]||pg)):S[skin].cover;
+      modEl.style.setProperty('--modbg','url("'+src+'")');
+    }catch(e){}
   }
   window.__dcAct=function(html){
     var a=document.getElementById('modAct'); if(!a) return;
@@ -1978,13 +1986,27 @@
         save(); render();
         if(!quiet&&f==='t'&&window.__dcChime) window.__dcChime();
       }
+      window.dcNotify=function(ttl,body){
+        try{
+          if(!('Notification' in window)) return;
+          if(Notification.permission!=='granted') return;
+          var always=LSK('dc_notify_always',1);
+          if(!document.hidden && !always) return;
+          var n=new Notification(ttl||'梦核空间',{body:body||'',tag:'dc-chat',renotify:true,silent:false});
+          n.onclick=function(){ try{ window.focus(); }catch(e){} try{ n.close(); }catch(e){} };
+          setTimeout(function(){ try{ n.close(); }catch(e){} },9000);
+        }catch(e){}
+      };
       function sayLater(mul){
         var cfg=LSK('dc_reply',{min:20,max:40,pc:90,ps:5,pp:5,n:1});
         var n=Math.max(1,Math.min(5,cfg.n||1));
         var mn=Math.max(1,cfg.min||20), mx=Math.max(mn,cfg.max||40), t=0;
         for(var i=0;i<n;i++){
           t+=(mn+Math.random()*(mx-mn))*1000*(mul||1);
-          (function(tt){ setTimeout(function(){ if(!document.getElementById('cl')) return; var r=reply(); push('t',r.x,r.h); },tt); })(t);
+          (function(tt){ setTimeout(function(){ if(!document.getElementById('cl')) return; var r=reply(); push('t',r.x,r.h);
+            var plain=String(r.x||'').replace(/<[^>]+>/g,'').trim();
+            if(window.dcNotify) window.dcNotify('他', plain?plain.slice(0,60):'发来一条消息');
+          },tt); })(t);
         }
       }
       function reply(){
@@ -2903,15 +2925,18 @@
     var hist=LSK('dc_tarot',[]);
     var deck=LSK('dc_tarot_deck',null)||TAROT;
     var view='draw';
+    var cfg=LSK('dc_tarot_cfg',{n:1,min:6,max:14});
     modTitle.textContent='塔罗';
     function save(){ LSS('dc_tarot',hist); }
     function saveDeck(){ LSS('dc_tarot_deck',deck); }
+    var timer=null;
     function paint(){
       var q=LSK('dc_tarot_q','');
       modBody.innerHTML=
         '<div class="mtabs2"><button class="mtab'+(view==='draw'?' on':'')+'" data-v="draw">抽牌</button>'+
         '<button class="mtab'+(view==='hist'?' on':'')+'" data-v="hist">抽过的</button>'+
-        '<button class="mtab'+(view==='deck'?' on':'')+'" data-v="deck">牌组</button></div>'+
+        '<button class="mtab'+(view==='deck'?' on':'')+'" data-v="deck">牌组</button>'+
+        '<button class="mtab'+(view==='set'?' on':'')+'" data-v="set">设置</button></div>'+
         '<div id="tv"></div>';
       [].slice.call(modBody.querySelectorAll('[data-v]')).forEach(function(b){
         b.onclick=function(){ view=b.dataset.v; paint(); };
@@ -2923,15 +2948,31 @@
           '<div class="tname" id="tname">还没抽</div><div class="tword" id="tword">写下你想问的事，抽一张牌。</div></div>'+
           '<div class="mrow"><button class="mbtn pri wide" id="tdraw">抽 一 张</button></div>';
         document.getElementById('tdraw').onclick=function(){
+          if(timer){ clearTimeout(timer); timer=null; }
           LSS('dc_tarot_q',document.getElementById('tq').value.trim());
-          var c=deck[Math.floor(Math.random()*deck.length)];
-          document.getElementById('tnum').textContent=c[0];
-          document.getElementById('tname').textContent=c[1];
-          document.getElementById('tword').textContent=c[2];
-          var d=new Date();
-          hist.unshift({n:c[1], q:document.getElementById('tq').value.trim(), w:c[2],
-            d:(d.getMonth()+1)+'/'+d.getDate()+' '+('0'+d.getHours()).slice(-2)+':'+('0'+d.getMinutes()).slice(-2)});
-          hist=hist.slice(0,40); save();
+          var n=Math.max(1,Math.min(3,cfg.n||1));
+          var mn=Math.max(0,cfg.min||0), mx=Math.max(mn,cfg.max||mn);
+          var wait=(mn+Math.random()*(mx-mn))*1000;
+          var card=document.getElementById('tcard');
+          card.classList.add('shuffling');
+          document.getElementById('tnum').textContent='';
+          document.getElementById('tname').textContent='洗牌中…';
+          document.getElementById('tword').textContent='等一会儿，牌会自己翻出来。';
+          var btn=document.getElementById('tdraw'); btn.disabled=true;
+          timer=setTimeout(function(){
+            var picks=[];
+            for(var i=0;i<n;i++){ picks.push(deck[Math.floor(Math.random()*deck.length)]); }
+            card.classList.remove('shuffling');
+            document.getElementById('tnum').textContent=picks.map(function(c){ return c[0]; }).join(' · ');
+            document.getElementById('tname').textContent=picks.map(function(c){ return c[1]; }).join(' / ');
+            document.getElementById('tword').textContent=picks.map(function(c){ return c[2]; }).join('　');
+            btn.disabled=false;
+            var d=new Date();
+            hist.unshift({n:picks.map(function(c){ return c[1]; }).join(' / '), q:document.getElementById('tq').value.trim(),
+              w:picks.map(function(c){ return c[2]; }).join(' '),
+              d:(d.getMonth()+1)+'/'+d.getDate()+' '+('0'+d.getHours()).slice(-2)+':'+('0'+d.getMinutes()).slice(-2)});
+            hist=hist.slice(0,40); save();
+          }, wait);
         };
       }else if(view==='hist'){
         box.innerHTML='<div class="mhint">最近的 '+hist.length+' 次都在这</div>'+
@@ -2943,6 +2984,25 @@
           (hist.length?'<div class="mrow"><button class="mbtn" id="thClr">清空记录</button></div>':'');
         var clr=document.getElementById('thClr');
         if(clr) clr.onclick=function(){ hist=[]; save(); paint(); toast('记录清了'); };
+      }else if(view==='set'){
+        box.innerHTML=
+          '<div class="fcard"><div class="rline"><span>一次抽</span>'+
+            '<input class="rnum" id="tN" type="number" min="1" max="3" value="'+(cfg.n||1)+'"><span>张（最多 3 张）</span></div></div>'+
+          '<div class="fcard"><div class="rline"><span>最快抽出</span>'+
+            '<input class="rnum" id="tMin" type="number" min="0" step="1" value="'+(cfg.min||0)+'"><span>秒到最慢抽出</span>'+
+            '<input class="rnum" id="tMax" type="number" min="0" step="1" value="'+(cfg.max||0)+'"><span>秒</span></div>'+
+            '<s>写完问题点抽牌后，会先洗牌，等够这个时间范围才把牌翻出来</s></div>'+
+          '<div class="fcard"><div class="srow"><b>历史记录</b><span class="unit">'+(hist.length)+' 条</span>'+
+            '<button class="mb" id="tHist">去看</button></div></div>'+
+          '<button class="mbtn pri wide" id="tSave">完成</button>';
+        document.getElementById('tHist').onclick=function(){ view='hist'; paint(); };
+        document.getElementById('tSave').onclick=function(){
+          var n=Math.max(1,Math.min(3,+document.getElementById('tN').value||1));
+          var a=Math.max(0,+document.getElementById('tMin').value||0);
+          var b=Math.max(a,+document.getElementById('tMax').value||a);
+          cfg={n:n,min:a,max:b}; LSS('dc_tarot_cfg',cfg);
+          toast('设置保存了'); view='draw'; paint();
+        };
       }else{
         box.innerHTML='<div class="mhint">牌组可以有自己的一套，点一行改，最后一格删</div>'+
           '<div class="mlist">'+deck.map(function(c,i){
@@ -4012,7 +4072,7 @@
   document.getElementById('skinCloud').onclick=function(){ setSkin('cloud'); };
   document.getElementById('skinMarket').onclick=function(){ setSkin('market'); };
   [].slice.call(document.querySelectorAll('.dbtn')).forEach(function(btn){
-    btn.addEventListener('click',function(){ goWidget(btn.dataset.k); });
+    btn.addEventListener('click',function(){ openPage(btn.dataset.k); });
   });
   setInterval(tick,20000);
   var rz=null;
