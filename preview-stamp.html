@@ -2,7 +2,7 @@
 <html lang="zh-CN">
 <head>
 <meta charset="utf-8" />
-<meta name="app-version" content="dc-3" />
+<meta name="app-version" content="dc-4" />
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover" />
 <title>梦核空间 · 碎片墙（概念版，可点）</title>
 <style>
@@ -357,6 +357,20 @@
   #tour .trow2{display:flex;align-items:center;justify-content:space-between;margin-top:10px}
   #tour .trow2 span{font-size:10.5px;color:#9aa3b2}
   #tour .trow2 button{height:34px;padding:0 18px;border-radius:999px;border:0;background:#3c475d;color:#fff;font-size:12.5px}
+  .syssec{font-size:9px;letter-spacing:.2em;color:#8b93a2;font-weight:700;margin:16px 2px 6px}
+  .sysrow{border-radius:16px;border:1px solid rgba(120,140,180,.2);background:rgba(255,255,255,.7);
+    padding:12px 13px;margin-bottom:8px}
+  body[data-mode="night"] .sysrow{background:rgba(255,255,255,.07);border-color:rgba(255,255,255,.12)}
+  .sysrow .stxt b{display:block;font-size:13px;font-weight:700;color:#2c3542}
+  body[data-mode="night"] .sysrow .stxt b{color:#e6ecf6}
+  .sysrow .stxt s{display:block;text-decoration:none;margin-top:4px;font-size:11px;line-height:1.6;color:#75808f}
+  .sysrow .sbtns{display:flex;flex-wrap:wrap;gap:7px;margin-top:9px}
+  .sysrow .mb{danger-color:#b3564a}
+  .sysrow .mb.danger{color:#b3564a;border-color:rgba(179,86,74,.32)}
+  .sysreport{white-space:pre-wrap;font-size:11px;line-height:1.8;color:#4a5563;background:rgba(255,255,255,.72);
+    border:1px solid rgba(120,140,180,.2);border-radius:14px;padding:12px;margin:8px 0 2px}
+  .sysnote{margin:0 0 10px;padding:10px 12px;border-radius:14px;background:rgba(74,95,140,.12);
+    border:1px solid rgba(74,95,140,.2);font-size:11.5px;line-height:1.7;color:#3c4553}
   .imgrid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
   .imgrid i{display:block;aspect-ratio:1/1;border-radius:12px;background-size:cover;background-position:center;
     border:2px solid transparent;box-shadow:0 4px 12px rgba(50,70,100,.16)}
@@ -1596,7 +1610,7 @@
   try{ document.getElementById('covDays').onclick=function(){ openMod('days'); }; }catch(e){}
 
   function openMod(k){
-    var f={msg:rMsg,cards:rCards,music:rMusic,checkin:rCheckin,forum:rForum,location:rLoc,days:rDays,gallery:rGallery,survey:function(){ rCards('quiz'); },tarot:rTarot,slack:rSlack,reply:rReply,beauty:rBeauty,system:function(){ closeMod(); if(window.__dcSystem) window.__dcSystem(); }}[k];
+    var f={msg:rMsg,cards:rCards,music:rMusic,checkin:rCheckin,forum:rForum,location:rLoc,days:rDays,gallery:rGallery,survey:function(){ rCards('quiz'); },tarot:rTarot,slack:rSlack,reply:rReply,beauty:rBeauty,system:rSystem}[k];
     if(!f){ toast('这里只做装饰'); return; }
     closeMod();
     modTitle.textContent=MODTITLE[k]||'梦核空间';
@@ -2607,6 +2621,181 @@
 
   /* —— 照片墙 —— */
   /* —— 字卡美化 —— */
+  /* —— 系统（照玻璃长廊的整页） —— */
+  function rSystem(){
+    var MYV=(document.querySelector('meta[name="app-version"]')||{}).content||'dc-1';
+    function sec(t){ return '<h3 class="syssec">'+t+'</h3>'; }
+    function row(t,s2,btns,tone){
+      var b=(btns||[]).map(function(x){
+        return '<button class="mb'+(x[2]?' on':'')+(x[3]==='danger'?' danger':'')+'" data-act="'+x[1]+'">'+x[0]+'</button>';
+      }).join('');
+      return '<div class="sysrow"><div class="stxt"><b>'+t+'</b><s>'+(s2||'')+'</s></div><div class="sbtns">'+b+'</div></div>';
+    }
+    function act(name,fn){ sysActs[name]=fn; }
+    var sysActs={};
+    function paint(){
+      var key=LSK('dc_key','');
+      var logged=LSK('dc_ne',{}).logged;
+      var lite=LSK('dc_lite',0), enter=LSK('dc_enter',0), snd=LSK('dc_sound',1), keep=LSK('dc_keep',0), na=LSK('dc_notify_always',0);
+      modBody.innerHTML=
+        sec('版本与更新')+
+        row('当前版本 '+MYV,'拉到最新一版网页；字卡、聊天记录都在本机，刷新不会丢',
+          [['检查更新','checkUpdate',true],['强制刷新','hardReload']])+
+        sec('音乐账号')+
+        row('网易云音乐', logged?('已登录'+(LSK('dc_ne',{}).nick?'：'+LSK('dc_ne',{}).nick:'')):'未登录，去音乐页扫码',
+          [['退出网易云','nyOut',false,'danger']])+
+        sec('指引与说明')+
+        row('一步一步教','把每个卡片和小圆钮再讲一遍',[['开始引导','tour',true]])+
+        row('网站说明','梦核空间是一个单文件网页，所有内容只存在这台手机上',[['看说明','about']])+
+        sec('访问密钥')+
+        row('本机授权', key?'已授权，这台设备可以直接用':'未设置 · 打开本站不需要密钥（不显示密钥本身）',
+          [['退出授权','keyOut',false,'danger']])+
+        sec('发消息')+
+        row('回车直接发送','开着：按一下就发出去；关掉：回车只换行',
+          [[enter?'已开启':'已关闭','enterSend',!!enter]])+
+        sec('桌面外观')+
+        row('流畅模式','关掉毛玻璃重特效，滑动更顺',
+          [[lite?'已开启':'已关闭','lite',!!lite]])+
+        sec('备份与恢复')+
+        row('全部数据备份','字卡、聊天、照片、横幅、天数，导成 JSON 换机也能恢复',
+          [['导出备份','export',true],['导入备份','import']])+
+        sec('自检与抢修')+
+        row('检查一下哪里坏了','看数据、图片、错误记录有没有问题',
+          [['检查','diag',true],['一键抢修','repair']])+
+        '<pre class="sysreport" id="sysReport" hidden></pre>'+
+        sec('消息通知')+
+        row('接收消息通知','切到后台也能收到他发来的话',[['开启通知','notify',true],['测试通知','notifyTest']])+
+        row('聊天时也弹系统通知','开着页面也弹',[[na?'已开启':'已关闭','notifyAlways',!!na]])+
+        sec('消息音效')+
+        row('收发提示音','发送“嗖”，收到“叮咚”',[[snd?'已开启':'已关闭','sound',!!snd],['试听','soundTest']])+
+        sec('后台保活')+
+        row('保持页面运行','锁屏或切出去后页面不被系统暂停',
+          [[keep?'已开启':'已关闭','keep',!!keep]])+
+        sec('全屏模式')+
+        row('强制铺满屏幕','藏起浏览器上下栏，整屏显示',[['进入全屏','full',true]])+
+        sec('装到桌面')+
+        row('装到桌面 / 安装包','安卓装包后桌面有图标；iPhone 用 Safari 分享 → 添加到主屏幕',
+          [['添加到桌面','install',true]])+
+        '<div class="mfoot"><button class="mbtn" id="sysDone">看完了，返回</button></div>';
+      bind();
+    }
+    function bind(){
+      [].slice.call(modBody.querySelectorAll('[data-act]')).forEach(function(b){
+        b.onclick=function(){ var f=sysActs[b.dataset.act]; if(f) f(b); };
+      });
+    }
+    function nag(t){ toast(t); }
+
+    act('checkUpdate',function(){
+      fetch('dc-version.json?x='+Date.now(),{cache:'no-store'}).then(function(r){ return r.json(); }).then(function(d){
+        if(d && d.v && d.v!==MYV){ nag('有新版本 '+d.v+'，回到首页点更新提示'); }
+        else nag('已经是最新版本 '+MYV);
+      }).catch(function(){ nag('连不上，稍后再试'); });
+    });
+    act('hardReload',function(){ location.href=location.pathname+'?v='+Date.now(); });
+    act('nyOut',function(){
+      LSS('dc_ne',{}); nag('已退出网易云，去音乐页重新扫码');
+    });
+    act('tour',function(){ closeMod(); if(window.__dcTour) window.__dcTour(true); });
+    act('about',function(){
+      modBody.insertAdjacentHTML('afterbegin','<div class="sysnote" id="sysNote">梦核空间 · 单文件网页。所有内容（字卡、聊天、照片、歌单）都只存在这台手机的浏览器里，不上传任何服务器；换手机前先在「备份与恢复」导出。</div>');
+      setTimeout(function(){ var n=document.getElementById('sysNote'); if(n) n.remove(); },5200);
+    });
+    act('keyOut',function(){
+      LSS('dc_key','');
+      try{ sessionStorage.removeItem('dc_gate_ok'); }catch(e){}
+      nag('已退出授权，下次打开要重新输密钥'); paint();
+    });
+    act('enterSend',function(){ LSS('dc_enter', LSK('dc_enter',0)?0:1); paint(); });
+    act('lite',function(){
+      var v=LSK('dc_lite',0)?0:1; LSS('dc_lite',v);
+      document.body.classList.toggle('lite',!!v); paint();
+    });
+    act('export',function(){
+      var out={_v:MYV,_at:Date.now()};
+      for(var i=0;i<localStorage.length;i++){
+        var k=localStorage.key(i);
+        if(k.indexOf('dc_')===0){ try{ out[k]=JSON.parse(localStorage.getItem(k)); }catch(e){ out[k]=localStorage.getItem(k); } }
+      }
+      var blob=new Blob([JSON.stringify(out)],{type:'application/json'});
+      var a=document.createElement('a'); a.href=URL.createObjectURL(blob);
+      a.download='梦核空间备份-'+new Date().toISOString().slice(0,10)+'.json';
+      document.body.appendChild(a); a.click(); a.remove();
+      nag('备份已导出');
+    });
+    act('import',function(){
+      var inp=document.createElement('input'); inp.type='file'; inp.accept='.json,application/json';
+      inp.onchange=function(){
+        var f=inp.files&&inp.files[0]; if(!f) return;
+        var r=new FileReader();
+        r.onload=function(){
+          try{
+            var d=JSON.parse(r.result); var n=0;
+            Object.keys(d).forEach(function(k){
+              if(k.indexOf('dc_')!==0) return;
+              localStorage.setItem(k, typeof d[k]==='string'?d[k]:JSON.stringify(d[k])); n++;
+            });
+            nag('恢复了 '+n+' 项，马上刷新'); setTimeout(function(){ location.href=location.pathname+'?v='+Date.now(); },900);
+          }catch(e){ nag('这个文件读不了'); }
+        };
+        r.readAsText(f);
+      };
+      inp.click();
+    });
+    act('diag',function(){
+      var n=0,bad=[],bytes=0,imgs=0;
+      for(var i=0;i<localStorage.length;i++){
+        var k=localStorage.key(i); if(k.indexOf('dc_')!==0) continue;
+        n++; var v=localStorage.getItem(k)||''; bytes+=v.length;
+        if(/^[\[{]/.test(v)){ try{ JSON.parse(v); }catch(e){ bad.push(k); } }
+        var m=v.match(/data:image\//g); if(m) imgs+=m.length;
+      }
+      var rep='设置项 '+n+' 个\n占用约 '+(bytes/1024/1024).toFixed(2)+' MB\n内嵌图片 '+imgs+' 张\n异常数据 '+(bad.length?('：'+bad.join('、')):'无');
+      var pre=document.getElementById('sysReport');
+      pre.hidden=false; pre.textContent=rep;
+      nag(bad.length?'发现 '+bad.length+' 项异常':'检查完了，没发现问题');
+    });
+    act('repair',function(){
+      var fixed=0;
+      for(var i=localStorage.length-1;i>=0;i--){
+        var k=localStorage.key(i); if(!k||k.indexOf('dc_')!==0) continue;
+        var v=localStorage.getItem(k)||'';
+        if(/^[\[{]/.test(v)){ try{ JSON.parse(v); }catch(e){ localStorage.removeItem(k); fixed++; } }
+      }
+      nag(fixed?('修好了 '+fixed+' 项坏数据'):'没有需要修的地方');
+      paint();
+    });
+    act('notify',function(){
+      if(!('Notification' in window)){ nag('这个浏览器不支持系统通知'); return; }
+      Notification.requestPermission().then(function(){ nag(Notification.permission==='granted'?'通知开好了':'通知没开成'); });
+    });
+    act('notifyTest',function(){
+      if('Notification' in window && Notification.permission==='granted'){ try{ new Notification('梦核空间',{body:'通知是通的，切到后台也会收到。'}); }catch(e){} }
+      nag('这是一条测试通知');
+    });
+    act('notifyAlways',function(){ LSS('dc_notify_always', LSK('dc_notify_always',0)?0:1); paint(); });
+    act('sound',function(){ LSS('dc_sound', LSK('dc_sound',1)?0:1); paint(); });
+    act('soundTest',function(){ if(window.__dcChime) window.__dcChime(); else nag('点一下聊天发送就有声'); });
+    act('keep',function(){
+      var on=LSK('dc_keep',0);
+      if(on){ LSS('dc_keep',0); if(window.__dcKeepStop) window.__dcKeepStop(); nag('保活关了'); paint(); return; }
+      LSS('dc_keep',1);
+      if(window.__dcKeepStart) window.__dcKeepStart();
+      nag('保活开了，锁屏后页面更容易活着'); paint();
+    });
+    act('full',function(){
+      var el=document.documentElement;
+      if(el.requestFullscreen) el.requestFullscreen().catch(function(){ nag('这个浏览器不让全屏'); });
+      else nag('这个浏览器不支持全屏');
+    });
+    act('install',function(){
+      nag('iPhone：Safari → 分享 → 添加到主屏幕；安卓：用安装包装');
+    });
+    var sd=document.getElementById('sysDone');
+    if(sd) sd.onclick=function(){ closeMod(); };
+    paint();
+  }
+
   function rBeauty(){
     var SITE=[['cloud-cover','云间区封面'],['cloud-cards','字卡底'],['cloud-msg','聊天底'],['cloud-music','音乐底']]
       .filter(function(x){ return !!IMGS[x[0]]; });
@@ -2796,13 +2985,30 @@
     var tT=document.getElementById('tTitle'), tD=document.getElementById('tDesc'), tN=document.getElementById('tNum');
     wrap.classList.add('on');
     S2('dc_guide',1);
-    function place(){
+    var wallNode=document.getElementById('wall');
+    function turnTo(el){
+      var bd=el.closest?el.closest('.board[data-page]'):null;
+      if(!bd||!wallNode) return false;
+      var pg=+bd.dataset.page, w=wallNode.clientWidth||1;
+      if(Math.abs(wallNode.scrollLeft - pg*w) < 8) return false;
+      wallNode.scrollTo({left:pg*w, behavior:'smooth'});
+      return true;
+    }
+    function draw(){
       var s2=steps[i], r=s2.el.getBoundingClientRect();
       ring.style.left=(r.left-5)+'px'; ring.style.top=(r.top-5)+'px';
       ring.style.width=(r.width+10)+'px'; ring.style.height=(r.height+10)+'px';
       tT.textContent=LAB[s2.k]||'';
       tD.textContent=DESC[s2.k]||'';
       tN.textContent=(i+1)+' / '+steps.length;
+    }
+    function place(){
+      var s2=steps[i];
+      tT.textContent=LAB[s2.k]||'';
+      tD.textContent=DESC[s2.k]||'';
+      tN.textContent=(i+1)+' / '+steps.length;
+      if(turnTo(s2.el)){ ring.style.opacity='0'; setTimeout(function(){ draw(); ring.style.opacity=''; },450); }
+      else draw();
     }
     document.getElementById('tNext').onclick=function(){
       i++;
@@ -2811,7 +3017,15 @@
     };
     place();
   };
-  setTimeout(function(){ if(!G('dc_guide',0)) window.__dcTour(); },1600);
+  (function autoTour(n){
+    setTimeout(function(){
+      if(G('dc_guide',0)) return;
+      var m=document.getElementById('mod');
+      if(m && m.classList.contains('on') && n<5){ autoTour(n+1); return; }
+      if(document.getElementById('gate') && document.getElementById('gate').classList.contains('on')){ autoTour(n+1); return; }
+      window.__dcTour();
+    }, n===0?1600:2200);
+  })(0);
 })();
 
 /* ===================== 系统层：通知 / 保活 / 全屏 / 音效 / 备份 / 自动更新 ===================== */
