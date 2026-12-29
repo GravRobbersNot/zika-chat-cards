@@ -2,7 +2,7 @@
 <html lang="zh-CN">
 <head>
 <meta charset="utf-8" />
-<meta name="app-version" content="dc-10" />
+<meta name="app-version" content="dc-11" />
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover" />
 <title>梦核空间 · 碎片墙（概念版，可点）</title>
 <style>
@@ -450,6 +450,14 @@
   .cl.chatnight{background-color:#15161c!important;background-image:none!important}
   .cl.chatnight .bub{background:rgba(255,255,255,.1);color:#e4e8f0;border-color:rgba(255,255,255,.12)}
   .cl.chatnight .bub.me{background:#3c5f4a;color:#eaf3ec}
+  .cklist .fcard{padding:12px 13px}
+  .ckq{font-size:13px;font-weight:600;border:none!important;background:none!important;padding:0 0 2px!important;height:auto!important;border-radius:0!important;min-height:24px}
+  .cka{border-radius:12px!important}
+  .bubbleMe,.bubbleHe{margin:10px 0;padding:10px 12px;border-radius:14px;font-size:13px;line-height:1.7}
+  .bubbleMe{background:#dbe6f5;color:#2b3a4d;margin-left:22%}
+  .bubbleHe{background:rgba(120,140,180,.14);color:#39424f;margin-right:22%}
+  .ckit .pdel{position:absolute;top:8px;right:9px}
+  .ckit{position:relative}
   .tagw{position:relative;display:inline-block}
   .tagx{position:absolute;top:-6px;right:-6px;width:17px;height:17px;border-radius:50%;background:rgba(92,110,138,.88);box-shadow:0 1px 4px rgba(40,60,90,.25);
     color:#fff;font-size:11px;line-height:16px;text-align:center;font-weight:400}
@@ -1774,6 +1782,7 @@
   };
   try{ var cd=document.getElementById('covDays'); if(cd){ cd.textContent='在一起 '+dcDays()+' 天'; cd.onclick=function(){ openMod('days'); }; } }catch(e){}
 
+  function actBtn(html){ if(window.__dcAct) window.__dcAct(html); }
   window.__dcAct=function(html){
     var a=document.getElementById('modAct'); if(!a) return;
     a.innerHTML=html||'';
@@ -2951,7 +2960,7 @@
         '<div class="mfld"><label>自己加「在哪儿」或「在做什么」</label><div class="mrow">'+
           '<input id="newPl" class="minput" placeholder="新地点，比如：在天台"><button class="mbtn" id="addPl">加地点</button></div>'+
           '<div class="mrow" style="margin-top:7px"><input id="newSt" class="minput" placeholder="新状态，比如：在听雨"><button class="mbtn" id="addSt">加状态</button></div>'+
-          '<div class="mhint" style="padding:4px 2px 0">长按不了？点下面的标签右上角「−」就删掉自己加的</div></div>'+
+          '</div>'+
         '<div class="mrow"><input id="sin" class="minput" placeholder="再多说一句…"><button id="sadd" class="mbtn pri">记</button></div>'+
         '<div class="mlist" id="slist"></div>';
       var spImg=modBody.querySelector('#sp img');
@@ -3017,70 +3026,213 @@
   }
 
   function rReply(){
-    var cfg=LSK('dc_reply',{min:20,max:40,pc:90,ps:5,pp:5,n:1});
+    var D={on:1,min:20,max:40,cmin:1,cmax:1,pc:90,spl:0,splmin:2,splmax:5,pp:5,ps:5,
+           pro:1,promin:30,promax:90,propct:40,scope:'one',ids:[],
+           pat:15,phone:10,hang:20,quiz:8,loc:12,mus:6,inv:45,slk:10};
+    var c=LSK('dc_reply2',null)||{};
+    for(var k in D) if(c[k]===undefined) c[k]=D[k];
     modTitle.textContent='字卡回复';
-    function save(){ LSS('dc_reply',cfg); }
+    function save(){ LSS('dc_reply2',c); syncLegacy(); }
+    function syncLegacy(){
+      LSS('dc_reply',{min:c.min,max:c.max,pc:c.pc,ps:c.ps,pp:c.pp,n:c.cmax||1,on:c.on,
+        spl:c.spl,splmin:c.splmin,splmax:c.splmax,pat:c.pat,phone:c.phone,quiz:c.quiz,loc:c.loc,mus:c.mus,slk:c.slk});
+    }
+    function card(t,inner,hint){
+      return '<div class="fcard"><div class="srow"><b>'+t+'</b></div>'+
+        '<div class="rline">'+inner+'</div>'+(hint?'<s>'+hint+'</s>':'')+'</div>';
+    }
+    function num(id,v,min,max){
+      return '<input class="rnum" id="'+id+'" type="number" inputmode="numeric" min="'+min+'" max="'+(max||100)+'" value="'+v+'">';
+    }
     function paint(){
+      syncLegacy();
       modBody.innerHTML=
-        '<div class="mhint">他回你的时候，用这些规矩</div>'+
-        row('最短等','秒','rm',cfg.min)+
-        row('最长等','秒','rx',cfg.max)+
-        row('字卡','%','rc',cfg.pc)+
-        row('表情包','%','rs',cfg.ps)+
-        row('图片','%','rp',cfg.pp)+
-        row('一次发几条字卡','条','rn',cfg.n)+
-        '<div class="mhint" style="padding:2px 2px 0">概率加起来超过 100% 会按比例分；改成 0 就是不用这一种。</div>';
-      [['rm','min'],['rx','max'],['rc','pc'],['rs','ps'],['rp','pp'],['rn','n']].forEach(function(kv){
-        var el=document.getElementById('r_'+kv[0]);
-        el.onchange=function(){ var v=+el.value||0; cfg[kv[1]]=v; save(); };
+        '<h3 class="syssec">回复节奏</h3>'+
+        '<div class="fcard"><div class="srow"><b>字卡回复</b>'+
+          '<button class="sw'+(c.on?' on':'')+'" id="swOn"><i></i></button></div>'+
+          '<s>'+(c.on?'对方会从你的字卡里抽取句子回复':'关着：他不会自己回话')+'</s></div>'+
+        card('隔多久回一句','<span>'+num('rMin',c.min,1)+'</span><span>到</span><span>'+num('rMax',c.max,1)+'</span><span>秒</span>',
+          '这套时间所有联系人、群聊统一用，新建的联系人也一样')+
+        card('一次回','<span>'+num('rCmin',c.cmin,1,99)+'</span><span>到</span><span>'+num('rCmax',c.cmax,1,99)+'</span><span>条</span>',
+          '填 1 就是一句一句回，2 到 3 会连着回两三条')+
+
+        '<h3 class="syssec">回什么内容</h3>'+
+        card('回复字卡概率','<span>'+num('rPc',c.pc,0)+'</span><span>%</span>','从你的字卡里抽一句发过来，是最基础的一档，建议留高一点')+
+        card('拼字卡概率','<span>'+num('rSpl',c.spl,0)+'</span><span>%</span>'+
+          '<div class="rline" style="margin-top:8px"><span>拼</span><span>'+num('rSplMin',c.splmin,2,5)+'</span><span>到</span><span>'+num('rSplMax',c.splmax,2,5)+'</span><span>条一起发</span></div>',
+          '把 2～5 句字卡拼成一条发过来，填 0 就不会拼')+
+        card('回复图片概率','<span>'+num('rPp',c.pp,0)+'</span><span>%</span>','从字卡库里加的图片挑一张发过来')+
+        card('表情包概率','<span>'+num('rPs',c.ps,0)+'</span><span>%</span>','发一个你上传的表情包，不配文字')+
+
+        '<h3 class="syssec">他会主动找你</h3>'+
+        card('隔','<span>'+num('rProMin',c.promin,1,9999)+'</span><span>到</span><span>'+num('rProMax',c.promax,1,9999)+'</span><span>分钟主动说一句</span>',
+          '到点了不一定每次都发')+
+        card('真的发出来的概率','<span>'+num('rProPct',c.propct,0)+'</span><span>%</span>','填 0 就完全不会主动找你')+
+        '<div class="fcard"><div class="srow"><b>主动发消息给谁</b></div>'+
+          '<div class="mbtns" style="margin-top:8px">'+
+            [['one','当前那个人'],['all','所有人一起发'],['pick','只给选中的']].map(function(x){
+              return '<button class="mb'+(c.scope===x[0]?' on':'')+'" data-sc="'+x[0]+'">'+x[1]+'</button>';
+            }).join('')+'</div>'+
+          '<s>「所有人一起发」到点时每个联系人都发一条；「只给选中的」只有勾上的人会主动找你</s></div>'+
+
+        '<h3 class="syssec">聊天里的小动作</h3>'+
+        card('拍一拍概率','<span>'+num('rPat',c.pat,0)+'</span><span>%</span>','他会戳一下你的头像，聊天里出现一行「拍了拍你」')+
+        card('打电话过来概率','<span>'+num('rPhone',c.phone,0)+'</span><span>%</span>','命中会直接来电')+
+        card('他先挂断概率','<span>'+num('rHang',c.hang,0)+'</span><span>%</span>','通话中他偶尔会先挂掉，剩下的时候等你挂')+
+
+        '<h3 class="syssec">会发过来的卡片</h3>'+
+        card('发问卷概率','<span>'+num('rQuiz',c.quiz,0)+'</span><span>%</span>','命中后他会发一张问卷过来，选项点了就算你回答')+
+        card('申请查看位置概率','<span>'+num('rLoc',c.loc,0)+'</span><span>%</span>','他会问「想看看你离我多远」，点一下显示距离；超过 800 米算不在身边')+
+        card('推送歌曲概率','<span>'+num('rMus',c.mus,0)+'</span><span>%</span>'+
+          '<div class="rline" style="margin-top:8px"><span>其中邀请一起听</span><span>'+num('rInv',c.inv,0)+'</span><span>%</span></div>',
+          '命中会推一首歌；第二行是其中「邀请一起听」的比例，剩下是「听这首吧」')+
+        card('摸鱼小记发到聊天概率','<span>'+num('rSlk',c.slk,0)+'</span><span>%</span>','把你摸鱼小记那张照片和地点当一条消息发到聊天里')+
+        '<div class="frow" style="margin:14px 0 18px"><button class="mbtn pri wide" id="rSave">保存</button>'+
+          '<button class="mbtn danger" id="rReset">恢复默认</button></div>';
+      var map=[['rMin','min'],['rMax','max'],['rCmin','cmin'],['rCmax','cmax'],['rPc','pc'],['rSpl','spl'],
+        ['rSplMin','splmin'],['rSplMax','splmax'],['rPp','pp'],['rPs','ps'],['rProMin','promin'],['rProMax','promax'],
+        ['rProPct','propct'],['rPat','pat'],['rPhone','phone'],['rHang','hang'],['rQuiz','quiz'],['rLoc','loc'],
+        ['rMus','mus'],['rInv','inv'],['rSlk','slk']];
+      map.forEach(function(kv){
+        var el=document.getElementById(kv[0]);
+        if(el) el.oninput=function(){ c[kv[1]]=Math.max(0,+el.value||0); save(); };
       });
-      function row(label,unit,id,v){
-        return '<div class="ckprob"><span>'+label+'</span><b>'+v+unit+'</b>'+
-          '<input id="r_'+id+'" type="number" min="0" max="100" value="'+v+'"></div>';
-      }
+      document.getElementById('swOn').onclick=function(){
+        c.on=c.on?0:1; save(); paint(); toast(c.on?'他会回话了':'他不再自己回话');
+      };
+      [].slice.call(modBody.querySelectorAll('[data-sc]')).forEach(function(b){
+        b.onclick=function(){ c.scope=b.dataset.sc; save(); paint(); };
+      });
+      document.getElementById('rSave').onclick=function(){
+        if(c.max<c.min) c.max=c.min;
+        if(c.cmax<c.cmin) c.cmax=c.cmin;
+        if(c.promax<c.promin) c.promax=c.promin;
+        if(c.splmax<c.splmin) c.splmax=c.splmin;
+        save(); toast('保存了'); paint();
+      };
+      document.getElementById('rReset').onclick=function(){
+        c={}; for(var k in D) c[k]=D[k]; LSS('dc_reply2',c); save(); toast('回到默认'); paint();
+      };
     }
     paint();
   }
+
   function rCheckin(){
-    var qs=LSK('dc_ckq',CK_Q.slice());
-    var prob=LSK('dc_ckp',30);
+    var pairs=LSK('dc_ckpairs',[
+      {q:'你现在在干嘛呢',ans:['在写东西，等会儿回你','在发呆，看着窗外','刚忙完，正想你']},
+      {q:'你那儿下雨了吗',ans:['下了，很小','没下，风大','阴着，像要下']},
+      {q:'今天想我了吗',ans:['想了，不止一次','一直在想','嗯。']}
+    ]);
+    var st=LSK('dc_ckcfg',{pmin:5,pmax:15,soft:2});
+    var kw='';
+    function save(){ LSS('dc_ckpairs',pairs); LSS('dc_ckcfg',st); }
     var SOFT=['好吧好吧','嗯，知道了','那就等你','好嘛','行吧，你先忙','（小声）那我等你'];
-    modTitle.textContent='查岗';
+    var EMO=['🙂','🥺','😶','🌙'];
     function paint(){
+      modTitle.textContent='查岗';
+      actBtn('<button class="micon" id="ckGear" aria-label="概率">⚙</button>');
+      var list=pairs.map(function(p,i){ return {p:p,i:i}; }).filter(function(x){
+        return !kw || String(x.p.q||'').toLowerCase().indexOf(kw)>=0;
+      });
       modBody.innerHTML=
-        '<div class="mhint">选一句发过去 · 他会立刻软软地回一句</div>'+
-        '<div class="qwrap" id="qlist"></div>'+
-        '<div class="mrow"><input id="qin" class="minput" placeholder="加一句新的问法…"><button id="qadd" class="mbtn">加</button></div>'+
-        '<div id="ckOut"></div>';
-      var box=document.getElementById('qlist');
-      box.innerHTML=qs.map(function(q,i){
-        return '<div class="qrow"><span style="flex:1 1 auto">'+esc(q)+'</span>'+
-          '<button class="ask" data-i="'+i+'">问他</button><button class="qx" data-d="'+i+'">×</button></div>';
-      }).join('') || '<div class="empty">还没有问句</div>';
-      [].slice.call(box.querySelectorAll('.ask')).forEach(function(b){
-        b.onclick=function(){ ask(qs[+b.dataset.i]); };
+        '<div class="fcard"><label class="flab">你要问他的句子</label>'+
+          '<input class="minput full" id="ckQ" maxlength="40" placeholder="比如：你现在在干嘛呢">'+
+          '<label class="flab" style="margin-top:10px">他会怎么答 · 一行一句（不填就用通用软回答）</label>'+
+          '<textarea class="minput full" id="ckA" rows="3" placeholder="在写东西，等会儿回你\n在看窗外"></textarea>'+
+          '<button class="mbtn pri wide" id="ckAdd" style="margin-top:10px">添加</button></div>'+
+        '<div class="mrow"><input id="ckSearch" class="minput" placeholder="搜索问句…" value="'+esc(kw)+'"></div>'+
+        '<div class="cklist">'+(list.length?list.map(function(x){
+          var p=x.p,i=x.i;
+          return '<div class="fcard ckit" data-i="'+i+'"><button class="pdel" data-del="'+i+'">×</button>'+
+            '<input class="minput full ckq" value="'+esc(p.q||'')+'" placeholder="问句">'+
+            '<textarea class="minput full cka" rows="2" style="margin-top:8px" placeholder="他会怎么答，一行一句">'+esc((p.ans||[]).join('\n'))+'</textarea>'+
+            '<div class="frow" style="margin-top:8px"><button class="mbtn" data-ask="'+i+'">我问问他</button>'+
+            '<button class="mbtn" data-report="'+i+'">他来查我</button></div></div>';
+        }).join(''):'<div class="fempty">还没有问句，上面写一句点「添加」</div>')+'</div>';
+      var gear=document.getElementById('ckGear'); if(gear) gear.onclick=openGear;
+      document.getElementById('ckAdd').onclick=function(){
+        var q=(document.getElementById('ckQ').value||'').trim();
+        var ans=(document.getElementById('ckA').value||'').split('\n').map(function(x){ return x.trim(); }).filter(Boolean);
+        if(!q){ toast('先写一句要问的话'); return; }
+        pairs.unshift({q:q,ans:ans}); save(); toast('加好了'); paint();
+        var box=document.getElementById('ckQ'); if(box) box.value='';
+        var ab=document.getElementById('ckA'); if(ab) ab.value='';
+      };
+      var se=document.getElementById('ckSearch');
+      se.oninput=function(){ kw=se.value.trim(); var pos=se.selectionStart; paint(); var n=document.getElementById('ckSearch');
+        if(n){ n.focus(); try{ n.setSelectionRange(pos,pos); }catch(e){} } };
+      [].slice.call(modBody.querySelectorAll('.ckit')).forEach(function(cardEl){
+        var i=+cardEl.dataset.i;
+        var qEl=cardEl.querySelector('.ckq'), aEl=cardEl.querySelector('.cka');
+        function commit(){
+          var q=qEl.value.trim();
+          var ans=aEl.value.split('\n').map(function(x){ return x.trim(); }).filter(Boolean);
+          if(!q){ pairs.splice(i,1); } else { pairs[i]={q:q,ans:ans}; }
+          save();
+        }
+        qEl.onblur=commit; aEl.onblur=commit;
+        cardEl.querySelector('[data-del]').onclick=function(e){ e.stopPropagation(); pairs.splice(i,1); save(); paint(); toast('删掉了'); };
+        cardEl.querySelector('[data-ask]').onclick=function(){ askHim(i); };
+        cardEl.querySelector('[data-report]').onclick=function(){ reportMe(i); };
       });
-      [].slice.call(box.querySelectorAll('.qx')).forEach(function(b){
-        b.onclick=function(){ qs.splice(+b.dataset.d,1); LSS('dc_ckq',qs); paint(); };
-      });
-      document.getElementById('qadd').onclick=function(){
-        var i=document.getElementById('qin'), v=i.value.trim(); if(!v) return;
-        qs.push(v); LSS('dc_ckq',qs); i.value=''; paint();
+    }
+    function openGear(){
+      modBody.insertAdjacentHTML('beforeend','<div class="fbox" id="ckBox"><div class="fboxin">'+
+        '<b>概率区间</b><p class="fnote" style="margin:8px 0 10px">他每隔一会儿会按这个区间的概率主动来查你：每次从区间里随机取一个数，比如 5% 到 15%。填 0 到 0 就是不来查你。</p>'+
+        '<div class="frow"><span class="unit">从</span><input class="minput" id="ckMin" type="number" min="0" max="100" value="'+st.pmin+'" style="width:88px;text-align:center"><span class="unit">%</span>'+
+        '<span class="unit">到</span><input class="minput" id="ckMax" type="number" min="0" max="100" value="'+st.pmax+'" style="width:88px;text-align:center"><span class="unit">%</span></div>'+
+        '<div class="frow" style="margin-top:12px"><button class="mbtn pri" id="ckOK">保存</button><button class="mbtn" id="ckNo">取消</button></div>'+
+        '</div></div>');
+      document.getElementById('ckNo').onclick=function(){ document.getElementById('ckBox').remove(); };
+      document.getElementById('ckOK').onclick=function(){
+        var a=Math.max(0,Math.min(100,+document.getElementById('ckMin').value||0));
+        var b=Math.max(0,Math.min(100,+document.getElementById('ckMax').value||0));
+        st.pmin=Math.min(a,b); st.pmax=Math.max(a,b); save();
+        document.getElementById('ckBox').remove();
+        toast('概率改成 '+st.pmin+'% 到 '+st.pmax+'%');
       };
     }
-    function ask(q){
-      var out=document.getElementById('ckOut');
-      out.innerHTML='<div class="say" style="border:1px solid rgba(120,140,180,.2)">'+esc(q)+'</div>'+
-        '<div class="opts">'+CK_OPTS.map(function(o,i){ return '<button class="opt" data-o="'+i+'">'+esc(o)+'</button>'; }).join('')+'</div>';
-      [].slice.call(out.querySelectorAll('.opt')).forEach(function(o){
-        o.onclick=function(){
-          var t=SOFT[Math.floor(Math.random()*SOFT.length)];
-          out.innerHTML='<div class="say" style="border:1px solid rgba(120,140,180,.2)">'+esc(q)+'</div>'+
-            '<div class="say">'+esc(CK_OPTS[+o.dataset.o])+' · '+esc(t)+'</div>';
-          if(window.__dcChime) window.__dcChime();
-        };
+    function popup(title,inner,btns){
+      modBody.insertAdjacentHTML('beforeend','<div class="fbox" id="ckPop"><div class="fboxin"><b id="ckPopT">'+title+'</b>'+inner+'</div></div>');
+      btns.forEach(function(b){
+        var el=document.getElementById(b[0]); if(el) el.onclick=b[1];
       });
     }
+    function popClose(){ var e=document.getElementById('ckPop'); if(e) e.remove(); }
+    function askHim(i){
+      var p=pairs[i]; if(!p) return;
+      var ans=(p.ans&&p.ans.length)?p.ans:['在忙，晚点说','刚睡醒','在发呆'];
+      var a=ans[Math.floor(Math.random()*ans.length)];
+      popup('我问：'+p.q,
+        '<div class="bubbleMe">'+esc(p.q)+'</div><div class="bubbleHe">'+esc(a)+'</div>'+
+        '<button class="mbtn pri wide" id="ckOk1">知道了</button>',[['ckOk1',popClose]]);
+    }
+    function reportMe(i){
+      var p=pairs[i]; if(!p) return;
+      var opts=['同意','拒绝'];
+      popup('他在问：'+p.q,
+        '<p class="fnote" style="margin:10px 0">他想知道你在干嘛。选一个告诉他。</p>'+
+        '<div class="frow"><button class="mbtn pri" id="ckYes">同意</button><button class="mbtn" id="ckNo2">拒绝</button></div>'+
+        '<div id="ckRep" class="frow" style="margin-top:10px"></div>',
+        [['ckYes',function(){
+          var box=document.getElementById('ckRep');
+          box.innerHTML='<button class="mbtn" id="ckPhoto">发张照片</button><button class="mbtn" id="ckPlace">发个位置</button>';
+          document.getElementById('ckPhoto').onclick=function(){
+            var r=document.getElementById('ckRep');
+            r.innerHTML='<span class="fnote">照片挑好了，他回：'+SOFT[Math.floor(Math.random()*SOFT.length)]+'</span>';
+          };
+          document.getElementById('ckPlace').onclick=function(){
+            var m=LSK('dc_m',1800)||1800;
+            var txt=m>=1000?(Math.round(m/100)/10).toFixed(1)+' 公里':m+' 米';
+            document.getElementById('ckRep').innerHTML='<span class="fnote">［位置］'+txt+
+              (m>800?' · 不在身边':' · 就在附近')+'　他回：'+SOFT[Math.floor(Math.random()*SOFT.length)]+'</span>';
+          };
+        }],['ckNo2',function(){
+          var soft=SOFT[Math.floor(Math.random()*SOFT.length)]+(Math.random()<0.5?' '+EMO[Math.floor(Math.random()*EMO.length)]:'');
+          document.getElementById('ckRep').innerHTML='<span class="fnote">他回：'+esc(soft)+'</span>';
+        }]]);
+    }
+    window.__dcModBack=paint;
     paint();
   }
 
@@ -3408,9 +3560,7 @@
           '<select class="minput dsel" id="dM">'+ms+'</select><span class="dunit">月</span>'+
           '<select class="minput dsel" id="dD">'+ds2+'</select><span class="dunit">日</span></div>'+
           '<s>当天算第 1 天，之后每天加 1；保存后首页封面上的「在一起 X 天」和那张圆卡一起变</s></div>'+
-        '<button class="mbtn pri wide" id="dSave">保存</button>'+
-        (n!==null&&n>0?'<div class="fcard"><div class="srow"><b>已经走过的日子</b></div><s>'+
-          Math.floor((n-1)/365)+' 年 '+Math.floor((n-1)%365/30)+' 个月 · 一共 '+(n-1)+' 个整夜</s></div>':'');
+        '<button class="mbtn pri wide" id="dSave">保存</button>';
       function grab(){ return document.getElementById('dY').value+'-'+document.getElementById('dM').value+'-'+document.getElementById('dD').value; }
       document.getElementById('dSave').onclick=function(){
         var v=grab();
@@ -3446,7 +3596,7 @@
       modBody.innerHTML=
         sec('版本与更新')+
         row('当前版本 '+MYV,'拉到最新一版网页；字卡、聊天记录都在本机，刷新不会丢',
-          [['检查更新','checkUpdate',true],['强制刷新','hardReload']])+
+          [['检查更新','checkUpdate',true]])+
         sec('音乐账号')+
         row('网易云音乐', logged?('已登录'+(LSK('dc_ne',{}).nick?'：'+LSK('dc_ne',{}).nick:'')):'未登录，去音乐页扫码',
           [['退出网易云','nyOut',false,'danger']])+
