@@ -15,16 +15,16 @@
   html,body{height:100%;margin:0;overflow:hidden;background:#070a10;color:var(--ink);
     font-family:-apple-system,"PingFang SC","Noto Serif CJK SC","Songti SC",serif;
     touch-action:manipulation;-webkit-text-size-adjust:100%}
-  #bg{position:fixed;inset:-8%;background-size:cover;background-position:center;filter:blur(12px) saturate(1.06);opacity:.5}
+  #bg{position:fixed;inset:-10%;background-size:cover;background-position:center;filter:blur(20px) brightness(.42) saturate(.85);opacity:.42}
   #veil{position:fixed;inset:0;background:
       radial-gradient(110% 56% at 50% -4%, var(--glow), transparent 62%),
-      linear-gradient(180deg, rgba(5,9,14,.5), rgba(4,7,11,.86) 46%, rgba(4,6,9,.96))}
+      linear-gradient(180deg, rgba(4,7,11,.62), rgba(3,6,10,.9) 46%, rgba(3,5,8,.97))}
   body[data-skin="cloud"] #veil{background:
       radial-gradient(110% 56% at 50% -4%, var(--glow), transparent 64%),
-      linear-gradient(180deg, rgba(12,12,18,.42), rgba(9,9,14,.82) 46%, rgba(6,6,10,.95))}
+      linear-gradient(180deg, rgba(10,10,16,.56), rgba(8,8,12,.88) 46%, rgba(5,5,9,.97))}
   body[data-skin="market"] #veil{background:
       radial-gradient(110% 56% at 50% -4%, var(--glow), transparent 62%),
-      linear-gradient(180deg, rgba(12,8,6,.5), rgba(10,7,5,.88) 46%, rgba(6,4,3,.96))}
+      linear-gradient(180deg, rgba(10,7,5,.6), rgba(8,6,4,.9) 46%, rgba(5,4,3,.97))}
   #grain{position:fixed;inset:0;pointer-events:none;z-index:2;opacity:.05;mix-blend-mode:overlay;
     background-image:url("data:image/svg+xml;charset=utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' width='140' height='140'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='140' height='140' filter='url(%23n)' opacity='.55'/%3E%3C/svg%3E")}
   #vig{position:fixed;inset:0;pointer-events:none;z-index:3;
@@ -75,11 +75,12 @@
 
   .w{position:absolute;overflow:hidden;cursor:pointer;
     box-shadow:
-      0 30px 52px -14px rgba(0,0,0,.66),
-      0 12px 22px -8px rgba(0,0,0,.5),
-      0 0 0 1px rgba(255,255,255,.17),
-      0 0 0 3.5px rgba(0,0,0,.34),
-      inset 0 1px 0 rgba(255,255,255,.24);
+      0 34px 58px -16px rgba(0,0,0,.78),
+      0 14px 26px -8px rgba(0,0,0,.6),
+      0 0 0 1px rgba(255,255,255,.3),
+      0 0 0 4.5px rgba(0,0,0,.55),
+      0 0 26px rgba(0,0,0,.45),
+      inset 0 1px 0 rgba(255,255,255,.34);
     transition:transform .28s cubic-bezier(.2,.8,.2,1),opacity .3s,box-shadow .28s;will-change:transform}
   .w:after{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;
     background:linear-gradient(158deg,rgba(255,255,255,.24),transparent 24%,transparent 70%,rgba(0,0,0,.3));
@@ -99,11 +100,12 @@
     box-shadow:inset 0 0 22px rgba(0,0,0,.28)}
   .deco span{font-size:5.5px;letter-spacing:.26em;color:rgba(255,255,255,.34);line-height:2.1}
   .w:active{transform:scale(.972)}
-  .w img{width:100%;height:100%;object-fit:cover;object-position:50% 44%;display:block}
+  .w img{width:100%;height:100%;object-fit:cover;object-position:50% 44%;display:block;
+    filter:saturate(1.06) contrast(1.05);image-rendering:auto}
   .w.rect img{object-position:50% 42%}
   .w.arch img{object-position:50% 38%}
-  .w.pill img{object-position:50% 52%;filter:blur(1.4px) brightness(.9) saturate(1.05);transform:scale(1.1)}
-  .pill .tint{background:linear-gradient(90deg,rgba(6,10,16,.72),rgba(6,10,16,.42) 46%,rgba(6,10,16,.62)),linear-gradient(180deg,rgba(6,10,16,.4),rgba(6,10,16,.15) 40%,rgba(5,8,13,.8))}
+  .w.pill img{object-position:50% 50%;filter:saturate(1.04) contrast(1.04)}
+  .pill .tint{background:linear-gradient(90deg,rgba(6,10,16,.66),rgba(6,10,16,.2) 34%,rgba(6,10,16,.28) 62%,rgba(6,10,16,.6)),linear-gradient(180deg,rgba(6,10,16,.3),transparent 34%,rgba(5,8,13,.72))}
   body[data-skin="market"] .pill .tint{background:linear-gradient(90deg,rgba(8,5,4,.74),rgba(10,7,5,.44) 46%,rgba(8,5,4,.64)),linear-gradient(180deg,rgba(8,5,4,.42),rgba(10,7,5,.16) 40%,rgba(6,4,3,.82))}
   .w .tint{position:absolute;inset:0;pointer-events:none;
     background:linear-gradient(180deg,rgba(4,7,12,.36),rgba(6,10,16,.06) 26%,rgba(6,10,16,.24) 54%,rgba(5,8,13,.86))}
@@ -145,8 +147,9 @@
     padding:11px 13px;border-radius:19px;backdrop-filter:blur(12px);
     background:linear-gradient(160deg,rgba(255,255,255,.13),rgba(255,255,255,.03));
     border:1px solid rgba(255,255,255,.2);
-    box-shadow:0 36px 60px -16px rgba(0,0,0,.72),0 14px 26px -10px rgba(0,0,0,.52),
-      0 0 0 1px rgba(255,255,255,.24),0 0 0 4px rgba(0,0,0,.42),inset 0 1px 0 rgba(255,255,255,.32)}
+    box-shadow:0 40px 66px -18px rgba(0,0,0,.82),0 16px 30px -10px rgba(0,0,0,.6),
+      0 0 0 1px rgba(255,255,255,.32),0 0 0 4.5px rgba(0,0,0,.56),0 0 30px rgba(0,0,0,.5),
+      inset 0 1px 0 rgba(255,255,255,.4)}
   .clock .k{display:flex;align-items:center;gap:5px;font-size:6px;letter-spacing:.28em;color:rgba(255,255,255,.6)}
   .clock .k .h{margin-left:auto;font-style:normal;font-size:5px;letter-spacing:.1em;color:rgba(255,255,255,.44);
     padding:1.5px 4.5px;border-radius:999px;border:1px solid rgba(255,255,255,.16);background:rgba(8,12,18,.34)}
@@ -160,8 +163,9 @@
   .clock .bars i{width:3px;background:rgba(255,255,255,.75);border-radius:1px}
 
   .w.txtblock{cursor:default;box-shadow:
-      0 34px 56px -16px rgba(0,0,0,.7),0 14px 24px -10px rgba(0,0,0,.5),
-      0 0 0 1px rgba(255,255,255,.2),0 0 0 4px rgba(0,0,0,.4),inset 0 1px 0 rgba(255,255,255,.3);display:flex;flex-direction:column;justify-content:space-between;padding:10px 11px;
+      0 38px 62px -18px rgba(0,0,0,.8),0 16px 28px -10px rgba(0,0,0,.58),
+      0 0 0 1px rgba(255,255,255,.3),0 0 0 4.5px rgba(0,0,0,.55),0 0 28px rgba(0,0,0,.45),
+      inset 0 1px 0 rgba(255,255,255,.36);display:flex;flex-direction:column;justify-content:space-between;padding:10px 11px;
     backdrop-filter:blur(9px);border-radius:13px;
     background:radial-gradient(130% 110% at 16% 0,rgba(170,205,240,.14),transparent 62%),
                linear-gradient(160deg,rgba(255,255,255,.06),rgba(255,255,255,.015))}
@@ -299,24 +303,24 @@
 <script>
 (function(){
   var S = {
-    cloud:{ bg:'assets/stamp3/cloud1.jpg', cover:'assets/stamp3/cloud5.jpg', sub:'CLOUD ROOM · NO.03', zone:'云间区', en:'CLOUD ROOM' },
-    market:{ bg:'assets/stamp3/night1.jpg', cover:'assets/stamp3/night4.jpg', sub:'NIGHT MARKET · NO.12', zone:'深夜区', en:'NIGHT' }
+    cloud:{ bg:'assets/stamp4/cloud-msg.jpg', cover:'assets/stamp4/cloud-cards.jpg', sub:'CLOUD ROOM · NO.03', zone:'云间区', en:'CLOUD ROOM' },
+    market:{ bg:'assets/stamp4/market-msg.jpg', cover:'assets/stamp4/market-pill.jpg', sub:'NIGHT MARKET · NO.12', zone:'深夜区', en:'NIGHT' }
   };
 
   var PAGES = [
       { zone:'cloud', items:[
         {kind:'clock', k:'clock', x:0, y:0, w:44, h:24, note:{x:0, y:25.5, w:44, txt:'点一下 · 报时'}},
-        {img:'assets/stamp3/cloud1.jpg', no:'01', k:'msg', t:'他：云停在窗边，一直没走。', cap:'传讯 · 12 条未读', shape:'rect', x:52, y:0, w:48, ratio:'4/4.2',
+        {img:'assets/stamp4/cloud-msg.jpg', no:'01', k:'msg', t:'他：云停在窗边，一直没走。', cap:'传讯 · 12 条未读', shape:'rect', x:52, y:0, w:48, ratio:'4/4.2',
           note:{x:52, y:36.5, w:48, txt:'点开 · 进传讯'}},
-        {img:'assets/stamp3/cloud2.jpg', no:'02', k:'cards', t:'抽到一张星星的卡。', cap:'字卡库 · 218 张', shape:'circ', x:0, y:29, w:38, ratio:'1/1',
+        {img:'assets/stamp4/cloud-cards.jpg', no:'02', k:'cards', t:'抽到一张星星的卡。', cap:'字卡库 · 218 张', shape:'circ', x:0, y:29, w:38, ratio:'1/1',
           note:{x:0, y:58.5, w:38, txt:'点开 · 抽一块'}},
-        {img:'assets/stamp3/cloud3.jpg', no:'03', k:'music', t:'他在放歌，问你要不要听。', cap:'音乐 · 网易云', shape:'circ', x:52, y:40, w:40, ratio:'1/1',
+        {img:'assets/stamp4/cloud-music.jpg', no:'03', k:'music', t:'他在放歌，问你要不要听。', cap:'音乐 · 网易云', shape:'circ', x:52, y:40, w:40, ratio:'1/1',
           note:{x:52, y:68.5, w:44, txt:'点开 · 唱片页'}},
-        {img:'assets/stamp3/cloud4.jpg', no:'04', k:'checkin', t:'他问：这会儿在干嘛？', cap:'查岗 · 三个选项', shape:'pill', x:0, y:75, w:100, ratio:'6.2/1',
+        {img:'assets/stamp4/cloud-pill.jpg', no:'04', k:'checkin', t:'他问：这会儿在干嘛？', cap:'查岗 · 三个选项', shape:'pill', x:0, y:75, w:100, ratio:'6.2/1',
           note:{x:0, y:87.5, w:100, txt:'点开 · 回他一句'}}
       ]},
       { zone:'cloud', items:[
-        {img:'assets/stamp3/cloud5.jpg', no:'05', k:'forum', t:'他在论坛里发了一条说说。', cap:'论坛 · 好友动态', shape:'rect', x:0, y:2, w:52, ratio:'4/4.2',
+        {img:'assets/stamp4/cloud-cards.jpg', no:'05', k:'forum', t:'他在论坛里发了一条说说。', cap:'论坛 · 好友动态', shape:'rect', x:0, y:2, w:52, ratio:'4/4.2',
           note:{x:0, y:41.5, w:52, txt:'点开 · 看动态'}},
         {txt:'1.8 km', sub:'不在身边 · 在上班', label:'LOCATION', kind:'txt', k:'location', x:56, y:2, w:44, h:17,
           note:{x:56, y:20.5, w:44, txt:'点开 · 看位置'}},
@@ -327,17 +331,17 @@
       ]},
       { zone:'market', items:[
         {kind:'clock', k:'clock', x:0, y:0, w:44, h:24, note:{x:0, y:25.5, w:44, txt:'点一下 · 报时'}},
-        {img:'assets/stamp3/night1.jpg', no:'01', k:'msg', t:'他：买了番茄，等你说要做面。', cap:'传讯 · 12 条未读', shape:'rect', x:52, y:0, w:48, ratio:'4/4.2',
+        {img:'assets/stamp4/market-msg.jpg', no:'01', k:'msg', t:'他：买了番茄，等你说要做面。', cap:'传讯 · 12 条未读', shape:'rect', x:52, y:0, w:48, ratio:'4/4.2',
           note:{x:52, y:36.5, w:48, txt:'点开 · 进传讯'}},
-        {img:'assets/stamp3/night2.jpg', no:'02', k:'cards', t:'抽到一张花与橘的卡。', cap:'字卡库 · 218 张', shape:'circ', x:0, y:29, w:38, ratio:'1/1',
+        {img:'assets/stamp4/market-cards.jpg', no:'02', k:'cards', t:'抽到一张花与橘的卡。', cap:'字卡库 · 218 张', shape:'circ', x:0, y:29, w:38, ratio:'1/1',
           note:{x:0, y:58.5, w:38, txt:'点开 · 抽一块'}},
-        {img:'assets/stamp3/night3.jpg', no:'03', k:'music', t:'他在放歌，问你要不要听。', cap:'音乐 · 网易云', shape:'circ', x:52, y:40, w:40, ratio:'1/1',
+        {img:'assets/stamp4/market-music.jpg', no:'03', k:'music', t:'他在放歌，问你要不要听。', cap:'音乐 · 网易云', shape:'circ', x:52, y:40, w:40, ratio:'1/1',
           note:{x:52, y:68.5, w:44, txt:'点开 · 唱片页'}},
-        {img:'assets/stamp3/night4.jpg', no:'04', k:'checkin', t:'他问：这会儿在干嘛？', cap:'查岗 · 三个选项', shape:'pill', x:0, y:75, w:100, ratio:'6.2/1',
+        {img:'assets/stamp4/market-pill.jpg', no:'04', k:'checkin', t:'他问：这会儿在干嘛？', cap:'查岗 · 三个选项', shape:'pill', x:0, y:75, w:100, ratio:'6.2/1',
           note:{x:0, y:87.5, w:100, txt:'点开 · 回他一句'}}
       ]},
       { zone:'market', items:[
-        {img:'assets/stamp3/night2.jpg', no:'05', k:'forum', t:'他在论坛里发了一条说说。', cap:'论坛 · 好友动态', shape:'rect', x:0, y:2, w:52, ratio:'4/4.2',
+        {img:'assets/stamp4/market-cards.jpg', no:'05', k:'forum', t:'他在论坛里发了一条说说。', cap:'论坛 · 好友动态', shape:'rect', x:0, y:2, w:52, ratio:'4/4.2',
           note:{x:0, y:41.5, w:52, txt:'点开 · 看动态'}},
         {txt:'1.8 km', sub:'不在身边 · 在上班', label:'LOCATION', kind:'txt', k:'location', x:56, y:2, w:44, h:17,
           note:{x:56, y:20.5, w:44, txt:'点开 · 看位置'}},
