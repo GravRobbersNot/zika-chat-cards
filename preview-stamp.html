@@ -2,7 +2,7 @@
 <html lang="zh-CN">
 <head>
 <meta charset="utf-8" />
-<meta name="app-version" content="dc-7" />
+<meta name="app-version" content="dc-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover" />
 <title>梦核空间 · 碎片墙（概念版，可点）</title>
 <style>
@@ -450,6 +450,41 @@
   .cl.chatnight{background-color:#15161c!important;background-image:none!important}
   .cl.chatnight .bub{background:rgba(255,255,255,.1);color:#e4e8f0;border-color:rgba(255,255,255,.12)}
   .cl.chatnight .bub.me{background:#3c5f4a;color:#eaf3ec}
+  .nyhead{display:flex;align-items:center;gap:10px;padding:12px 12px;border-radius:16px;
+    border:1px solid rgba(120,140,180,.2);background:rgba(255,255,255,.72);margin-bottom:10px}
+  .nyava{width:42px;height:42px;flex:0 0 42px;border-radius:50%;background:#cfd8e6;background-size:cover;background-position:center;
+    display:flex;align-items:center;justify-content:center;color:#63707f;font-size:15px}
+  .nywho{flex:1;min-width:0}
+  .nywho b{display:block;font-size:13px;color:#2c3542}
+  body[data-mode="night"] .nywho b{color:#e6ecf6}
+  .nywho s{display:block;text-decoration:none;font-size:10.5px;color:#8b95a5;margin-top:3px}
+  .nytab{display:flex;gap:6px;overflow-x:auto;padding-bottom:4px;margin-bottom:8px;-webkit-overflow-scrolling:touch}
+  .nytb{flex:0 0 auto;height:30px;padding:0 12px;border-radius:15px;border:1px solid rgba(120,140,180,.24);
+    background:rgba(255,255,255,.6);color:#5c6879;font-size:11.5px}
+  .nytb.on{background:#39424f;color:#fff;border-color:#39424f}
+  .nyplayer{display:flex;align-items:center;gap:12px;padding:14px;border-radius:18px;color:#fff;
+    background:linear-gradient(150deg,#8fa2bd,#5f7191);margin-bottom:10px}
+  .nyplayer b{font-size:13px;display:block}
+  .nyplayer s{display:block;text-decoration:none;font-size:10.5px;opacity:.75;margin-top:4px}
+  .nyrow{display:flex;align-items:center;gap:10px;padding:8px 10px;border-radius:14px;background:rgba(255,255,255,.7);
+    border:1px solid rgba(120,140,180,.16);margin-bottom:7px}
+  body[data-mode="night"] .nyrow{background:rgba(255,255,255,.07);border-color:rgba(255,255,255,.1)}
+  .nycov{width:38px;height:38px;flex:0 0 38px;border-radius:9px;background:linear-gradient(140deg,#c6d1e2,#9fb0c8);background-size:cover;background-position:center}
+  .nyinfo{flex:1;min-width:0}
+  .nyinfo b{display:block;font-size:12.5px;color:#2c3542;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  body[data-mode="night"] .nyinfo b{color:#e6ecf6}
+  .nyinfo s{display:block;text-decoration:none;font-size:10px;color:#8b95a5;margin-top:2px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .nyplay,.nysend{width:32px;height:32px;flex:0 0 32px;border-radius:50%;border:1px solid rgba(120,140,180,.26);
+    background:rgba(255,255,255,.8);color:#4a5f8c;font-size:12px}
+  .nysend{font-size:11px;color:#8496a6}
+  .nyqrwrap{position:fixed;inset:0;background:rgba(14,20,32,.55);display:flex;align-items:center;justify-content:center;z-index:90;padding:20px}
+  .nyqrbox{width:100%;max-width:320px;background:#fbfcff;border-radius:20px;padding:16px;text-align:center}
+  .nyqrt{display:block;font-size:14px;color:#2c3542}
+  .nyqrimg{margin:12px auto;width:190px;height:190px;border-radius:14px;background:#eef2f8;display:flex;
+    align-items:center;justify-content:center;font-size:11px;color:#8496a6;overflow:hidden}
+  .nyqrimg img{width:100%;height:100%;object-fit:contain}
+  .nyqrs{display:block;font-size:11px;color:#7d8898;margin-bottom:12px;text-decoration:none}
+  .nyqrbox .mbtn{margin:0 3px}
   .daycard{border-radius:20px;padding:30px 18px 26px;text-align:center;color:#fff;
     background:linear-gradient(160deg,#9fb0c8,#5f7191 70%,#4b5b78);box-shadow:0 14px 36px rgba(50,70,100,.28);margin:0 0 14px}
   .daycard .dnum{display:block;font-size:52px;font-weight:300;letter-spacing:.04em;line-height:1}
@@ -1279,7 +1314,7 @@
           txt:'THE STARS KEPT YOUR SIDE OF THE ROOM', sub:''},
       ]},
       { zone:'cloud', items:[
-        {kind:'wg', sub:'taro',   k:'tarot',  x:0,    y:0,  w:40,   h:28, circ:1, bar:'塔罗'},
+        {kind:'wg', sub:'taro',   k:'tarot',  x:0,    y:0,  w:40,   h:28, circ:1, bar:'塔罗牌'},
         {kind:'wg', sub:'beauty', k:'beauty', x:42,   y:0,  w:58,   h:28, bar:'字卡美化'},
         {kind:'wg', sub:'replyt', k:'reply',  x:0,    y:30, w:58,   h:22, bar:'字卡回复'},
         {kind:'wg', sub:'system', k:'system', x:59.5, y:30, w:40.5, h:22, bar:'系统'},
@@ -1420,7 +1455,7 @@
         '<span><img src="'+img('msg')+'" alt=""></span><span><img src="'+img('cover')+'" alt=""></span></div></div></div>';
       bar='照片墙 · 24 张';
     }else if(it.sub==='taro'){
-      body='<div class="wgb"><div class="wtaro"><b>XVIII</b><s>星星</s><i>还亮着，就还有希望。</i></div></div>';
+      body='<div class="wgb"><div class="wtaro"><b>TAROT</b><s>塔罗牌</s><i>洗牌，抽一张。</i></div></div>';
       bar='塔罗';
     }else if(it.sub==='slackt'){
       body='<div class="wgb"><div class="wnote"><b>摸鱼小记</b><s>窗外的云挂了一整天。</s><s>今天先这样吧。</s></div></div>';
@@ -2456,26 +2491,269 @@
   }
 
   /* —— 音乐 —— */
+  /* —— 音乐（网易云扫码 · 歌单 · 搜索 · 每日推荐 · MP3 直链） —— */
+  var NYAPI='https://api.neteasemusic.davidblackcn.online';
+  function nyBase(){ return LSK('dc_nybase',NYAPI)||NYAPI; }
+  function nyNe(){ return LSK('dc_ne',{cookie:'',nick:'',uid:'',ava:''}); }
+  function nySave(obj){ LSS('dc_ne',obj); }
+  function nyFetch(path,extra,timeout){
+    var url=nyBase()+path;
+    var sep=path.indexOf('?')>=0?'&':'?';
+    url+=sep+(extra?extra+'&':'')+'cookie='+encodeURIComponent(nyNe().cookie||'');
+    var ctrl=new AbortController();
+    var t=setTimeout(function(){ try{ ctrl.abort(); }catch(e){} }, timeout||12000);
+    return fetch(url,{mode:'cors',credentials:'omit',cache:'no-store',signal:ctrl.signal})
+      .then(function(r){ return r.text(); })
+      .then(function(txt){ try{ return JSON.parse(txt); }catch(e){ return null; } })
+      .catch(function(){ return null; })
+      .then(function(v){ clearTimeout(t); return v; });
+  }
+  function nySongUrl(id){
+    return nyFetch('/song/url','id='+encodeURIComponent(id),10000).then(function(d){
+      var u=d&&d.data&&d.data[0]&&d.data[0].url;
+      return u||('https://music.163.com/song/media/outer/url?id='+id);
+    });
+  }
+  function nyArtists(x){
+    if(!x) return '';
+    if(x.artists) return x.artists.map(function(a){ return a.name; }).join(' / ');
+    if(x.ar) return x.ar.map(function(a){ return a.name; }).join(' / ');
+    return '';
+  }
+  function nyPic(x){
+    if(!x) return '';
+    if(x.al&&x.al.picUrl) return x.al.picUrl;
+    if(x.album&&x.album.picUrl) return x.album.picUrl;
+    return '';
+  }
+  function nyName(x){ return (x&&(x.name||x.title))||'未知曲目'; }
+  var NY_AUDIO=null;
+  function nyPlay(id,name,art){
+    if(!NY_AUDIO){ NY_AUDIO=new Audio(); NY_AUDIO.preload='none'; document.body.appendChild(NY_AUDIO); }
+    NY_AUDIO.pause();
+    nySongUrl(id).then(function(u){
+      if(!u||!/^https?:/.test(u)){ toast('这首播放不了（可能要 VIP）'); return; }
+      NY_AUDIO.src=u;
+      NY_AUDIO.play().catch(function(){ toast('点一下屏幕再试，浏览器拦了自动播放'); });
+      toast('在放：'+name+(art?' · '+art:''));
+      var np=document.getElementById('nyNow');
+      if(np) np.innerHTML='<b>'+esc(name)+'</b><s>'+esc(art||'')+'</s>';
+    });
+  }
+  function nyPush(name,art){
+    var d=LSK('dc_chat_him',null)||LSK('dc_chat2',{msgs:[]});
+    var t=new Date();
+    d.msgs.push({f:'me',x:'［音乐］'+name+(art?' · '+art:''),t:('0'+t.getHours()).slice(-2)+':'+('0'+t.getMinutes()).slice(-2)});
+    LSS('dc_chat_him',d); LSS('dc_chat2',d);
+    toast('推给他了，去传讯看看');
+  }
+
   function rMusic(){
-    var tr=LSK('dc_music',[]), cur=-1;
-    modBody.innerHTML='<div class="mrow"><input id="mu" class="minput" placeholder="粘贴 MP3 直链…"><button id="ma" class="mbtn">添加</button></div>'+
-      '<div class="mlist" id="mlist"></div><audio id="au" controls preload="none" style="width:100%;margin-top:6px"></audio>';
-    var au=document.getElementById('au');
-    function paint(){
-      var box=document.getElementById('mlist');
-      box.innerHTML=tr.length?tr.map(function(t,i){
-        return '<div class="mrow2"><span>'+esc(t.n)+'</span><button class="p" data-i="'+i+'">'+(i===cur?'播放中':'播放')+'</button><button class="x" data-i="'+i+'">×</button></div>';
-      }).join(''):'<div class="empty">还没有歌，粘一条 MP3 直链</div>';
-      [].slice.call(box.querySelectorAll('.p')).forEach(function(b){ b.onclick=function(){ play(+b.dataset.i); }; });
-      [].slice.call(box.querySelectorAll('.x')).forEach(function(b){ b.onclick=function(){ var i=+b.dataset.i; if(i===cur){ au.pause(); cur=-1; } tr.splice(i,1); LSS('dc_music',tr); paint(); }; });
+    var ne=nyNe(), tab='now', tr=LSK('dc_music',[]);
+    var songs=[], pls=[], q='', loading=false, curId='';
+    function save(){ LSS('dc_music',tr); }
+    function head(){
+      var nt=ne.nick||'';
+      return '<div class="nyhead"><div class="nyava"'+(ne.ava?' style="background-image:url(\''+ne.ava+'\')"':'')+'>'+(ne.ava?'':'云')+'</div>'+
+        '<div class="nywho"><b>'+(ne.cookie?(nt||'已登录'):'还没登录网易云')+'</b>'+
+        '<s>'+(ne.cookie?'可以搜歌、看自己的歌单、每日推荐':'扫码登录后能听你自己的歌单')+'</s></div>'+
+        (ne.cookie?'<button class="mbtn" id="nyOut">退出</button>':'<button class="mbtn pri" id="nyLogin">扫码登录</button>')+
+        '</div>';
     }
-    function play(i){ cur=i; au.src=tr[i].u; au.play().catch(function(){}); paint(); }
+    function tabs(){
+      var items=[['now','正在放'],['mine','我的歌单'],['search','搜索'],['daily','每日推荐'],['mp3','本地 MP3']];
+      return '<div class="nytab">'+items.map(function(x){
+        return '<button class="nytb'+(tab===x[0]?' on':'')+'" data-nt="'+x[0]+'">'+x[1]+'</button>';
+      }).join('')+'</div>';
+    }
+    function songRow(x,i){
+      var id=x.id, nm=nyName(x), art=nyArtists(x), pic=nyPic(x);
+      return '<div class="nyrow" data-song="'+i+'">'+
+        '<div class="nycov"'+(pic?' style="background-image:url(\''+pic+'\')"':'')+'></div>'+
+        '<div class="nyinfo"><b>'+esc(nm)+'</b><s>'+esc(art||'未知歌手')+'</s></div>'+
+        '<button class="nyplay" data-p="'+i+'">▶</button>'+
+        '<button class="nysend" data-s="'+i+'">推</button></div>';
+    }
+    function bindRows(){
+      [].slice.call(modBody.querySelectorAll('.nyrow')).forEach(function(r){
+        var i=+r.dataset.song, x=songs[i]; if(!x) return;
+        r.querySelector('[data-p]').onclick=function(e){ e.stopPropagation(); curId=x.id; nyPlay(x.id,nyName(x),nyArtists(x)); };
+        r.querySelector('[data-s]').onclick=function(e){ e.stopPropagation(); nyPush(nyName(x),nyArtists(x)); };
+        r.onclick=function(){ curId=x.id; nyPlay(x.id,nyName(x),nyArtists(x)); };
+      });
+    }
+    function paint(){
+      modTitle.textContent='音乐';
+      var body=head()+tabs();
+      if(tab==='now'){
+        body+='<div class="nyplayer" id="nyNow"><b>'+(curId?'正在播放':'还没开始')+'</b><s>'+(curId?'':'从歌单、搜索或每日推荐里点一首')+'</s></div>'+
+          '<div class="mhint">点歌就放，点「推」会发到传讯里给他</div>';
+        if(songs.length){ body+='<div class="nylist">'+songs.map(songRow).join('')+'</div>'; }
+      }
+      if(tab==='mine'){
+        body+='<div class="mhint">'+(ne.cookie?'你自己的歌单（点开看里面的歌）':'先扫码登录才能读你的歌单')+'</div>';
+        if(pls.length){
+          body+='<div class="nylist">'+pls.map(function(p,i){
+            return '<div class="nyrow" data-pl="'+i+'"><div class="nycov"'+(p.coverImgUrl?' style="background-image:url(\''+p.coverImgUrl+'\')"':'')+'></div>'+
+              '<div class="nyinfo"><b>'+esc(p.name)+'</b><s>'+(p.trackCount||0)+' 首</s></div><button class="nyplay">›</button></div>';
+          }).join('')+'</div>';
+          [].slice.call(modBody.querySelectorAll('[data-pl]')).forEach(function(r){
+            r.onclick=function(){ var p=pls[+r.dataset.pl]; loadPlaylist(p.id,p.name); };
+          });
+        }
+        if(songs.length){ body+='<div class="nylist" style="margin-top:6px">'+songs.map(songRow).join('')+'</div>'; }
+        if(ne.cookie&&!pls.length&&!loading) body+='<button class="mbtn wide" id="nyLoadPl">读取我的歌单</button>';
+      }
+      if(tab==='search'){
+        body+='<div class="mrow"><input id="nyQ" class="minput" placeholder="搜歌名、歌手" value="'+esc(q)+'"><button class="mbtn pri" id="nyGo">搜</button></div>'+
+          (loading?'<div class="mhint">找歌中…</div>':'')+
+          (songs.length?'<div class="nylist" style="margin-top:8px">'+songs.map(songRow).join('')+'</div>':'');
+      }
+      if(tab==='daily'){
+        body+='<div class="mhint">按你的口味每天给的那批'+(ne.cookie?'':'（不登录也能看一部分）')+'</div>'+
+          (loading?'<div class="mhint">取推荐中…</div>':'')+
+          (songs.length?'<div class="nylist">'+songs.map(songRow).join('')+'</div>':'<button class="mbtn wide" id="nyDaily">拉每日推荐</button>');
+      }
+      if(tab==='mp3'){
+        body+='<div class="mrow"><input id="mu" class="minput" placeholder="粘贴 MP3 直链…"><button id="ma" class="mbtn">添加</button></div>'+
+          '<div class="nylist">'+(tr.length?tr.map(function(t,i){
+            return '<div class="nyrow"><div class="nycov"></div><div class="nyinfo"><b>'+esc(t.n)+'</b><s>MP3 直链</s></div>'+
+              '<button class="nyplay" data-mp3p="'+i+'">▶</button><button class="nysend" data-mp3x="'+i+'">×</button></div>';
+          }).join(''):'<div class="mhint">还没有，粘一条直链加进来</div>')+'</div>';
+      }
+      modBody.innerHTML=body;
+      [].slice.call(modBody.querySelectorAll('[data-nt]')).forEach(function(b){
+        b.onclick=function(){ tab=b.dataset.nt; songs=[]; paint(); };
+      });
+      var lgn=document.getElementById('nyLogin'); if(lgn) lgn.onclick=openLogin;
+      var out=document.getElementById('nyOut'); if(out) out.onclick=function(){
+        ne={cookie:'',nick:'',uid:'',ava:''}; nySave(ne); pls=[]; songs=[]; toast('已退出网易云'); paint();
+      };
+      var go=document.getElementById('nyGo'); if(go) go.onclick=doSearch;
+      var qi=document.getElementById('nyQ'); if(qi) qi.onkeydown=function(e){ if(e.key==='Enter') doSearch(); };
+      var dl=document.getElementById('nyDaily'); if(dl) dl.onclick=loadDaily;
+      var lp=document.getElementById('nyLoadPl'); if(lp) lp.onclick=loadPlaylists;
+      var ma=document.getElementById('ma'); if(ma) ma.onclick=function(){
+        var i=document.getElementById('mu'), v=i.value.trim(); if(!v) return;
+        var nm=v.split('/').pop().split('?')[0].replace(/\.mp3$/i,'')||'未命名';
+        tr.push({n:nm,u:v}); i.value=''; save(); paint();
+      };
+      [].slice.call(modBody.querySelectorAll('[data-mp3p]')).forEach(function(b){
+        b.onclick=function(){ var t=tr[+b.dataset.mp3p]; if(!NY_AUDIO){ NY_AUDIO=new Audio(); document.body.appendChild(NY_AUDIO); }
+          NY_AUDIO.src=t.u; NY_AUDIO.play().catch(function(){}); toast('在放：'+t.n); };
+      });
+      [].slice.call(modBody.querySelectorAll('[data-mp3x]')).forEach(function(b){
+        b.onclick=function(){ tr.splice(+b.dataset.mp3x,1); save(); paint(); };
+      });
+      bindRows();
+      if(tab==='mine'&&ne.cookie&&!pls.length&&!loading) loadPlaylists(true);
+      if(tab==='daily'&&!songs.length&&!loading) loadDaily(true);
+    }
+    function doSearch(){
+      var qi=document.getElementById('nyQ'); q=(qi&&qi.value.trim())||'';
+      if(!q){ toast('写点歌名'); return; }
+      loading=true; paint();
+      nyFetch('/search?keywords='+encodeURIComponent(q)+'&limit=20').then(function(d){
+        loading=false;
+        var arr=(d&&d.result&&d.result.songs)||[];
+        songs=arr.map(function(x){ return x; });
+        paint();
+        if(!songs.length) toast('没搜到，换个词试试');
+      });
+    }
+    function loadDaily(quiet){
+      loading=true; if(!quiet) paint();
+      nyFetch('/recommend/songs').then(function(d){
+        var arr=(d&&d.data&&d.data.dailySongs)||[];
+        if(!arr.length) return nyFetch('/personalized/newsong?limit=40').then(function(e){
+          var r=(e&&e.result)||[]; return r.map(function(x){ return x.song||x; });
+        });
+        return arr;
+      }).then(function(arr){
+        loading=false; songs=arr||[]; paint();
+        if(!songs.length) toast('推荐没取到，等会儿再试');
+      }).catch(function(){ loading=false; paint(); toast('网络不通'); });
+    }
+    function loadPlaylists(quiet){
+      var uid=ne.uid; if(!uid){ toast('先扫码登录'); return; }
+      loading=true; if(!quiet) paint();
+      nyFetch('/user/playlist','uid='+encodeURIComponent(uid)+'&limit=100').then(function(d){
+        loading=false;
+        pls=(d&&d.playlist)||[];
+        paint();
+      }).catch(function(){ loading=false; paint(); });
+    }
+    function loadPlaylist(id,name){
+      loading=true; paint();
+      nyFetch('/playlist/track/all','id='+encodeURIComponent(id)+'&limit=1000').then(function(d){
+        var arr=(d&&d.songs)||[];
+        if(arr.length){ loading=false; songs=arr; paint(); toast('打开：'+name); return null; }
+        return nyFetch('/playlist/detail','id='+encodeURIComponent(id)).then(function(e){
+          loading=false;
+          songs=(e&&e.playlist&&e.playlist.tracks)||[]; paint();
+        });
+      }).catch(function(){ loading=false; paint(); toast('歌单没读到'); });
+    }
+    /* 扫码登录 */
+    function openLogin(){
+      var key='', timer=null, tries=0, panel=document.createElement('div');
+      panel.className='nyqrwrap';
+      panel.innerHTML='<div class="nyqrbox"><b class="nyqrt">用网易云 App 扫码</b>'+
+        '<div class="nyqrimg" id="nyQrImg"><span>生成二维码…</span></div>'+
+        '<s class="nyqrs" id="nyQrSt">正在取二维码</s>'+
+        '<button class="mbtn" id="nyQrClose">关闭</button>'+
+        '<button class="mbtn" id="nyQrAgain">换一张</button></div>';
+      document.body.appendChild(panel);
+      function close(){ if(timer) clearInterval(timer); panel.remove(); }
+      panel.querySelector('#nyQrClose').onclick=close;
+      panel.querySelector('#nyQrAgain').onclick=function(){ close(); openLogin(); };
+      function setSt(t){ var e=document.getElementById('nyQrSt'); if(e) e.textContent=t; }
+      function drawQR(url){
+        var box=document.getElementById('nyQrImg');
+        if(box) box.innerHTML='<img src="'+url+'" alt="二维码">';
+      }
+      function newKey(){
+        nyFetch('/login/qr/key?t='+Date.now()).then(function(d){
+          var k=d&&d.data&&d.data.unikey;
+          if(!k){ setSt('二维码取不到，点「换一张」'); return; }
+          key=k;
+          nyFetch('/login/qr/create?key='+encodeURIComponent(k)+'&qrimg=true').then(function(c){
+            var qr=c&&c.data&&(c.data.qrimg||c.data.qrurl);
+            if(!qr){ setSt('二维码生成失败，点「换一张」'); return; }
+            drawQR(qr.indexOf('data:')===0?qr:qr);
+            setSt('扫完在手机上点确认');
+            poll();
+          });
+        });
+      }
+      function poll(){
+        if(timer) clearInterval(timer);
+        timer=setInterval(function(){
+          nyFetch('/login/qr/check?key='+encodeURIComponent(key)+'&t='+Date.now(),'',9000).then(function(d){
+            var code=d&&d.code;
+            if(code===800){ setSt('二维码过期了，点「换一张」'); clearInterval(timer); }
+            else if(code===801){ setSt('等你扫码…'); }
+            else if(code===802){ setSt('扫到了，等你在手机上点确认'); }
+            else if(code===803){
+              clearInterval(timer);
+              var ck=d.cookie||'';
+              if(!ck){ setSt('登录了但没拿到 Cookie，再试一次'); return; }
+              ne.cookie=ck; nySave(ne);
+              setSt('登录成功');
+              nyFetch('/login/status').then(function(st){
+                var pr=st&&st.data&&st.data.profile;
+                if(pr){ ne.nick=pr.nickname||''; ne.uid=pr.userId||''; ne.ava=pr.avatarUrl||''; nySave(ne); }
+                toast('网易云登录成功'+(ne.nick?'：'+ne.nick:''));
+                close(); paint();
+              });
+            }
+            else if(code===8821){ tries++; if(tries>2){ setSt('被风控拦了，点「换一张」再试'); clearInterval(timer); } else { clearInterval(timer); newKey(); } }
+          });
+        },2200);
+      }
+      newKey();
+    }
     paint();
-    document.getElementById('ma').onclick=function(){
-      var i=document.getElementById('mu'), v=i.value.trim(); if(!v) return;
-      var n=v.split('/').pop().split('?')[0].replace(/\.mp3$/i,'')||'未命名';
-      tr.push({n:n,u:v}); i.value=''; LSS('dc_music',tr); paint();
-    };
   }
 
   /* —— 查岗 —— */
