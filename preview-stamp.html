@@ -563,7 +563,7 @@
     box-shadow:0 0 0 3px rgba(47,53,66,.16),0 4px 8px rgba(0,0,0,.32)}
   .wmap .pin:after{content:"";position:absolute;left:50%;top:50%;width:4px;height:4px;border-radius:50%;
     background:#fff;transform:translate(-50%,-50%)}
-  .wmap .rv{font-size:7.6px;font-weight:700;letter-spacing:.1em;color:#333844;bottom:7px}
+  .wmap .rv{font-size:7px;font-weight:700;letter-spacing:.06em;color:#333844;bottom:7px;white-space:nowrap}
   body[data-mode="night"] .wmap{background:
     linear-gradient(rgba(255,255,255,.09) 1px,transparent 1px) 0 0/18px 18px,
     linear-gradient(90deg,rgba(255,255,255,.09) 1px,transparent 1px) 0 0/18px 18px,
@@ -765,6 +765,42 @@
   .mrow2 .ck{flex:0 0 auto;width:17px;height:17px;border-radius:6px;border:1.4px solid rgba(120,140,180,.5);
     display:grid;place-items:center;font-style:normal;font-size:10px;color:#3d4a66;background:#fff}
   .mrow2.on .ck{background:#3d4a66;border-color:#3d4a66;color:#fff}
+
+  .mtabs{display:flex;gap:6px;padding:2px 0 6px}
+  .mtab{flex:1 1 auto;height:30px;border-radius:10px;border:1px solid rgba(120,140,180,.24);
+    background:rgba(255,255,255,.6);font-family:inherit;font-size:11px;color:#4d5568;cursor:pointer}
+  .mtab.on{background:#3d4a66;color:#fff;border-color:#3d4a66;font-weight:700}
+  body[data-mode="night"] .mtab{background:rgba(255,255,255,.08);color:#c9d1de;border-color:rgba(255,255,255,.14)}
+  body[data-mode="night"] .mtab.on{background:#8fa6d4;color:#1a2030;border-color:#8fa6d4}
+  .rolecard{border-radius:14px;border:1px solid rgba(120,140,180,.22);background:rgba(255,255,255,.66);
+    padding:10px 12px;margin-bottom:8px}
+  body[data-mode="night"] .rolecard{background:rgba(255,255,255,.07);border-color:rgba(255,255,255,.12)}
+  .rolecard .rh{display:flex;align-items:center;gap:8px}
+  .rolecard .rh b{font-size:12.5px;font-weight:700;color:#2f3644}
+  body[data-mode="night"] .rolecard .rh b{color:#e2e8f2}
+  .rolecard .rh em{font-style:normal;font-size:10px;color:#8a93a4;margin-right:auto}
+  .rolecard .rgsel{display:flex;flex-wrap:wrap;gap:5px;margin-top:7px}
+  .pgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+  .pcell{position:relative;border-radius:10px;overflow:hidden;aspect-ratio:1/1;background:rgba(120,140,180,.12)}
+  .pcell img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+  .pcell .x{position:absolute;right:4px;top:4px;width:18px;height:18px;border-radius:50%;border:0;
+    background:rgba(20,24,34,.55);color:#fff;font-size:11px;line-height:1;cursor:pointer}
+  .gpick{position:fixed;inset:0;z-index:200;display:flex;align-items:center;justify-content:center;
+    background:rgba(10,12,18,.42)}
+  .gpick>h4{margin:0}
+  .gpick{flex-direction:column}
+  .gpick h4,.gpick .gplist,.gpick .gpbtn{width:min(320px,86vw);box-sizing:border-box}
+  .gpick{justify-content:center}
+  .gpick h4{background:none;font-size:14px;color:#fff;font-weight:700;margin-bottom:8px;text-align:center}
+  .gpick .gplist{background:#fbfbfd;border-radius:14px;padding:10px;max-height:52vh;overflow:auto;display:flex;flex-direction:column;gap:6px}
+  .gpline{display:flex;align-items:center;gap:8px;font-size:12px;color:#3f4757;padding:6px 4px}
+  .gpline input{width:16px;height:16px;accent-color:#5d6f9e}
+  .gpbtn{display:flex;gap:8px;margin-top:10px}
+  .gpbtn .mbtn{flex:1 1 auto}
+
+  .bub.pic{padding:6px;background:rgba(255,255,255,.9)}
+  body[data-mode="night"] .bub.pic{background:rgba(40,48,60,.9)}
+  .bubimg{display:block;max-width:190px;max-height:210px;border-radius:12px;object-fit:cover}
 </style>
 </head>
 <body data-skin="cloud">
@@ -900,8 +936,9 @@
         {kind:'wg', sub:'disc', k:'music', x:60, y:0, w:40, h:25, bar:'音乐', img:'MUSIC'},
         {kind:'wg', sub:'stack', k:'cards', x:0, y:27, w:46, h:25, bar:'字卡库', alt:'抽到一张星星的卡。'},
         {kind:'wg', sub:'search', k:'checkin', x:48, y:27, w:52, h:25, bar:'查岗', alt:'这会儿在干嘛？'},
-        {kind:'wg', sub:'note', k:'forum', x:0, y:55, w:46, h:22, bar:'论坛', alt:'窗外的云挂了一整天。'},
-        {kind:'wg', sub:'map', k:'location', x:48, y:55, w:52, h:22, bar:'位置', alt:'1.8 km'},
+        {kind:'wg', sub:'note', k:'forum', x:0, y:55, w:31, h:22, bar:'论坛', alt:'窗外的云挂了一整天。'},
+        {kind:'wg', sub:'map', k:'location', x:33, y:55, w:31, h:22, bar:'位置', alt:'1.8 km'},
+        {kind:'wg', sub:'quiz', k:'survey', x:66, y:55, w:34, h:22, bar:'问卷', alt:'想听你说说今天'},
         {kind:'wg', sub:'preview', k:'wall', x:0, y:79, w:100, h:17, bar:'照片墙'},
       ]},
       { zone:'cloud', items:[
@@ -1008,10 +1045,14 @@
     }else if(it.sub==='note'){
       body='<div class="wgb"><div class="wnote"><b>'+bar+'</b><s>'+(it.alt||'窗外的云挂了一整天。')+'</s>'+
         '<s>· 点赞 3&nbsp;&nbsp;· 评论 1</s><s>· 刚发的</s></div></div>';
-      bar='论坛 · 好友动态';
+      bar='论坛';
+    }else if(it.sub==='quiz'){
+      body='<div class="wgb"><div class="wsearch"><span class="wq">?</span><span>'+(it.alt||'想听你说说今天')+'</span></div>'+
+        '<div class="wchips"><span class="on">开心</span><span>有点累</span><span>还好</span></div></div>';
+      bar='问卷';
     }else if(it.sub==='map'){
       body='<div class="wgb"><div class="wmap"><div class="pin"></div><div class="rv">'+(it.alt||'1.8 km')+' · 不在身边</div></div></div>';
-      bar='位置 · 实时距离';
+      bar='位置';
     }else if(it.sub==='num'){
       body='<div class="wgb"><div class="wnum"><b>'+(it.alt||'218')+'</b><s>天 · 在一起</s></div></div>';
       bar='在一起';
@@ -1282,7 +1323,7 @@
 
 
   /* ===================== 梦核空间 · 站内功能页 ===================== */
-  var MODTITLE={msg:'传讯',cards:'字卡库',music:'音乐',checkin:'查岗',forum:'论坛',location:'位置',days:'在一起天数',gallery:'照片墙'};
+  var MODTITLE={msg:'传讯',cards:'字卡库',music:'音乐',checkin:'查岗',forum:'论坛',location:'位置',days:'在一起天数',gallery:'照片墙',survey:'问卷'};
   var modEl=document.getElementById('mod'), modBody=document.getElementById('modBody'), modTitle=document.getElementById('modTitle');
   function LSK(k,d){ try{ var v=localStorage.getItem(k); return v?JSON.parse(v):d; }catch(e){ return d; } }
   function LSS(k,v){ try{ localStorage.setItem(k,JSON.stringify(v)); }catch(e){} }
@@ -1297,7 +1338,7 @@
   try{ document.getElementById('covDays').onclick=function(){ openMod('days'); }; }catch(e){}
 
   function openMod(k){
-    var f={msg:rMsg,cards:rCards,music:rMusic,checkin:rCheckin,forum:rForum,location:rLoc,days:rDays,gallery:rGallery}[k];
+    var f={msg:rMsg,cards:rCards,music:rMusic,checkin:rCheckin,forum:rForum,location:rLoc,days:rDays,gallery:rGallery,survey:rSurvey}[k];
     if(!f){ toast('这里只做装饰'); return; }
     closeMod();
     modTitle.textContent=MODTITLE[k]||'梦核空间';
@@ -1332,16 +1373,29 @@
         modBody.innerHTML='<div class="cw"><div class="cl" id="cl"></div>'+
           '<div class="cb"><input id="ci" class="minput" placeholder="说点什么…"><button id="cs" class="mbtn pri">发送</button></div></div>';
         var cl=document.getElementById('cl');
-        function render(){ cl.innerHTML=st.msgs.map(function(m){ return '<div class="bub'+(m.f==='me'?' me':'')+'">'+esc(m.x)+'</div>'; }).join(''); cl.scrollTop=cl.scrollHeight; }
-        function push(f,x){ st.msgs.push({f:f,x:x}); if(st.msgs.length>120) st.msgs=st.msgs.slice(-120); LSS(key,st); render(); }
+        function render(){ cl.innerHTML=st.msgs.map(function(m){
+          var body=m.h ? m.x : esc(m.x);
+          return '<div class="bub'+(m.f==='me'?' me':'')+(m.h?' pic':'')+'">'+body+'</div>';
+        }).join(''); cl.scrollTop=cl.scrollHeight; }
+        function push(f,x,html){ st.msgs.push({f:f,x:x,h:!!html}); if(st.msgs.length>120) st.msgs=st.msgs.slice(-120); LSS(key,st); render(); }
         render();
         document.getElementById('cs').onclick=function(){
           var inp=document.getElementById('ci'), v=inp.value.trim(); if(!v) return;
           inp.value=''; push('me',v);
           setTimeout(function(){
             var cs=LSK('dc_cards',[]);
-            var pool=(cs.length?cs.map(function(c){return c.t;}):[]).concat(REPLY_POOL);
-            push('t',pool[Math.floor(Math.random()*pool.length)]);
+            var roles=LSK('dc_roles',[]);
+            var r0=roles[0];
+            var use=cs;
+            if(r0&&r0.gs&&r0.gs.length) use=cs.filter(function(c){ return c.g&&r0.gs.indexOf(c.g)>=0; });
+            if(!use.length) use=cs;
+            var pool=use.filter(function(c){ return !c.img; }).map(function(c){ return c.t; }).concat(REPLY_POOL);
+            var imgs=use.filter(function(c){ return !!c.img; });
+            if(imgs.length && Math.random()<0.25){
+              push('t','<img class="bubimg" src="'+imgs[Math.floor(Math.random()*imgs.length)].img+'" alt="">', true);
+            }else{
+              push('t',pool[Math.floor(Math.random()*pool.length)]);
+            }
           },900+Math.random()*1700);
         };
         document.getElementById('ci').addEventListener('keydown',function(e){ if(e.key==='Enter') document.getElementById('cs').click(); });
@@ -1356,120 +1410,255 @@
   function rCards(){
     var cs=LSK('dc_cards',[{t:'云停在窗边，一直没走。'},{t:'你回来的时候，灯是亮的。'}]);
     var groups=LSK('dc_groups',['日常','晚安']);
-    var filter='all';
-    var batch=false, sel={};
+    var roles=LSK('dc_roles',[{n:'他',gs:[]}]);
+    var tab='list', filter='all', batch=false, sel={};
     modTitle.textContent='字卡库';
-    function save(){ LSS('dc_cards',cs); LSS('dc_groups',groups); }
-    function selCount(){ return Object.keys(sel).length; }
+    function save(){ LSS('dc_cards',cs); LSS('dc_groups',groups); LSS('dc_roles',roles); }
+    function txtCards(){ return cs.filter(function(c){ return !c.img; }); }
+    function imgCards(){ return cs.filter(function(c){ return !!c.img; }); }
+
     function paint(){
-      var list=cs.filter(function(c){ return filter==='all' ? true : (filter==='none' ? !c.g : c.g===filter); });
+      var tabs='<div class="mtabs">'+
+        [['list','字卡'],['group','分组'],['role','角色'],['pic','图片']].map(function(t){
+          return '<button class="mtab'+(tab===t[0]?' on':'')+'" data-t="'+t[0]+'">'+t[1]+'</button>';
+        }).join('')+'</div>';
+      var body='';
+      if(tab==='list') body=listView();
+      if(tab==='group') body=groupView();
+      if(tab==='role') body=roleView();
+      if(tab==='pic') body=picView();
+      modBody.innerHTML=tabs+body;
+      [].slice.call(modBody.querySelectorAll('.mtab')).forEach(function(b){
+        b.onclick=function(){ tab=b.dataset.t; batch=false; sel={}; paint(); };
+      });
+      wire();
+    }
+
+    /* ---------- 字卡列表 ---------- */
+    function listView(){
       var chips='<div class="gcrow"><button class="gchip'+(filter==='all'?' on':'')+'" data-g="all">全部 '+cs.length+'</button>'+
         '<button class="gchip'+(filter==='none'?' on':'')+'" data-g="none">未分组</button>'+
         groups.map(function(g){ return '<button class="gchip'+(filter===g?' on':'')+'" data-g="'+esc(g)+'">'+esc(g)+'</button>'; }).join('')+
-        '<button class="gchip add" id="gNew">＋ 分组</button></div>';
-      modBody.innerHTML=
-        chips+
+        '</div>';
+      var list=cs.filter(function(c){ return filter==='all' ? true : (filter==='none' ? !c.g : c.g===filter); });
+      var rows=list.map(function(c){
+        var i=cs.indexOf(c);
+        return '<div class="mrow2'+(sel[i]?' on':'')+'" data-i="'+i+'">'+
+          (batch?'<em class="ck">'+(sel[i]?'✓':'')+'</em>':'')+
+          '<span>'+(c.img?'<em class="gtag">图片卡</em>':esc(c.t))+(c.g?'<em class="gtag">'+esc(c.g)+'</em>':'')+'</span>'+
+          (batch?'':'<button class="x" data-i="'+i+'">×</button>')+'</div>';
+      }).join('') || '<div class="empty">这一栏还没有字卡</div>';
+      return chips+
         '<div class="mrow"><input id="cin" class="minput" placeholder="写一张新字卡…"><button id="cadd" class="mbtn">加</button></div>'+
-        '<div class="mrow"><button class="mbtn '+(batch?'pri':'')+'" id="cBatch">批量勾选</button></div>'+
-        '<div class="mrow"><button class="mbtn" id="impTxt">导入 TXT</button><button class="mbtn" id="impJson">导入 JSON</button><button class="mbtn danger" id="clrAll">清空</button></div>'+
+        '<div class="mrow"><button class="mbtn '+(batch?'pri':'')+'" id="cBatch">批量勾选</button>'+
+        '<button class="mbtn" id="impTxt">导入 TXT</button><button class="mbtn" id="impJson">导入 JSON</button></div>'+
         '<div class="batchbar'+(batch?' on':'')+'" id="bbar">'+
           '<span id="bcount">已选 0</span>'+
           '<button class="mbtn" id="bAll">全选</button>'+
           '<button class="mbtn" id="bMove">移到分组</button>'+
           '<button class="mbtn danger" id="bDel">删除</button>'+
         '</div>'+
-        '<div class="mlist" id="clist"></div>'+
-        '<div class="mhint" style="padding:4px 2px 0">批量＝勾选多张，一起移到某个分组或一起删掉。</div>';
+        '<div class="mlist" id="clist">'+rows+'</div>'+
+        '<div class="mrow"><button class="mbtn danger wide" id="clrAll">清空字卡库</button></div>'+
+        '<div class="mhint" style="padding:4px 2px 0">TXT：一行一张。JSON：["第一张"] 或 [{"t":"内容","g":"分组"}]；重复的会自动去掉。</div>';
+    }
 
+    /* ---------- 分组 ---------- */
+    function groupView(){
+      var rows=groups.map(function(g,k){
+        var n=cs.filter(function(c){ return c.g===g; }).length;
+        return '<div class="mrow2" data-gk="'+k+'"><span>'+esc(g)+'<em class="gtag">'+n+' 张</em></span>'+
+          '<button class="x" data-delg="'+k+'">×</button></div>';
+      }).join('') || '<div class="empty">还没有分组</div>';
+      return '<div class="mrow"><input id="gin" class="minput" placeholder="新分组名…"><button id="gadd" class="mbtn">新建</button></div>'+
+        '<div class="mlist">'+rows+'</div>'+
+        '<div class="mhint" style="padding:4px 2px 0">删分组不会删字卡，里面的卡会回到「未分组」。</div>';
+    }
+
+    /* ---------- 角色 ---------- */
+    function roleView(){
+      var rows=roles.map(function(r,k){
+        var n=cs.filter(function(c){ return c.g && r.gs.indexOf(c.g)>=0; }).length;
+        return '<div class="rolecard"><div class="rh"><b>'+esc(r.n)+'</b><em>'+n+' 张可用</em>'+
+          '<button class="mbtn" data-editr="'+k+'">选分组</button>'+
+          (roles.length>1?'<button class="x" data-delr="'+k+'">×</button>':'')+'</div>'+
+          '<div class="rgsel">'+(r.gs.length?r.gs.map(function(g){ return '<span class="gtag">'+esc(g)+'</span>'; }).join(''):'<span class="mhint" style="padding:0">还没选分组 · 这个角色暂时没有字卡可用</span>')+'</div></div>';
+      }).join('');
+      return '<div class="mrow"><input id="rin" class="minput" placeholder="新角色名（比如他、另一个人）"><button id="radd" class="mbtn">新建</button></div>'+
+        rows+
+        '<div class="mhint" style="padding:4px 2px 0">没分配给角色的字卡不会被用到；点「选分组」勾上就归这个角色。</div>';
+    }
+
+    /* ---------- 图片卡 ---------- */
+    function picView(){
+      var ps=imgCards();
+      var grid=ps.map(function(c,k){
+        var i=cs.indexOf(c);
+        return '<div class="pcell"><img src="'+c.img+'" alt=""><button class="x" data-dp="'+i+'">×</button></div>';
+      }).join('') || '<div class="empty">还没有图片卡</div>';
+      return '<div class="mrow"><button class="mbtn pri wide" id="padd">从相册添加图片卡</button></div>'+
+        '<div class="pgrid">'+grid+'</div>'+
+        '<div class="mhint" style="padding:4px 2px 0">图片卡会混进字卡里一起被抽到，聊天里就发成一张图。</div>';
+    }
+
+    /* ---------- 事件 ---------- */
+    function wire(){
       [].slice.call(modBody.querySelectorAll('.gchip[data-g]')).forEach(function(b){
         b.onclick=function(){ filter=b.dataset.g; paint(); };
       });
-      var gn=document.getElementById('gNew');
-      if(gn) gn.onclick=function(){ var v=prompt('新分组叫什么？'); if(v&&v.trim()){ groups.push(v.trim()); save(); paint(); } };
-
-      var box=document.getElementById('clist');
-      box.innerHTML=list.length?list.map(function(c){
-        var i=cs.indexOf(c);
-        return '<div class="mrow2'+(sel[i]?' on':'')+'" data-i="'+i+'">'+
-          (batch?'<em class="ck">'+(sel[i]?'✓':'')+'</em>':'')+
-          '<span>'+esc(c.t)+(c.g?'<em class="gtag">'+esc(c.g)+'</em>':'')+'</span>'+
-          (batch?'':'<button class="x" data-i="'+i+'">×</button>')+'</div>';
-      }).join(''):'<div class="empty">这一栏还没有字卡</div>';
-
-      [].slice.call(box.querySelectorAll('.mrow2')).forEach(function(row){
-        var i=+row.dataset.i;
-        if(batch){ row.onclick=function(){ sel[i]?delete sel[i]:sel[i]=1; paint(); }; }
-      });
-      [].slice.call(box.querySelectorAll('.x')).forEach(function(b){
-        b.onclick=function(e){ e.stopPropagation(); cs.splice(+b.dataset.i,1); save(); paint(); };
-      });
-
-      var bb=document.getElementById('bbar');
-      document.getElementById('bcount').textContent='已选 '+selCount();
-      document.getElementById('cBatch').onclick=function(){ batch=!batch; if(!batch) sel={}; paint(); };
-      document.getElementById('bAll').onclick=function(){
-        var all=list.every(function(c){ return sel[cs.indexOf(c)]; });
-        list.forEach(function(c){ var i=cs.indexOf(c); if(all) delete sel[i]; else sel[i]=1; });
-        paint();
-      };
-      document.getElementById('bMove').onclick=function(){
-        var idx=Object.keys(sel); if(!idx.length){ toast('先勾几张'); return; }
-        var name=prompt('移到哪个分组？（写新名字就是新建；写「无」= 取消分组）','');
-        if(name===null) return;
-        name=name.trim(); if(!name) return;
-        var g=(name==='无'||name==='取消'||name==='')?'':name;
-        if(g && groups.indexOf(g)<0) groups.push(g);
-        idx.forEach(function(k){ cs[+k].g=g; });
-        sel={}; save(); paint(); toast('已移动 '+idx.length+' 张'+(g?' 到「'+g+'」':' 到未分组'));
-      };
-      document.getElementById('bDel').onclick=function(){
-        var idx=Object.keys(sel); if(!idx.length){ toast('先勾几张'); return; }
-        if(!confirm('删除勾选的 '+idx.length+' 张字卡？')) return;
-        idx.sort(function(a,b){return b-a;}).forEach(function(k){ cs.splice(+k,1); });
-        sel={}; save(); paint(); toast('已删除 '+idx.length+' 张');
-      };
-
-      document.getElementById('cadd').onclick=function(){
-        var i=document.getElementById('cin'), v=i.value.trim(); if(!v) return;
-        cs.push({t:v, g:(filter==='all'||filter==='none')?'':filter}); i.value=''; save(); paint();
-      };
-      document.getElementById('impTxt').onclick=function(){ imp('text/plain,.txt'); };
-      document.getElementById('impJson').onclick=function(){ imp('application/json,.json'); };
-      function imp(accept){
-        var inp=document.createElement('input'); inp.type='file'; inp.accept=accept;
-        inp.onchange=function(){
-          var f=inp.files&&inp.files[0]; if(!f) return;
-          var r=new FileReader();
-          r.onload=function(){
-            var add=[];
-            try{
-              var txt=String(r.result||'');
-              if(/^\s*[\[\{]/.test(txt)){
-                var j=JSON.parse(txt);
-                (Array.isArray(j)?j:[]).forEach(function(x){
-                  if(typeof x==='string'&&x.trim()) add.push({t:x.trim(),g:''});
-                  else if(x&&typeof x.t==='string'&&x.t.trim()) add.push({t:x.t.trim(),g:x.g||''});
-                });
-              }else{
-                txt.split(/\r?\n/).forEach(function(line){ if(line.trim()) add.push({t:line.trim(),g:''}); });
-              }
-            }catch(e){ toast('这个文件读不出来'); return; }
-            if(!add.length){ toast('没读到字卡'); return; }
-            var seen={}; cs.forEach(function(c){ seen[c.t]=1; });
-            var n=0; add.forEach(function(c){
-              if(!seen[c.t]){ seen[c.t]=1; if(c.g && groups.indexOf(c.g)<0) groups.push(c.g); cs.push(c); n++; }
-            });
-            save(); paint(); toast('导入 '+n+' 张 · 去掉重复 '+(add.length-n)+' 张');
-          };
-          r.readAsText(f,'utf-8');
+      var cin=document.getElementById('cin');
+      if(cin){
+        document.getElementById('cadd').onclick=function(){
+          var v=cin.value.trim(); if(!v) return;
+          cs.push({t:v, g:(filter==='all'||filter==='none')?'':filter}); save(); paint();
         };
-        inp.click();
+        document.getElementById('cBatch').onclick=function(){ batch=!batch; if(!batch) sel={}; paint(); };
+        document.getElementById('impTxt').onclick=function(){ imp('text/plain,.txt'); };
+        document.getElementById('impJson').onclick=function(){ imp('application/json,.json'); };
+        document.getElementById('bAll').onclick=function(){
+          var list=cs.filter(function(c){ return filter==='all' ? true : (filter==='none' ? !c.g : c.g===filter); });
+          var all=list.length && list.every(function(c){ return sel[cs.indexOf(c)]; });
+          list.forEach(function(c){ var i=cs.indexOf(c); if(all) delete sel[i]; else sel[i]=1; });
+          paint();
+        };
+        document.getElementById('bMove').onclick=function(){
+          var idx=Object.keys(sel); if(!idx.length){ toast('先勾几张'); return; }
+          var name=prompt('移到哪个分组？写新名字就是新建；写「无」= 取消分组','');
+          if(name===null) return; name=name.trim(); if(!name) return;
+          var g=(name==='无'||name==='取消')?'':name;
+          if(g && groups.indexOf(g)<0) groups.push(g);
+          idx.forEach(function(k){ cs[+k].g=g; });
+          sel={}; save(); paint(); toast('已移动 '+idx.length+' 张');
+        };
+        document.getElementById('bDel').onclick=function(){
+          var idx=Object.keys(sel); if(!idx.length){ toast('先勾几张'); return; }
+          if(!confirm('删除勾选的 '+idx.length+' 张字卡？')) return;
+          idx.sort(function(a,b){return b-a;}).forEach(function(k){ cs.splice(+k,1); });
+          sel={}; save(); paint(); toast('已删除 '+idx.length+' 张');
+        };
+        document.getElementById('clrAll').onclick=function(){
+          if(!cs.length) return;
+          if(!confirm('清空字卡库？共 '+cs.length+' 张，清了就没了。')) return;
+          cs=[]; sel={}; save(); paint();
+        };
       }
-      document.getElementById('clrAll').onclick=function(){
-        if(!cs.length) return;
-        if(!confirm('清空字卡库？共 '+cs.length+' 张，清了就没了。')) return;
-        cs=[]; sel={}; save(); paint();
+      var box=document.getElementById('clist');
+      if(box){
+        [].slice.call(box.querySelectorAll('.mrow2')).forEach(function(row){
+          if(batch){ row.onclick=function(){ var i=+row.dataset.i; sel[i]?delete sel[i]:sel[i]=1; paint(); }; }
+        });
+        [].slice.call(box.querySelectorAll('.x[data-i]')).forEach(function(b){
+          b.onclick=function(e){ e.stopPropagation(); cs.splice(+b.dataset.i,1); save(); paint(); };
+        });
+        document.getElementById('bcount').textContent='已选 '+Object.keys(sel).length;
+      }
+      var gin=document.getElementById('gin');
+      if(gin){
+        document.getElementById('gadd').onclick=function(){
+          var v=gin.value.trim(); if(!v) return;
+          if(groups.indexOf(v)>=0){ toast('已经有这个分组了'); return; }
+          groups.push(v); save(); paint();
+        };
+        [].slice.call(modBody.querySelectorAll('.x[data-delg]')).forEach(function(b){
+          b.onclick=function(){
+            var k=+b.dataset.delg, g=groups[k];
+            if(!confirm('删掉分组「'+g+'」？里面的字卡会回到未分组。')) return;
+            cs.forEach(function(c){ if(c.g===g) c.g=''; });
+            roles.forEach(function(r){ r.gs=r.gs.filter(function(x){ return x!==g; }); });
+            groups.splice(k,1); save(); paint();
+          };
+        });
+      }
+      var rin=document.getElementById('rin');
+      if(rin){
+        document.getElementById('radd').onclick=function(){
+          var v=rin.value.trim(); if(!v) return;
+          roles.push({n:v, gs:[]}); save(); paint();
+        };
+        [].slice.call(modBody.querySelectorAll('.x[data-delr]')).forEach(function(b){
+          b.onclick=function(){ roles.splice(+b.dataset.delr,1); save(); paint(); };
+        });
+        [].slice.call(modBody.querySelectorAll('.mbtn[data-editr]')).forEach(function(b){
+          b.onclick=function(){ pickGroups(+b.dataset.editr); };
+        });
+      }
+      var padd=document.getElementById('padd');
+      if(padd){
+        padd.onclick=function(){
+          var inp=document.createElement('input'); inp.type='file'; inp.accept='image/*'; inp.multiple=true;
+          inp.onchange=function(){
+            var fs=[].slice.call(inp.files||[]); if(!fs.length) return;
+            var done=0;
+            fs.forEach(function(f){
+              var r=new FileReader();
+              r.onload=function(){
+                var im=new Image();
+                im.onload=function(){
+                  var c=document.createElement('canvas'), mw=560, sc=Math.min(1,mw/im.width);
+                  c.width=Math.round(im.width*sc); c.height=Math.round(im.height*sc);
+                  c.getContext('2d').drawImage(im,0,0,c.width,c.height);
+                  cs.push({img:c.toDataURL('image/jpeg',0.72), g:(filter==='all'||filter==='none')?'':filter});
+                  done++; if(done===fs.length){ save(); paint(); toast('加了 '+fs.length+' 张图片卡'); }
+                };
+                im.src=r.result;
+              };
+              r.readAsDataURL(f);
+            });
+          };
+          inp.click();
+        };
+        [].slice.call(modBody.querySelectorAll('.x[data-dp]')).forEach(function(b){
+          b.onclick=function(){ cs.splice(+b.dataset.dp,1); save(); paint(); };
+        });
+      }
+    }
+
+    function pickGroups(k){
+      var r=roles[k];
+      var box=document.createElement('div');
+      box.className='gpick';
+      box.innerHTML='<h4>「'+esc(r.n)+'」用哪些分组</h4><div class="gplist">'+
+        (groups.length?groups.map(function(g){
+          return '<label class="gpline"><input type="checkbox" value="'+esc(g)+'"'+(r.gs.indexOf(g)>=0?' checked':'')+'><span>'+esc(g)+'</span></label>';
+        }).join(''):'<div class="mhint" style="padding:0">先去「分组」里建几个分组</div>')+
+        '</div><div class="gpbtn"><button class="mbtn" id="gpCancel">取消</button><button class="mbtn pri" id="gpOk">确定</button></div>';
+      document.body.appendChild(box);
+      box.querySelector('#gpCancel').onclick=function(){ box.remove(); };
+      box.querySelector('#gpOk').onclick=function(){
+        r.gs=[].slice.call(box.querySelectorAll('input:checked')).map(function(i){ return i.value; });
+        box.remove(); save(); paint();
       };
+    }
+
+    function imp(accept){
+      var inp=document.createElement('input'); inp.type='file'; inp.accept=accept;
+      inp.onchange=function(){
+        var f=inp.files&&inp.files[0]; if(!f) return;
+        var r=new FileReader();
+        r.onload=function(){
+          var add=[];
+          try{
+            var txt=String(r.result||'');
+            if(/^\s*[\[\{]/.test(txt)){
+              var j=JSON.parse(txt);
+              (Array.isArray(j)?j:[]).forEach(function(x){
+                if(typeof x==='string'&&x.trim()) add.push({t:x.trim(),g:''});
+                else if(x&&typeof x.t==='string'&&x.t.trim()) add.push({t:x.t.trim(),g:x.g||''});
+              });
+            }else{
+              txt.split(/\r?\n/).forEach(function(line){ if(line.trim()) add.push({t:line.trim(),g:''}); });
+            }
+          }catch(e){ toast('这个文件读不出来'); return; }
+          if(!add.length){ toast('没读到字卡'); return; }
+          var seen={}; cs.forEach(function(c){ if(c.t) seen[c.t]=1; });
+          var n=0; add.forEach(function(c){
+            if(!seen[c.t]){ seen[c.t]=1; if(c.g && groups.indexOf(c.g)<0) groups.push(c.g); cs.push(c); n++; }
+          });
+          save(); paint(); toast('导入 '+n+' 张 · 去掉重复 '+(add.length-n)+' 张');
+        };
+        r.readAsText(f,'utf-8');
+      };
+      inp.click();
     }
     paint();
   }
@@ -1500,6 +1689,66 @@
   /* —— 查岗 —— */
   var CK_Q=['你现在在干嘛呢','你那儿下雨了吗','今天想我了吗','晚上准备吃什么','有没有偷偷想别的事'];
   var CK_OPTS=['在忙，晚点说','在摸鱼','刚睡醒'];
+  function rSurvey(){
+    var qs=LSK('dc_survey',[
+      {q:'今天过得怎么样？', o:['开心','有点累','还好'], p:40, t:20},
+      {q:'晚上想吃点什么？', o:['面','火锅','随便'], p:30, t:25}
+    ]);
+    modTitle.textContent='问卷';
+    function save(){ LSS('dc_survey',qs); }
+    function paint(){
+      modBody.innerHTML=
+        '<div class="mhint">发一份问卷过去 · 他挑一个选项回你</div>'+
+        '<div class="mlist" id="slist"></div>'+
+        '<div class="mrow"><button class="mbtn pri wide" id="sNew">新写一份问卷</button></div>'+
+        '<div id="sOut"></div>';
+      var box=document.getElementById('slist');
+      box.innerHTML=qs.map(function(x,i){
+        return '<div class="mrow2" data-i="'+i+'"><span>'+esc(x.q)+'<em class="gtag">'+x.o.length+' 个选项 · '+x.t+' 秒后回 · '+x.p+'%</em></span>'+
+          '<button class="x" data-d="'+i+'">×</button></div>';
+      }).join('') || '<div class="empty">还没有问卷</div>';
+      [].slice.call(box.querySelectorAll('.mrow2')).forEach(function(row){
+        row.onclick=function(){ send(qs[+row.dataset.i]); };
+      });
+      [].slice.call(box.querySelectorAll('.x')).forEach(function(b){
+        b.onclick=function(e){ e.stopPropagation(); qs.splice(+b.dataset.d,1); save(); paint(); };
+      });
+      document.getElementById('sNew').onclick=function(){ editor(); };
+    }
+    function send(x){
+      var out=document.getElementById('sOut');
+      out.innerHTML='<div class="say">'+esc(x.q)+'</div><div class="mhint">他说：正在想…（'+x.t+' 秒）</div>';
+      setTimeout(function(){
+        var a=x.o[Math.floor(Math.random()*x.o.length)];
+        out.innerHTML='<div class="say">'+esc(x.q)+'</div><div class="say">'+esc(a)+'</div>';
+        if(window.__dcChime) window.__dcChime();
+      }, Math.min(60, Math.max(3, x.t))*1000);
+    }
+    function editor(){
+      var box=document.createElement('div'); box.className='gpick';
+      box.innerHTML='<h4>新问卷</h4><div class="gplist" style="max-height:66vh">'+
+        '<label class="gpline" style="flex-direction:column;align-items:stretch;gap:6px">问题'+
+        '<input id="sq" class="minput" placeholder="想问他什么"></label>'+
+        '<label class="gpline" style="flex-direction:column;align-items:stretch;gap:6px">选项（用逗号或空行分开）'+
+        '<input id="so" class="minput" placeholder="开心, 有点累, 还好"></label>'+
+        '<label class="gpline" style="justify-content:space-between;gap:10px">多久回你（秒）'+
+        '<input id="st" class="minput" type="number" min="3" max="60" value="20" style="width:78px;flex:0 0 78px"></label>'+
+        '<label class="gpline" style="justify-content:space-between;gap:10px">他挑起来的概率（%）'+
+        '<input id="sp" class="minput" type="number" min="0" max="100" step="5" value="40" style="width:78px;flex:0 0 78px"></label>'+
+        '</div><div class="gpbtn"><button class="mbtn" id="sCancel">取消</button><button class="mbtn pri" id="sOk">加入</button></div>';
+      document.body.appendChild(box);
+      box.querySelector('#sCancel').onclick=function(){ box.remove(); };
+      box.querySelector('#sOk').onclick=function(){
+        var q=box.querySelector('#sq').value.trim();
+        var o=box.querySelector('#so').value.split(/[,，\n]/).map(function(v){return v.trim();}).filter(Boolean);
+        var t=+box.querySelector('#st').value||20, p=+box.querySelector('#sp').value||0;
+        if(!q){ toast('先写问题'); return; }
+        if(o.length<2){ toast('至少两个选项'); return; }
+        qs.unshift({q:q,o:o,p:p,t:t}); save(); box.remove(); paint(); toast('问卷已加入');
+      };
+    }
+    paint();
+  }
   function rCheckin(){
     var qs=LSK('dc_ckq',CK_Q.slice());
     var prob=LSK('dc_ckp',30);
