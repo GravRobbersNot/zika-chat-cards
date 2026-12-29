@@ -2,6 +2,7 @@
 <html lang="zh-CN">
 <head>
 <meta charset="utf-8" />
+<meta name="app-version" content="dc-1" />
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover" />
 <title>梦核空间 · 碎片墙（概念版，可点）</title>
 <style>
@@ -102,7 +103,7 @@
   .meta .dot{width:3px;height:3px;border-radius:50%;background:var(--accent);opacity:.7}
   .meta b{color:var(--accent-2);font-weight:600;font-size:10.5px}
 
-  .wall{flex:1 1 auto;padding-bottom:8px;overflow-x:auto;overflow-y:hidden;-webkit-overflow-scrolling:touch;
+  .wall{flex:1 1 auto;padding-bottom:16px;overflow-x:auto;overflow-y:hidden;-webkit-overflow-scrolling:touch;
     overscroll-behavior-x:contain;scroll-snap-type:x mandatory;scrollbar-width:none;transition:filter .3s;
     padding:2px 0 6px;
     -webkit-mask-image:linear-gradient(180deg,#000 92%,rgba(0,0,0,.2));mask-image:linear-gradient(180deg,#000 92%,rgba(0,0,0,.2))}
@@ -612,9 +613,92 @@
     .wnote{padding:6px 7px;gap:2px}
     .wnote s{font-size:6.3px;line-height:1.55}
   }
+
+  /* ===================== 系统设置面板 ===================== */
+  .gearBtn{width:26px;height:26px;border-radius:50%;border:1px solid rgba(255,255,255,.4);
+    background:rgba(255,255,255,.34);backdrop-filter:blur(8px);display:grid;place-items:center;
+    color:#4a5060;cursor:pointer;padding:0}
+  .gearBtn svg{width:15px;height:15px}
+  body[data-mode="night"] .gearBtn{color:#cfd6e2;background:rgba(28,34,44,.5);border-color:rgba(255,255,255,.16)}
+  #gsheet{position:fixed;inset:0;z-index:140;display:flex;align-items:flex-end;justify-content:center;
+    background:rgba(10,12,18,.42);opacity:0;pointer-events:none;transition:opacity .22s}
+  #gsheet.on{opacity:1;pointer-events:auto}
+  #gsheet .card{width:100%;max-width:520px;max-height:86vh;overflow:auto;border-radius:20px 20px 0 0;
+    background:linear-gradient(180deg,#fbfbfd,#f2f3f7);padding:14px 14px calc(16px + env(safe-area-inset-bottom));
+    box-shadow:0 -12px 40px rgba(12,16,26,.3);transform:translateY(18px);transition:transform .24s}
+  #gsheet.on .card{transform:none}
+  body[data-mode="night"] #gsheet .card{background:linear-gradient(180deg,#1b212b,#131922);color:#dfe3ec}
+  #gsheet h4{margin:0 0 2px;font-size:15px;font-weight:800;letter-spacing:.02em}
+  #gsheet .cap{font-size:10.5px;color:#8b909b;margin-bottom:10px}
+  #gsheet .grow{display:flex;align-items:center;gap:10px;padding:12px 12px;border-radius:14px;
+    background:#fff;border:1px solid rgba(20,24,34,.07);margin-bottom:8px;box-shadow:0 1px 3px rgba(20,24,34,.05)}
+  body[data-mode="night"] #gsheet .grow{background:#1f2530;border-color:rgba(255,255,255,.07)}
+  #gsheet .grow .txt{flex:1 1 auto;min-width:0}
+  #gsheet .grow b{display:block;font-size:12.5px;font-weight:700;color:#2c3039}
+  body[data-mode="night"] #gsheet .grow b{color:#e4e9f2}
+  #gsheet .grow s{display:block;text-decoration:none;margin-top:3px;font-size:10px;line-height:1.5;color:#8b909b}
+  #gsheet .gbtn{flex:0 0 auto;height:28px;padding:0 12px;border-radius:999px;border:1px solid rgba(20,24,34,.14);
+    background:#f6f7fa;color:#3b404b;font-family:inherit;font-size:11px;font-weight:700;cursor:pointer}
+  #gsheet .gbtn.primary{background:#39445a;color:#fff;border-color:#39445a}
+  #gsheet .gbtn.danger{color:#b33a3a;border-color:rgba(179,58,58,.3)}
+  #gsheet .gclose{width:100%;height:38px;border-radius:12px;border:0;background:rgba(20,24,34,.07);
+    font-family:inherit;font-size:12.5px;font-weight:700;color:#4a4f5a;cursor:pointer}
+  body[data-mode="night"] #gsheet .gclose{background:rgba(255,255,255,.08);color:#c3c9d4}
+  /* 更新提示 */
+  #upPill{position:fixed;right:12px;bottom:96px;z-index:130;display:none;align-items:center;gap:7px;
+    padding:9px 14px;border-radius:999px;background:rgba(30,36,48,.92);color:#fff;font-size:11.5px;font-weight:700;
+    box-shadow:0 10px 26px rgba(10,14,22,.4);backdrop-filter:blur(8px)}
+  #upPill.on{display:flex}
+  #upPill:after{content:"›";font-size:14px;opacity:.7}
+
+  /* 中间那行说爱你的英文 */
+  .love{position:absolute;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;
+    text-align:center;pointer-events:none;padding:0 6px}
+  .love .md{display:flex;align-items:center;gap:9px;width:100%}
+  .love .md i{flex:1 1 auto;height:1px;background:linear-gradient(90deg,transparent,rgba(74,80,96,.42))}
+  .love .md i.r{background:linear-gradient(90deg,rgba(74,80,96,.42),transparent)}
+  .love b{flex:0 0 auto;font-family:Georgia,"Times New Roman",serif;font-style:italic;font-weight:400;
+    font-size:9.6px;letter-spacing:.26em;color:#41465a;text-shadow:0 1px 0 rgba(255,255,255,.7)}
+  .love s{display:block;text-decoration:none;font-size:5.8px;letter-spacing:.34em;color:#8b8f9c;text-transform:uppercase}
+  body[data-mode="night"] .love b{color:#e6ebf5;text-shadow:0 1px 10px rgba(0,0,0,.5)}
+  body[data-mode="night"] .love s{color:#98a0ae}
+  body[data-mode="night"] .love .md i{background:linear-gradient(90deg,transparent,rgba(220,228,240,.45))}
+  body[data-mode="night"] .love .md i.r{background:linear-gradient(90deg,rgba(220,228,240,.45),transparent)}
+  @media (max-height:720px){ .love b{font-size:8.4px;letter-spacing:.2em} .love s{font-size:5.2px} }
 </style>
 </head>
 <body data-skin="cloud">
+
+<div id="gsheet">
+  <div class="card">
+    <h4>系统设置</h4>
+    <div class="cap">通知 · 保活 · 备份 · 更新 · 音效，所有数据只存在这台手机上</div>
+
+    <div class="grow"><div class="txt"><b>消息通知</b><s id="gNotifyTxt">在后台也能收到他发来的消息</s></div>
+      <button class="gbtn primary" id="gNotifyBtn">开启</button>
+      <button class="gbtn" id="gNotifyTest">测试</button></div>
+
+    <div class="grow"><div class="txt"><b>后台保活</b><s id="gKeepTxt">锁屏或切出去后页面不被系统暂停</s></div>
+      <button class="gbtn" id="gKeepBtn">开启</button></div>
+
+    <div class="grow"><div class="txt"><b>全屏模式</b><s>隐藏浏览器状态栏，视觉更沉浸</s></div>
+      <button class="gbtn" id="gFullBtn">全屏</button></div>
+
+    <div class="grow"><div class="txt"><b>发送音效</b><s>发出消息时的一下轻响</s></div>
+      <button class="gbtn" id="gSoundBtn">已开</button></div>
+
+    <div class="grow"><div class="txt"><b>版本与更新</b><s id="gVerTxt">当前 dc-1</s></div>
+      <button class="gbtn" id="gCheckBtn">检查更新</button></div>
+
+    <div class="grow"><div class="txt"><b>全部数据备份</b><s>字卡、聊天、照片、横幅图、天数，导成 JSON 换机也能恢复</s></div>
+      <button class="gbtn" id="gExportBtn">导出</button>
+      <button class="gbtn" id="gImportBtn">导入</button></div>
+
+    <button class="gclose" id="gClose">收起</button>
+  </div>
+</div>
+<div id="upPill">有新版本 · 点这里更新</div>
+
 <div id="bg"></div><div id="veil"></div><div id="grain"></div><div id="vig"></div>
 
 <div class="app">
@@ -625,6 +709,9 @@
       <div class="sub" id="subTxt">LIMINAL ARCHIVE · NO.07</div>
     </div>
     <div class="skins">
+      <button class="gearBtn" id="gearBtn" aria-label="系统">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3.2"/><path d="M19.4 15a1.7 1.7 0 0 0 .34 1.87l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.7 1.7 0 0 0-1.87-.34 1.7 1.7 0 0 0-1.03 1.56V21a2 2 0 1 1-4 0v-.09A1.7 1.7 0 0 0 8.9 19.3a1.7 1.7 0 0 0-1.87.34l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.7 1.7 0 0 0 4.7 15a1.7 1.7 0 0 0-1.56-1.03H3a2 2 0 1 1 0-4h.09A1.7 1.7 0 0 0 4.7 8.9a1.7 1.7 0 0 0-.34-1.87l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.7 1.7 0 0 0 9 4.7a1.7 1.7 0 0 0 1.03-1.56V3a2 2 0 1 1 4 0v.09A1.7 1.7 0 0 0 15 4.7a1.7 1.7 0 0 0 1.87-.34l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06A1.7 1.7 0 0 0 19.3 9c.2.5.7.9 1.26 1.03H21a2 2 0 1 1 0 4h-.09A1.7 1.7 0 0 0 19.4 15z"/></svg>
+      </button>
       <button class="modeBtn" id="modeBtn" aria-label="日间 / 夜间"><span id="modeTxt">日</span></button>
       <button class="s2 on" id="skinCloud" aria-label="云间区" style="display:none"></button>
       <button class="s3" id="skinMarket" aria-label="深夜区" style="display:none"></button>
@@ -718,8 +805,9 @@
         {kind:'wg', sub:'preview', k:'wall', x:0, y:79, w:100, h:17, bar:'照片墙'},
       ]},
       { zone:'cloud', items:[
-        {kind:'wg', sub:'banner', key:'a', bn:'a', x:0, y:0, w:100, h:44, art:'DREAMCORE SPACE', suben:'LEAVE THE WINDOW OPEN'},
-        {kind:'wg', sub:'banner', key:'b', bn:'b', x:0, y:51, w:100, h:44, art:'NIGHT ARCHIVE', suben:'NO.07 · STILL AWAKE'},
+        {kind:'wg', sub:'banner', key:'a', bn:'a', x:0, y:0, w:100, h:40, art:'DREAMCORE SPACE', suben:'LEAVE THE WINDOW OPEN'},
+        {kind:'love', x:0, y:41.5, w:100, h:7, txt:'ALL MY NIGHTS BELONG TO YOU', sub:'EVERY ONE OF THEM, YOURS'},
+        {kind:'wg', sub:'banner', key:'b', bn:'b', x:0, y:52, w:100, h:43, art:'NIGHT ARCHIVE', suben:'NO.07 · STILL AWAKE'},
       ]},
 
   ];
@@ -875,6 +963,15 @@
         d.style.width=WW(it.w)+'px'; d.style.height=HH(it.h)+'px';
         d.innerHTML=wgHTML(it, pg.zone);
         board.appendChild(d); return;
+      }
+      if(it.kind==='love'){
+        var lv=document.createElement('div');
+        lv.className='love';
+        lv.style.left=LX(it.x)+'px'; lv.style.top=HH(it.y)+'px';
+        lv.style.width=WW(it.w)+'px'; lv.style.height=HH(it.h)+'px';
+        lv.innerHTML='<div class="md"><i></i><b>'+(it.txt||'')+'</b><i class="r"></i></div>'+
+          '<s>'+(it.sub||'')+'</s>';
+        board.appendChild(lv); return;
       }
       if(it.note && typeof it.note==='object'){
         var n=document.createElement('div');
@@ -1348,6 +1445,171 @@
   window.addEventListener('resize',function(){ clearTimeout(rz); rz=setTimeout(function(){ renderAll(true); },260); });
 
   paint(); renderAll(false);
+})();
+
+/* ===================== 系统层：通知 / 保活 / 全屏 / 音效 / 备份 / 自动更新 ===================== */
+(function(){
+  var LSK=function(k,d){ try{ var v=localStorage.getItem(k); return v?JSON.parse(v):d; }catch(e){ return d; } };
+  var LSS=function(k,v){ try{ localStorage.setItem(k,JSON.stringify(v)); }catch(e){} };
+  var MYV=(document.querySelector('meta[name="app-version"]')||{}).content||'dc-1';
+  function LSG(k,d){ try{ var v=localStorage.getItem(k); return v!==null?JSON.parse(v):d; }catch(e){ return d; } }
+  function LSP(k,v){ try{ localStorage.setItem(k,JSON.stringify(v)); }catch(e){} }
+
+  var gs=document.getElementById('gsheet');
+  function open(){ gs.classList.add('on'); sync(); }
+  function close(){ gs.classList.remove('on'); }
+  document.getElementById('gearBtn').onclick=open;
+  document.getElementById('gClose').onclick=close;
+  gs.addEventListener('click',function(e){ if(e.target===gs) close(); });
+
+  /* --- 通知 --- */
+  var nTxt=document.getElementById('gNotifyTxt'), nBtn=document.getElementById('gNotifyBtn');
+  function syncNotify(){
+    if(!('Notification' in window)){ nTxt.textContent='这个浏览器不支持系统通知，只能页面内提醒'; nBtn.textContent='不支持'; return; }
+    var p=Notification.permission;
+    nTxt.textContent = p==='granted' ? '已开启 · 切到后台会弹系统通知' : (p==='denied' ? '被浏览器拒绝了，去系统设置里允许本站通知' : '在后台也能收到他发来的消息');
+    nBtn.textContent = p==='granted' ? '已开启' : '开启';
+  }
+  nBtn.onclick=function(){
+    if(!('Notification' in window)) return;
+    if(Notification.permission==='granted'){ nBtn.textContent='已开启'; return; }
+    Notification.requestPermission().then(function(r){
+      syncNotify();
+      banner(r==='granted'?'通知已开启 · 切到后台也能收到':'通知没开成 · 只能在页面里提醒');
+    }).catch(function(){ syncNotify(); });
+  };
+  document.getElementById('gNotifyTest').onclick=function(){
+    if('Notification' in window && Notification.permission==='granted'){
+      try{ new Notification('梦核空间',{body:'通知是通的，切到后台也会收到他发来的话。'}); }catch(e){}
+    }
+    banner('这是一条测试通知');
+  };
+  function sync(){ syncNotify(); syncKeep(); syncSound(); document.getElementById('gVerTxt').textContent='当前版本 '+MYV; }
+
+  /* --- 后台保活：静音 wav 循环 --- */
+  var ka=null;
+  function silentUrl(){
+    if(window.__silent) return window.__silent;
+    var sr=8000, n=sr, buf=new ArrayBuffer(44+n*2), v=new DataView(buf);
+    function w(o,str){ for(var i=0;i<str.length;i++) v.setUint8(o+i,str.charCodeAt(i)); }
+    w(0,'RIFF'); v.setUint32(4,36+n*2,true); w(8,'WAVE'); w(12,'fmt ');
+    v.setUint32(16,16,true); v.setUint16(20,1,true); v.setUint16(22,1,true);
+    v.setUint32(24,sr,true); v.setUint32(28,sr*2,true); v.setUint16(32,2,true); v.setUint16(34,16,true);
+    w(36,'data'); v.setUint32(40,n*2,true);
+    var bin=''; var u8=new Uint8Array(buf);
+    for(var i=0;i<u8.length;i+=4096) bin+=String.fromCharCode.apply(null,u8.subarray(i,i+4096));
+    window.__silent='data:audio/wav;base64,'+btoa(bin);
+    return window.__silent;
+  }
+  function startKeep(){
+    if(ka) return;
+    ka=new Audio(silentUrl()); ka.loop=true; ka.volume=0.001; ka.setAttribute('playsinline','');
+    ka.play().catch(function(){});
+    LSP('dc_keep','1');
+  }
+  function stopKeep(){ if(ka){ try{ka.pause();ka=null;}catch(e){} } LSP('dc_keep','0'); }
+  function syncKeep(){
+    var on=LSG('dc_keep','0')==='1';
+    document.getElementById('gKeepBtn').textContent=on?'已开启':'开启';
+    document.getElementById('gKeepTxt').textContent=on?'运行中 · 锁屏或切出去页面不会被暂停':'锁屏或切出去后页面不被系统暂停';
+    if(on && !ka) startKeep();
+  }
+  document.getElementById('gKeepBtn').onclick=function(){
+    if(LSG('dc_keep','0')==='1'){ stopKeep(); syncKeep(); banner('后台保活已关闭'); }
+    else { startKeep(); syncKeep(); banner('后台保活已开启 · 建议同时允许后台活动'); }
+  };
+  document.addEventListener('visibilitychange',function(){ if(!document.hidden && LSG('dc_keep','0')==='1' && ka && ka.paused) ka.play().catch(function(){}); });
+
+  /* --- 全屏 --- */
+  document.getElementById('gFullBtn').onclick=function(){
+    var d=document.documentElement;
+    if(!document.fullscreenElement){ (d.requestFullscreen||d.webkitRequestFullscreen||function(){}).call(d); }
+    else { (document.exitFullscreen||document.webkitExitFullscreen||function(){}).call(document); }
+    banner('全屏模式 · 再点一次退出');
+  };
+
+  /* --- 音效 --- */
+  function syncSound(){
+    var on=LSG('dc_sound','1')!=='0';
+    document.getElementById('gSoundBtn').textContent=on?'已开':'已关';
+  }
+  document.getElementById('gSoundBtn').onclick=function(){
+    var on=LSG('dc_sound','1')!=='0';
+    LSP('dc_sound', on?'0':'1'); syncSound(); banner(on?'音效已关闭':'音效已开启');
+  };
+  window.__dcChime=function(){
+    if(LSG('dc_sound','1')==='0') return;
+    try{
+      var AC=window.AudioContext||window.webkitAudioContext; if(!AC) return;
+      var ac=window.__ac||(window.__ac=new AC());
+      var o=ac.createOscillator(), g=ac.createGain();
+      o.type='sine'; o.frequency.value=1046; g.gain.value=0.0001;
+      o.connect(g); g.connect(ac.destination); o.start();
+      g.gain.exponentialRampToValueAtTime(0.06, ac.currentTime+0.012);
+      g.gain.exponentialRampToValueAtTime(0.0001, ac.currentTime+0.22);
+      o.stop(ac.currentTime+0.24);
+    }catch(e){}
+  };
+
+  /* --- 备份 / 恢复 --- */
+  document.getElementById('gExportBtn').onclick=function(){
+    var out={};
+    for(var i=0;i<localStorage.length;i++){ var k=localStorage.key(i); if(k.indexOf('dc_')===0) out[k]=localStorage.getItem(k); }
+    var blob=new Blob([JSON.stringify({app:'dreamcore',v:MYV,t:Date.now(),data:out},null,1)],{type:'application/json'});
+    var a=document.createElement('a'); a.href=URL.createObjectURL(blob);
+    a.download='梦核空间备份-'+new Date().toISOString().slice(0,10)+'.json';
+    document.body.appendChild(a); a.click(); a.remove();
+    banner('备份已导出');
+  };
+  document.getElementById('gImportBtn').onclick=function(){
+    var inp=document.createElement('input'); inp.type='file'; inp.accept='application/json,.json';
+    inp.onchange=function(){
+      var f=inp.files&&inp.files[0]; if(!f) return;
+      var r=new FileReader();
+      r.onload=function(){
+        try{
+          var j=JSON.parse(r.result); var d=j.data||j; var n=0;
+          Object.keys(d).forEach(function(k){ if(k.indexOf('dc_')===0 && typeof d[k]==='string'){ localStorage.setItem(k,d[k]); n++; } });
+          banner('恢复了 '+n+' 项 · 正在刷新'); setTimeout(function(){ location.reload(); },700);
+        }catch(e){ banner('这个文件读不出来'); }
+      };
+      r.readAsText(f);
+    };
+    inp.click();
+  };
+
+  /* --- 自动更新 --- */
+  var pill=document.getElementById('upPill'), latest='';
+  function banner(msg){
+    pill.textContent=msg; pill.classList.add('on');
+    clearTimeout(banner._t); banner._t=setTimeout(function(){ pill.classList.remove('on'); },2600);
+  }
+  function probe(){
+    return fetch('dc-version.json?t='+Date.now(),{cache:'no-store'}).then(function(r){return r.json();})
+      .then(function(j){ return (j&&j.v)||''; }).catch(function(){ return ''; });
+  }
+  function showUpdate(v){
+    latest=v;
+    pill.textContent='有新版本 · 点这里更新'; pill.classList.add('on');
+    pill.onclick=function(){
+      if(!confirm('发现新版本，现在更新？\n本地数据会保留，不会丢。')) return;
+      location.href=location.pathname+'?v='+encodeURIComponent(v);
+    };
+  }
+  var busy=false;
+  function check(force){
+    if(busy) return; busy=true;
+    probe().then(function(v){
+      busy=false;
+      if(!v){ if(force) banner('连不上版本信息 · 检查一下网络'); return; }
+      if(v===MYV){ if(force) banner('已经是最新版本'); return; }
+      showUpdate(v);
+    });
+  }
+  document.getElementById('gCheckBtn').onclick=function(){ check(true); };
+  setTimeout(function(){ check(false); },2500);
+  setInterval(function(){ if(!document.hidden) check(false); },5*60*1000);
+  window.__dcBanner=banner;
 })();
 </script>
 </body>
