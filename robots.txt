@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://gravrobbersnot.github.io/zika-chat-cards/sitemap.xml
