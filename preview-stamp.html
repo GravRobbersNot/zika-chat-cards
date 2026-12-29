@@ -2,7 +2,7 @@
 <html lang="zh-CN">
 <head>
 <meta charset="utf-8" />
-<meta name="app-version" content="dc-4" />
+<meta name="app-version" content="dc-5" />
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover" />
 <title>梦核空间 · 碎片墙（概念版，可点）</title>
 <style>
@@ -357,6 +357,94 @@
   #tour .trow2{display:flex;align-items:center;justify-content:space-between;margin-top:10px}
   #tour .trow2 span{font-size:10.5px;color:#9aa3b2}
   #tour .trow2 button{height:34px;padding:0 18px;border-radius:999px;border:0;background:#3c475d;color:#fff;font-size:12.5px}
+  .fv-head{margin:2px 0 14px}
+  .fcov{position:relative;height:154px;border-radius:18px;background:linear-gradient(150deg,#b9c6db,#8fa2bd);background-size:cover;background-position:center}
+  .fcovmask{position:absolute;inset:0;border-radius:18px;background:linear-gradient(180deg,rgba(12,18,30,.06),rgba(12,18,30,.5))}
+  .fava{position:absolute;left:16px;bottom:-22px;width:60px;height:60px;border-radius:50%;border:3px solid #fff;
+    background:#dfe5ef;background-size:cover;background-position:center;display:flex;align-items:center;justify-content:center;
+    color:#5b6472;font-size:20px;box-shadow:0 4px 14px rgba(40,60,90,.22)}
+  .fmeta{position:absolute;left:88px;bottom:14px;color:#fff;text-shadow:0 1px 6px rgba(10,16,28,.5)}
+  .fmeta b{display:block;font-size:15px}
+  .fmeta s{display:block;text-decoration:none;font-size:11px;opacity:.85;margin-top:3px}
+  .fstat{display:flex;gap:14px;margin:32px 0 10px;font-size:11px;color:#75808f}
+  .fmenu{display:flex;gap:7px;margin-bottom:12px}
+  .fmenu .mb,.fmpick .mb{height:30px;padding:0 12px;border-radius:15px;border:1px solid rgba(120,140,180,.26);background:rgba(255,255,255,.62);color:#5c6879;font-size:11.5px}
+  .fmenu .mb.on{background:#39424f;color:#fff;border-color:#39424f}
+  .fpost{border-radius:16px;border:1px solid rgba(120,140,180,.2);background:rgba(255,255,255,.74);padding:12px 13px;margin-bottom:10px}
+  body[data-mode="night"] .fpost{background:rgba(255,255,255,.07);border-color:rgba(255,255,255,.12)}
+  .fph{display:flex;align-items:center;gap:9px}
+  .fpa{width:34px;height:34px;flex:0 0 34px;border-radius:50%;background:#c9d3e2;background-size:cover;background-position:center;
+    display:flex;align-items:center;justify-content:center;color:#fff;font-size:13px}
+  .fpinfo b{display:block;font-size:13px;color:#2c3542}
+  body[data-mode="night"] .fpinfo b{color:#e6ecf6}
+  .fpinfo s{display:block;text-decoration:none;font-size:10px;color:#8b95a5;margin-top:2px}
+  .pdel{margin-left:auto;width:24px;height:24px;border-radius:50%;border:none;background:rgba(120,140,180,.14);color:#7b8695;font-size:13px}
+  .ftext{margin:9px 0 0;font-size:13px;line-height:1.75;color:#39424f}
+  body[data-mode="night"] .ftext{color:#dbe3ee}
+  .fimg{width:100%;border-radius:12px;margin-top:9px;display:block}
+  .fview{font-size:9.5px;color:#93a0b0;margin-top:8px}
+  .frow2{display:flex;gap:8px;margin-top:9px;padding-top:8px;border-top:1px solid rgba(120,140,180,.16)}
+  .frow2 button{border:none;background:none;font-size:11px;color:#6d798a;padding:2px 0}
+  .flike.on{color:#c46a72}
+  .fcc{display:flex;gap:7px;font-size:11.5px;line-height:1.7;color:#4a5563;margin-top:7px;padding:7px 9px;border-radius:10px;background:rgba(120,140,180,.09)}
+  .fcc b{color:#40506b;flex:0 0 auto}
+  .flk{font-size:10px;color:#8b95a5;margin-top:8px;line-height:1.6}
+  .fempty{font-size:12px;color:#8b95a5;text-align:center;padding:36px 0}
+  .fadd{position:fixed;right:18px;bottom:calc(env(safe-area-inset-bottom) + 96px);width:52px;height:52px;border-radius:50%;
+    border:none;background:#39424f;color:#fff;font-size:26px;line-height:1;box-shadow:0 8px 22px rgba(30,45,70,.32);z-index:30}
+  .fbox{position:fixed;inset:0;background:rgba(18,24,36,.4);display:flex;align-items:center;justify-content:center;z-index:60;padding:18px}
+  .fboxin{width:100%;max-width:360px;background:#fbfcff;border-radius:18px;padding:15px 16px}
+  .fboxin>b{font-size:14px;color:#2c3542}
+  .fprev img{width:104px;border-radius:10px;margin-top:8px}
+  .fnote{font-size:11px;color:#8b95a5;margin-bottom:8px}
+  .fsavelist{display:flex;flex-direction:column;gap:7px}
+  .fsaverow{display:flex;align-items:center;gap:9px;padding:9px 11px;border-radius:12px;background:rgba(255,255,255,.7);
+    border:1px solid rgba(120,140,180,.18);font-size:12px;color:#39424f}
+  .fthumb{display:inline-block;width:26px;height:26px;border-radius:6px;background-size:cover;vertical-align:middle}
+  .falgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+  .falcell{aspect-ratio:1;border-radius:10px;background-size:cover;background-position:center}
+  #mod.hasact .ms{visibility:hidden}
+  .fcard>.minput.full,.fcard>textarea.minput{width:100%}
+  .mact{position:absolute;right:12px;top:50%;transform:translateY(-50%);display:flex;gap:6px}
+  .micon{width:30px;height:30px;border-radius:50%;border:1px solid rgba(120,140,180,.28);
+    background:rgba(255,255,255,.6);color:#39424f;font-size:16px;line-height:1;display:flex;align-items:center;justify-content:center}
+  .avp img{width:100%;height:100%;object-fit:cover;border-radius:50%}
+  .gtag{font-style:normal;font-size:9px;padding:1px 5px;border-radius:6px;background:rgba(74,95,140,.14);color:#4a5f8c}
+  .cdel{width:44px;height:28px;border-radius:14px;border:1px solid rgba(179,86,74,.3);background:rgba(179,86,74,.08);color:#b3564a;font-size:11px}
+  .seg{display:flex;gap:8px;margin:2px 0 10px}
+  .segb{flex:1;height:34px;border-radius:12px;border:1px solid rgba(120,140,180,.24);background:rgba(255,255,255,.6);color:#5c6879;font-size:12px}
+  .segb.on{background:#39424f;color:#fff;border-color:#39424f}
+  .fcard{border-radius:16px;border:1px solid rgba(120,140,180,.2);background:rgba(255,255,255,.7);padding:12px 13px;margin-bottom:10px}
+  body[data-mode="night"] .fcard{background:rgba(255,255,255,.07);border-color:rgba(255,255,255,.12)}
+  .fcard>s{display:block;text-decoration:none;margin-top:5px;font-size:11px;line-height:1.6;color:#75808f}
+  .flab{display:block;font-size:11px;color:#75808f;margin:0 0 7px}
+  .frow{display:flex;align-items:center;gap:7px}
+  .minput.full{flex:1;width:auto}
+  .unit{font-size:11px;color:#8496a6}
+  .srow{display:flex;align-items:center;justify-content:space-between}
+  .srow b{font-size:13px;color:#2c3542}
+  body[data-mode="night"] .srow b{color:#e6ecf6}
+  .sw{width:44px;height:26px;border-radius:14px;border:1px solid rgba(120,140,180,.3);background:rgba(200,210,225,.6);position:relative;transition:.2s}
+  .sw i{position:absolute;top:2px;left:2px;width:20px;height:20px;border-radius:50%;background:#fff;transition:.2s;box-shadow:0 1px 3px rgba(40,60,90,.25)}
+  .sw.on{background:#4a5f8c;border-color:#4a5f8c}
+  .sw.on i{left:20px}
+  .picklist{display:flex;flex-direction:column;gap:6px;max-height:220px;overflow:auto}
+  .pkrow{display:flex;align-items:center;gap:9px;padding:8px 10px;border-radius:12px;background:rgba(255,255,255,.6);border:1px solid rgba(120,140,180,.18);font-size:13px;color:#39424f}
+  .bg4{display:grid;grid-template-columns:repeat(4,1fr);gap:7px}
+  .bgcell{aspect-ratio:1/1.35;border-radius:10px;background-size:cover;background-position:center;border:1px solid rgba(120,140,180,.2)}
+  .wide{width:100%;margin:4px 0 14px}
+  .mrow{display:flex;align-items:flex-end;gap:6px}
+  .mrow.me{justify-content:flex-end}
+  .cav{width:26px;height:26px;flex:0 0 26px;border-radius:50%;overflow:hidden;margin-bottom:2px}
+  .cav img{width:100%;height:100%;object-fit:cover}
+  .btime{display:block;font-size:9px;font-weight:400;opacity:.5;margin-top:3px;text-align:right}
+  .quote{padding:5px 8px;border-left:2px solid rgba(90,110,145,.5);background:rgba(90,110,145,.1);border-radius:8px;margin-bottom:5px;font-size:10.5px;line-height:1.5}
+  .quote i{display:block;font-style:normal;font-size:9px;opacity:.6;margin-bottom:2px}
+  .quote span{opacity:.85}
+  .bnote{font-size:9.5px;color:#93a0b0;margin:2px 0 8px 4px;line-height:1.5}
+  .cl.chatnight{background-color:#15161c!important;background-image:none!important}
+  .cl.chatnight .bub{background:rgba(255,255,255,.1);color:#e4e8f0;border-color:rgba(255,255,255,.12)}
+  .cl.chatnight .bub.me{background:#3c5f4a;color:#eaf3ec}
   .syssec{font-size:9px;letter-spacing:.2em;color:#8b93a2;font-weight:700;margin:16px 2px 6px}
   .sysrow{border-radius:16px;border:1px solid rgba(120,140,180,.2);background:rgba(255,255,255,.7);
     padding:12px 13px;margin-bottom:8px}
@@ -1136,6 +1224,7 @@
     <button class="mback" id="modBack" aria-label="返回">‹</button>
     <span class="mt" id="modTitle">梦核空间</span>
     <span class="ms">DREAMCORE</span>
+    <div class="mact" id="modAct"></div>
   </div>
   <div class="mbody" id="modBody"></div>
 </div>
@@ -1609,6 +1698,12 @@
   };
   try{ document.getElementById('covDays').onclick=function(){ openMod('days'); }; }catch(e){}
 
+  window.__dcAct=function(html){
+    var a=document.getElementById('modAct'); if(!a) return;
+    a.innerHTML=html||'';
+    var m=document.getElementById('mod');
+    if(m) m.classList.toggle('hasact',!!html);
+  };
   function openMod(k){
     var f={msg:rMsg,cards:rCards,music:rMusic,checkin:rCheckin,forum:rForum,location:rLoc,days:rDays,gallery:rGallery,survey:function(){ rCards('quiz'); },tarot:rTarot,slack:rSlack,reply:rReply,beauty:rBeauty,system:rSystem}[k];
     if(!f){ toast('这里只做装饰'); return; }
@@ -1616,6 +1711,7 @@
     modTitle.textContent=MODTITLE[k]||'梦核空间';
     try{ modEl.style.setProperty('--modbg','url("'+S[skin].cover+'")'); }catch(e){}
     modEl.classList.add('on');
+    if(window.__dcAct) window.__dcAct('');
     modBody.scrollTop=0;
     f();
   }
@@ -1623,220 +1719,354 @@
   /* —— 传讯 —— */
   var REPLY_POOL=['嗯，我在。','云还在那儿，没动。','刚才走神了，你说什么？','好，听你的。','再聊一会儿吧。','外面有点凉。'];
   function rMsg(){
-    var key='dc_chat2';
-    var st=LSK(key,{msgs:[{f:'t',x:'云停在窗边，一直没走。'},{f:'me',x:'那我等它走。'}]});
+    var me=LSK('dc_me',{name:'我',ava:''});
+    var list=LSK('dc_contacts',[{id:'him',name:'他',ava:'',grp:null}]);
+    if(!Array.isArray(list)||!list.length){ list=[{id:'him',name:'他',ava:'',grp:null}]; }
+    LSS('dc_contacts',list);
     var stickers=LSK('dc_stickers',[]);
-    var view='list', pick=false, call=null;
-    function save(){ LSS(key,st); LSS('dc_stickers',stickers); }
-    function reply(){
-      var cs=LSK('dc_cards',[]);
-      var roles=LSK('dc_roles',[]);
-      var r0=roles[0], use=cs;
-      if(r0&&r0.gs&&r0.gs.length) use=cs.filter(function(c){ return c.g&&r0.gs.indexOf(c.g)>=0; });
-      if(!use.length) use=cs;
-      var pool=use.filter(function(c){ return !c.img; }).map(function(c){ return c.t; }).concat(REPLY_POOL);
-      var imgs=use.filter(function(c){ return !!c.img; });
-      var cfg=LSK('dc_reply',{min:20,max:40,pc:90,ps:5,pp:5,n:1});
-      var pc=Math.max(0,cfg.pc||0), ps=Math.max(0,cfg.ps||0), pp=Math.max(0,cfg.pp||0);
-      var tot=pc+ps+pp, roll=Math.random()*tot;
-      if(imgs.length && roll<pp) return {x:'<img class="bubimg" src="'+imgs[Math.floor(Math.random()*imgs.length)].img+'" alt="">', h:1};
-      if(stickers.length && roll<pp+ps) return {x:'<img class="stkimg" src="'+stickers[Math.floor(Math.random()*stickers.length)]+'" alt="">', h:1};
-      return {x:pool[Math.floor(Math.random()*pool.length)]};
+    var cur=list[0].id, view='list', pick=false, manage=false, tab=null;
+    function cById(id){ for(var i=0;i<list.length;i++) if(list[i].id===id) return list[i]; return null; }
+    function chatOf(id){
+      var d=LSK('dc_chat_'+id,null);
+      if(!d && id==='him') d=LSK('dc_chat2',null);
+      if(!d) d={msgs:(id==='him'?[{f:'t',x:'云停在窗边，一直没走。'},{f:'me',x:'那我等它走。'}]:[])};
+      return d;
     }
-    function paint(){
-      if(view==='list'){
-        modTitle.textContent='传讯';
-        var last=st.msgs[st.msgs.length-1]||{x:''};
-        var t=new Date();
-        modBody.innerHTML='<div class="mhint">2 个联系人 · 都在线</div>'+
-          '<div class="clist">'+
-          '<div class="crow" id="goHim"><div class="av">他</div><div class="ci"><b>他</b><s>'+
-            esc(String(last.x||'').replace(/<[^>]+>/g,'［图片］').slice(0,16))+'</s></div>'+
-          '<em>'+(t.getHours()<10?'0':'')+t.getHours()+':'+(t.getMinutes()<10?'0':'')+t.getMinutes()+'</em></div>'+
-          '<div class="crow"><div class="av" style="background:linear-gradient(140deg,#d9dbe2,#c2c6d0);color:#4a4e58">我</div>'+
-          '<div class="ci"><b>我自己</b><s>云还在那儿，没动。</s></div><em>—</em></div>'+
-          '</div>';
-        document.getElementById('goHim').onclick=function(){ view='chat'; paint(); };
-        window.__dcModBack=null;
-      }else{
-        modTitle.textContent='他';
-        modBody.innerHTML='<div class="cw"><div class="cl" id="cl"></div>'+
-          '<div class="cp" id="cp">'+
-            '<div class="cprow">'+
-              '<button class="cpb" id="pPic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><rect x="3.5" y="5.5" width="17" height="13" rx="3"/><circle cx="9" cy="10.2" r="1.6"/><path d="M4.5 16.5l4.6-4.2 3.4 3 3-2.6 4 3.8"/></svg><i>图片</i></button>'+
-              '<button class="cpb" id="pStk"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><circle cx="12" cy="12" r="8.4"/><path d="M9 10.4h.01M15 10.4h.01M8.6 14.4c.9 1.4 2.1 2.1 3.4 2.1s2.5-.7 3.4-2.1"/></svg><i>表情</i></button>'+
-              '<button class="cpb" id="pPat"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M4 12.5c0-3.4 3.6-6 8-6s8 2.6 8 6-3.6 6-8 6-8-2.6-8-6z"/><path d="M9 6.5V4M15 6.5V4"/></svg><i>拍一拍</i></button>'+
-              '<button class="cpb" id="pCall"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5.2 4.8h3l1.6 4-2 1.4a11 11 0 0 0 5.9 5.9l1.4-2 4 1.6v3c0 1-.8 1.8-1.8 1.7C11 20 4 13 3.5 6.6c-.1-1 .7-1.8 1.7-1.8z"/></svg><i>电话</i></button>'+
-              '<button class="cpb" id="pLoc"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s6.5-6.3 6.5-10.8a6.5 6.5 0 1 0-13 0C5.5 14.7 12 21 12 21z"/><circle cx="12" cy="10.1" r="2.3"/></svg><i>位置</i></button>'+
-            '</div>'+
-            '<div class="stkpanel" id="stkPanel"></div>'+
-          '</div>'+
-          '<div class="cb"><button class="plus" id="plusBtn">＋</button>'+
-            '<input id="ci" class="minput" placeholder="说点什么…">'+
-            '<button id="cs" class="mbtn pri">发送</button></div></div>';
+    function saveChat(id,d){ LSS('dc_chat_'+id,d); if(id==='him') LSS('dc_chat2',d); }
+    function timeNow(){ var t=new Date(); return (t.getHours()<10?'0':'')+t.getHours()+':'+(t.getMinutes()<10?'0':'')+t.getMinutes(); }
+    function lastOf(id){ var d=chatOf(id); var m=d.msgs[d.msgs.length-1]; if(!m) return '还没有聊过'; return (m.f==='me'?'我：':'')+String(m.x).replace(/<[^>]+>/g,'［图片］').replace(/\[\[pos:(\d+)\]\]/g,'［位置］').slice(0,15); }
+    function actBtn(html){ if(window.__dcAct) window.__dcAct(html); }
+    function clearAct(){ actBtn(''); }
 
-        var cl=document.getElementById('cl');
-        function sayLater(mul){
-          var cfg=LSK('dc_reply',{min:20,max:40,pc:90,ps:5,pp:5,n:1});
-          var n=Math.max(1,Math.min(5,cfg.n||1));
-          var mn=Math.max(1,cfg.min||20), mx=Math.max(mn,cfg.max||40);
-          var t=0;
-          for(var i=0;i<n;i++){
-            t+=(mn+Math.random()*(mx-mn))*1000*(mul||1);
-            (function(tt){
-              setTimeout(function(){
-                if(!document.getElementById('cl')) return;
-                var r=reply(); push('t',r.x,r.h);
-              }, tt);
-            })(t);
+    /* ——— 通讯录 ——— */
+    function paintList(){
+      view='list'; modTitle.textContent='通讯录';
+      actBtn('<button class="micon" id="aAdd" aria-label="新建">＋</button><button class="micon" id="aMore" aria-label="管理">⋯</button>');
+      var rows=list.map(function(c){
+        return '<div class="crow" data-c="'+c.id+'">'+
+          (c.ava?'<div class="av avp"><img src="'+c.ava+'" alt=""></div>':'<div class="av">'+esc((c.name||'他').slice(0,1))+'</div>')+
+          '<div class="ci"><b>'+esc(c.name||'他')+(c.grp?' <i class="gtag">群</i>':'')+'</b><s>'+esc(lastOf(c.id))+'</s></div>'+
+          (manage?'<button class="cdel" data-d="'+c.id+'">删</button>':'')+
+        '</div>';
+      }).join('');
+      modBody.innerHTML='<div class="mhint">'+list.length+' 个联系人 · 点头像那一行进聊天，右上「＋」新建，「⋯」管理</div><div class="clist">'+(rows||'<div class="mhint">还没有联系人，点右上「＋」建一个</div>')+'</div>';
+      [].slice.call(modBody.querySelectorAll('.crow')).forEach(function(r){
+        r.onclick=function(e){
+          if(e.target.classList.contains('cdel')){
+            var id=e.target.dataset.d;
+            if(!confirm('删掉「'+((cById(id)||{}).name||'')+'」和这段聊天记录？')) return;
+            list=list.filter(function(c){ return c.id!==id; });
+            LSS('dc_contacts',list); localStorage.removeItem('dc_chat_'+id);
+            if(!list.length){ list=[{id:'him',name:'他',ava:'',grp:null}]; LSS('dc_contacts',list); }
+            paintList(); toast('删掉了'); return;
+          }
+          cur=r.dataset.c; paintChat();
+        };
+      });
+      var a=document.getElementById('aAdd'); if(a) a.onclick=function(){ paintNew(); };
+      var m=document.getElementById('aMore'); if(m) m.onclick=function(){ manage=!manage; paintList(); toast(manage?'点每行的「删」就删掉它':'管理关了'); };
+    }
+
+    /* ——— 新建 ——— */
+    function paintNew(){
+      view='new'; modTitle.textContent='新建';
+      actBtn('<button class="micon" id="aBack2">‹</button>');
+      var mode=tab||'one';
+      modBody.innerHTML='<div class="seg"><button class="segb'+(mode==='one'?' on':'')+'" data-t="one">新联系人</button><button class="segb'+(mode==='grp'?' on':'')+'" data-t="grp">新建群聊</button></div>'+
+        '<div class="fcard"><label class="flab">'+(mode==='one'?'名字':'群聊名字')+'</label><input class="minput full" id="newName" maxlength="20" placeholder="'+(mode==='one'?'比如：他':'比如：三个人的房间')+'"></div>'+
+        (mode==='grp'?'<div class="fcard"><label class="flab">勾选要拉进群的联系人（至少 2 个）</label><div class="picklist">'+
+          list.map(function(c){ return '<label class="pkrow"><input type="checkbox" value="'+c.id+'"><b>'+esc(c.name)+'</b></label>'; }).join('')+
+          '</div></div>':'')+
+        '<button class="mbtn pri wide" id="newSave">创建</button>';
+      [].slice.call(modBody.querySelectorAll('.segb')).forEach(function(b){ b.onclick=function(){ tab=b.dataset.t; paintNew(); }; });
+      var bk=document.getElementById('aBack2'); if(bk) bk.onclick=paintList;
+      document.getElementById('newSave').onclick=function(){
+        var nm=(document.getElementById('newName').value||'').trim();
+        if(!nm){ toast('先写个名字'); return; }
+        var grp=null;
+        if(mode==='grp'){
+          var sel=[].slice.call(modBody.querySelectorAll('.picklist input:checked')).map(function(i){ return i.value; });
+          if(sel.length<2){ toast('群聊至少要勾 2 个人'); return; }
+          grp=sel;
+        }
+        var id='c'+Date.now();
+        list.push({id:id,name:nm,ava:'',grp:grp});
+        LSS('dc_contacts',list);
+        if(grp) saveChat(id,{msgs:[]});
+        cur=id; toast('建好了'); paintChat();
+      };
+    }
+
+    /* ——— 聊天 ——— */
+    function paintChat(){
+      view='chat'; manage=false; tab=null;
+      var c=cById(cur)||list[0]; cur=c.id;
+      modTitle.textContent=c.name||'他';
+      actBtn('<button class="micon" id="aSet" aria-label="设置">⋯</button>');
+      modBody.innerHTML='<div class="cw"><div class="cl" id="cl"></div>'+
+        '<div class="cp" id="cp">'+
+          '<div class="cprow">'+
+            '<button class="cpb" id="pPic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><rect x="3.5" y="5.5" width="17" height="13" rx="3"/><circle cx="9" cy="10.2" r="1.6"/><path d="M4.5 16.5l4.6-4.2 3.4 3 3-2.6 4 3.8"/></svg><i>图片</i></button>'+
+            '<button class="cpb" id="pStk"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><circle cx="12" cy="12" r="8.4"/><path d="M9 10.4h.01M15 10.4h.01M8.6 14.4c.9 1.4 2.1 2.1 3.4 2.1s2.5-.7 3.4-2.1"/></svg><i>表情</i></button>'+
+            '<button class="cpb" id="pPat"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M4 12.5c0-3.4 3.6-6 8-6s8 2.6 8 6-3.6 6-8 6-8-2.6-8-6z"/><path d="M9 6.5V4M15 6.5V4"/></svg><i>拍一拍</i></button>'+
+            '<button class="cpb" id="pCall"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5.2 4.8h3l1.6 4-2 1.4a11 11 0 0 0 5.9 5.9l1.4-2 4 1.6v3c0 1-.8 1.8-1.8 1.7C11 20 4 13 3.5 6.6c-.1-1 .7-1.8 1.7-1.8z"/></svg><i>电话</i></button>'+
+            '<button class="cpb" id="pLoc"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s6.5-6.3 6.5-10.8a6.5 6.5 0 1 0-13 0C5.5 14.7 12 21 12 21z"/><circle cx="12" cy="10.1" r="2.3"/></svg><i>位置</i></button>'+
+          '</div><div class="stkpanel" id="stkPanel"></div></div>'+
+        '<div class="cb"><button class="plus" id="plusBtn">＋</button>'+
+          '<input id="ci" class="minput" placeholder="说点什么…">'+
+          '<button id="cs" class="mbtn pri">发送</button></div></div>';
+      var setb=document.getElementById('aSet'); if(setb) setb.onclick=function(){ paintSet(); };
+      var cl=document.getElementById('cl'), panel=document.getElementById('stkPanel');
+      var st=chatOf(cur);
+      function save(){ saveChat(cur,st); LSS('dc_stickers',stickers); }
+      function noteOn(){
+        var n=LSK('dc_note',{on:1,pct:12,list:''});
+        return n;
+      }
+      function render(){
+        var bt=LSK('dc_beauty',{});
+        var bg=LSK('dc_chatbg',{})[cur];
+        cl.className='cl'+(bt.style&&bt.style!=='glass'?' bs-'+bt.style:'');
+        cl.style.setProperty('--bfs',(bt.fs||12.5)+'px');
+        var bgv=bg?(/^data:/.test(bg)?bg:((window.IMGS||IMGS||{})[bg]||bg)):null;
+        cl.style.backgroundImage=bgv?('url("'+bgv+'")'):'none';
+        var night=LSK('dc_night',{})[cur];
+        cl.classList.toggle('chatnight',!!night);
+        cl.innerHTML=st.msgs.map(function(m,idx){
+          var body=m.h?m.x:esc(m.x);
+          var cls=m.f==='me'?' me':'';
+          if(m.h&&/stkimg/.test(m.x)) cls+=' stk'; else if(m.h) cls+=' pic';
+          var quote='';
+          if(m.q){ quote='<div class="quote"><i>他的上一句</i><span>'+esc(m.q)+'</span></div>'; }
+          var note='';
+          if(m.f==='t'&&m.note){ note='<div class="bnote">· '+esc(m.note)+'</div>'; }
+          return '<div class="mrow'+cls+'">'+(m.f==='t'&&c.ava?'<div class="cav"><img src="'+c.ava+'"></div>':(m.f==='me'&&me.ava?'<div class="cav"><img src="'+me.ava+'"></div>':''))+
+            '<div class="bub'+cls+'">'+quote+body+'<b class="btime">'+(m.t||'')+'</b></div></div>'+note;
+        }).join('');
+        cl.scrollTop=cl.scrollHeight;
+      }
+      function push(f,x,html,quiet){
+        var m={f:f,x:x,h:!!html,t:timeNow()};
+        var q=LSK('dc_quote',{on:0,pct:20});
+        var nt=noteOn();
+        if(f==='t'){
+          var his=st.msgs.filter(function(o){ return o.f==='t'&&!o.h; });
+          if(q.on&&his.length&&Math.random()*100<q.pct){ m.q=his[Math.floor(Math.random()*his.length)].x.slice(0,26); }
+          if(nt.on&&Math.random()*100<(nt.pct||0)){
+            var pool=(nt.list||'').split('\n').filter(function(x){return x.trim();});
+            if(!pool.length) pool=['这句只说了一半','不是他的原话','剩下的话还没说完'];
+            m.note=pool[Math.floor(Math.random()*pool.length)];
           }
         }
-        function render(){
-          var bt=LSK('dc_beauty',{});
-          cl.className='cl'+(bt.style&&bt.style!=='glass'?' bs-'+bt.style:'');
-          cl.style.setProperty('--bfs',(bt.fs||12.5)+'px');
-          cl.style.backgroundImage=bt.bg?('url("'+((window.IMGS||IMGS||{})[bt.bg]||bt.bg)+'")'):'none';
-          cl.innerHTML=st.msgs.map(function(m){
-            var body=m.h ? m.x : esc(m.x);
-            var cls = m.f==='me' ? ' me' : '';
-            if(m.h && /stkimg/.test(m.x)) cls += ' stk';
-            else if(m.h) cls += ' pic';
-            return '<div class="bub'+cls+'">'+body+'</div>';
-          }).join('');
-          cl.scrollTop=cl.scrollHeight;
+        st.msgs.push(m);
+        if(st.msgs.length>200) st.msgs=st.msgs.slice(-200);
+        save(); render();
+        if(!quiet&&f==='t'&&window.__dcChime) window.__dcChime();
+      }
+      function sayLater(mul){
+        var cfg=LSK('dc_reply',{min:20,max:40,pc:90,ps:5,pp:5,n:1});
+        var n=Math.max(1,Math.min(5,cfg.n||1));
+        var mn=Math.max(1,cfg.min||20), mx=Math.max(mn,cfg.max||40), t=0;
+        for(var i=0;i<n;i++){
+          t+=(mn+Math.random()*(mx-mn))*1000*(mul||1);
+          (function(tt){ setTimeout(function(){ if(!document.getElementById('cl')) return; var r=reply(); push('t',r.x,r.h); },tt); })(t);
         }
-        function push(f,x,html,quiet){
-          st.msgs.push({f:f,x:x,h:!!html});
-          if(st.msgs.length>120) st.msgs=st.msgs.slice(-120);
-          save(); render();
-          if(!quiet && window.__dcChime) window.__dcChime();
-        }
-        render();
+      }
+      function reply(){
+        var cs=LSK('dc_cards',[]), roles=LSK('dc_roles',[]), use=cs;
+        var r0=roles[0];
+        if(r0&&r0.gs&&r0.gs.length) use=cs.filter(function(x){ return x.g&&r0.gs.indexOf(x.g)>=0; });
+        if(!use.length) use=cs;
+        var pool=use.filter(function(x){ return !x.img; }).map(function(x){ return x.t; }).concat(REPLY_POOL);
+        var imgs=use.filter(function(x){ return !!x.img; });
+        var cfg=LSK('dc_reply',{pc:90,ps:5,pp:5});
+        var pc=Math.max(0,cfg.pc||0), ps=Math.max(0,cfg.ps||0), pp=Math.max(0,cfg.pp||0), tot=pc+ps+pp;
+        var roll=Math.random()*tot;
+        if(imgs.length&&roll<pp) return {x:'<img class="bubimg" src="'+imgs[Math.floor(Math.random()*imgs.length)].img+'" alt="">',h:1};
+        if(stickers.length&&roll<pp+ps) return {x:'<img class="stkimg" src="'+stickers[Math.floor(Math.random()*stickers.length)]+'" alt="">',h:1};
+        return {x:pool[Math.floor(Math.random()*pool.length)]};
+      }
+      render();
 
-        document.getElementById('cs').onclick=function(){
-          var inp=document.getElementById('ci'), v=inp.value.trim(); if(!v) return;
-          inp.value=''; push('me',v);
-          sayLater();
-        };
-        document.getElementById('ci').addEventListener('keydown',function(e){ if(e.key==='Enter') document.getElementById('cs').click(); });
-        document.getElementById('plusBtn').onclick=function(){
-          var p=document.getElementById('cp');
-          p.classList.toggle('on'); pick=false;
-        };
-        document.getElementById('pPic').onclick=function(){
-          var inp=document.createElement('input'); inp.type='file'; inp.accept='image/*';
-          inp.onchange=function(){
-            var f=inp.files&&inp.files[0]; if(!f) return;
-            var r=new FileReader();
-            r.onload=function(){
-              var im=new Image();
-              im.onload=function(){
-                var c=document.createElement('canvas'), mw=760, sc=Math.min(1,mw/im.width);
-                c.width=Math.round(im.width*sc); c.height=Math.round(im.height*sc);
-                c.getContext('2d').drawImage(im,0,0,c.width,c.height);
-                push('me','<img class="bubimg" src="'+c.toDataURL('image/jpeg',0.78)+'" alt="">',true);
-                sayLater(0.8);
-              };
-              im.src=r.result;
+      document.getElementById('cs').onclick=function(){
+        var inp=document.getElementById('ci'), v=inp.value.trim(); if(!v) return;
+        inp.value=''; push('me',v); sayLater();
+      };
+      document.getElementById('ci').addEventListener('keydown',function(e){
+        if(e.key==='Enter'&&!LSK('dc_enter',0)){ document.getElementById('cs').click(); }
+        else if(e.key==='Enter'&&LSK('dc_enter',0)){ /* 回车发送模式 */ document.getElementById('cs').click(); }
+      });
+      document.getElementById('plusBtn').onclick=function(){ document.getElementById('cp').classList.toggle('on'); pick=false; drawStk(); };
+      document.getElementById('pPic').onclick=function(){
+        var inp=document.createElement('input'); inp.type='file'; inp.accept='image/*';
+        inp.onchange=function(){
+          var f=inp.files&&inp.files[0]; if(!f) return;
+          var r=new FileReader();
+          r.onload=function(){
+            var im=new Image();
+            im.onload=function(){
+              var cn=document.createElement('canvas'), mw=760, sc=Math.min(1,mw/im.width);
+              cn.width=Math.round(im.width*sc); cn.height=Math.round(im.height*sc);
+              cn.getContext('2d').drawImage(im,0,0,cn.width,cn.height);
+              push('me','<img class="bubimg" src="'+cn.toDataURL('image/jpeg',0.78)+'" alt="">',true);
+              sayLater(0.8);
             };
-            r.readAsDataURL(f);
+            im.src=r.result;
+          };
+          r.readAsDataURL(f);
+        };
+        inp.click();
+      };
+      document.getElementById('pStk').onclick=function(){ pick=!pick; drawStk(); };
+      document.getElementById('pPat').onclick=function(){
+        push('me','我拍了拍'+(c.name||'他')+'的肩',false,true);
+        setTimeout(function(){ push('t','……你手怎么这么凉。',false,true); },800);
+      };
+      document.getElementById('pLoc').onclick=function(){
+        var m=LSK('dc_m',null)||(900+Math.floor(Math.random()*2500));
+        LSS('dc_m',m);
+        var txt=m>=1000?(Math.round(m/100)/10).toFixed(1)+' 公里':m+' 米';
+        push('me','［位置］'+txt+(m>800?' · 不在身边':' · 就在附近'),false,true);
+      };
+      document.getElementById('pCall').onclick=function(){ if(window.__dcCall) window.__dcCall(c.name); };
+      function drawStk(){
+        if(!pick){ panel.classList.remove('on'); panel.innerHTML=''; return; }
+        panel.classList.add('on');
+        panel.innerHTML='<div class="stkhead"><span>表情包</span><button class="mbtn" id="stkAdd">＋ 添加</button></div>'+
+          '<div class="stkgrid">'+stickers.map(function(u,i){
+            return '<div class="stkcell" data-i="'+i+'"><img src="'+u+'" alt=""><b class="stkdel" data-d="'+i+'">−</b></div>';
+          }).join('')+'</div>'+(stickers.length?'':'<div class="mhint" style="padding:2px 0 0">还没有表情包，点「＋ 添加」从相册加</div>');
+        var ad=document.getElementById('stkAdd');
+        if(ad) ad.onclick=function(){
+          var inp=document.createElement('input'); inp.type='file'; inp.accept='image/*'; inp.multiple=true;
+          inp.onchange=function(){
+            var fs=[].slice.call(inp.files||[]); if(!fs.length) return; var n=0;
+            fs.forEach(function(f){
+              var r=new FileReader();
+              r.onload=function(){
+                var im=new Image();
+                im.onload=function(){
+                  var cn=document.createElement('canvas'), mw=320, sc=Math.min(1,mw/im.width);
+                  cn.width=Math.round(im.width*sc); cn.height=Math.round(im.height*sc);
+                  cn.getContext('2d').drawImage(im,0,0,cn.width,cn.height);
+                  stickers.push(cn.toDataURL('image/png'));
+                  n++; if(n===fs.length){ save(); drawStk(); toast('加了 '+n+' 张表情'); }
+                };
+                im.src=r.result;
+              };
+              r.readAsDataURL(f);
+            });
           };
           inp.click();
         };
-        document.getElementById('pStk').onclick=function(){ pick=!pick; drawStk(); };
-        document.getElementById('pPat').onclick=function(){
-          push('me','我拍了拍他的肩',false,true);
-          setTimeout(function(){ push('t','……你手怎么这么凉。',false,true); },800);
-        };
-        document.getElementById('pLoc').onclick=function(){
-          var km=LSK('dc_km',null);
-          var m=LSK('dc_m',null)||(900+Math.floor(Math.random()*2500));
-          LSS('dc_m',m);
-          var txt = m>=1000 ? (Math.round(m/100)/10).toFixed(1)+' 公里' : m+' 米';
-          push('me','［位置］'+txt+(m>800?' · 不在身边':' · 就在附近'),false,true);
-        };
-        document.getElementById('pCall').onclick=function(){ startCall(); };
-
-        var panel=document.getElementById('stkPanel');
-        function drawStk(){
-          if(!pick){ panel.classList.remove('on'); panel.innerHTML=''; return; }
-          panel.classList.add('on');
-          panel.innerHTML='<div class="stkhead"><span>表情包</span><button class="mbtn" id="stkAdd">＋ 添加</button></div>'+
-            '<div class="stkgrid">'+stickers.map(function(u,i){
-              return '<div class="stkcell" data-i="'+i+'"><img src="'+u+'" alt=""><b class="stkdel" data-d="'+i+'">−</b></div>';
-            }).join('')+'</div>'+
-            (stickers.length?'':'<div class="mhint" style="padding:2px 0 0">还没有表情包，点「＋ 添加」从相册加</div>');
-          var addBtn=document.getElementById('stkAdd');
-          if(addBtn) addBtn.onclick=function(){
-            var inp=document.createElement('input'); inp.type='file'; inp.accept='image/*'; inp.multiple=true;
-            inp.onchange=function(){
-              var fs=[].slice.call(inp.files||[]); if(!fs.length) return;
-              var n=0;
-              fs.forEach(function(f){
-                var r=new FileReader();
-                r.onload=function(){
-                  var im=new Image();
-                  im.onload=function(){
-                    var c=document.createElement('canvas'), mw=320, sc=Math.min(1,mw/im.width);
-                    c.width=Math.round(im.width*sc); c.height=Math.round(im.height*sc);
-                    var cx=c.getContext('2d'); cx.drawImage(im,0,0,c.width,c.height);
-                    stickers.push(c.toDataURL('image/png'));
-                    n++; if(n===fs.length){ save(); drawStk(); toast('加了 '+n+' 张表情'); }
-                  };
-                  im.src=r.result;
-                };
-                r.readAsDataURL(f);
-              });
-            };
-            inp.click();
+        [].slice.call(panel.querySelectorAll('.stkcell')).forEach(function(cell){
+          cell.onclick=function(e){
+            if(e.target.classList.contains('stkdel')){ stickers.splice(+e.target.dataset.d,1); save(); drawStk(); return; }
+            var u=stickers[+cell.dataset.i];
+            push('me','<img class="stkimg" src="'+u+'" alt="">',true);
+            setTimeout(function(){ var r=reply(); push('t',r.x,r.h); },900+Math.random()*1500);
           };
-          [].slice.call(panel.querySelectorAll('.stkcell')).forEach(function(cell){
-            cell.onclick=function(e){
-              if(e.target.classList.contains('stkdel')) return;
-              var u=stickers[+cell.dataset.i];
-              push('me','<img class="stkimg" src="'+u+'" alt="">',true);
-              setTimeout(function(){ var r=reply(); push('t',r.x,r.h); },900+Math.random()*1500);
-            };
-          });
-          [].slice.call(panel.querySelectorAll('.stkdel')).forEach(function(b){
-            b.onclick=function(e){ e.stopPropagation(); stickers.splice(+b.dataset.d,1); save(); drawStk(); };
-          });
-        }
-        window.__dcModBack=function(){ view='list'; paint(); return true; };
+        });
       }
+      window.__dcModBack=function(){ paintList(); };
     }
 
-    /* --- 通话：接通后不自动挂断，只有一个挂断圆钮 --- */
-    function startCall(){
-      if(call) return;
-      var sec=0;
-      var ov=document.createElement('div'); ov.className='callov';
-      ov.innerHTML='<div class="callcard"><div class="cavatar">他</div>'+
-        '<div class="cname">他</div><div class="cstat" id="cstat">正在接通…</div>'+
-        '<button class="cend" id="cend" aria-label="挂断"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M5.2 15.2h3l1.6-3.4-2-1.4a11 11 0 0 1 5.9-2.4l1.4 2 3.4-1.6v3c0 .9-.7 1.6-1.6 1.6C11 13 5.9 14 5.2 15.2z"/></svg></button>'+
-        '</div>';
-      document.body.appendChild(ov);
-      call={ov:ov, t:null};
-      setTimeout(function(){
-        var stt=document.getElementById('cstat');
-        if(!stt) return;
-        call.t=setInterval(function(){
-          sec++;
-          var s=Math.floor(sec%60), m=Math.floor(sec/60);
-          stt.textContent=(m<10?'0':'')+m+':'+(s<10?'0':'')+s;
-        },1000);
-        stt.textContent='00:00';
-      },1400);
-      document.getElementById('cend').onclick=function(){
-        if(call&&call.t) clearInterval(call.t);
-        ov.remove(); call=null;
-        toast('通话结束');
+    /* ——— 传讯设置（聊天页右上 ⋯） ——— */
+    function paintSet(){
+      view='set'; modTitle.textContent='传讯设置';
+      actBtn('<button class="micon" id="aBack3">‹</button>');
+      var c=cById(cur)||list[0];
+      var bgmap=LSK('dc_chatbg',{}), night=LSK('dc_night',{});
+      var nt=LSK('dc_note',{on:1,pct:12,list:''}), qt=LSK('dc_quote',{on:0,pct:20});
+      var ag=LSK('dc_greet',{on:1,up:'我上线啦',back:'我回来啦'});
+      modBody.innerHTML=
+        '<div class="fcard"><label class="flab">我的名字</label>'+
+          '<div class="frow"><input class="minput full" id="meName" maxlength="20" value="'+esc(me.name||'')+'" placeholder="填写我的名字">'+
+          '<button class="mbtn" id="meAva">换头像</button><button class="mbtn" id="meAvaReset">重置</button></div></div>'+
+        '<div class="fcard"><label class="flab">这个联系人</label>'+
+          '<div class="frow"><input class="minput full" id="cName" maxlength="20" value="'+esc(c.name||'')+'" placeholder="改名字">'+
+          '<button class="mbtn" id="cAva">换头像</button></div>'+
+          '<div class="frow" style="margin-top:8px"><button class="mbtn" id="cClear">清空聊天记录</button><button class="mbtn danger" id="cDel">删除联系人</button></div></div>'+
+        '<div class="fcard"><label class="flab">聊天背景（只影响这个聊天）</label>'+
+          '<div class="bg4">'+['cloud-cover','cloud-msg','cloud-cards','cloud-music'].map(function(k){
+            var u=(window.IMGS||IMGS||{})[k]||'';
+            return '<div class="bgcell" data-b="'+k+'" style="background-image:url(\''+u+'\')"></div>';
+          }).join('')+'</div>'+
+          '<div class="frow" style="margin-top:8px"><button class="mbtn" id="bgUp">从相册选</button><button class="mbtn" id="bgReset">恢复默认</button></div></div>'+
+        '<div class="fcard"><div class="srow"><b>夜间模式</b><button class="sw'+(night[cur]?' on':'')+'" id="swNight"><i></i></button></div>'+
+          '<s>只让这段聊天变暗，别的聊天各自单独开</s></div>'+
+        '<div class="fcard"><div class="srow"><b>聊天小注</b><button class="sw'+(nt.on?' on':'')+'" id="swNote"><i></i></button></div>'+
+          '<s>他发的句子下面偶尔多一行浅灰小字（这句只说了一半）</s>'+
+          '<div class="frow" style="margin-top:8px"><input class="minput" id="notePct" type="number" min="0" max="100" value="'+(nt.pct||0)+'" style="width:88px;text-align:center"><span class="unit">%</span></div>'+
+          '<label class="flab" style="margin-top:10px">注的文案 · 一行一条</label><textarea class="minput full" id="noteList" rows="3" style="height:auto;line-height:1.6">'+esc(nt.list||'')+'</textarea></div>'+
+        '<div class="fcard"><div class="srow"><b>引用消息</b><button class="sw'+(qt.on?' on':'')+'" id="swQuote"><i></i></button></div>'+
+          '<s>他偶尔引用自己上面说过的一句再说新的</s>'+
+          '<div class="frow" style="margin-top:8px"><input class="minput" id="quotePct" type="number" min="0" max="100" value="'+(qt.pct||0)+'" style="width:88px;text-align:center"><span class="unit">%</span></div></div>'+
+        '<div class="fcard"><div class="srow"><b>上线 / 回来自动打招呼</b><button class="sw'+(ag.on?' on':'')+'" id="swGreet"><i></i></button></div>'+
+          '<s>离开 15–60 分钟回来说「回来」，满 1 小时说「上线」</s>'+
+          '<label class="flab" style="margin-top:10px">满 1 小时 · 上线文案</label><input class="minput full" id="gUp" maxlength="30" value="'+esc(ag.up||'')+'">'+
+          '<label class="flab" style="margin-top:10px">15–60 分钟 · 回来文案</label><input class="minput full" id="gBack" maxlength="30" value="'+esc(ag.back||'')+'"></div>'+
+        '<button class="mbtn pri wide" id="setSave">保存</button>';
+      var bk=document.getElementById('aBack3'); if(bk) bk.onclick=paintChat;
+      function tog(id,obj,k,after){
+        var b=document.getElementById(id);
+        if(b) b.onclick=function(){ obj[k]=obj[k]?0:1; b.classList.toggle('on',!!obj[k]); if(after) after(); };
+      }
+      tog('swNight',night,cur,function(){ LSS('dc_night',night); });
+      tog('swNote',nt,'on'); tog('swQuote',qt,'on'); tog('swGreet',ag,'on');
+      function pickImg(cb){
+        var inp=document.createElement('input'); inp.type='file'; inp.accept='image/*';
+        inp.onchange=function(){
+          var f=inp.files&&inp.files[0]; if(!f) return;
+          var r=new FileReader();
+          r.onload=function(){
+            var im=new Image();
+            im.onload=function(){
+              var cn=document.createElement('canvas'), mw=420, sc=Math.min(1,mw/im.width);
+              cn.width=Math.round(im.width*sc); cn.height=Math.round(im.height*sc);
+              cn.getContext('2d').drawImage(im,0,0,cn.width,cn.height);
+              cb(cn.toDataURL('image/jpeg',0.8));
+            };
+            im.src=r.result;
+          };
+          r.readAsDataURL(f);
+        };
+        inp.click();
+      }
+      document.getElementById('meAva').onclick=function(){ pickImg(function(u){ me.ava=u; LSS('dc_me',me); toast('我的头像换好了'); }); };
+      document.getElementById('meAvaReset').onclick=function(){ me.ava=''; LSS('dc_me',me); toast('头像重置了'); };
+      document.getElementById('cAva').onclick=function(){ pickImg(function(u){ c.ava=u; LSS('dc_contacts',list); toast('他的头像换好了'); }); };
+      document.getElementById('cClear').onclick=function(){ if(confirm('清空这段聊天记录？字卡和设置不动')){ saveChat(cur,{msgs:[]}); toast('清空了'); paintChat(); } };
+      document.getElementById('cDel').onclick=function(){
+        if(!confirm('删掉「'+(c.name||'')+'」和这段记录？')) return;
+        list=list.filter(function(x){ return x.id!==cur; });
+        if(!list.length) list=[{id:'him',name:'他',ava:'',grp:null}];
+        LSS('dc_contacts',list); localStorage.removeItem('dc_chat_'+cur);
+        toast('删掉了'); paintList();
+      };
+      [].slice.call(modBody.querySelectorAll('.bgcell')).forEach(function(cell){
+        cell.onclick=function(){ bgmap[cur]=cell.dataset.b; LSS('dc_chatbg',bgmap); toast('背景换好了'); };
+      });
+      document.getElementById('bgUp').onclick=function(){ pickImg(function(u){ bgmap[cur]=u; LSS('dc_chatbg',bgmap); toast('背景换好了'); }); };
+      document.getElementById('bgReset').onclick=function(){ delete bgmap[cur]; LSS('dc_chatbg',bgmap); toast('恢复默认背景'); };
+      document.getElementById('setSave').onclick=function(){
+        var nm=(document.getElementById('meName').value||'').trim();
+        me.name=nm||'我'; LSS('dc_me',me);
+        var cn=(document.getElementById('cName').value||'').trim();
+        if(cn){ c.name=cn; LSS('dc_contacts',list); }
+        nt.pct=Math.max(0,Math.min(100,+document.getElementById('notePct').value||0));
+        nt.list=document.getElementById('noteList').value||''; LSS('dc_note',nt);
+        qt.pct=Math.max(0,Math.min(100,+document.getElementById('quotePct').value||0)); LSS('dc_quote',qt);
+        ag.up=document.getElementById('gUp').value||''; ag.back=document.getElementById('gBack').value||'';
+        LSS('dc_greet',ag);
+        toast('保存了'); paintChat();
       };
     }
-    paint();
-    rMsg.back=function(){ if(view==='chat'){ view='list'; paint(); return true; } return false; };
-  }
 
+    window.__dcModBack=paintList;
+    if(window.__dcChatOpen){ var t0=window.__dcChatOpen; window.__dcChatOpen=null; cur=t0; paintChat(); }
+    else paintList();
+  }
   /* —— 字卡库 —— */  /* —— 字卡库 —— */
   function rCards(startTab){
     var cs=LSK('dc_cards',[{t:'云停在窗边，一直没走。'},{t:'你回来的时候，灯是亮的。'}]);
@@ -2504,12 +2734,16 @@
   /* —— 论坛 —— */
   var FORUM_DEF=[{t:'窗外那朵云挂了一整天，没散。',l:3},{t:'今天路过旧书店，买了本没封面的。',l:7}];
   function rForum(){
-    var ps=LSK('dc_forum',FORUM_DEF);
-    var cov=LSK('dc_forum_cover',''), ava=LSK('dc_forum_ava','');
-    var openCmt=-1;
-    modTitle.textContent='论坛';
-    function save(){ LSS('dc_forum',ps); }
-    function pickImg(cb){
+    var DEF={name:'他',sign:'夜里也在看窗外。',cover:'',ava:'',posts:[],cfg:{pct:25,gap:180,n:1,replay:30,others:1}};
+    var db=LSK('dc_f2',null)||DEF;
+    var old=LSK('dc_forum',null);
+    if(!db.posts.length&&old&&old.length){
+      db.posts=old.map(function(x,i){ return {id:'p'+i,t:x.t||'',img:x.img||'',likes:x.l||0,li:0,cmts:(x.c||[]).map(function(t){return {n:'他',t:t};}),ts:Date.now()-i*3600000,dev:'iPhone 15 Pro',views:20+Math.floor(Math.random()*80)}; });
+    }
+    db.cfg=db.cfg||DEF.cfg;
+    var tab='feed', sel={};
+    function save(){ try{ LSS('dc_f2',db); }catch(e){ toast('本地空间满了，论坛没存下'); } }
+    function pickImg(mw,cb){
       var inp=document.createElement('input'); inp.type='file'; inp.accept='image/*';
       inp.onchange=function(){
         var f=inp.files&&inp.files[0]; if(!f) return;
@@ -2517,7 +2751,7 @@
         r.onload=function(){
           var im=new Image();
           im.onload=function(){
-            var c=document.createElement('canvas'), mw=760, sc=Math.min(1,mw/im.width);
+            var c=document.createElement('canvas'), sc=Math.min(1,mw/im.width);
             c.width=Math.round(im.width*sc); c.height=Math.round(im.height*sc);
             c.getContext('2d').drawImage(im,0,0,c.width,c.height);
             cb(c.toDataURL('image/jpeg',0.78));
@@ -2528,53 +2762,231 @@
       };
       inp.click();
     }
-    function paint(){
-      modBody.innerHTML=
-        '<div class="fmhead"><div class="fmcov"'+(cov?' style="background-image:url(\''+cov+'\')"':'')+'></div>'+
-        '<div class="fmava"'+(ava?' style="background-image:url(\''+ava+'\')"':'')+'>'+(ava?'':'他')+'</div>'+
-        '<div class="fmpick"><button class="mb" id="fCov">换封面</button><button class="mb" id="fAva">换头像</button></div></div>'+
-        '<div class="mrow"><input id="fi" class="minput" placeholder="发一条说说…"><button id="fp" class="mbtn pri">发布</button></div>'+
-        '<div class="mlist" id="fl"></div>';
-      modBody.querySelector('#fCov').onclick=function(){ pickImg(function(u){ cov=u; LSS('dc_forum_cover',u); paint(); }); };
-      modBody.querySelector('#fAva').onclick=function(){ pickImg(function(u){ ava=u; LSS('dc_forum_ava',u); paint(); }); };
-      var box=document.getElementById('fl');
-      box.innerHTML=ps.length?ps.map(function(p,i){
-        return '<div class="post"><div class="ph"><b>他</b><s>'+esc(p.d||'刚发的')+'</s>'+
-          '<button class="pdel" data-del="'+i+'">×</button></div>'+
-          (p.img?'<img class="pimg" src="'+p.img+'" alt="">':'')+
-          '<p>'+esc(p.t)+'</p>'+
-          '<div class="pf"><button class="like'+(p.li?' on':'')+'" data-i="'+i+'">'+(p.li?'♥ ':'♡ ')+p.l+'</button>'+
-          '<button class="cmt" data-c="'+i+'">评论 '+((p.c&&p.c.length)||0)+'</button></div>'+
-          ((p.c&&p.c.length)?'<div class="cmts">'+p.c.map(function(c){ return '<s>'+esc(c)+'</s>'; }).join('')+'</div>':'')+
-          (openCmt===i?'<div class="mrow" style="margin-top:6px"><input class="minput" id="cin_'+i+'" placeholder="写句评论…"><button class="mbtn" data-cadd="'+i+'">发</button></div>':'')+
-          '</div>';
-      }).join(''):'<div class="empty">还没有动态，发一条吧</div>';
-      [].slice.call(box.querySelectorAll('.like')).forEach(function(b){
-        b.onclick=function(){ var i=+b.dataset.i; var p=ps[i];
-          if(p.li){ p.li=0; p.l=Math.max(0,p.l-1); } else { p.li=1; p.l++; }
-          save(); paint(); };
-      });
-      [].slice.call(box.querySelectorAll('.pdel')).forEach(function(b){
-        b.onclick=function(){ ps.splice(+b.dataset.del,1); save(); paint(); };
-      });
-      [].slice.call(box.querySelectorAll('.cmt')).forEach(function(b){
-        b.onclick=function(){ openCmt = openCmt===+b.dataset.c ? -1 : +b.dataset.c; paint(); };
-      });
-      [].slice.call(box.querySelectorAll('[data-cadd]')).forEach(function(b){
-        b.onclick=function(){
-          var i=+b.dataset.cadd, el=document.getElementById('cin_'+i);
-          var v=el.value.trim(); if(!v) return;
-          ps[i].c=ps[i].c||[]; ps[i].c.push(v); el.value=''; save(); paint();
-        };
-      });
-      var pi=document.getElementById('fp');
-      pi.onclick=function(){
-        var i=document.getElementById('fi'), v=i.value.trim(); if(!v) return;
-        var d=new Date();
-        ps.unshift({t:v,l:0,c:[],d:(d.getMonth()+1)+'/'+d.getDate(),img:''});
-        i.value=''; save(); paint();
-      };
+    function ago(ts){
+      var d=Math.floor((Date.now()-ts)/60000);
+      if(d<1) return '刚刚';
+      if(d<60) return d+' 分钟前';
+      if(d<1440) return Math.floor(d/60)+' 小时前';
+      return Math.floor(d/1440)+' 天前';
     }
+    var LIKERS=['树深时见鹿','小音气泡水。','阿绿','一只猫的下午','午夜鲶鱼','半颗橘子','冬天的风','奶盖不加糖','两个月亮','雾里看花','柠檬不酸','云上旅人'];
+    function likers(p){
+      var n=Math.max(0,p.likes||0); if(!n) return [];
+      var arr=LIKERS.slice(), seed=(p.id+'').split('').reduce(function(a,c){return (a*31+c.charCodeAt(0))%99991;},7);
+      for(var i=arr.length-1;i>0;i--){ seed=(seed*1103515245+12345)%2147483647; var j=Math.abs(seed)%(i+1); var t=arr[i]; arr[i]=arr[j]; arr[j]=t; }
+      return arr.slice(0,Math.min(n,arr.length));
+    }
+    function pushChat(txt){
+      var id='him', d=LSK('dc_chat_'+id,null)||LSK('dc_chat2',{msgs:[]});
+      var t=new Date();
+      d.msgs.push({f:'me',x:'［论坛］'+txt,t:(t.getHours()<10?'0':'')+t.getHours()+':'+(t.getMinutes()<10?'0':'')+t.getMinutes()});
+      LSS('dc_chat_'+id,d); LSS('dc_chat2',d);
+      toast('已经发到传讯里了');
+    }
+    function addPost(txt,img){
+      if(!txt&&!img){ toast('写点什么或放张图'); return; }
+      db.posts.unshift({id:'p'+Date.now(),t:txt,img:img||'',likes:0,li:0,cmts:[],ts:Date.now(),dev:'我自己',views:1});
+      save(); tab='feed'; paint();
+    }
+    function paint(){
+      modTitle.textContent='论坛';
+      var head='<div class="fv-head">'+
+        '<div class="fcov"'+(db.cover?' style="background-image:url(\''+db.cover+'\')"':'')+'>'+
+          '<div class="fcovmask"></div>'+
+          '<div class="fmeta"><b>'+esc(db.name||'他')+'</b><s>'+esc(db.sign||'')+'</s></div>'+
+          '<div class="fava"'+(db.ava?' style="background-image:url(\''+db.ava+'\')"':'')+'>'+(db.ava?'':'他')+'</div>'+
+        '</div>'+
+        '<div class="fstat"><span>'+db.posts.length+' 条动态</span><span>'+(db.posts.reduce(function(a,p){return a+(p.likes||0);},0))+' 个赞</span><span>'+db.posts.reduce(function(a,p){return a+(p.views||0);},0)+' 次浏览</span></div>'+
+        '<div class="fmenu"><button class="mb'+(tab==='album'?' on':'')+'" data-t="album">相册</button>'+
+          '<button class="mb'+(tab==='save'?' on':'')+'" data-t="save">保存</button>'+
+          '<button class="mb'+(tab==='dress'?' on':'')+'" data-t="dress">装扮</button>'+
+          '<button class="mb'+(tab==='set'?' on':'')+'" data-t="set">设置</button></div></div>';
+
+      if(tab==='feed'){
+        modBody.innerHTML=head+'<div class="fpostwrap" id="fl"></div><button class="fadd" id="fAdd" aria-label="发动态">＋</button>';
+        var box=document.getElementById('fl');
+        box.innerHTML=db.posts.length?db.posts.map(function(p){
+          var lk=likers(p);
+          return '<div class="fpost">'+
+            '<div class="fph"><div class="fpa"'+(db.ava?' style="background-image:url(\''+db.ava+'\')"':'')+'>'+(db.ava?'':(db.name||'他').slice(0,1))+'</div>'+
+            '<div class="fpinfo"><b>'+esc(db.name||'他')+'</b><s>'+ago(p.ts)+' · 来自 '+esc(p.dev||'iPhone')+'</s></div>'+
+            '<button class="pdel" data-del="'+p.id+'">×</button></div>'+
+            (p.t?'<p class="ftext">'+esc(p.t)+'</p>':'')+
+            (p.img?'<img class="fimg" src="'+p.img+'" alt="">':'')+
+            '<div class="fview">'+esc((p.views||0)+' 次浏览')+'</div>'+
+            '<div class="frow2"><button class="flike'+(p.li?' on':'')+'" data-like="'+p.id+'">'+(p.li?'♥ ':'♡ ')+(p.likes||0)+'</button>'+
+              '<button class="fcmt" data-cmt="'+p.id+'">💬 '+((p.cmts&&p.cmts.length)||0)+'</button>'+
+              '<button class="fshare" data-share="'+p.id+'">↪ 分享到传讯</button></div>'+
+            ((p.cmts&&p.cmts.length)?p.cmts.map(function(c){
+              return '<div class="fcc"><b>'+esc(c.n||'他')+'</b><span>'+esc(c.t)+'</span></div>';
+            }).join(''):'')+
+            (lk.length?'<div class="flk">♥ '+lk.join('、')+'</div>':'')+
+          '</div>';
+        }).join(''):'<div class="fempty">还没有动态，右下角「＋」发一条</div>';
+        [].slice.call(box.querySelectorAll('[data-like]')).forEach(function(b){
+          b.onclick=function(){ var p=db.posts.filter(function(x){return x.id===b.dataset.like;})[0]; if(!p) return;
+            if(p.li){ p.li=0; p.likes=Math.max(0,(p.likes||0)-1); } else { p.li=1; p.likes=(p.likes||0)+1; }
+            save(); paint(); };
+        });
+        [].slice.call(box.querySelectorAll('[data-del]')).forEach(function(b){
+          b.onclick=function(){ if(!confirm('删掉这条说说？')) return;
+            db.posts=db.posts.filter(function(x){return x.id!==b.dataset.del;}); save(); paint(); };
+        });
+        [].slice.call(box.querySelectorAll('[data-cmt]')).forEach(function(b){
+          b.onclick=function(){
+            var pid=b.dataset.cmt;
+            modBody.insertAdjacentHTML('beforeend','<div class="fbox" id="fbox"><div class="fboxin"><b>写句评论</b>'+
+              '<textarea class="minput full" id="fcmtIn" rows="3" style="height:auto;line-height:1.6;margin:8px 0"></textarea>'+
+              '<div class="frow"><button class="mbtn pri" id="fcmtOk">发出去</button><button class="mbtn" id="fcmtNo">算了</button></div></div></div>');
+            document.getElementById('fcmtNo').onclick=function(){ document.getElementById('fbox').remove(); };
+            document.getElementById('fcmtOk').onclick=function(){
+              var v=document.getElementById('fcmtIn').value.trim();
+              if(v){ var p=db.posts.filter(function(x){return x.id===pid;})[0]; p.cmts=p.cmts||[]; p.cmts.push({n:'我',t:v}); save(); }
+              document.getElementById('fbox').remove(); paint();
+            };
+          };
+        });
+        [].slice.call(box.querySelectorAll('[data-share]')).forEach(function(b){
+          b.onclick=function(){ var p=db.posts.filter(function(x){return x.id===b.dataset.share;})[0];
+            pushChat('他刚在论坛发的：'+(p.t||'［图片］')); };
+        });
+        var fa=document.getElementById('fAdd');
+        if(fa) fa.onclick=function(){
+          modBody.insertAdjacentHTML('beforeend','<div class="fbox" id="fbox"><div class="fboxin"><b>发一条动态</b>'+
+            '<textarea class="minput full" id="fpostIn" rows="4" style="height:auto;line-height:1.7;margin:8px 0" placeholder="今天想说的…"></textarea>'+
+            '<div class="frow"><button class="mbtn" id="fpostPic">加张图</button><button class="mbtn pri" id="fpostOk">发出去</button><button class="mbtn" id="fpostNo">算了</button></div>'+
+            '<div id="fpostPrev" class="fprev"></div></div></div>');
+          var pic='';
+          document.getElementById('fpostNo').onclick=function(){ document.getElementById('fbox').remove(); };
+          document.getElementById('fpostPic').onclick=function(){ picImg(); };
+          function picImg(){ pickImg(760,function(u){ pic=u; document.getElementById('fpostPrev').innerHTML='<img src="'+u+'">'; }); }
+          document.getElementById('fpostOk').onclick=function(){
+            var v=document.getElementById('fpostIn').value.trim();
+            document.getElementById('fbox').remove(); addPost(v,pic);
+          };
+        };
+      }
+
+      if(tab==='album'){
+        var imgs=db.posts.filter(function(p){ return p.img; });
+        modBody.innerHTML=head+'<div class="falgrid">'+(imgs.length?imgs.map(function(p){
+          return '<div class="falcell" style="background-image:url(\''+p.img+'\')"></div>';
+        }).join(''):'<div class="fempty">相册还是空的，发动态时带张图</div>')+'</div>';
+        reTab();
+      }
+
+      if(tab==='save'){
+        modBody.innerHTML=head+'<div class="fnote">勾选要保存或删掉的说说</div><div class="fsavelist">'+
+          (db.posts.length?db.posts.map(function(p){
+            var on=!!sel[p.id];
+            return '<label class="fsaverow"><input type="checkbox" data-sel="'+p.id+'"'+(on?' checked':'')+'>'+
+              '<span>'+(esc((p.t||'［图片］').slice(0,30)))
+              +(p.img?' <i class="fthumb" style="background-image:url(\''+p.img+'\')"></i>':'')+'</span></label>';
+          }).join(''):'<div class="fempty">还没有说说</div>')+'</div>'+
+          '<div class="frow" style="margin:10px 0 16px"><button class="mbtn pri" id="fSaveImg">存成图片</button><button class="mbtn danger" id="fDelSel">删除勾选</button></div>';
+        reTab(); bindSave();
+      }
+
+      if(tab==='dress'){
+        modBody.innerHTML=head+
+          '<div class="fcard"><label class="flab">他在论坛里的名字</label><input class="minput full" id="dName" maxlength="16" value="'+esc(db.name||'')+'"></div>'+
+          '<div class="fcard"><label class="flab">签名</label><input class="minput full" id="dSign" maxlength="40" value="'+esc(db.sign||'')+'"></div>'+
+          '<div class="fcard"><label class="flab">封面和头像（只在这个联系人的论坛里生效）</label>'+
+            '<div class="frow"><button class="mbtn" id="dCov">换封面</button><button class="mbtn" id="dAva">换头像</button><button class="mbtn" id="dReset">恢复默认</button></div></div>'+
+          '<button class="mbtn pri wide" id="dSave">保存</button>';
+        reTab();
+        document.getElementById('dCov').onclick=function(){ pickImg(900,function(u){ db.cover=u; save(); paint(); }); };
+        document.getElementById('dAva').onclick=function(){ pickImg(300,function(u){ db.ava=u; save(); paint(); }); };
+        document.getElementById('dReset').onclick=function(){ db.cover=''; db.ava=''; save(); paint(); };
+        document.getElementById('dSave').onclick=function(){
+          db.name=(document.getElementById('dName').value||'').trim()||'他';
+          db.sign=(document.getElementById('dSign').value||'').trim(); save(); toast('保存了'); paint();
+        };
+      }
+
+      if(tab==='set'){
+        var c=db.cfg;
+        modBody.innerHTML=head+
+          '<div class="fcard"><label class="flab">他自己发说说的概率（0 就是不发）</label><div class="frow"><input class="minput" id="sPct" type="number" min="0" max="100" value="'+(c.pct||0)+'" style="width:88px;text-align:center"><span class="unit">%</span></div></div>'+
+          '<div class="fcard"><label class="flab">隔多久看一次要不要发（秒）</label><div class="frow"><input class="minput" id="sGap" type="number" min="30" max="3600" value="'+(c.gap||180)+'" style="width:96px;text-align:center"><span class="unit">秒</span></div></div>'+
+          '<div class="fcard"><label class="flab">一次最多补发几条</label><div class="frow"><input class="minput" id="sN" type="number" min="1" max="3" value="'+(c.n||1)+'" style="width:88px;text-align:center"><span class="unit">条</span></div></div>'+
+          '<div class="fcard"><label class="flab">他回我的说说要多久（秒）</label><div class="frow"><input class="minput" id="sRep" type="number" min="0" max="3600" value="'+(c.replay||0)+'" style="width:96px;text-align:center"><span class="unit">秒</span></div></div>'+
+          '<button class="mbtn pri wide" id="sSave">保存设置</button>';
+        reTab();
+        document.getElementById('sSave').onclick=function(){
+          db.cfg={pct:Math.max(0,Math.min(100,+document.getElementById('sPct').value||0)),
+            gap:Math.max(30,Math.min(3600,+document.getElementById('sGap').value||180)),
+            n:Math.max(1,Math.min(3,+document.getElementById('sN').value||1)),
+            replay:Math.max(0,+document.getElementById('sRep').value||0), others:c.others};
+          save(); toast('设置保存了'); paint();
+        };
+      }
+      function reTab(){
+        [].slice.call(modBody.querySelectorAll('[data-t]')).forEach(function(b){
+          b.onclick=function(){ tab=b.dataset.t; paint(); };
+        });
+      }
+      reTab();
+      function bindSave(){
+        [].slice.call(modBody.querySelectorAll('[data-sel]')).forEach(function(i){
+          i.onchange=function(){ if(i.checked) sel[i.dataset.sel]=1; else delete sel[i.dataset.sel]; };
+        });
+        document.getElementById('fDelSel').onclick=function(){
+          var ids=Object.keys(sel); if(!ids.length){ toast('先勾要删的说说'); return; }
+          if(!confirm('删掉勾选的 '+ids.length+' 条？')) return;
+          db.posts=db.posts.filter(function(p){ return ids.indexOf(p.id)<0; });
+          sel={}; save(); paint(); toast('删掉了');
+        };
+        document.getElementById('fSaveImg').onclick=function(){
+          var ids=Object.keys(sel).length?Object.keys(sel):db.posts.map(function(p){return p.id;});
+          var items=db.posts.filter(function(p){ return ids.indexOf(p.id)>=0; });
+          if(!items.length){ toast('还没有说说可以存'); return; }
+          var W=1080, rowH=210, H=Math.max(360, 180+items.length*rowH+80);
+          var cv=document.createElement('canvas'); cv.width=W; cv.height=H;
+          var x=cv.getContext('2d');
+          var g=x.createLinearGradient(0,0,W,H); g.addColorStop(0,'#eef2f8'); g.addColorStop(1,'#dbe4f0');
+          x.fillStyle=g; x.fillRect(0,0,W,H);
+          x.fillStyle='#39424f'; x.font='600 40px system-ui';
+          x.fillText((db.name||'他')+' 的好友动态',60,90);
+          x.fillStyle='#7a8595'; x.font='24px system-ui';
+          x.fillText('DREAMCORE SPACE · 论坛',60,130);
+          var y=180;
+          items.forEach(function(p){
+            x.fillStyle='rgba(255,255,255,.9)'; x.fillRect(60,y-24,W-120,rowH-30);
+            x.fillStyle='#39424f'; x.font='26px system-ui';
+            var lines=String(p.t||'［图片］').match(/.{1,26}/g)||[''];
+            lines.slice(0,3).forEach(function(ln,i){ x.fillText(ln,90,y+20+i*38); });
+            x.fillStyle='#8b95a5'; x.font='20px system-ui';
+            x.fillText(((p.likes||0)+' 个赞 · '+(p.views||0)+' 次浏览'),90,y+140);
+            y+=rowH;
+          });
+          var a=document.createElement('a'); a.href=cv.toDataURL('image/png');
+          a.download='论坛说说-'+Date.now()+'.png'; document.body.appendChild(a); a.click(); a.remove();
+          toast('图片存下来了');
+        };
+      }
+    }
+    /* 他自己冒说说 */
+    if(!window.__dcForumTimer){
+      window.__dcForumTimer=setInterval(function(){
+        var d=LSK('dc_f2',null); if(!d||!d.cfg) return;
+        var c=d.cfg;
+        if(Math.random()*100>=(c.pct||0)) return;
+        var cs=LSK('dc_cards',[]);
+        var pool=cs.filter(function(x){ return !x.img; }).map(function(x){ return x.t; }).filter(function(t){ return t&&t.length<60; });
+        if(!pool.length) pool=['今天外面风很大。','回来晚了，路上没什么人。','把窗户关上了，云还在。'];
+        var txt=pool[Math.floor(Math.random()*pool.length)];
+        var imgs=cs.filter(function(x){ return x.img; });
+        var img=(imgs.length&&Math.random()<0.4)?imgs[Math.floor(Math.random()*imgs.length)].img:'';
+        var devs=['iPhone 15 Pro','HUAWEI Mate 60 Pro','OPPO K11x 5G','vivo S19','Xiaomi 14'];
+        d.posts.unshift({id:'p'+Date.now(),t:txt,img:img,likes:Math.floor(Math.random()*9),li:0,cmts:[],
+          ts:Date.now(),dev:devs[Math.floor(Math.random()*devs.length)],views:1+Math.floor(Math.random()*60)});
+        if(d.posts.length>60) d.posts=d.posts.slice(0,60);
+        LSS('dc_f2',d);
+        if(document.getElementById('mod').classList.contains('on') && modTitle.textContent==='论坛') paint();
+      },60000);
+    }
+    window.__dcModBack=function(){ if(tab!=='feed'){ tab='feed'; paint(); } else closeMod(); };
     paint();
   }
 
