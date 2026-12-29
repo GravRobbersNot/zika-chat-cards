@@ -33,7 +33,7 @@
 </script>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-  <meta name="app-version" content="20261229-089" />
+  <meta name="app-version" content="20261229-090" />
   <title>回忆录 · 玻璃长廊传讯字卡 - 手机端陪伴聊天字卡网页</title>
   <meta name="description" content="回忆录（玻璃长廊 · 传讯字卡）：手机端陪伴感聊天网页。导入字卡让梦角随机回话，支持字卡库分组、问卷、查岗报备、好友动态、表情包、图片、位置、网易云音乐卡片、语音通话与后台保活，所有数据只存本机，不联网上传。" />
   <meta name="keywords" content="回忆录,玻璃长廊,传讯字卡,字卡聊天,陪伴网页,梦角,查岗,报备,好友动态,网易云音乐卡片,单文件网页,手机聊天网页" />
@@ -524,6 +524,10 @@ body.page-open .status-clock i{display:none}
       width:fit-content;box-sizing:border-box;padding:var(--bubble-pad-y,6px) var(--bubble-pad-x,11px);border-radius:15px;background:rgba(255,255,255,.72);border:1px solid rgba(255,255,255,.8);box-shadow:0 8px 24px rgba(70,95,125,.12);word-break:break-word}
     .message-chat-row.mine .message-chat-bubble{background:rgba(198,224,244,.72)}
     .message-chat-text{white-space:pre-wrap;line-height:1.45;letter-spacing:0;margin:0}
+    .chat-quote{display:block;margin:0 0 6px;padding:5px 8px;border-radius:6px;background:rgba(150,170,190,.16);font-size:11.5px;line-height:1.45;color:rgba(72,92,110,.78);max-width:15em;overflow:hidden}
+    .chat-quote i{display:block;font-style:normal;font-size:10.5px;color:rgba(110,132,152,.75);margin-bottom:1px}
+    .chat-quote span{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;word-break:break-word}
+    html.chat-night .chat-quote{background:rgba(255,255,255,.1);color:rgba(214,226,236,.8)}
     .message-chat-media{display:block;max-width:min(170px,42vw);max-height:180px;width:auto;height:auto;border-radius:14px;margin-top:2px;object-fit:contain}
     .message-chat-media.sticker{width:auto!important;height:auto;max-width:min(152px,42vw);max-height:172px;object-fit:contain;background:transparent}
     .message-chat-row.contact .message-chat-media.sticker{max-width:min(132px,36vw);max-height:152px}
@@ -1771,6 +1775,21 @@ body.page-open .status-clock i{display:none}
           <button type="button" id="chatNoteListReset">文案恢复默认</button>
         </div>
         <p class="night-tip" style="margin-top:10px;">自己改的每一行就是一条注，改完点一下输入框外面就保存了。</p>
+      </div>
+      <div class="message-size-card night-card" id="chatQuoteCard">
+        <div class="night-head">
+          <div class="message-size-title">引用消息</div>
+          <button type="button" id="chatQuoteToggle" class="night-switch" role="switch" aria-checked="false" aria-label="引用消息"><i></i></button>
+        </div>
+        <p class="night-tip">打开后，他偶尔会引用自己之前说过的一句，再接着说新的（引用条在气泡上方）。只引用他发的句子，不会引用我的。默认关闭。</p>
+        <label class="message-background-tip" style="display:block;margin:12px 0 6px;">他引用自己句子的概率（0 就是不引用，默认 20）</label>
+        <div style="display:flex;align-items:center;gap:10px;">
+          <input class="message-name-input" id="chatQuotePct" type="number" min="0" max="100" step="5" inputmode="numeric" style="margin-bottom:0;width:96px;text-align:center;" />
+          <span style="color:#8496a6;font-size:13px;">%</span>
+        </div>
+        <div class="message-background-actions" style="margin-top:12px;">
+          <button type="button" id="chatQuoteReset">恢复默认 20%</button>
+        </div>
       </div>
       <div class="message-history-card">
         <div class="message-history-head">
@@ -4458,7 +4477,7 @@ backdrop-filter: none;
     const replySearch = document.getElementById("replySearch");
     const replySearchResult = document.getElementById("replySearchResult");
     const replyContent = document.getElementById("replyContent");
-    const defaultReplyPrefs = { enabled: true, minDelay: 20, maxDelay: 40, minCount: 1, maxCount: 1, cardChance: 90, imageChance: 5, stickerChance: 5, phoneChance: 10, quizChance: 8, musicChance: 6, inviteChance: 45, locationChance: 12, hangupChance: 20, patChance: 15, activeMin: 30, activeMax: 90, activeChance: 40, activeScope: "one", activeTargets: [], slackChance: 10, qqChance: 8, spliceChance: 0, spliceMin: 2, spliceMax: 5 };
+    const defaultReplyPrefs = { enabled: true, minDelay: 20, maxDelay: 40, minCount: 1, maxCount: 1, cardChance: 90, imageChance: 5, stickerChance: 5, phoneChance: 10, quizChance: 8, musicChance: 6, inviteChance: 45, locationChance: 12, hangupChance: 20, patChance: 15, activeMin: 30, activeMax: 90, activeChance: 40, activeScope: "one", activeTargets: [], slackChance: 10, qqChance: 8, spliceChance: 0, spliceMin: 2, spliceMax: 5, quoteOn: false, quoteChance: 20 };
     const replyPrefs = Object.assign({}, defaultReplyPrefs);
     try {
       const savedReply = JSON.parse(localStorage.getItem("glassReplyPrefs") || "null");
@@ -4562,6 +4581,8 @@ backdrop-filter: none;
       replyPrefs.locationChance = replyInt(replyPrefs.locationChance, 12, 0, 100);
       if (["one", "all", "pick"].indexOf(String(replyPrefs.activeScope || "")) < 0) replyPrefs.activeScope = "one";
       if (!Array.isArray(replyPrefs.activeTargets)) replyPrefs.activeTargets = [];
+      replyPrefs.quoteOn = replyPrefs.quoteOn === true;
+      replyPrefs.quoteChance = replyInt(replyPrefs.quoteChance, 20, 0, 100);
       replyPrefs.spliceChance = replyInt(replyPrefs.spliceChance, 0, 0, 100);
       replyPrefs.spliceMin = replyInt(replyPrefs.spliceMin, 2, 2, 5);
       replyPrefs.spliceMax = replyInt(replyPrefs.spliceMax, 5, 2, 5);
@@ -5099,7 +5120,10 @@ backdrop-filter: none;
         byName: message.byName ? String(message.byName).slice(0, 30) : undefined,
         sender: senderId || undefined,
         time: new Date().toISOString(),
-        spliced: message.spliced ? 1 : 0
+        spliced: message.spliced ? 1 : 0,
+        quote: message.quote && message.quote.text
+          ? { text: String(message.quote.text).slice(0, 160), id: String(message.quote.id || ""), time: message.quote.time || "" }
+          : undefined
       });
       saveMessageHistory(document.hidden === true);
       const incoming = message.role !== "mine";
@@ -5303,7 +5327,7 @@ backdrop-filter: none;
         if (p.face) {
           // QQ 人：有文字才生成文字气泡，避免只留下一个白色空壳
           const txt = String(p.text || "").trim();
-          if (txt) appendChatMessage(item.chatId, { role: "contact", type: "text", text: p.text || "", spliced: p.spliced });
+          if (txt) appendChatMessage(item.chatId, { role: "contact", type: "text", text: p.text || "", spliced: p.spliced, quote: p.quote });
           try { qqPetSay(p.face, qqLineFor(p.face), 6000); } catch (e) {}
           return true;
         }
@@ -5320,7 +5344,7 @@ backdrop-filter: none;
         }
         const txt = String(p.text || "").trim();
         if (!txt) return true; // 纯空白内容不渲染气泡
-        appendChatMessage(item.chatId, { role: "contact", type: "text", text: p.text || "", spliced: p.spliced });
+        appendChatMessage(item.chatId, { role: "contact", type: "text", text: p.text || "", spliced: p.spliced, quote: p.quote });
         return true;
       } catch (e) {
         return false; // 真正异常：保留到下次补发，不直接丢弃
@@ -5395,6 +5419,22 @@ backdrop-filter: none;
     document.addEventListener("click", kickPendingQueue, { passive: true, once: false });
     let lastReplyScheduleAt = 0;
     let lastReplyChatId = "";
+    /* 引用消息：他偶尔引用自己之前说过的一句，再接着说新的 */
+    function quoteWanted(){
+      if (replyPrefs.quoteOn !== true) return false;
+      const c = Number(replyPrefs.quoteChance) || 0;
+      return c > 0 && Math.random() * 100 < c;
+    }
+    function pickQuoteForReply(chatId){
+      try {
+        const list = getChatMessages(String(chatId || currentChatId || ""));
+        const pool = (list || []).filter(m => m && m.role !== "mine" && m.type === "text" && String(m.text || "").trim() && !m.quote);
+        if (!pool.length) return null;
+        const recent = pool.slice(-30);
+        const m = recent[Math.floor(Math.random() * recent.length)];
+        return { text: String(m.text || "").replace(/\s+/g, " ").trim().slice(0, 120), id: String(m.id || ""), time: m.time || "" };
+      } catch (e) { return null; }
+    }
     function scheduleReply(chatIdArg){
       clearReplyTimers();
       if (replyPrefs.enabled === false) return;
@@ -5427,10 +5467,16 @@ backdrop-filter: none;
         if (!chatPageVisible()) return;
         showTyping(chatId);
       }, typingDelay);
+      let quotedThisRound = 0;
       picked.forEach(word => {
         const payload = word.type === "qqface"
           ? { text: word.text, face: word.face }
           : (word.type === "text" ? { text: word.text, spliced: word.spliced } : { type: word.type, src: word.src });
+        /* 只有字卡文字会被引用；一轮只挂一处，不把好几条都变成引用 */
+        if (word.type === "text" && quotedThisRound < 1 && quoteWanted()) {
+          const q = pickQuoteForReply(chatId);
+          if (q) { payload.quote = q; quotedThisRound += 1; }
+        }
         enqueuePending(chatId, payload, Date.now() + delay);
         delay += randomInt(700, 1600);
       });
@@ -9758,6 +9804,7 @@ backdrop-filter: none;
       }
       try { syncGreetSettings(chatNow); } catch (e) {}
       try { syncChatNoteCard(); } catch (e) {}
+      try { syncChatQuoteCard(); } catch (e) {}
       try { syncChatNight(); } catch (e) {}
       messageBlankPage.classList.remove("show");
       messageBlankPage.style.display = "none";
@@ -9887,6 +9934,45 @@ backdrop-filter: none;
       el.addEventListener("change", commit);
       el.addEventListener("blur", commit);
     }
+    /* 引用消息卡片 */
+    function quotePct(){
+      const v = Number(replyPrefs.quoteChance);
+      return isFinite(v) ? Math.max(0, Math.min(100, Math.round(v))) : 20;
+    }
+    function syncChatQuoteCard(){
+      const toggle = document.getElementById("chatQuoteToggle");
+      const input = document.getElementById("chatQuotePct");
+      const on = replyPrefs.quoteOn === true;
+      if (toggle) { toggle.classList.toggle("on", on); toggle.setAttribute("aria-checked", on ? "true" : "false"); }
+      if (input) input.value = String(quotePct());
+    }
+    const quoteToggleEl = document.getElementById("chatQuoteToggle");
+    if (quoteToggleEl) {
+      quoteToggleEl.addEventListener("click", () => {
+        replyPrefs.quoteOn = replyPrefs.quoteOn !== true;
+        try { saveReplyPrefs(); } catch (e) {}
+        syncChatQuoteCard();
+      });
+    }
+    const quotePctEl = document.getElementById("chatQuotePct");
+    if (quotePctEl) {
+      const commit = () => {
+        replyPrefs.quoteChance = replyInt(quotePctEl.value, 20, 0, 100);
+        try { saveReplyPrefs(); } catch (e) {}
+        syncChatQuoteCard();
+      };
+      quotePctEl.addEventListener("change", commit);
+      quotePctEl.addEventListener("blur", commit);
+    }
+    const quoteResetEl = document.getElementById("chatQuoteReset");
+    if (quoteResetEl) {
+      quoteResetEl.addEventListener("click", () => {
+        replyPrefs.quoteChance = 20;
+        try { saveReplyPrefs(); } catch (e) {}
+        syncChatQuoteCard();
+      });
+    }
+    try { syncChatQuoteCard(); } catch (e) {}
     bindNoteList("chatNoteHisList", NOTE_HIS_KEY);
     const noteListResetEl = document.getElementById("chatNoteListReset");
     if (noteListResetEl) {
@@ -10433,6 +10519,9 @@ backdrop-filter: none;
         place: message.place ? String(message.place) : undefined,
         note: message.note ? String(message.note).slice(0, 300) : undefined,
         sender: message.sender ? String(message.sender) : undefined,
+        quote: message.quote && message.quote.text
+          ? { text: String(message.quote.text).slice(0, 160), id: String(message.quote.id || ""), time: message.quote.time || "" }
+          : undefined,
         time: message.time || new Date().toISOString()
       });
       saveMessageHistory();
@@ -11040,7 +11129,14 @@ backdrop-filter: none;
       } else if (msg.type === "voice") {
         media = '<button class="chat-voice" type="button" aria-label="播放语音"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M4 9.2h3.2L12 5.4v13.2L7.2 14.8H4z"/><path d="M15.4 8.4a5 5 0 0 1 0 7.2" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/><path d="M17.9 6a8.5 8.5 0 0 1 0 12" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg><span class="chat-voice-dur"></span></button><span class="chat-voice-note"></span>';
       }
-      row.innerHTML = `<div class="message-chat-avatar">${avatarHtml}</div><div class="message-chat-main">${isGroupChat && senderContact ? `<span class="message-chat-sender"></span>` : ""}<div class="message-chat-bubble">${msg.text ? `<span class="message-chat-text"></span>` : ""}${media}</div><span class="message-chat-time"></span></div>`;
+      const quoteHtml = (msg.quote && msg.quote.text)
+        ? `<div class="chat-quote"><i>${(msg.role === "mine" ? "我" : (senderContact ? String(senderContact.name || "") : "他"))}的上一句</i><span></span></div>`
+        : "";
+      row.innerHTML = `<div class="message-chat-avatar">${avatarHtml}</div><div class="message-chat-main">${isGroupChat && senderContact ? `<span class="message-chat-sender"></span>` : ""}<div class="message-chat-bubble">${quoteHtml}${msg.text ? `<span class="message-chat-text"></span>` : ""}${media}</div><span class="message-chat-time"></span></div>`;
+      if (quoteHtml) {
+        const qEl = row.querySelector(".chat-quote span");
+        if (qEl) qEl.textContent = String(msg.quote.text || "");
+      }
       if (isGroupChat && senderContact) {
         const senderEl = row.querySelector(".message-chat-sender");
         if (senderEl) senderEl.textContent = senderContact.name || "";
