@@ -665,6 +665,76 @@
   body[data-mode="night"] .love .md i{background:linear-gradient(90deg,transparent,rgba(220,228,240,.45))}
   body[data-mode="night"] .love .md i.r{background:linear-gradient(90deg,rgba(220,228,240,.45),transparent)}
   @media (max-height:720px){ .love b{font-size:8.4px;letter-spacing:.2em} .love s{font-size:5.2px} }
+
+  /* ============ 梦核默认气泡：云絮玻璃 ============ */
+  .bub{max-width:76%;position:relative;padding:10px 15px 11px;
+    border-radius:19px 19px 19px 8px;font-size:12.6px;line-height:1.8;letter-spacing:.012em;color:#2d3343;
+    background:radial-gradient(130% 100% at 16% 0%,rgba(255,255,255,.97),rgba(255,255,255,.70) 58%,rgba(236,242,252,.62) 100%);
+    border:1px solid rgba(255,255,255,.8);
+    box-shadow:0 8px 22px rgba(112,132,176,.18),0 2px 5px rgba(88,108,150,.10),inset 0 1px 0 rgba(255,255,255,.95);
+    -webkit-backdrop-filter:blur(9px) saturate(1.06);backdrop-filter:blur(9px) saturate(1.06);
+    word-break:break-word;isolation:isolate}
+  .bub:after{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;z-index:-1;
+    background-image:
+      radial-gradient(circle at 92% 16%,rgba(255,255,255,.95) 0 1px,transparent 1.7px),
+      radial-gradient(circle at 76% 82%,rgba(255,255,255,.7) 0 1px,transparent 1.6px),
+      radial-gradient(circle at 10% 74%,rgba(206,220,246,.85) 0 1.2px,transparent 1.9px),
+      radial-gradient(circle at 46% 8%,rgba(255,255,255,.6) 0 .9px,transparent 1.5px)}
+  .bub.me{align-self:flex-end;border-radius:19px 19px 8px 19px;color:#28313f;
+    background:linear-gradient(155deg,rgba(206,219,244,.97),rgba(180,197,232,.94) 55%,rgba(163,183,223,.92));
+    border-color:rgba(255,255,255,.62);
+    box-shadow:0 9px 24px rgba(84,104,152,.26),0 2px 6px rgba(70,90,140,.14),inset 0 1px 0 rgba(255,255,255,.85)}
+  .bub.me:after{background-image:
+      radial-gradient(circle at 88% 20%,rgba(255,255,255,.85) 0 1px,transparent 1.7px),
+      radial-gradient(circle at 70% 78%,rgba(255,255,255,.55) 0 1px,transparent 1.6px)}
+  body[data-mode="night"] .bub{color:#dfe6f2;
+    background:radial-gradient(130% 100% at 16% 0%,rgba(58,68,88,.92),rgba(38,46,62,.88) 60%,rgba(28,35,48,.9) 100%);
+    border-color:rgba(255,255,255,.10);
+    box-shadow:0 10px 26px rgba(0,0,0,.5),inset 0 1px 0 rgba(255,255,255,.12)}
+  body[data-mode="night"] .bub:after{background-image:
+      radial-gradient(circle at 90% 18%,rgba(255,255,255,.55) 0 1px,transparent 1.7px),
+      radial-gradient(circle at 12% 76%,rgba(196,214,246,.5) 0 1.2px,transparent 1.9px)}
+  body[data-mode="night"] .bub.me{background:linear-gradient(155deg,rgba(86,104,142,.95),rgba(62,78,112,.92) 60%,rgba(50,64,94,.94));color:#eef3fb}
+  body[data-mode="day"] .bub{background:radial-gradient(130% 100% at 16% 0%,#fff,#f3f6fc 60%,#eaf0fa)}
+  body[data-mode="day"] .bub.me{background:linear-gradient(155deg,#d5e1f7,#bfd0ec)}
+
+  /* ============ 位置页（梦核版） ============ */
+  .locwrap{display:flex;flex-direction:column;gap:12px;padding-top:6px}
+  .loccard{position:relative;overflow:hidden;border-radius:20px;padding:16px 16px 15px;
+    border:1px solid rgba(255,255,255,.7);
+    background:radial-gradient(120% 100% at 12% 0%,rgba(255,255,255,.95),rgba(246,248,253,.86) 55%,rgba(232,238,250,.82));
+    box-shadow:0 14px 34px rgba(112,132,176,.18),inset 0 1px 0 rgba(255,255,255,.95)}
+  body[data-mode="night"] .loccard{background:radial-gradient(120% 100% at 12% 0%,rgba(44,52,68,.95),rgba(30,37,49,.92) 60%,rgba(22,28,39,.94));
+    border-color:rgba(255,255,255,.08);box-shadow:0 16px 34px rgba(0,0,0,.45)}
+  .loc-head{display:flex;align-items:center;gap:6px;font-size:10.5px;letter-spacing:.16em;color:#7c8698}
+  body[data-mode="night"] .loc-head{color:#9aa6ba}
+  .loc-head svg{width:14px;height:14px;color:#5468a2}
+  body[data-mode="night"] .loc-head svg{color:#9fb4e0}
+  .loc-num{margin:10px 0 2px;font-family:"Songti SC",Georgia,serif;font-size:42px;line-height:1.05;color:#242c3c;
+    font-variant-numeric:tabular-nums;letter-spacing:-.01em}
+  .loc-num em{font-style:normal;font-size:14px;letter-spacing:.14em;color:#8b95a8;margin-left:6px}
+  body[data-mode="night"] .loc-num{color:#eaf0fa}
+  body[data-mode="night"] .loc-num em{color:#93a0b6}
+  .loc-say{font-size:12px;letter-spacing:.06em;color:#5a6578;margin-top:2px}
+  .loc-say.far{color:#a5715f}
+  body[data-mode="night"] .loc-say{color:#b3bdcd}
+  body[data-mode="night"] .loc-say.far{color:#d3a08b}
+  .loc-bar{height:5px;border-radius:4px;overflow:hidden;margin-top:12px;background:rgba(120,140,180,.16)}
+  .loc-bar i{display:block;height:100%;border-radius:4px;background:linear-gradient(90deg,#a9c6ec,#7387c6);
+    transition:width .5s ease}
+  .loc-bar.far i{background:linear-gradient(90deg,#e8c6ab,#c39274)}
+  .loc-grid{position:absolute;inset:0;pointer-events:none;opacity:.55;
+    background:linear-gradient(rgba(120,140,180,.13) 1px,transparent 1px) 0 0/26px 26px,
+               linear-gradient(90deg,rgba(120,140,180,.13) 1px,transparent 1px) 0 0/26px 26px;
+    mask-image:radial-gradient(80% 70% at 80% 0%,#000,transparent 75%);
+    -webkit-mask-image:radial-gradient(80% 70% at 80% 0%,#000,transparent 75%)}
+  .loc-pin{position:absolute;right:22px;top:26px;width:30px;height:30px;color:#5468a2;opacity:.9;
+    filter:drop-shadow(0 4px 8px rgba(84,104,150,.28))}
+  body[data-mode="night"] .loc-pin{color:#b9c9ea}
+  .locrow{display:flex;gap:9px}
+  .locrow .mbtn{flex:1 1 auto}
+  .lochint{font-size:10px;line-height:1.65;letter-spacing:.04em;color:#8a92a4;padding:0 4px}
+  body[data-mode="night"] .lochint{color:#98a2b4}
 </style>
 </head>
 <body data-skin="cloud">
@@ -1338,18 +1408,34 @@
 
   /* —— 位置 —— */
   function rLoc(){
-    var km=(LSK('dc_km',1.8));
-    modBody.innerHTML='<div class="dist" id="dk">'+km.toFixed(1)+' km</div>'+
-      '<div class="distsub" id="ds">'+(km>0.8?'不在身边 · 在上班':'就在附近')+'</div>'+
-      '<button id="dr" class="mbtn wide" style="margin-top:18px">刷新位置</button>'+
-      '<div class="mhint" style="margin-top:14px">超过 800 米就显示「不在身边 · 在上班」，距离每次刷新都会变</div>';
-    document.getElementById('dr').onclick=function(){
-      var v=Math.round((0.3+Math.random()*2.4)*10)/10;
-      LSS('dc_km',v);
-      document.getElementById('dk').textContent=v.toFixed(1)+' km';
-      document.getElementById('ds').textContent=v>0.8?'不在身边 · 在上班':'就在附近';
-    };
+    var PIN='<svg class="loc-pin" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21.2s6.5-6.4 6.5-10.9a6.5 6.5 0 1 0-13 0C5.5 14.8 12 21.2 12 21.2z"/><circle cx="12" cy="10.1" r="2.4"/></svg>';
+    var HEADSVG='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21.2s6.5-6.4 6.5-10.9a6.5 6.5 0 1 0-13 0C5.5 14.8 12 21.2 12 21.2z"/><circle cx="12" cy="10.1" r="2.4"/></svg>';
+    function meters(){ return Math.random()<0.4 ? (60+Math.floor(Math.random()*730)) : (900+Math.floor(Math.random()*3300)); }
+    function phrase(m){ var p= m<=800 ? ['就在身边','离你不远','隔着两条街'] : ['不在身边','在工作，有点事','有点远，晚点回去','还在忙，走不开'];
+      return p[Math.floor(Math.random()*p.length)]; }
+    var m=LSK('dc_m',null); if(!m){ m=meters(); LSS('dc_m',m); }
+    var memo=LSK('dc_msay',''); if(!memo){ memo=phrase(m); LSS('dc_msay',memo); }
+    modTitle.textContent='位置';
+    function num(m){ return m>=1000 ? (Math.round(m/100)/10).toFixed(1)+'<em>公里</em>' : m+'<em>米</em>'; }
+    function paint(){
+      var far=m>800, pct=Math.max(6,Math.min(100,Math.round(m/4200*100)));
+      modBody.innerHTML=
+        '<div class="locwrap">'+
+        '<div class="loccard"><div class="loc-grid"></div>'+PIN+
+        '<div class="loc-head">'+HEADSVG+'<span>他和你的距离</span></div>'+
+        '<div class="loc-num">'+num(m)+'</div>'+
+        '<div class="loc-say'+(far?' far':'')+'">'+esc(memo)+'</div>'+
+        '<div class="loc-bar'+(far?' far':'')+'"><i style="width:'+pct+'%"></i></div></div>'+
+        '<div class="locrow"><button class="mbtn pri" id="locAgain">再看一次</button>'+
+        '<button class="mbtn" id="locSay">换句话</button></div>'+
+        '<div class="lochint">超过 800 米就算不在身边；距离每次随机，句子的语气会跟着远近变。</div>'+
+        '</div>';
+      document.getElementById('locAgain').onclick=function(){ m=meters(); memo=phrase(m); LSS('dc_m',m); LSS('dc_msay',memo); paint(); };
+      document.getElementById('locSay').onclick=function(){ memo=phrase(m); LSS('dc_msay',memo); paint(); };
+    }
+    paint();
   }
+
 
   /* —— 在一起天数 —— */
   function rDays(){
