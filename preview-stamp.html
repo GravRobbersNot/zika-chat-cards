@@ -520,6 +520,19 @@
   .wg .wgbar,.wg .wgb{position:relative;z-index:2}
   .wg .wgbar{background:linear-gradient(180deg,rgba(255,255,255,.94),rgba(246,247,250,.9))}
   body[data-mode="night"] .wg .wgbar{background:linear-gradient(180deg,rgba(28,34,44,.92),rgba(20,25,33,.9))}
+
+  /* 拼贴长条（可换图） */
+  .wg.banner{background:none;box-shadow:0 14px 30px rgba(24,28,40,.24),0 3px 8px rgba(24,28,40,.16)}
+  .wg.banner .bi{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block;z-index:0}
+  .wg.banner .bt{position:absolute;inset:0;z-index:1;
+    background:linear-gradient(180deg,rgba(8,11,17,.36),rgba(8,11,17,.12) 40%,rgba(6,9,14,.7))}
+  .wg.banner .art{position:absolute;left:0;right:0;top:50%;transform:translateY(-50%);z-index:2;text-align:center;
+    font-family:"Times New Roman",Georgia,serif;font-size:0;letter-spacing:0}
+  .wg.banner .art b{display:block;font-weight:400;font-size:11px;letter-spacing:.62em;color:rgba(255,255,255,.96);
+    text-indent:.62em;text-shadow:0 2px 14px rgba(0,0,0,.55)}
+  .wg.banner .art s{display:block;text-decoration:none;margin-top:5px;font-size:5.4px;letter-spacing:.44em;
+    color:rgba(255,255,255,.62);text-indent:.44em}
+  .wg.banner .hint{position:absolute;left:10px;bottom:8px;z-index:2;font-size:5.4px;letter-spacing:.2em;color:rgba(255,255,255,.6)}
 </style>
 </head>
 <body data-skin="cloud">
@@ -625,6 +638,10 @@
         {kind:'wg', sub:'map', k:'location', x:48, y:55, w:52, h:22, bar:'位置', alt:'1.8 km'},
         {kind:'wg', sub:'preview', k:'wall', x:0, y:79, w:100, h:17, bar:'照片墙'},
       ]},
+      { zone:'cloud', items:[
+        {kind:'wg', sub:'banner', key:'a', bn:'a', x:0, y:0, w:100, h:44, art:'DREAMCORE SPACE', suben:'LEAVE THE WINDOW OPEN'},
+        {kind:'wg', sub:'banner', key:'b', bn:'b', x:0, y:51, w:100, h:44, art:'NIGHT ARCHIVE', suben:'NO.07 · STILL AWAKE'},
+      ]},
 
   ];
 
@@ -666,11 +683,40 @@
   function wgBar(t, extra){
     return '<div class="wgbar"><i></i><i></i><i></i><b>'+t+'</b><em>'+(extra||'')+'</em></div>';
   }
+  function pickBanner(key){
+    var inp=document.createElement('input'); inp.type='file'; inp.accept='image/*';
+    inp.onchange=function(){
+      var f=inp.files&&inp.files[0]; if(!f) return;
+      var r=new FileReader();
+      r.onload=function(){
+        var im=new Image();
+        im.onload=function(){
+          var c=document.createElement('canvas'), mw=900;
+          var sc=Math.min(1, mw/im.width);
+          c.width=Math.round(im.width*sc); c.height=Math.round(im.height*sc);
+          c.getContext('2d').drawImage(im,0,0,c.width,c.height);
+          var d=c.toDataURL('image/jpeg',0.78);
+          try{ localStorage.setItem('dc_banner_'+key, JSON.stringify(d)); }catch(e){ toast('图太大，换张小点的'); return; }
+          renderAll(true);
+        };
+        im.src=r.result;
+      };
+      r.readAsDataURL(f);
+    };
+    inp.click();
+  }
   function wgHTML(it, zone){
     var Z=zone||'cloud';
     var img=function(n){ return IMGS[Z+'-'+n]||IMGS['cloud-'+n]; };
     var bar=it.bar||'';
     var body='';
+    if(it.sub==='banner'){
+      var custom=LSK('dc_banner_'+(it.key||'a'),null);
+      var src=custom || img('cover');
+      return '<img class="bi" src="'+src+'" alt=""><div class="bt"></div>'+
+        '<div class="art"><b>'+esc(it.art||'DREAMCORE SPACE')+'</b><s>'+esc(it.suben||'LEAVE THE WINDOW OPEN')+'</s></div>'+
+        '<div class="hint">点一下 · 换张图</div>';
+    }
     if(it.sub==='chat'){
       body='<div class="wgb"><div class="wchat">'+
         '<div class="b">'+(it.alt||'云停在窗边，一直没走。')+'</div>'+
@@ -743,8 +789,9 @@
 
       if(it.kind==='wg'){
         d=document.createElement('div');
-        d.className='wg';
+        d.className='wg'+(it.sub==='banner'?' banner':'');
         if(it.k) d.dataset.k=it.k;
+        if(it.bn) d.dataset.bn=it.bn;
         d.style.left=LX(it.x)+'px'; d.style.top=HH(it.y)+'px';
         d.style.width=WW(it.w)+'px'; d.style.height=HH(it.h)+'px';
         d.innerHTML=wgHTML(it, pg.zone);
@@ -938,7 +985,9 @@
     openMod(k);
   }
   track.addEventListener('click',function(e){
-    var w=e.target.closest ? e.target.closest('.w[data-k]') : null;
+    var bn=e.target.closest ? e.target.closest('.wg[data-bn]') : null;
+    if(bn){ pickBanner(bn.dataset.bn); return; }
+    var w=e.target.closest ? e.target.closest('[data-k]') : null;
     if(!w) return;
     openPage(w.dataset.k);
   });
