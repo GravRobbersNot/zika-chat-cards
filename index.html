@@ -33,7 +33,7 @@
 </script>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-  <meta name="app-version" content="20261229-091" />
+  <meta name="app-version" content="20261229-092" />
   <title>回忆录 · 玻璃长廊传讯字卡 - 手机端陪伴聊天字卡网页</title>
   <meta name="description" content="回忆录（玻璃长廊 · 传讯字卡）：手机端陪伴感聊天网页。导入字卡让梦角随机回话，支持字卡库分组、问卷、查岗报备、好友动态、表情包、图片、位置、网易云音乐卡片、语音通话与后台保活，所有数据只存本机，不联网上传。" />
   <meta name="keywords" content="回忆录,玻璃长廊,传讯字卡,字卡聊天,陪伴网页,梦角,查岗,报备,好友动态,网易云音乐卡片,单文件网页,手机聊天网页" />
@@ -525,6 +525,11 @@ body.page-open .status-clock i{display:none}
     .message-chat-row.mine .message-chat-bubble{background:rgba(198,224,244,.72)}
     .message-chat-text{white-space:pre-wrap;line-height:1.45;letter-spacing:0;margin:0}
     .chat-quote{display:block;margin:0 0 6px;padding:5px 8px;border-radius:6px;background:rgba(150,170,190,.16);font-size:11.5px;line-height:1.45;color:rgba(72,92,110,.78);max-width:15em;overflow:hidden}
+    .quote-chip{display:flex;align-items:center;gap:8px;margin:0 10px 6px;padding:6px 10px;border-radius:9px;background:rgba(140,170,195,.16);border-left:2px solid #8fb8d8;font-size:11.5px;color:#4f6b80;max-height:52px;overflow:hidden}
+    .quote-chip[hidden]{display:none}
+    .quote-chip-text{flex:1 1 auto;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;word-break:break-word}
+    .quote-chip-x{flex:0 0 auto;border:0;background:transparent;color:#7e99ad;font-size:16px;line-height:1;padding:0 2px}
+    html.chat-night .quote-chip{background:rgba(255,255,255,.1);color:#cfdde9}
     .chat-quote i{display:block;font-style:normal;font-size:10.5px;color:rgba(110,132,152,.75);margin-bottom:1px}
     .chat-quote span{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;word-break:break-word}
     html.chat-night .chat-quote{background:rgba(255,255,255,.1);color:rgba(214,226,236,.8)}
@@ -1918,6 +1923,7 @@ body.page-open .status-clock i{display:none}
     </div>
     <div class="chat-msg-menu" id="chatMsgMenu" hidden>
       <button type="button" class="chat-msg-act" data-msg-act="recall">撤回这条消息</button>
+      <button type="button" class="chat-msg-act" data-msg-act="quote">引用这条消息</button>
       <button type="button" class="chat-msg-act cancel" data-msg-act="close">取消</button>
     </div>
     <div class="message-input-bar">
@@ -5122,7 +5128,7 @@ backdrop-filter: none;
         time: new Date().toISOString(),
         spliced: message.spliced ? 1 : 0,
         quote: message.quote && message.quote.text
-          ? { text: String(message.quote.text).slice(0, 160), id: String(message.quote.id || ""), time: message.quote.time || "" }
+          ? { text: String(message.quote.text).slice(0, 160), id: String(message.quote.id || ""), time: message.quote.time || "", from: message.quote.from === "mine" ? "mine" : "his" }
           : undefined
       });
       saveMessageHistory(document.hidden === true);
@@ -5432,7 +5438,7 @@ backdrop-filter: none;
         if (!pool.length) return null;
         const recent = pool.slice(-30);
         const m = recent[Math.floor(Math.random() * recent.length)];
-        return { text: String(m.text || "").replace(/\s+/g, " ").trim().slice(0, 120), id: String(m.id || ""), time: m.time || "" };
+        return { text: String(m.text || "").replace(/\s+/g, " ").trim().slice(0, 120), id: String(m.id || ""), time: m.time || "", from: "his" };
       } catch (e) { return null; }
     }
     function scheduleReply(chatIdArg){
@@ -10520,7 +10526,7 @@ backdrop-filter: none;
         note: message.note ? String(message.note).slice(0, 300) : undefined,
         sender: message.sender ? String(message.sender) : undefined,
         quote: message.quote && message.quote.text
-          ? { text: String(message.quote.text).slice(0, 160), id: String(message.quote.id || ""), time: message.quote.time || "" }
+          ? { text: String(message.quote.text).slice(0, 160), id: String(message.quote.id || ""), time: message.quote.time || "", from: message.quote.from === "mine" ? "mine" : "his" }
           : undefined,
         time: message.time || new Date().toISOString()
       });
@@ -11130,7 +11136,7 @@ backdrop-filter: none;
         media = '<button class="chat-voice" type="button" aria-label="播放语音"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M4 9.2h3.2L12 5.4v13.2L7.2 14.8H4z"/><path d="M15.4 8.4a5 5 0 0 1 0 7.2" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/><path d="M17.9 6a8.5 8.5 0 0 1 0 12" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg><span class="chat-voice-dur"></span></button><span class="chat-voice-note"></span>';
       }
       const quoteHtml = (msg.quote && msg.quote.text)
-        ? `<div class="chat-quote"><i>${(msg.role === "mine" ? "我" : (senderContact ? String(senderContact.name || "") : "他"))}的上一句</i><span></span></div>`
+        ? `<div class="chat-quote"><i>${msg.quote.from === "mine" ? "我的上一句" : (senderContact ? String(senderContact.name || "") + "的上一句" : "他的上一句")}</i><span></span></div>`
         : "";
       row.innerHTML = `<div class="message-chat-avatar">${avatarHtml}</div><div class="message-chat-main">${isGroupChat && senderContact ? `<span class="message-chat-sender"></span>` : ""}<div class="message-chat-bubble">${quoteHtml}${msg.text ? `<span class="message-chat-text"></span>` : ""}${media}</div><span class="message-chat-time"></span></div>`;
       if (quoteHtml) {
@@ -11361,7 +11367,9 @@ backdrop-filter: none;
         node.addEventListener("click", (e) => {
           const btn = e.target.closest("[data-msg-act]");
           if (!btn) return;
-          if (btn.dataset.msgAct === "recall") recallOwnMessage(pendingRecallMsg);
+          const act = btn.dataset.msgAct;
+          if (act === "recall") recallOwnMessage(pendingRecallMsg);
+          else if (act === "quote") startQuoteFromMessage(pendingRecallMsg);
           closeChatMsgMenu();
         });
       }
@@ -11375,7 +11383,16 @@ backdrop-filter: none;
     function openChatMsgMenu(msg){
       pendingRecallMsg = msg;
       const node = chatMsgMenuNode();
-      if (node) node.hidden = false;
+      if (!node) return;
+      /* 自己的消息能撤回；他的文字消息能引用（要在设置里打开「引用消息」） */
+      const recallBtn = node.querySelector('[data-msg-act="recall"]');
+      const quoteBtn = node.querySelector('[data-msg-act="quote"]');
+      const canRecall = !!msg && msg.role === "mine" && msg.type !== "system";
+      const canQuote = !!msg && msg.role !== "mine" && msg.type === "text" && replyPrefs.quoteOn === true && String(msg.text || "").trim() !== "";
+      if (recallBtn) recallBtn.hidden = !canRecall;
+      if (quoteBtn) quoteBtn.hidden = !canQuote;
+      if (!canRecall && !canQuote) return;
+      node.hidden = false;
     }
     function recallOwnMessage(msg){
       if (!msg || msg.role !== "mine") return;
@@ -11397,7 +11414,10 @@ backdrop-filter: none;
       storageTip("已撤回");
     }
     function bindLongPressRecall(row, msg){
-      if (!msg || msg.role !== "mine") return;
+      if (!msg) return;
+      const canRecall = msg.role === "mine" && msg.type !== "system";
+      const canQuote = msg.role !== "mine" && msg.type === "text" && replyPrefs.quoteOn === true && String(msg.text || "").trim() !== "";
+      if (!canRecall && !canQuote) return;
       let timer = null;
       let fired = false;
       let sx = 0;
@@ -11461,6 +11481,7 @@ backdrop-filter: none;
       if (chat && String(chatRenderedChatId) !== String(chat.id)) {
         chatRenderedChatId = chat.id;
         chatVisibleCount = CHAT_PAGE_SIZE;
+        try { clearPendingQuote(); } catch (e) {}
       }
       const prevHeight = body.scrollHeight;
       const prevTop = body.scrollTop;
@@ -11498,11 +11519,55 @@ backdrop-filter: none;
       else if (opts.preserve && !wasNearBottom) body.scrollTop = prevTop;
       else scrollChatToBottom();
     }
+    /* 长按他的消息 → 引用：输入框上方会出现一条「引用：…」，发送时挂到我的消息上 */
+    let pendingQuote = null;
+    function quoteChipNode(){
+      let chip = document.getElementById("quoteChip");
+      if (chip) return chip;
+      const bar = document.querySelector("#messageBlankPage .message-input-bar");
+      if (!bar || !bar.parentElement) return null;
+      chip = document.createElement("div");
+      chip.id = "quoteChip";
+      chip.className = "quote-chip";
+      chip.hidden = true;
+      chip.innerHTML = '<span class="quote-chip-text"></span><button type="button" class="quote-chip-x" aria-label="取消引用">×</button>';
+      const x = chip.querySelector(".quote-chip-x");
+      if (x) x.addEventListener("click", () => clearPendingQuote());
+      bar.parentElement.insertBefore(chip, bar);
+      return chip;
+    }
+    function renderQuoteChip(){
+      const chip = quoteChipNode();
+      if (!chip) return;
+      const t = chip.querySelector(".quote-chip-text");
+      if (pendingQuote && pendingQuote.text) {
+        if (t) t.textContent = "引用：" + pendingQuote.text;
+        chip.hidden = false;
+        try { document.getElementById("messageBlankPage").classList.add("has-quote"); } catch (e) {}
+      } else {
+        chip.hidden = true;
+        try { document.getElementById("messageBlankPage").classList.remove("has-quote"); } catch (e) {}
+      }
+    }
+    function startQuoteFromMessage(msg){
+      if (!msg) return;
+      const txt = String(msg.text || "").replace(/\s+/g, " ").trim();
+      if (!txt) return;
+      pendingQuote = { text: txt.slice(0, 120), id: String(msg.id || ""), time: msg.time || "", from: msg.role === "mine" ? "mine" : "his" };
+      renderQuoteChip();
+      try { const inp = document.getElementById("messageInput"); if (inp) inp.focus(); } catch (e) {}
+    }
+    function clearPendingQuote(){
+      pendingQuote = null;
+      renderQuoteChip();
+    }
+    window.__glassQuoteFromMessage = startQuoteFromMessage;
     function sendMessageText(){
       const input = document.getElementById("messageInput");
       const text = input.value.trim();
       if (!text) return;
-      addChatMessage({role:"mine",type:"text",text});
+      addChatMessage({role:"mine",type:"text",text,quote:pendingQuote||undefined});
+      clearPendingQuote();
       input.value = "";
       autoGrowInput();
       renderChatMessages();
