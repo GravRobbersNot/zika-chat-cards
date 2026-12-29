@@ -2,7 +2,7 @@
 <html lang="zh-CN">
 <head>
 <meta charset="utf-8" />
-<meta name="app-version" content="dc-2" />
+<meta name="app-version" content="dc-3" />
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover" />
 <title>梦核空间 · 碎片墙（概念版，可点）</title>
 <style>
@@ -331,6 +331,36 @@
   .mprev{margin-top:8px}
   .mprev img{width:54px;height:54px;border-radius:14px;object-fit:cover;border:1px solid rgba(255,255,255,.3)}
   .mfoot{margin:14px 0 8px}
+  #gate{position:fixed;inset:0;z-index:300;display:none;flex-direction:column;align-items:center;justify-content:center;
+    gap:10px;padding:0 34px;text-align:center;background:rgba(238,241,247,.94);backdrop-filter:blur(14px);
+    -webkit-backdrop-filter:blur(14px)}
+  #gate.on{display:flex}
+  #gate .gk{font-family:Georgia,serif;font-size:10px;letter-spacing:.42em;color:#7d8798}
+  #gate h3{margin:0;font-size:26px;font-weight:400;letter-spacing:.16em;color:#2f3644}
+  #gate p{margin:2px 0 8px;font-size:12.5px;color:#6d7787}
+  #gate input{width:100%;max-width:260px;height:44px;border-radius:999px;border:1px solid rgba(60,80,110,.22);
+    background:#fff;text-align:center;font-size:15px;color:#2f3644;outline:none}
+  #gate button{width:100%;max-width:260px;height:44px;border-radius:999px;border:0;background:#3c475d;color:#fff;
+    font-size:14px;font-weight:650}
+  #gate s{text-decoration:none;font-size:11px;color:#c0705f}
+  body[data-mode="night"] #gate{background:rgba(12,16,23,.94);color:#e6ebf4}
+  body[data-mode="night"] #gate h3{color:#eef3fb}
+  #tour{position:fixed;inset:0;z-index:290;display:none}
+  #tour.on{display:block}
+  #tour .tring{position:absolute;border-radius:18px;border:2px solid rgba(255,255,255,.95);
+    box-shadow:0 0 0 9999px rgba(14,18,26,.52),0 0 0 4px rgba(90,120,170,.35);
+    transition:all .28s cubic-bezier(.3,.8,.3,1);pointer-events:none}
+  #tour .tcap{position:absolute;left:16px;right:16px;bottom:calc(env(safe-area-inset-bottom) + 96px);
+    background:rgba(255,255,255,.96);border-radius:18px;padding:14px 16px;box-shadow:0 16px 36px rgba(20,30,50,.24)}
+  #tour .tcap b{display:block;font-size:14px;color:#2b323f}
+  #tour .tcap s{display:block;text-decoration:none;margin-top:5px;font-size:11.5px;line-height:1.7;color:#6b7480}
+  #tour .trow2{display:flex;align-items:center;justify-content:space-between;margin-top:10px}
+  #tour .trow2 span{font-size:10.5px;color:#9aa3b2}
+  #tour .trow2 button{height:34px;padding:0 18px;border-radius:999px;border:0;background:#3c475d;color:#fff;font-size:12.5px}
+  .imgrid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+  .imgrid i{display:block;aspect-ratio:1/1;border-radius:12px;background-size:cover;background-position:center;
+    border:2px solid transparent;box-shadow:0 4px 12px rgba(50,70,100,.16)}
+  .imgrid i.on{border-color:#4a5878;box-shadow:0 0 0 2px rgba(74,88,120,.25),0 6px 16px rgba(50,70,100,.22)}
   .mrow2{display:flex;gap:8px;align-items:center;justify-content:space-between;padding:11px 14px;border-radius:13px;
     border:1px solid rgba(255,255,255,.1);background:rgba(255,255,255,.04);font-size:11.5px;line-height:1.7}
   body[data-mode="day"] .mrow2{border-color:rgba(0,0,0,.07);background:rgba(255,255,255,.7)}
@@ -794,6 +824,50 @@
   .mtab.on{background:#3d4a66;color:#fff;border-color:#3d4a66;font-weight:700}
   body[data-mode="night"] .mtab{background:rgba(255,255,255,.08);color:#c9d1de;border-color:rgba(255,255,255,.14)}
   body[data-mode="night"] .mtab.on{background:#8fa6d4;color:#1a2030;border-color:#8fa6d4}
+  .wg.circ{background:rgba(255,255,255,.34);border:1px solid rgba(255,255,255,.55);
+    box-shadow:0 14px 30px rgba(40,55,80,.18)}
+  .wg.circ .wgbar{display:none}
+  .wg.circ .wgb{padding:0;align-items:center;justify-content:center;gap:0}
+  .wg.circ .wtaro{background:none;border:0;box-shadow:none;padding:0;width:auto;margin:0}
+  .wg.circ .wdisc{width:82%;height:82%}
+  .wg.circ .wgb .wctl{display:none !important}
+  .wg.circ .wgb{overflow:hidden;border-radius:50%}
+  .wg.circ .wnum b{font-size:19px}
+  .wg.circ .wnum s{font-size:5.6px}
+  .fmhead{position:relative;margin-bottom:10px}
+  .fmcov{height:96px;border-radius:16px;background:linear-gradient(140deg,#cfd8e6,#b9c6da);background-size:cover;background-position:center}
+  .fmava{position:absolute;left:12px;bottom:-18px;width:52px;height:52px;border-radius:50%;background:#dfe5ee;
+    border:2px solid #fff;background-size:cover;background-position:center;display:flex;align-items:center;
+    justify-content:center;font-size:13px;font-weight:700;color:#5b6472}
+  .fmpick{display:flex;gap:8px;justify-content:flex-end;padding:6px 0 0}
+  .fmpick .mb{background:rgba(255,255,255,.9);color:#3a4350;border-color:rgba(40,60,90,.14);height:28px;font-size:11px}
+  .post .ph{display:flex;align-items:center;gap:6px;margin-bottom:4px}
+  .post .ph b{font-size:11px;color:#3a4350}
+  .post .ph s{text-decoration:none;font-size:9.5px;color:#9aa3b2}
+  .post .ph .pdel{margin-left:auto;border:0;background:none;color:#a8b0bd;font-size:14px;line-height:1}
+  .post .pimg{width:100%;border-radius:10px;margin:4px 0;display:block}
+  .post .like,.post .cmt{border:0;background:rgba(255,255,255,.7);border-radius:999px;padding:3px 9px;
+    font-size:10px;color:#5a6472}
+  .post .like.on{color:#c9648a}
+  .post .cmts{display:flex;flex-direction:column;gap:2px;margin-top:4px}
+  .post .cmts s{text-decoration:none;font-size:10px;color:#6d7787}
+  .mtabs2{display:flex;gap:6px;padding:2px 0 8px}
+  .mtabs2 .mtab{flex:1 1 auto}
+  .trow{border-radius:14px;border:1px solid rgba(120,140,180,.2);background:rgba(255,255,255,.66);
+    padding:10px 12px;display:flex;flex-direction:column;gap:3px}
+  body[data-mode="night"] .trow{background:rgba(255,255,255,.07);border-color:rgba(255,255,255,.12)}
+  .trow b{font-size:12.5px;color:#2f3644}
+  body[data-mode="night"] .trow b{color:#e2e8f2}
+  .trow s{text-decoration:none;font-size:11px;color:#6b7688}
+  .trow i{font-style:normal;font-size:11px;color:#7a8496}
+  .trow em{font-style:normal;font-size:9.5px;color:#9aa3b2}
+  .slk-photo{border-radius:16px;overflow:hidden;border:1px dashed rgba(120,140,180,.4);
+    background:rgba(255,255,255,.35);min-height:96px;display:flex;align-items:center;justify-content:center;
+    font-size:10px;color:#8b93a2;margin-bottom:8px}
+  .slk-photo img{display:none;width:100%;max-height:220px;object-fit:cover}
+  .slk-photo.has{border-style:solid}
+  .slk-photo.has img{display:block}
+  .slk-photo:not(.has):after{content:"点「换照片」放一张此刻的照片"}
   .rolecard{border-radius:14px;border:1px solid rgba(120,140,180,.22);background:rgba(255,255,255,.66);
     padding:10px 12px;margin-bottom:8px}
   body[data-mode="night"] .rolecard{background:rgba(255,255,255,.07);border-color:rgba(255,255,255,.12)}
@@ -886,9 +960,10 @@
   body[data-mode="night"] .tword{color:#aeb8c8}
 
 
-  .wtaro{flex:1 1 auto;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;
-    border-radius:8px;background:linear-gradient(180deg,#fdfdff,#eef1f8);border:1px solid rgba(30,36,52,.08);
-    box-shadow:inset 0 1px 0 #fff}
+  .wtaro{flex:0 0 auto;margin:auto 0;width:100%;padding:12px 6px;display:flex;flex-direction:column;
+    align-items:center;justify-content:center;gap:3px;
+    border-radius:10px;background:linear-gradient(180deg,#fdfdff,#eef1f8);border:1px solid rgba(30,36,52,.08);
+    box-shadow:inset 0 1px 0 #fff,0 6px 16px rgba(40,55,80,.10)}
   .wtaro b{font-family:Georgia,serif;font-size:5.6px;letter-spacing:.24em;color:#9aa2b4}
   .wtaro s{text-decoration:none;font-family:"Songti SC",Georgia,serif;font-size:9.4px;font-weight:700;color:#2f3746}
   .wtaro i{font-style:normal;font-size:6.4px;font-weight:600;color:#7a8296}
@@ -948,10 +1023,32 @@
       <button class="gbtn" id="gExportBtn">导出</button>
       <button class="gbtn" id="gImportBtn">导入</button></div>
 
+    <div class="grow"><div class="txt"><b>访问密钥</b><s id="gKeyTxt">未设置 · 打开本站不需要密钥</s></div>
+      <button class="gbtn" id="gKeySet">设置</button>
+      <button class="gbtn danger" id="gKeyClear">清除</button></div>
+
+    <div class="grow"><div class="txt"><b>功能引导</b><s>把每个卡片和小圆钮再讲一遍</s></div>
+      <button class="gbtn" id="gTourBtn">重新引导</button></div>
+
     <button class="gclose" id="gClose">收起</button>
   </div>
 </div>
 <div id="upPill">有新版本 · 点这里更新</div>
+
+<div id="gate">
+  <div class="gk">DREAMCORE</div>
+  <h3>梦核空间</h3>
+  <p>输入访问密钥，门才会开。</p>
+  <input id="gateIn" inputmode="text" placeholder="访问密钥" autocomplete="off">
+  <button id="gateBtn">进 去</button>
+  <s id="gateTip"></s>
+</div>
+
+<div id="tour">
+  <div class="tring" id="tRing"></div>
+  <div class="tcap"><b id="tTitle">这里是</b><s id="tDesc"></s>
+    <div class="trow2"><span id="tNum">1 / 1</span><button id="tNext">知道了</button></div></div>
+</div>
 
 <div id="bg"></div><div id="veil"></div><div id="grain"></div><div id="vig"></div>
 
@@ -1050,24 +1147,34 @@
 
   var PAGES = [
       { zone:'cloud', items:[
-        {kind:'wg', sub:'chat', k:'msg', x:0, y:0, w:58, h:22, bar:'传讯', alt:'他：云停在窗边，一直没走。'},
-        {kind:'wg', sub:'disc', k:'music', x:60, y:0, w:40, h:22, bar:'音乐', img:'MUSIC'},
-        {kind:'wg', sub:'stack', k:'cards', x:0, y:23.5, w:46, h:22, bar:'字卡库', alt:'抽到一张星星的卡。'},
-        {kind:'wg', sub:'search', k:'checkin', x:48, y:23.5, w:52, h:22, bar:'查岗', alt:'这会儿在干嘛？'},
-        {kind:'wg', sub:'note', k:'forum', x:0, y:47, w:31, h:21, bar:'论坛', alt:'窗外的云挂了一整天。'},
-        {kind:'wg', sub:'beauty', k:'beauty', x:33, y:47, w:31, h:21, bar:'字卡美化'},
-        {kind:'wg', sub:'system', k:'system', x:66, y:47, w:34, h:21, bar:'系统'},
-        {kind:'wg', sub:'taro', k:'tarot', x:0, y:69.5, w:31.5, h:15, bar:'塔罗'},
-        {kind:'wg', sub:'slackt', k:'slack', x:33, y:69.5, w:31.5, h:15, bar:'摸鱼小记'},
-        {kind:'wg', sub:'replyt', k:'reply', x:66, y:69.5, w:34, h:15, bar:'字卡回复'},
-        {kind:'wg', sub:'preview', k:'wall', x:0, y:86, w:100, h:12, bar:'照片墙'},
+        {kind:'wg', sub:'chat',   k:'msg',    x:0,    y:0,  w:56,   h:28, bar:'传讯', alt:'他：云停在窗边，一直没走。'},
+        {kind:'wg', sub:'disc',   k:'music',  x:57,   y:0,  w:43,   h:28, circ:1, bar:'音乐', img:'MUSIC'},
+        {kind:'wg', sub:'stack',  k:'cards',  x:0,    y:30, w:46,   h:24, bar:'字卡库', alt:'抽到一张星星的卡。'},
+        {kind:'wg', sub:'search', k:'checkin',x:47.5, y:30, w:52.5, h:24, bar:'查岗', alt:'这会儿在干嘛？'},
+        {kind:'wg', sub:'note',   k:'forum',  x:0,    y:56, w:42,   h:20, bar:'论坛', alt:'窗外的云挂了一整天。'},
+        {kind:'wg', sub:'preview',k:'wall',   x:43.5, y:56, w:56.5, h:20, bar:'照片墙'},
+        {kind:'wg', sub:'num',    k:'days',   x:0,    y:78, w:26,   h:18, circ:1, bar:'在一起', alt:'218'},
+        {kind:'love', x:28, y:78, w:72, h:9,
+          txt:'I LEFT THE WINDOW OPEN', sub:'JUST IN CASE YOU CAME BACK'},
+        {kind:'love', x:28, y:88.5, w:72, h:7,
+          txt:'THE STARS KEPT YOUR SIDE OF THE ROOM', sub:''},
+      ]},
+      { zone:'cloud', items:[
+        {kind:'wg', sub:'taro',   k:'tarot',  x:0,    y:0,  w:40,   h:28, circ:1, bar:'塔罗'},
+        {kind:'wg', sub:'beauty', k:'beauty', x:42,   y:0,  w:58,   h:28, bar:'字卡美化'},
+        {kind:'wg', sub:'replyt', k:'reply',  x:0,    y:30, w:58,   h:22, bar:'字卡回复'},
+        {kind:'wg', sub:'system', k:'system', x:59.5, y:30, w:40.5, h:22, bar:'系统'},
+        {kind:'love', x:0, y:54, w:100, h:7,
+          txt:'EVERY NIGHT I LIGHT ONE MORE STAR', sub:'SO YOU NEVER WALK HOME IN THE DARK'},
+        {kind:'wg', sub:'slackt', k:'slack',  x:0,    y:63, w:100,  h:21, bar:'摸鱼小记'},
+        {kind:'love', x:0, y:86, w:100, h:7,
+          txt:'ALL MY QUIET HOURS LEARNED YOUR NAME', sub:'AND NONE OF THEM EVER FORGET IT'},
       ]},
       { zone:'cloud', items:[
         {kind:'wg', sub:'banner', key:'a', bn:'a', x:0, y:0, w:100, h:40, art:'DREAMCORE SPACE', suben:'LEAVE THE WINDOW OPEN'},
         {kind:'love', x:0, y:41.5, w:100, h:7, txt:'ALL MY NIGHTS BELONG TO YOU', sub:'EVERY ONE OF THEM, YOURS'},
         {kind:'wg', sub:'banner', key:'b', bn:'b', x:0, y:52, w:100, h:43, art:'NIGHT ARCHIVE', suben:'NO.07 · STILL AWAKE'},
       ]},
-
   ];
 
   var skin='cloud', page=0, left=5;
@@ -1243,8 +1350,16 @@
         d.className='wg'+(it.sub==='banner'?' banner':'');
         if(it.k) d.dataset.k=it.k;
         if(it.bn) d.dataset.bn=it.bn;
-        d.style.left=LX(it.x)+'px'; d.style.top=HH(it.y)+'px';
-        d.style.width=WW(it.w)+'px'; d.style.height=HH(it.h)+'px';
+        if(it.circ){
+          d.classList.add('circ');
+          var sz=Math.min(WW(it.w),HH(it.h));
+          d.style.left=(LX(it.x)+(WW(it.w)-sz)/2)+'px';
+          d.style.top=(HH(it.y)+(HH(it.h)-sz)/2)+'px';
+          d.style.width=sz+'px'; d.style.height=sz+'px'; d.style.borderRadius='50%';
+        }else{
+          d.style.left=LX(it.x)+'px'; d.style.top=HH(it.y)+'px';
+          d.style.width=WW(it.w)+'px'; d.style.height=HH(it.h)+'px';
+        }
         d.innerHTML=wgHTML(it, pg.zone);
         board.appendChild(d); return;
       }
@@ -1507,8 +1622,11 @@
       if(!use.length) use=cs;
       var pool=use.filter(function(c){ return !c.img; }).map(function(c){ return c.t; }).concat(REPLY_POOL);
       var imgs=use.filter(function(c){ return !!c.img; });
-      if(imgs.length && Math.random()<0.22) return {x:'<img class="bubimg" src="'+imgs[Math.floor(Math.random()*imgs.length)].img+'" alt="">', h:1};
-      if(stickers.length && Math.random()<0.12) return {x:'<img class="stkimg" src="'+stickers[Math.floor(Math.random()*stickers.length)]+'" alt="">', h:1};
+      var cfg=LSK('dc_reply',{min:20,max:40,pc:90,ps:5,pp:5,n:1});
+      var pc=Math.max(0,cfg.pc||0), ps=Math.max(0,cfg.ps||0), pp=Math.max(0,cfg.pp||0);
+      var tot=pc+ps+pp, roll=Math.random()*tot;
+      if(imgs.length && roll<pp) return {x:'<img class="bubimg" src="'+imgs[Math.floor(Math.random()*imgs.length)].img+'" alt="">', h:1};
+      if(stickers.length && roll<pp+ps) return {x:'<img class="stkimg" src="'+stickers[Math.floor(Math.random()*stickers.length)]+'" alt="">', h:1};
       return {x:pool[Math.floor(Math.random()*pool.length)]};
     }
     function paint(){
@@ -1544,11 +1662,26 @@
             '<button id="cs" class="mbtn pri">发送</button></div></div>';
 
         var cl=document.getElementById('cl');
+        function sayLater(mul){
+          var cfg=LSK('dc_reply',{min:20,max:40,pc:90,ps:5,pp:5,n:1});
+          var n=Math.max(1,Math.min(5,cfg.n||1));
+          var mn=Math.max(1,cfg.min||20), mx=Math.max(mn,cfg.max||40);
+          var t=0;
+          for(var i=0;i<n;i++){
+            t+=(mn+Math.random()*(mx-mn))*1000*(mul||1);
+            (function(tt){
+              setTimeout(function(){
+                if(!document.getElementById('cl')) return;
+                var r=reply(); push('t',r.x,r.h);
+              }, tt);
+            })(t);
+          }
+        }
         function render(){
           var bt=LSK('dc_beauty',{});
           cl.className='cl'+(bt.style&&bt.style!=='glass'?' bs-'+bt.style:'');
           cl.style.setProperty('--bfs',(bt.fs||12.5)+'px');
-          cl.style.backgroundImage=bt.bg?'url("'+bt.bg+'")':'none';
+          cl.style.backgroundImage=bt.bg?('url("'+((window.IMGS||IMGS||{})[bt.bg]||bt.bg)+'")'):'none';
           cl.innerHTML=st.msgs.map(function(m){
             var body=m.h ? m.x : esc(m.x);
             var cls = m.f==='me' ? ' me' : '';
@@ -1569,7 +1702,7 @@
         document.getElementById('cs').onclick=function(){
           var inp=document.getElementById('ci'), v=inp.value.trim(); if(!v) return;
           inp.value=''; push('me',v);
-          setTimeout(function(){ var r=reply(); push('t',r.x,r.h); },900+Math.random()*1700);
+          sayLater();
         };
         document.getElementById('ci').addEventListener('keydown',function(e){ if(e.key==='Enter') document.getElementById('cs').click(); });
         document.getElementById('plusBtn').onclick=function(){
@@ -1588,7 +1721,7 @@
                 c.width=Math.round(im.width*sc); c.height=Math.round(im.height*sc);
                 c.getContext('2d').drawImage(im,0,0,c.width,c.height);
                 push('me','<img class="bubimg" src="'+c.toDataURL('image/jpeg',0.78)+'" alt="">',true);
-                setTimeout(function(){ var r2=reply(); push('t',r2.x,r2.h); },900+Math.random()*1500);
+                sayLater(0.8);
               };
               im.src=r.result;
             };
@@ -2159,49 +2292,128 @@
   ];
   function rTarot(){
     var hist=LSK('dc_tarot',[]);
+    var deck=LSK('dc_tarot_deck',null)||TAROT;
+    var view='draw';
     modTitle.textContent='塔罗';
+    function save(){ LSS('dc_tarot',hist); }
+    function saveDeck(){ LSS('dc_tarot_deck',deck); }
     function paint(){
-      modBody.innerHTML='<div class="mhint">抽一张 · 他会照着牌跟你说一句话</div>'+
-        '<div class="tarotcard" id="tcard"><div class="tnum" id="tnum">—</div>'+
-        '<div class="tname" id="tname">还没抽</div><div class="tword" id="tword">点下面的按钮，抽今天这张牌。</div></div>'+
-        '<div class="mrow"><button class="mbtn pri wide" id="tdraw">抽 一 张</button></div>'+
-        '<div class="mlist" id="thist"></div>';
-      var box=document.getElementById('thist');
-      box.innerHTML=hist.length?hist.map(function(h){
-        return '<div class="mrow2"><span>'+esc(h.n)+'<em class="gtag">'+esc(h.d)+'</em></span></div>';
-      }).join(''):'<div class="empty">还没有抽过</div>';
-      document.getElementById('tdraw').onclick=function(){
-        var c=TAROT[Math.floor(Math.random()*TAROT.length)];
-        document.getElementById('tnum').textContent=c[0];
-        document.getElementById('tname').textContent=c[1];
-        document.getElementById('tword').textContent=c[2];
-        hist.unshift({n:c[1],d:new Date().toISOString().slice(5,10)});
-        hist=hist.slice(0,20); LSS('dc_tarot',hist); paint();
-      };
+      var q=LSK('dc_tarot_q','');
+      modBody.innerHTML=
+        '<div class="mtabs2"><button class="mtab'+(view==='draw'?' on':'')+'" data-v="draw">抽牌</button>'+
+        '<button class="mtab'+(view==='hist'?' on':'')+'" data-v="hist">抽过的</button>'+
+        '<button class="mtab'+(view==='deck'?' on':'')+'" data-v="deck">牌组</button></div>'+
+        '<div id="tv"></div>';
+      [].slice.call(modBody.querySelectorAll('[data-v]')).forEach(function(b){
+        b.onclick=function(){ view=b.dataset.v; paint(); };
+      });
+      var box=document.getElementById('tv');
+      if(view==='draw'){
+        box.innerHTML='<div class="mrow"><input id="tq" class="minput" placeholder="想问的事（可以留空）" value="'+esc(q)+'"></div>'+
+          '<div class="tarotcard" id="tcard"><div class="tnum" id="tnum">—</div>'+
+          '<div class="tname" id="tname">还没抽</div><div class="tword" id="tword">写下你想问的事，抽一张牌。</div></div>'+
+          '<div class="mrow"><button class="mbtn pri wide" id="tdraw">抽 一 张</button></div>';
+        document.getElementById('tdraw').onclick=function(){
+          LSS('dc_tarot_q',document.getElementById('tq').value.trim());
+          var c=deck[Math.floor(Math.random()*deck.length)];
+          document.getElementById('tnum').textContent=c[0];
+          document.getElementById('tname').textContent=c[1];
+          document.getElementById('tword').textContent=c[2];
+          var d=new Date();
+          hist.unshift({n:c[1], q:document.getElementById('tq').value.trim(), w:c[2],
+            d:(d.getMonth()+1)+'/'+d.getDate()+' '+('0'+d.getHours()).slice(-2)+':'+('0'+d.getMinutes()).slice(-2)});
+          hist=hist.slice(0,40); save();
+        };
+      }else if(view==='hist'){
+        box.innerHTML='<div class="mhint">最近的 '+hist.length+' 次都在这</div>'+
+          '<div class="mlist">'+(hist.length?hist.map(function(h,i){
+            return '<div class="trow"><b>'+esc(h.n)+'</b>'+
+              (h.q?'<s>问：'+esc(h.q)+'</s>':'')+
+              '<i>'+esc(h.w||'')+'</i><em>'+esc(h.d)+'</em></div>';
+          }).join(''):'<div class="empty">还没有抽过</div>')+'</div>'+
+          (hist.length?'<div class="mrow"><button class="mbtn" id="thClr">清空记录</button></div>':'');
+        var clr=document.getElementById('thClr');
+        if(clr) clr.onclick=function(){ hist=[]; save(); paint(); toast('记录清了'); };
+      }else{
+        box.innerHTML='<div class="mhint">牌组可以有自己的一套，点一行改，最后一格删</div>'+
+          '<div class="mlist">'+deck.map(function(c,i){
+            return '<div class="mrow2"><span>'+esc(c[0]+' · '+c[1])+'</span><button class="x" data-dd="'+i+'">×</button></div>';
+          }).join('')+'</div>'+
+          '<div class="mrow"><input id="tn" class="minput" placeholder="牌名"><input id="tw" class="minput" placeholder="牌意一句话"></div>'+
+          '<div class="mrow"><button class="mbtn pri wide" id="tadd">加进牌组</button></div>';
+        [].slice.call(box.querySelectorAll('[data-dd]')).forEach(function(b){
+          b.onclick=function(){ deck.splice(+b.dataset.dd,1); saveDeck(); paint(); };
+        });
+        document.getElementById('tadd').onclick=function(){
+          var n=document.getElementById('tn').value.trim(), w=document.getElementById('tw').value.trim();
+          if(!n){ toast('先写牌名'); return; }
+          deck.push([String(deck.length+1).padStart(2,'0'),n,w||'还没有写牌意']);
+          saveDeck(); paint(); toast('加好了');
+        };
+      }
     }
     paint();
   }
 
-
-
   function rSlack(){
     var list=LSK('dc_slack',[]);
     modTitle.textContent='摸鱼小记';
+    var PLACES=['在家','在公司','在咖啡店','在路边','在床上','在车上'];
+    var STATES=['在摸鱼','在上班','刚睡醒','在发呆','在吃饭','在等车'];
     function save(){ LSS('dc_slack',list); }
     function paint(){
-      modBody.innerHTML='<div class="mhint">随手记一条 · 存在本机</div>'+
-        '<div class="mrow"><input id="sin" class="minput" placeholder="现在在干嘛…"><button id="sadd" class="mbtn">记</button></div>'+
+      var place=LSK('dc_slack_place','在家'), state=LSK('dc_slack_state','在摸鱼');
+      modBody.innerHTML=
+        '<div class="mhint">放一张此刻的照片，标上你在哪儿、在做什么</div>'+
+        '<div class="slk-photo" id="sp"><img alt=""></div>'+
+        '<div class="mrow"><button class="mbtn" id="spPick">换照片</button><button class="mbtn" id="spClr">去掉照片</button></div>'+
+        '<div class="mfld"><label>在哪儿</label><div class="mbtns">'+
+          PLACES.map(function(x){ return '<button class="mb'+(x===place?' on':'')+'" data-pl="'+x+'">'+x+'</button>'; }).join('')+'</div></div>'+
+        '<div class="mfld"><label>正在做什么</label><div class="mbtns">'+
+          STATES.map(function(x){ return '<button class="mb'+(x===state?' on':'')+'" data-stt="'+x+'">'+x+'</button>'; }).join('')+'</div></div>'+
+        '<div class="mrow"><input id="sin" class="minput" placeholder="再多说一句…"><button id="sadd" class="mbtn pri">记</button></div>'+
         '<div class="mlist" id="slist"></div>';
+      var spImg=modBody.querySelector('#sp img');
+      var ph=LSK('dc_slack_ph','');
+      if(ph){ spImg.src=ph; modBody.querySelector('#sp').classList.add('has'); }
+      modBody.querySelector('#spPick').onclick=function(){
+        var inp=document.createElement('input'); inp.type='file'; inp.accept='image/*';
+        inp.onchange=function(){
+          var f=inp.files&&inp.files[0]; if(!f) return;
+          var r=new FileReader();
+          r.onload=function(){
+            var im=new Image();
+            im.onload=function(){
+              var c=document.createElement('canvas'), mw=700, sc=Math.min(1,mw/im.width);
+              c.width=Math.round(im.width*sc); c.height=Math.round(im.height*sc);
+              c.getContext('2d').drawImage(im,0,0,c.width,c.height);
+              LSS('dc_slack_ph',c.toDataURL('image/jpeg',0.78)); paint();
+            };
+            im.src=r.result;
+          };
+          r.readAsDataURL(f);
+        };
+        inp.click();
+      };
+      modBody.querySelector('#spClr').onclick=function(){ LSS('dc_slack_ph',''); paint(); };
+      [].slice.call(modBody.querySelectorAll('[data-pl]')).forEach(function(b){ b.onclick=function(){ LSS('dc_slack_place',b.dataset.pl); paint(); }; });
+      [].slice.call(modBody.querySelectorAll('[data-stt]')).forEach(function(b){ b.onclick=function(){ LSS('dc_slack_state',b.dataset.stt); paint(); }; });
       var box=document.getElementById('slist');
       box.innerHTML=list.length?list.map(function(x,i){
-        return '<div class="mrow2" data-si="'+i+'"><span>'+esc(x.t)+'<em class="gtag">'+esc(x.d)+'</em></span><button class="x" data-ds="'+i+'">×</button></div>';
+        return '<div class="mrow2" data-si="'+i+'"><span>'+esc(x.t)+
+          '<em class="gtag">'+esc((x.pl||'')+(x.st?' · '+x.st:''))+'</em>'+
+          '<em class="gtag">'+esc(x.d)+'</em></span><button class="x" data-ds="'+i+'">×</button></div>';
       }).join(''):'<div class="empty">还没有记过</div>';
       [].slice.call(box.querySelectorAll('.x')).forEach(function(b){
         b.onclick=function(){ list.splice(+b.dataset.ds,1); save(); paint(); };
       });
       document.getElementById('sadd').onclick=function(){
-        var i=document.getElementById('sin'), v=i.value.trim(); if(!v) return;
-        list.unshift({t:v, d:(new Date().getMonth()+1)+'/'+new Date().getDate()}); save(); i.value=''; paint();
+        var i=document.getElementById('sin'), v=i.value.trim();
+        var t=v|| (LSK('dc_slack_state','在摸鱼'));
+        var d=new Date();
+        list.unshift({t:t, pl:LSK('dc_slack_place','在家'), st:LSK('dc_slack_state','在摸鱼'),
+          d:(d.getMonth()+1)+'/'+d.getDate()});
+        save(); i.value=''; paint(); toast('记下了');
       };
     }
     paint();
@@ -2279,19 +2491,77 @@
   var FORUM_DEF=[{t:'窗外那朵云挂了一整天，没散。',l:3},{t:'今天路过旧书店，买了本没封面的。',l:7}];
   function rForum(){
     var ps=LSK('dc_forum',FORUM_DEF);
-    modBody.innerHTML='<div class="mrow"><input id="fi" class="minput" placeholder="发一条说说…"><button id="fp" class="mbtn pri">发布</button></div><div class="mlist" id="fl"></div>';
+    var cov=LSK('dc_forum_cover',''), ava=LSK('dc_forum_ava','');
+    var openCmt=-1;
+    modTitle.textContent='论坛';
+    function save(){ LSS('dc_forum',ps); }
+    function pickImg(cb){
+      var inp=document.createElement('input'); inp.type='file'; inp.accept='image/*';
+      inp.onchange=function(){
+        var f=inp.files&&inp.files[0]; if(!f) return;
+        var r=new FileReader();
+        r.onload=function(){
+          var im=new Image();
+          im.onload=function(){
+            var c=document.createElement('canvas'), mw=760, sc=Math.min(1,mw/im.width);
+            c.width=Math.round(im.width*sc); c.height=Math.round(im.height*sc);
+            c.getContext('2d').drawImage(im,0,0,c.width,c.height);
+            cb(c.toDataURL('image/jpeg',0.78));
+          };
+          im.src=r.result;
+        };
+        r.readAsDataURL(f);
+      };
+      inp.click();
+    }
     function paint(){
+      modBody.innerHTML=
+        '<div class="fmhead"><div class="fmcov"'+(cov?' style="background-image:url(\''+cov+'\')"':'')+'></div>'+
+        '<div class="fmava"'+(ava?' style="background-image:url(\''+ava+'\')"':'')+'>'+(ava?'':'他')+'</div>'+
+        '<div class="fmpick"><button class="mb" id="fCov">换封面</button><button class="mb" id="fAva">换头像</button></div></div>'+
+        '<div class="mrow"><input id="fi" class="minput" placeholder="发一条说说…"><button id="fp" class="mbtn pri">发布</button></div>'+
+        '<div class="mlist" id="fl"></div>';
+      modBody.querySelector('#fCov').onclick=function(){ pickImg(function(u){ cov=u; LSS('dc_forum_cover',u); paint(); }); };
+      modBody.querySelector('#fAva').onclick=function(){ pickImg(function(u){ ava=u; LSS('dc_forum_ava',u); paint(); }); };
       var box=document.getElementById('fl');
       box.innerHTML=ps.length?ps.map(function(p,i){
-        return '<div class="post"><p>'+esc(p.t)+'</p><div class="pf"><span>刚发的</span><button class="like" data-i="'+i+'">♡ '+p.l+'</button></div></div>';
-      }).join(''):'<div class="empty">还没有动态</div>';
-      [].slice.call(box.querySelectorAll('.like')).forEach(function(b){ b.onclick=function(){ var i=+b.dataset.i; ps[i].l++; LSS('dc_forum',ps); paint(); }; });
+        return '<div class="post"><div class="ph"><b>他</b><s>'+esc(p.d||'刚发的')+'</s>'+
+          '<button class="pdel" data-del="'+i+'">×</button></div>'+
+          (p.img?'<img class="pimg" src="'+p.img+'" alt="">':'')+
+          '<p>'+esc(p.t)+'</p>'+
+          '<div class="pf"><button class="like'+(p.li?' on':'')+'" data-i="'+i+'">'+(p.li?'♥ ':'♡ ')+p.l+'</button>'+
+          '<button class="cmt" data-c="'+i+'">评论 '+((p.c&&p.c.length)||0)+'</button></div>'+
+          ((p.c&&p.c.length)?'<div class="cmts">'+p.c.map(function(c){ return '<s>'+esc(c)+'</s>'; }).join('')+'</div>':'')+
+          (openCmt===i?'<div class="mrow" style="margin-top:6px"><input class="minput" id="cin_'+i+'" placeholder="写句评论…"><button class="mbtn" data-cadd="'+i+'">发</button></div>':'')+
+          '</div>';
+      }).join(''):'<div class="empty">还没有动态，发一条吧</div>';
+      [].slice.call(box.querySelectorAll('.like')).forEach(function(b){
+        b.onclick=function(){ var i=+b.dataset.i; var p=ps[i];
+          if(p.li){ p.li=0; p.l=Math.max(0,p.l-1); } else { p.li=1; p.l++; }
+          save(); paint(); };
+      });
+      [].slice.call(box.querySelectorAll('.pdel')).forEach(function(b){
+        b.onclick=function(){ ps.splice(+b.dataset.del,1); save(); paint(); };
+      });
+      [].slice.call(box.querySelectorAll('.cmt')).forEach(function(b){
+        b.onclick=function(){ openCmt = openCmt===+b.dataset.c ? -1 : +b.dataset.c; paint(); };
+      });
+      [].slice.call(box.querySelectorAll('[data-cadd]')).forEach(function(b){
+        b.onclick=function(){
+          var i=+b.dataset.cadd, el=document.getElementById('cin_'+i);
+          var v=el.value.trim(); if(!v) return;
+          ps[i].c=ps[i].c||[]; ps[i].c.push(v); el.value=''; save(); paint();
+        };
+      });
+      var pi=document.getElementById('fp');
+      pi.onclick=function(){
+        var i=document.getElementById('fi'), v=i.value.trim(); if(!v) return;
+        var d=new Date();
+        ps.unshift({t:v,l:0,c:[],d:(d.getMonth()+1)+'/'+d.getDate(),img:''});
+        i.value=''; save(); paint();
+      };
     }
     paint();
-    document.getElementById('fp').onclick=function(){
-      var i=document.getElementById('fi'), v=i.value.trim(); if(!v) return;
-      ps.unshift({t:v,l:0}); i.value=''; LSS('dc_forum',ps); paint();
-    };
   }
 
   /* —— 位置 —— */
@@ -2338,12 +2608,14 @@
   /* —— 照片墙 —— */
   /* —— 字卡美化 —— */
   function rBeauty(){
+    var SITE=[['cloud-cover','云间区封面'],['cloud-cards','字卡底'],['cloud-msg','聊天底'],['cloud-music','音乐底']]
+      .filter(function(x){ return !!IMGS[x[0]]; });
     function paint(){
       var b=LSK('dc_beauty',{});
-      var st=b.style||'glass', fs=b.fs||12.5;
+      var st=b.style||'glass', fs=b.fs||12.5, bg=b.bg||'';
       function on(v){ return st===v?' on':''; }
       modBody.innerHTML=
-        '<div class="mhint">气泡、字号、聊天背景与头像，改完即时生效</div>'+
+        '<div class="mhint">气泡、字号、聊天背景，改完进传讯就生效</div>'+
         '<div class="mfld"><label>气泡样式</label><div class="mbtns">'+
           '<button class="mb'+on('glass')+'" data-st="glass">云絮玻璃</button>'+
           '<button class="mb'+on('plain')+'" data-st="plain">极简白</button>'+
@@ -2351,51 +2623,34 @@
         '</div></div>'+
         '<div class="mfld"><label>气泡字号</label><div class="mbtns">'+
           '<button class="mb" data-fs="-0.5">小</button>'+
-          '<span class="mval">'+(fs)+' px</span>'+
+          '<span class="mval">'+fs+' px</span>'+
           '<button class="mb" data-fs="0.5">大</button>'+
         '</div></div>'+
-        '<div class="mfld"><label>聊天背景</label><div class="mbtns">'+
-          '<button class="mb" id="bBg">选一张图</button>'+
-          '<button class="mb" id="bBgR">恢复默认</button>'+
-        '</div></div>'+
-        '<div class="mfld"><label>他的头像</label><div class="mbtns">'+
-          '<button class="mb" id="bAva">从相册选</button>'+
-          '<button class="mb" id="bAvaR">恢复默认</button>'+
+        '<div class="mfld"><label>聊天背景（梦核空间里的图）</label>'+
+          '<div class="imgrid" id="bgGrid">'+
+            SITE.map(function(x){
+              return '<i data-u="'+x[0]+'" class="'+(bg===x[0]?'on':'')+'" title="'+x[1]+'" '+
+                'style="background-image:url(\''+IMGS[x[0]]+'\')"></i>';
+            }).join('')+
+          '</div>'+
+          '<div class="mbtns" style="margin-top:8px"><button class="mb" id="bBgR">用默认底色</button></div>'+
         '</div>'+
-        (b.ava?'<div class="mprev"><img src="'+b.ava+'" alt=""></div>':'')+'</div>'+
         '<div class="mfoot"><button class="mbtn" id="bReset">全部恢复默认</button></div>';
       function save(o){ var x=LSK('dc_beauty',{}); for(var k in o) x[k]=o[k]; LSS('dc_beauty',x); paint(); }
       [].slice.call(modBody.querySelectorAll('[data-st]')).forEach(function(b2){
         b2.onclick=function(){ save({style:b2.dataset.st}); toast('气泡换成「'+b2.textContent+'」'); };
       });
       [].slice.call(modBody.querySelectorAll('[data-fs]')).forEach(function(b3){
-        b3.onclick=function(){ var v=(LSK('dc_beauty',{}).fs||12.5)+parseFloat(b3.dataset.fs);
-          v=Math.max(11,Math.min(17,v)); save({fs:v}); };
-      });
-      modBody.querySelector('#bBg').onclick=function(){ pickImg(function(u){ save({bg:u}); toast('聊天背景换好了'); }); };
-      modBody.querySelector('#bBgR').onclick=function(){ save({bg:''}); toast('背景回到默认'); };
-      modBody.querySelector('#bAva').onclick=function(){ pickImg(function(u){ save({ava:u}); toast('头像换好了'); }); };
-      modBody.querySelector('#bAvaR').onclick=function(){ save({ava:''}); toast('头像回到默认'); };
-      modBody.querySelector('#bReset').onclick=function(){ LSS('dc_beauty',{}); paint(); toast('都回到默认了'); };
-    }
-    function pickImg(cb){
-      var inp=document.createElement('input'); inp.type='file'; inp.accept='image/*';
-      inp.onchange=function(){
-        var f=inp.files&&inp.files[0]; if(!f) return;
-        var r=new FileReader();
-        r.onload=function(){
-          var im=new Image();
-          im.onload=function(){
-            var c=document.createElement('canvas'), mw=760, sc=Math.min(1,mw/im.width);
-            c.width=Math.round(im.width*sc); c.height=Math.round(im.height*sc);
-            c.getContext('2d').drawImage(im,0,0,c.width,c.height);
-            cb(c.toDataURL('image/jpeg',0.8));
-          };
-          im.src=r.result;
+        b3.onclick=function(){
+          var v=(LSK('dc_beauty',{}).fs||12.5)+parseFloat(b3.dataset.fs);
+          save({fs:Math.max(11,Math.min(17,v))});
         };
-        r.readAsDataURL(f);
-      };
-      inp.click();
+      });
+      [].slice.call(modBody.querySelectorAll('#bgGrid i')).forEach(function(cell){
+        cell.onclick=function(){ save({bg:cell.dataset.u}); toast('聊天背景换好了'); };
+      });
+      modBody.querySelector('#bBgR').onclick=function(){ save({bg:''}); toast('背景回到默认'); };
+      modBody.querySelector('#bReset').onclick=function(){ LSS('dc_beauty',{}); paint(); toast('都回到默认了'); };
     }
     paint();
   }
@@ -2487,6 +2742,78 @@
   paint(); renderAll(false);
 })();
 
+/* ===================== 访问密钥 · 功能引导 ===================== */
+(function(){
+  function G(k,d){ try{ var v=localStorage.getItem(k); return v===null?d:JSON.parse(v); }catch(e){ return d; } }
+  function S2(k,v){ try{ localStorage.setItem(k,JSON.stringify(v)); }catch(e){} }
+  var gate=document.getElementById('gate'), gin=document.getElementById('gateIn'), gtip=document.getElementById('gateTip');
+  function openGate(){
+    var key=G('dc_key','');
+    if(!key) return false;
+    try{ if(sessionStorage.getItem('dc_gate_ok')==='1') return false; }catch(e){}
+    gate.classList.add('on');
+    return true;
+  }
+  document.getElementById('gateBtn').onclick=function(){
+    var key=G('dc_key',''), v=(gin.value||'').trim();
+    if(!v){ gtip.textContent='先写下密钥'; return; }
+    if(v!==key){ gtip.textContent='不对，再想想'; gin.value=''; return; }
+    try{ sessionStorage.setItem('dc_gate_ok','1'); }catch(e){}
+    gate.classList.remove('on'); gtip.textContent='';
+    S2('dc_key_ok',Date.now());
+  };
+  if(openGate()) {} 
+
+  var TOUR={};
+  window.__dcTour=function(force){
+    var steps=[];
+    var LAB={msg:'传讯',cards:'字卡库',music:'音乐',checkin:'查岗',forum:'论坛',location:'位置',tarot:'塔罗',
+      slack:'摸鱼小记',reply:'字卡回复',beauty:'字卡美化',system:'系统',days:'在一起天数',wall:'照片墙'};
+    var DESC={
+      msg:'点这里进传讯：和他聊天、发图片表情、拍一拍、打电话、发位置。',
+      cards:'字卡库：写字卡、导入 TXT/JSON、批量勾选删除或移分组、导出、问卷都在这。',
+      music:'音乐：唱片式播放，粘 MP3 直链就能听。',
+      checkin:'查岗：写下想问他的话和答案，也能让他按概率来查你。',
+      forum:'论坛：他的说说和你的动态，可以点赞、评论、换封面。',
+      beauty:'字卡美化：三种气泡、字号、聊天背景，都能换成这里的图。',
+      system:'系统：通知、后台保活、全屏、音效、更新、备份、访问密钥。',
+      tarot:'塔罗：写下问题抽一张，牌意和历史都留着。',
+      reply:'字卡回复：最短/最长等待、字卡表情图片的概率、一次发几条。',
+      slack:'摸鱼小记：放张照片，标你在哪儿、在干嘛。',
+      days:'在一起天数，点开可以改。',
+      gallery:'照片墙：拍立得一页四张，右上角加号能加一页，左右滑翻页。',
+      location:'位置：看他和你的距离，超过 800 米就不在身边。'
+    };
+    [].slice.call(document.querySelectorAll('#dockbar .dbtn')).forEach(function(b){
+      steps.push({el:b, k:b.dataset.k});
+    });
+    [].slice.call(document.querySelectorAll('.wg[data-k], .gcard[data-k]')).forEach(function(b){
+      steps.push({el:b, k:b.dataset.k});
+    });
+    steps=steps.filter(function(x){ return x.el && DESC[x.k]; });
+    if(!steps.length) return;
+    var i=0, wrap=document.getElementById('tour'), ring=document.getElementById('tRing');
+    var tT=document.getElementById('tTitle'), tD=document.getElementById('tDesc'), tN=document.getElementById('tNum');
+    wrap.classList.add('on');
+    S2('dc_guide',1);
+    function place(){
+      var s2=steps[i], r=s2.el.getBoundingClientRect();
+      ring.style.left=(r.left-5)+'px'; ring.style.top=(r.top-5)+'px';
+      ring.style.width=(r.width+10)+'px'; ring.style.height=(r.height+10)+'px';
+      tT.textContent=LAB[s2.k]||'';
+      tD.textContent=DESC[s2.k]||'';
+      tN.textContent=(i+1)+' / '+steps.length;
+    }
+    document.getElementById('tNext').onclick=function(){
+      i++;
+      if(i>=steps.length){ wrap.classList.remove('on'); return; }
+      place();
+    };
+    place();
+  };
+  setTimeout(function(){ if(!G('dc_guide',0)) window.__dcTour(); },1600);
+})();
+
 /* ===================== 系统层：通知 / 保活 / 全屏 / 音效 / 备份 / 自动更新 ===================== */
 (function(){
   var LSK=function(k,d){ try{ var v=localStorage.getItem(k); return v?JSON.parse(v):d; }catch(e){ return d; } };
@@ -2525,7 +2852,22 @@
     }
     banner('这是一条测试通知');
   };
-  function sync(){ syncNotify(); syncKeep(); syncSound(); document.getElementById('gVerTxt').textContent='当前版本 '+MYV; }
+  function syncKey(){
+    var k=LSG('dc_key','');
+    var t=document.getElementById('gKeyTxt');
+    t.textContent = k ? ('已设置 · '+k.replace(/./g,'•')) : '未设置 · 打开本站不需要密钥';
+  }
+  document.getElementById('gKeySet').onclick=function(){
+    var cur=LSG('dc_key','');
+    var v=window.prompt('设置访问密钥（留空就是取消密钥）', cur||'');
+    if(v===null) return;
+    v=String(v).trim();
+    if(!v){ LSP('dc_key',''); syncKey(); banner('密钥已取消'); return; }
+    LSP('dc_key',v); syncKey(); banner('密钥设好了：'+v);
+  };
+  document.getElementById('gKeyClear').onclick=function(){ LSP('dc_key',''); syncKey(); banner('密钥已清除'); };
+  document.getElementById('gTourBtn').onclick=function(){ close(); if(window.__dcTour) window.__dcTour(true); };
+  function sync(){ syncNotify(); syncKeep(); syncSound(); syncKey(); document.getElementById('gVerTxt').textContent='当前版本 '+MYV; }
 
   /* --- 后台保活：静音 wav 循环 --- */
   var ka=null;
