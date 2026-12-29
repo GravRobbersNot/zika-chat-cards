@@ -33,7 +33,7 @@
 </script>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-  <meta name="app-version" content="20261229-090" />
+  <meta name="app-version" content="20261229-091" />
   <title>回忆录 · 玻璃长廊传讯字卡 - 手机端陪伴聊天字卡网页</title>
   <meta name="description" content="回忆录（玻璃长廊 · 传讯字卡）：手机端陪伴感聊天网页。导入字卡让梦角随机回话，支持字卡库分组、问卷、查岗报备、好友动态、表情包、图片、位置、网易云音乐卡片、语音通话与后台保活，所有数据只存本机，不联网上传。" />
   <meta name="keywords" content="回忆录,玻璃长廊,传讯字卡,字卡聊天,陪伴网页,梦角,查岗,报备,好友动态,网易云音乐卡片,单文件网页,手机聊天网页" />
@@ -13454,7 +13454,7 @@ backdrop-filter: none;
       const status = document.getElementById("guideEntryStatus");
       if (status) status.textContent = "已看过，随时能再看一遍";
     }
-    setTimeout(() => { if (!guideSeen() && !window.glassJustUnlocked) { openGuide(false); guideAutoOpenTick(); } }, 1600);
+    /* 旧大弹窗不再自动弹，改成系统页手动打开（见「功能指引」） */
     let guideTickTimer = 0;
     function guideAutoOpenTick(){
       if (guideTickTimer) return;
@@ -15808,13 +15808,17 @@ backdrop-filter: none;
       var st = document.getElementById("gateStatus");
       if (st) st.textContent = "已授权，这台设备可以用";
       if (typeof layoutHome === "function") setTimeout(layoutHome, 80);
-      /* 输对后先让人看到主页，两秒后再把使用说明递上来 */
+      /* 输对后先让人看到主页；新手引导统一走「亮框 + 底部说明条」那一套，
+         旧的大弹窗只在系统页点「功能指引」时才打开，避免两套叠在一起 */
+      try { window.glassJustUnlocked = false; } catch(e) {}
       if (!guideSeen()) {
         setTimeout(function(){
           if (document.body.classList.contains("gate-locked")) return;
-          if (!document.getElementById("guideMask").hidden) return;
-          try { openGuide(false); guideAutoOpenTick(); } catch(e) {}
-        }, 2000);
+          if (document.querySelector(".app-page.show")) return;
+          if (!localStorage.getItem("glassTourDone1") && window.GlassTour) {
+            try { window.GlassTour.start(); } catch(e) {}
+          }
+        }, 1200);
       }
       /* 解锁进入后，若有联系人开启了上线打招呼，延迟发送（未输密钥不启动） */
       try { setTimeout(function(){ if (typeof maybeAutoGreet === "function") maybeAutoGreet(); }, 2600); } catch(e) {}
@@ -19499,16 +19503,17 @@ const makeQrMatrix = (function () {
     if (wrap) return;
     wrap = el('div', 'position:fixed;inset:0;z-index:2147483600;display:none;font-family:-apple-system,"PingFang SC","Noto Serif CJK SC",serif;');
     hole = el('div', 'position:absolute;border:2px solid #8fc7f0;border-radius:14px;box-shadow:0 0 0 9999px rgba(12,26,40,.5);display:none;pointer-events:none;transition:none;');
-    panel = el('div', 'position:absolute;left:14px;right:14px;bottom:calc(18px + env(safe-area-inset-bottom));'
-      + 'background:#ffffff;border:1px solid #b9d3e8;border-radius:16px;padding:14px 16px 12px;'
-      + 'box-shadow:0 14px 34px rgba(18,42,66,.34);color:#16324a;');
-    titleEl = el('div', 'font-size:13px;color:#6c8aa3;letter-spacing:.06em;margin-bottom:6px;');
-    noEl = el('span', 'float:right;font-size:11.5px;color:#9db4c7;');
-    textEl = el('div', 'font-size:15.5px;line-height:1.75;color:#16324a;');
-    var btns = el('div', 'display:flex;gap:8px;margin-top:12px;');
-    var skip = el('button', 'flex:0 0 auto;padding:11px 15px;border-radius:11px;border:1px dashed #a9c3da;background:#fff;color:#5d7d97;font-size:14px;font-family:inherit;', '跳过');
-    var prev = el('button', 'flex:0 0 auto;padding:11px 15px;border-radius:11px;border:1px solid #b9d3e8;background:#f2f9ff;color:#4f7c9f;font-size:14px;font-family:inherit;', '上一步');
-    var next = el('button', 'flex:1 1 auto;padding:11px 15px;border-radius:11px;border:1px solid #4f8fc4;background:#4f8fc4;color:#fff;font-size:14px;font-family:inherit;', '知道了');
+    panel = el('div', 'position:absolute;left:12px;right:12px;bottom:calc(14px + env(safe-area-inset-bottom));'
+      + 'background:#ffffff;border:1px solid #b9d3e8;border-radius:14px;padding:11px 13px 10px;'
+      + 'max-height:44vh;overflow:auto;-webkit-overflow-scrolling:touch;'
+      + 'box-shadow:0 10px 26px rgba(18,42,66,.3);color:#16324a;');
+    titleEl = el('div', 'font-size:11.5px;color:#6c8aa3;letter-spacing:.05em;margin-bottom:5px;');
+    noEl = el('span', 'float:right;font-size:10.5px;color:#9db4c7;');
+    textEl = el('div', 'font-size:12.5px;line-height:1.62;color:#16324a;');
+    var btns = el('div', 'display:flex;gap:7px;margin-top:9px;');
+    var skip = el('button', 'flex:0 0 auto;padding:8px 12px;border-radius:9px;border:1px dashed #a9c3da;background:#fff;color:#5d7d97;font-size:12.5px;font-family:inherit;', '跳过');
+    var prev = el('button', 'flex:0 0 auto;padding:8px 12px;border-radius:9px;border:1px solid #b9d3e8;background:#f2f9ff;color:#4f7c9f;font-size:12.5px;font-family:inherit;', '上一步');
+    var next = el('button', 'flex:1 1 auto;padding:8px 12px;border-radius:9px;border:1px solid #4f8fc4;background:#4f8fc4;color:#fff;font-size:12.5px;font-family:inherit;', '知道了');
     btns.appendChild(skip); btns.appendChild(prev); btns.appendChild(next);
     titleEl.appendChild(noEl);
     panel.appendChild(titleEl); panel.appendChild(textEl); panel.appendChild(btns);
