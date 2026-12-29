@@ -99,7 +99,12 @@
     box-shadow:inset 0 0 22px rgba(0,0,0,.28)}
   .deco span{font-size:5.5px;letter-spacing:.26em;color:rgba(255,255,255,.34);line-height:2.1}
   .w:active{transform:scale(.972)}
-  .w img{width:100%;height:100%;object-fit:cover;display:block}
+  .w img{width:100%;height:100%;object-fit:cover;object-position:50% 44%;display:block}
+  .w.rect img{object-position:50% 42%}
+  .w.arch img{object-position:50% 38%}
+  .w.pill img{object-position:50% 52%;filter:blur(1.4px) brightness(.9) saturate(1.05);transform:scale(1.1)}
+  .pill .tint{background:linear-gradient(90deg,rgba(6,10,16,.72),rgba(6,10,16,.42) 46%,rgba(6,10,16,.62)),linear-gradient(180deg,rgba(6,10,16,.4),rgba(6,10,16,.15) 40%,rgba(5,8,13,.8))}
+  body[data-skin="market"] .pill .tint{background:linear-gradient(90deg,rgba(8,5,4,.74),rgba(10,7,5,.44) 46%,rgba(8,5,4,.64)),linear-gradient(180deg,rgba(8,5,4,.42),rgba(10,7,5,.16) 40%,rgba(6,4,3,.82))}
   .w .tint{position:absolute;inset:0;pointer-events:none;
     background:linear-gradient(180deg,rgba(4,7,12,.36),rgba(6,10,16,.06) 26%,rgba(6,10,16,.24) 54%,rgba(5,8,13,.86))}
   body[data-skin="market"] .w .tint{background:linear-gradient(180deg,rgba(10,7,5,.4),rgba(12,8,6,.1) 26%,rgba(12,8,6,.26) 54%,rgba(8,5,4,.88))}
@@ -298,20 +303,19 @@
     market:{ bg:'assets/stamp3/night1.jpg', cover:'assets/stamp3/night4.jpg', sub:'NIGHT MARKET · NO.12', zone:'深夜区', en:'NIGHT' }
   };
 
-  var PAGES = {
-    cloud:[
-      { items:[
-        {kind:'clock', k:'clock', x:0, y:0, w:44, h:19, note:{x:0, y:20.5, w:44, txt:'点一下 · 报时'}},
-        {img:'assets/stamp3/cloud1.jpg', no:'01', k:'msg', t:'他：云停在窗边，一直没走。', cap:'传讯 · 12 条未读', shape:'rect', x:52, y:0, w:48, ratio:'4/3.6',
-          note:{x:52, y:31.5, w:48, txt:'点开 · 进传讯'}},
-        {img:'assets/stamp3/cloud2.jpg', no:'02', k:'cards', t:'抽到一张星星的卡。', cap:'字卡库 · 218 张', shape:'circ', x:0, y:24, w:34, ratio:'1/1',
-          note:{x:0, y:49.5, w:34, txt:'点开 · 抽一块'}},
-        {img:'assets/stamp3/cloud3.jpg', no:'03', k:'music', t:'他在放歌，问你要不要听。', cap:'音乐 · 网易云', shape:'blob', x:52, y:36, w:48, ratio:'1/0.78',
-          note:{x:52, y:64.5, w:48, txt:'点开 · 唱片页'}},
-        {img:'assets/stamp3/cloud4.jpg', no:'04', k:'checkin', t:'他问：这会儿在干嘛？', cap:'查岗 · 三个选项', shape:'pill', x:0, y:68, w:100, ratio:'4.8/1',
-          note:{x:0, y:84, w:100, txt:'点开 · 回他一句'}}
+  var PAGES = [
+      { zone:'cloud', items:[
+        {kind:'clock', k:'clock', x:0, y:0, w:44, h:24, note:{x:0, y:25.5, w:44, txt:'点一下 · 报时'}},
+        {img:'assets/stamp3/cloud1.jpg', no:'01', k:'msg', t:'他：云停在窗边，一直没走。', cap:'传讯 · 12 条未读', shape:'rect', x:52, y:0, w:48, ratio:'4/4.2',
+          note:{x:52, y:36.5, w:48, txt:'点开 · 进传讯'}},
+        {img:'assets/stamp3/cloud2.jpg', no:'02', k:'cards', t:'抽到一张星星的卡。', cap:'字卡库 · 218 张', shape:'circ', x:0, y:29, w:38, ratio:'1/1',
+          note:{x:0, y:58.5, w:38, txt:'点开 · 抽一块'}},
+        {img:'assets/stamp3/cloud3.jpg', no:'03', k:'music', t:'他在放歌，问你要不要听。', cap:'音乐 · 网易云', shape:'circ', x:52, y:40, w:40, ratio:'1/1',
+          note:{x:52, y:68.5, w:44, txt:'点开 · 唱片页'}},
+        {img:'assets/stamp3/cloud4.jpg', no:'04', k:'checkin', t:'他问：这会儿在干嘛？', cap:'查岗 · 三个选项', shape:'pill', x:0, y:75, w:100, ratio:'6.2/1',
+          note:{x:0, y:87.5, w:100, txt:'点开 · 回他一句'}}
       ]},
-      { items:[
+      { zone:'cloud', items:[
         {img:'assets/stamp3/cloud5.jpg', no:'05', k:'forum', t:'他在论坛里发了一条说说。', cap:'论坛 · 好友动态', shape:'rect', x:0, y:2, w:52, ratio:'4/4.2',
           note:{x:0, y:41.5, w:52, txt:'点开 · 看动态'}},
         {txt:'1.8 km', sub:'不在身边 · 在上班', label:'LOCATION', kind:'txt', k:'location', x:56, y:2, w:44, h:17,
@@ -320,22 +324,20 @@
           note:{x:56, y:42.5, w:44, txt:'点一下 · 改天数'}},
         {note:'两页都是封面预览：字卡、音乐、查岗、位置、论坛、相册按玻璃长廊里原来的分区排。', x:0, y:46, w:100, h:19, kind:'quote'},
         {end:true, pageLabel:'2 / 2', x:0, y:72, w:100, h:8}
-      ]}
-    ],
-    market:[
-      { items:[
-        {kind:'clock', k:'clock', x:0, y:0, w:44, h:19, note:{x:0, y:20.5, w:44, txt:'点一下 · 报时'}},
-        {img:'assets/stamp3/night1.jpg', no:'01', k:'msg', t:'他：买了番茄，等你说要做面。', cap:'传讯 · 12 条未读', shape:'rect', x:52, y:0, w:48, ratio:'4/3.6',
-          note:{x:52, y:31.5, w:48, txt:'点开 · 进传讯'}},
-        {img:'assets/stamp3/night2.jpg', no:'02', k:'cards', t:'抽到一张花与橘的卡。', cap:'字卡库 · 218 张', shape:'circ', x:0, y:24, w:34, ratio:'1/1',
-          note:{x:0, y:49.5, w:34, txt:'点开 · 抽一块'}},
-        {img:'assets/stamp3/night3.jpg', no:'03', k:'music', t:'他在放歌，问你要不要听。', cap:'音乐 · 网易云', shape:'blob', x:52, y:36, w:48, ratio:'1/0.78',
-          note:{x:52, y:64.5, w:48, txt:'点开 · 唱片页'}},
-        {img:'assets/stamp3/night4.jpg', no:'04', k:'checkin', t:'他问：这会儿在干嘛？', cap:'查岗 · 三个选项', shape:'pill', x:0, y:68, w:100, ratio:'4.8/1',
-          note:{x:0, y:84, w:100, txt:'点开 · 回他一句'}}
       ]},
-      { items:[
-        {img:'assets/stamp3/night1.jpg', no:'05', k:'forum', t:'他在论坛里发了一条说说。', cap:'论坛 · 好友动态', shape:'rect', x:0, y:2, w:52, ratio:'4/4.2',
+      { zone:'market', items:[
+        {kind:'clock', k:'clock', x:0, y:0, w:44, h:24, note:{x:0, y:25.5, w:44, txt:'点一下 · 报时'}},
+        {img:'assets/stamp3/night1.jpg', no:'01', k:'msg', t:'他：买了番茄，等你说要做面。', cap:'传讯 · 12 条未读', shape:'rect', x:52, y:0, w:48, ratio:'4/4.2',
+          note:{x:52, y:36.5, w:48, txt:'点开 · 进传讯'}},
+        {img:'assets/stamp3/night2.jpg', no:'02', k:'cards', t:'抽到一张花与橘的卡。', cap:'字卡库 · 218 张', shape:'circ', x:0, y:29, w:38, ratio:'1/1',
+          note:{x:0, y:58.5, w:38, txt:'点开 · 抽一块'}},
+        {img:'assets/stamp3/night3.jpg', no:'03', k:'music', t:'他在放歌，问你要不要听。', cap:'音乐 · 网易云', shape:'circ', x:52, y:40, w:40, ratio:'1/1',
+          note:{x:52, y:68.5, w:44, txt:'点开 · 唱片页'}},
+        {img:'assets/stamp3/night4.jpg', no:'04', k:'checkin', t:'他问：这会儿在干嘛？', cap:'查岗 · 三个选项', shape:'pill', x:0, y:75, w:100, ratio:'6.2/1',
+          note:{x:0, y:87.5, w:100, txt:'点开 · 回他一句'}}
+      ]},
+      { zone:'market', items:[
+        {img:'assets/stamp3/night2.jpg', no:'05', k:'forum', t:'他在论坛里发了一条说说。', cap:'论坛 · 好友动态', shape:'rect', x:0, y:2, w:52, ratio:'4/4.2',
           note:{x:0, y:41.5, w:52, txt:'点开 · 看动态'}},
         {txt:'1.8 km', sub:'不在身边 · 在上班', label:'LOCATION', kind:'txt', k:'location', x:56, y:2, w:44, h:17,
           note:{x:56, y:20.5, w:44, txt:'点开 · 看位置'}},
@@ -344,18 +346,27 @@
         {note:'两页都是封面预览：字卡、音乐、查岗、位置、论坛、相册按玻璃长廊里原来的分区排。', x:0, y:46, w:100, h:19, kind:'quote'},
         {end:true, pageLabel:'2 / 2', x:0, y:72, w:100, h:8}
       ]}
-    ]
-  };
+  ];
 
   var skin='cloud', page=0, left=5;
   var track=document.getElementById('track'), wallEl=document.getElementById('wall');
 
-  function pages(){ return PAGES[skin]; }
-  function paint(){
+  function pages(){ return PAGES; }
+  function paint(z){
+    skin=z||skin;
     document.getElementById('bg').style.backgroundImage='url("'+S[skin].bg+'")';
     document.getElementById('coverImg').src=S[skin].cover;
     document.getElementById('subTxt').textContent=S[skin].sub;
     document.getElementById('coverZone').innerHTML=S[skin].zone+'<i>'+S[skin].en+'</i>';
+    var c=document.getElementById('skinCloud'), m=document.getElementById('skinMarket');
+    if(c) c.classList.toggle('on',skin==='cloud');
+    if(m) m.classList.toggle('on',skin==='market');
+  }
+  function syncZone(){
+    var z=pages()[page]&&pages()[page].zone;
+    if(z && z!==skin) paint(z);
+    var imgs=(pages()[page]?pages()[page].items.filter(function(i){return i.img;}).length:0);
+    var t=document.getElementById('total'); if(t) t.textContent=String(imgs);
   }
 
   function pad2(n){ return String(n).padStart(2,'0'); }
@@ -372,6 +383,7 @@
   }
 
   function buildPage(pg, pi){
+    var ZONE=S[pg.zone||skin].zone, ZEN=S[pg.zone||skin].en;
     var board=document.createElement('div');
     board.className='board'; board.dataset.page=pi;
     var W=wallEl.clientWidth||window.innerWidth, BH=(wallEl.clientHeight||420);
@@ -417,14 +429,14 @@
         d.style.left=LX(it.x)+'px'; d.style.top=HH(it.y)+'px';
         d.style.width=WW(it.w)+'px'; d.style.height=HH(it.h)+'px';
         d.style.cursor='default';
-        d.innerHTML='<div class="k">'+S[skin].zone+' · 留白（不可点）</div><div class="v">'+it.note+'</div>';
+        d.innerHTML='<div class="k">'+ZONE+' · 留白（不可点）</div><div class="v">'+it.note+'</div>';
         board.appendChild(d); return;
       }
       if(it.deco){
         d.className='deco '+(it.shape||'circ'); d.style.zIndex='4';
         d.style.left=LX(it.x)+'px'; d.style.top=HH(it.y)+'px';
         d.style.width=WW(it.w)+'px'; d.style.aspectRatio=it.ratio;
-        d.innerHTML='<span>收 藏 室<br>'+(S[skin].en||'')+'<br>— NO.'+(it.noIt||'07')+' —</span>';
+        d.innerHTML='<span>收 藏 室<br>'+ZEN+'<br>— NO.'+(it.noIt||'07')+' —</span>';
         board.appendChild(d); return;
       }
       if(it.kind==='txt'){
@@ -457,11 +469,11 @@
     var imgs=track.children[0]?track.children[0].__imgs:0;
     document.getElementById('total').textContent=String(imgs);
     if(keepPage){ go(page,false); } else { page=0; wallEl.scrollLeft=0; }
-    tick();
+    syncZone(); tick();
   }
 
   function go(p,smooth){
-    page=p;
+    page=p; syncZone();
     var w=wallEl.clientWidth;
     if(smooth) wallEl.scrollTo({left:p*w, behavior:'smooth'});
     else wallEl.scrollLeft=p*w;
@@ -473,6 +485,7 @@
     st=setTimeout(function(){
       var w=wallEl.clientWidth; if(!w) return;
       page=Math.max(0,Math.min(pages().length-1,Math.round(wallEl.scrollLeft/w)));
+      syncZone();
     },90);
   },{passive:true});
 
@@ -530,10 +543,10 @@
   }
 
   function setSkin(s){
-    skin=s; document.body.dataset.skin=s;
-    document.getElementById('skinCloud').classList.toggle('on',s==='cloud');
-    document.getElementById('skinMarket').classList.toggle('on',s==='market');
-    paint(); page=0; renderAll(false);
+    document.body.dataset.skin=s;
+    paint(s);
+    var first=-1; PAGES.forEach(function(pg,i){ if(pg.zone===s && first<0) first=i; });
+    if(first>=0){ page=first; wallEl.scrollTo({left:first*wallEl.clientWidth,behavior:'smooth'}); }
   }
   document.getElementById('skinCloud').onclick=function(){ setSkin('cloud'); };
   document.getElementById('skinMarket').onclick=function(){ setSkin('market'); };
