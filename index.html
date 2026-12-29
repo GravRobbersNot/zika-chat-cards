@@ -33,7 +33,7 @@
 </script>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover" />
-  <meta name="app-version" content="20261230-107" />
+  <meta name="app-version" content="20261230-108" />
   <title>浅梦层 · 玻璃长廊传讯字卡 - 手机端陪伴聊天字卡网页</title>
   <meta name="description" content="浅梦层（玻璃长廊 · 传讯字卡）：手机端陪伴感聊天网页。导入字卡让梦角随机回话，支持字卡库分组、问卷、查岗报备、好友动态、表情包、图片、位置、网易云音乐卡片、语音通话与后台保活，所有数据只存本机，不联网上传。" />
   <meta name="keywords" content="浅梦层,玻璃长廊,传讯字卡,字卡聊天,陪伴网页,梦角,查岗,报备,好友动态,网易云音乐卡片,单文件网页,手机聊天网页" />
@@ -1638,6 +1638,28 @@ body{overscroll-behavior:none}
 .pw-dots i{width:5px;height:5px;border-radius:50%;background:rgba(60,88,108,.28)}
 .pw-dots i.on{background:rgba(60,88,108,.75)}
 </style>
+
+<style id="dc-extra-style">
+/* 梦核模式：查岗页 / 论坛页 一并换成梦核配色（这两页是动态生成的，单独覆盖） */
+html.dream-ui .gc-page{background:linear-gradient(180deg,rgba(247,251,254,.92),rgba(233,241,249,.95)),url("assets/dream-cards.jpg") center/cover fixed !important;color:#26374a !important}
+html.dream-ui .gc-pg-head .bk,html.dream-ui .gc-pg-head .st{color:#41637f !important;border-color:rgba(160,186,210,.9) !important;background:rgba(255,255,255,.9) !important}
+html.dream-ui .gc-pg-head .t{color:#2f4d68 !important}
+html.dream-ui .gc-pg-add{background:rgba(255,255,255,.84) !important;border-color:rgba(160,186,210,.8) !important;box-shadow:0 10px 26px rgba(40,64,88,.08) !important}
+html.dream-ui .gc-pg-add h4{color:#4b6a86 !important}
+html.dream-ui .gc-pg-add input.q,html.dream-ui .gc-pg-add textarea{border-color:rgba(143,172,199,.9) !important;background:rgba(255,255,255,.94) !important;color:#22384c !important}
+html.dream-ui .gc-pg-add button{background:linear-gradient(160deg,#6f95b6,#41637f) !important;box-shadow:0 6px 16px rgba(52,80,108,.28) !important}
+html.dream-ui .gc-pg-search{background:rgba(255,255,255,.9) !important;border-color:rgba(160,186,210,.7) !important}
+html.dream-ui .gc-q{background:rgba(255,255,255,.86) !important;border-color:rgba(160,186,210,.8) !important}
+
+html.dream-ui .fm-page{background:linear-gradient(180deg,#f4f8fc,#e9f0f7) !important}
+html.dream-ui .fm-top{background:rgba(244,249,253,.86) !important;border-bottom-color:rgba(150,178,204,.22) !important}
+html.dream-ui .fm-cover{background:linear-gradient(150deg,#dfeaf5,#eef5fb 42%,#fbfdff) !important}
+html.dream-ui .fm-plus{background:linear-gradient(160deg,#6f95b6,#41637f) !important;box-shadow:0 10px 24px rgba(46,74,100,.34) !important}
+html.dream-ui .fm-pub,html.dream-ui .fm-pubbox{background:linear-gradient(160deg,#6f95b6,#41637f) !important;color:#fff !important;border-color:transparent !important}
+html.dream-ui .fm-cminput,html.dream-ui .fm-cms{background:rgba(255,255,255,.94) !important}
+html.dream-ui .fm-post{background:rgba(255,255,255,.9) !important;border-color:rgba(160,186,210,.35) !important}
+html.dream-ui .fm-tabs .on,html.dream-ui .fm-tabs .fm-tab.on{color:#33536f !important}
+</style>
 <style id="dc-home-style">
 /* ============ 梦核主页（左右滑多页小组件墙）============ */
 html.dream-ui #dcHome{display:flex}
@@ -1838,7 +1860,7 @@ html.dream-ui .action.primary{background:linear-gradient(180deg,#9dc0d4,#6a92a9)
 html.dream-ui .beauty-mini{background:rgba(255,255,255,.62) !important;border:1px solid rgba(96,126,146,.3) !important;color:#2f4256 !important;border-radius:999px !important;backdrop-filter:blur(6px) !important}
 html.dream-ui .beauty-mini.primary{background:linear-gradient(180deg,#9dc0d4,#6a92a9) !important;color:#0c151c !important;border-color:rgba(255,255,255,.3) !important}
 html.dream-ui .beauty-mini.on{background:rgba(157,192,212,.55) !important;color:#0c151c !important}
-html.dream-ui .page-back{color:#e8f1f7 !important}
+html.dream-ui .page-back{color:#23303d !important;background:rgba(255,255,255,.86) !important;box-shadow:0 4px 14px rgba(40,60,86,.14) !important}
 
 /* 功能页：淡雾玻璃底 */
 html.dream-ui .app-page{background-color:transparent !important;backdrop-filter:blur(0.5px) !important}
@@ -1848,6 +1870,12 @@ html.dream-ui .app-page .page-body,
 html.dream-ui .app-page .message-contact-list,
 html.dream-ui .app-page .word-list,
 html.dream-ui .app-page .beauty-inline-section{background-color:rgba(255,255,255,.42) !important;backdrop-filter:blur(6px) !important}
+html.dream-ui .app-page > [class*="topbar"]{background-color:rgba(246,250,253,.86) !important;border-bottom:1px solid rgba(150,178,204,.2) !important}
+html.dream-ui .word-tab.active{background:linear-gradient(160deg,#6f95b6,#41637f) !important;color:#fff !important;border-color:transparent !important}
+html.dream-ui .word-tab{color:#5d7186 !important}
+html.dream-ui .music-btn.main{background:linear-gradient(155deg,#6f95b6,#41637f) !important;color:#fff !important;box-shadow:0 8px 20px rgba(52,80,108,.3) !important}
+html.dream-ui .music-btn.main svg,html.dream-ui .music-btn.main *{color:#fff !important;fill:#fff !important}
+html.dream-ui .music-item.on{background:linear-gradient(160deg,rgba(196,215,232,.92),rgba(214,228,240,.92)) !important;border-color:rgba(110,145,175,.5) !important}
 html.dream-ui .message-topbar-profile,
 html.dream-ui .message-topbar-name,
 html.dream-ui .message-topbar-profile *{background-color:transparent !important;box-shadow:none !important}
