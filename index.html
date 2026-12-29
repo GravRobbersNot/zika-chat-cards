@@ -33,7 +33,7 @@
 </script>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover" />
-  <meta name="app-version" content="20261230-100" />
+  <meta name="app-version" content="20261230-101" />
   <title>回忆录 · 玻璃长廊传讯字卡 - 手机端陪伴聊天字卡网页</title>
   <meta name="description" content="回忆录（玻璃长廊 · 传讯字卡）：手机端陪伴感聊天网页。导入字卡让梦角随机回话，支持字卡库分组、问卷、查岗报备、好友动态、表情包、图片、位置、网易云音乐卡片、语音通话与后台保活，所有数据只存本机，不联网上传。" />
   <meta name="keywords" content="回忆录,玻璃长廊,传讯字卡,字卡聊天,陪伴网页,梦角,查岗,报备,好友动态,网易云音乐卡片,单文件网页,手机聊天网页" />
@@ -1616,6 +1616,95 @@ body{overscroll-behavior:none}
     .chat-music-invite{border:none;border-radius:999px;padding:6px 12px;font-size:12px;color:#33506a;background:#dcecf9}
     .chat-music-invite[disabled]{opacity:.55}
 </style>
+<style id="pw-style">
+#photoWallPage{background:linear-gradient(180deg,rgba(247,250,252,.72),rgba(238,245,249,.8)),url("assets/dream-cards.jpg") center/cover}
+#photoWallPage .word-topbar{gap:8px}
+#photoWallPage .word-search{flex:1;min-width:0}
+.pw-add{flex:0 0 38px;height:38px;border-radius:50%;border:1px solid rgba(96,126,146,.3);background:rgba(255,255,255,.7);color:#2f4256;font-size:20px;line-height:1;display:flex;align-items:center;justify-content:center;backdrop-filter:blur(6px);margin-right:10px}
+.pw-add:active{transform:scale(.94)}
+.pw-body{overflow:hidden;padding:0}
+.pw-track{display:flex;height:100%;transition:transform .32s cubic-bezier(.2,.8,.2,1)}
+.pw-page{flex:0 0 100%;height:100%;display:grid;grid-template-columns:1fr 1fr;grid-template-rows:1fr 1fr;gap:14px;padding:16px 16px 26px;box-sizing:border-box}
+.pw-slot{position:relative;background:#fffdf8;border-radius:6px;padding:9px 9px 26px;box-shadow:0 12px 26px rgba(28,44,58,.18);display:flex;align-items:center;justify-content:center;overflow:hidden;cursor:pointer}
+.pw-slot:nth-child(1){transform:rotate(-1.6deg)}
+.pw-slot:nth-child(2){transform:rotate(1.4deg)}
+.pw-slot:nth-child(3){transform:rotate(1.1deg)}
+.pw-slot:nth-child(4){transform:rotate(-1.3deg)}
+.pw-slot img{width:100%;height:100%;object-fit:cover;border-radius:2px;background:#eef3f6}
+.pw-slot .pw-empty{font-size:11px;color:#9fb0bd;letter-spacing:.08em}
+.pw-slot .pw-del{position:absolute;top:4px;right:4px;width:20px;height:20px;border-radius:50%;border:0;background:rgba(240,246,250,.9);color:#5b7484;font-size:12px;line-height:1;display:flex;align-items:center;justify-content:center;box-shadow:0 2px 6px rgba(0,0,0,.12)}
+.pw-slot .pw-num{position:absolute;left:10px;bottom:6px;font-size:9px;letter-spacing:.14em;color:#a8b6c2}
+.pw-dots{position:absolute;left:0;right:0;bottom:8px;display:flex;justify-content:center;gap:5px;pointer-events:none}
+.pw-dots i{width:5px;height:5px;border-radius:50%;background:rgba(60,88,108,.28)}
+.pw-dots i.on{background:rgba(60,88,108,.75)}
+</style>
+<style id="dream-ui-style">
+/* ================= 梦核界面（旧界面可在 系统 → 界面风格 切回） ================= */
+html.dream-ui .cinema{
+  background:linear-gradient(180deg,rgba(10,17,24,.5),rgba(5,9,14,.78)),url("assets/dream-cover.jpg") center/cover !important;
+  filter:none !important;
+}
+html.dream-ui .status-clock{background:rgba(12,20,28,.5) !important;border:1px solid rgba(255,255,255,.16) !important;backdrop-filter:blur(12px) !important;color:#e6f0f6 !important}
+html.dream-ui .status-clock b,html.dream-ui .status-clock span,html.dream-ui .status-clock i{color:#e6f0f6 !important}
+html.dream-ui .top-search{background:rgba(255,255,255,.10) !important;border:1px solid rgba(255,255,255,.22) !important;backdrop-filter:blur(12px) !important}
+html.dream-ui .top-search input{color:#e9f2f8 !important}
+html.dream-ui .top-search input::placeholder{color:rgba(232,242,248,.55) !important}
+html.dream-ui .home-function-search{background:rgba(255,255,255,.10) !important;border:1px solid rgba(255,255,255,.22) !important;backdrop-filter:blur(12px) !important}
+html.dream-ui .home-function-search input{color:#e9f2f8 !important}
+html.dream-ui .home-function-search .search-icon{color:rgba(233,242,248,.7) !important}
+
+/* 首页卡片：深色玻璃 + 大圆角 */
+html.dream-ui .card{
+  background:rgba(17,26,34,.40) !important;
+  border:1px solid rgba(255,255,255,.18) !important;
+  border-radius:24px !important;
+  box-shadow:0 20px 44px rgba(0,0,0,.46), inset 0 1px 0 rgba(255,255,255,.14) !important;
+  backdrop-filter:blur(16px) saturate(1.06) !important;
+  -webkit-backdrop-filter:blur(16px) saturate(1.06) !important;
+  overflow:hidden !important;
+}
+html.dream-ui .card-blur-bg{opacity:.3 !important;border-radius:24px !important}
+html.dream-ui .card-image-frame{border-radius:20px !important;border:1px solid rgba(255,255,255,.18) !important;overflow:hidden !important;width:min(80%,278px) !important;aspect-ratio:1/1 !important;top:55% !important}
+html.dream-ui .card-search-row{position:relative !important;z-index:6 !important}
+html.dream-ui .card-search{background:rgba(255,255,255,.14) !important;border:1px solid rgba(255,255,255,.2) !important}
+html.dream-ui .card-plus{background:rgba(255,255,255,.16) !important;border:1px solid rgba(255,255,255,.22) !important}
+html.dream-ui .card-plus span{color:#eef5fa !important}
+html.dream-ui .card .search-icon{color:rgba(236,244,250,.78) !important}
+html.dream-ui .weather-temp{color:#eef5fa !important}
+html.dream-ui .weather-en{color:rgba(233,242,248,.6) !important}
+html.dream-ui .card-bottom{background:linear-gradient(180deg,rgba(8,14,20,0),rgba(8,14,20,.5)) !important}
+
+/* 首页按钮：雾面胶囊 */
+html.dream-ui .home-enter{background:rgba(255,255,255,.12) !important;color:#eaf3f9 !important;border:1px solid rgba(255,255,255,.3) !important;backdrop-filter:blur(14px) !important;letter-spacing:.14em !important}
+html.dream-ui .home-arrow{background:rgba(255,255,255,.10) !important;border:1px solid rgba(255,255,255,.22) !important;color:#e9f2f8 !important;backdrop-filter:blur(10px) !important}
+html.dream-ui .dots .dot{background:rgba(255,255,255,.28) !important}
+html.dream-ui .dots .dot.on{background:#cfe3ee !important}
+
+/* 详情弹层 */
+html.dream-ui .sheet{background:rgba(14,22,29,.9) !important;border:1px solid rgba(255,255,255,.16) !important;backdrop-filter:blur(20px) !important;color:#e8f1f7 !important}
+html.dream-ui .sheet-title{color:#f2f8fb !important}
+html.dream-ui .sheet-desc{color:rgba(230,241,247,.72) !important}
+html.dream-ui .sheet-kicker{color:rgba(230,241,247,.55) !important}
+html.dream-ui .sheet-close{color:#dceaf2 !important}
+
+/* 通用按钮：雾蓝玻璃 */
+html.dream-ui .action{background:rgba(255,255,255,.12) !important;border:1px solid rgba(255,255,255,.2) !important;color:#e9f2f8 !important;backdrop-filter:blur(10px) !important;border-radius:999px !important}
+html.dream-ui .action.primary{background:linear-gradient(180deg,#9dc0d4,#6a92a9) !important;color:#0c151c !important;border:1px solid rgba(255,255,255,.32) !important;font-weight:600 !important}
+html.dream-ui .beauty-mini{background:rgba(255,255,255,.62) !important;border:1px solid rgba(96,126,146,.3) !important;color:#2f4256 !important;border-radius:999px !important;backdrop-filter:blur(6px) !important}
+html.dream-ui .beauty-mini.primary{background:linear-gradient(180deg,#9dc0d4,#6a92a9) !important;color:#0c151c !important;border-color:rgba(255,255,255,.3) !important}
+html.dream-ui .beauty-mini.on{background:rgba(157,192,212,.55) !important;color:#0c151c !important}
+html.dream-ui .page-back{color:#e8f1f7 !important}
+
+/* 功能页：淡雾玻璃底 */
+html.dream-ui .app-page{background-color:transparent !important;backdrop-filter:blur(0.5px) !important}
+html.dream-ui .app-page > *{background-color:transparent !important}
+html.dream-ui .app-page [class*="topbar"],
+html.dream-ui .app-page .page-body,
+html.dream-ui .app-page .message-contact-list,
+html.dream-ui .app-page .word-list,
+html.dream-ui .app-page .beauty-inline-section{background-color:rgba(255,255,255,.42) !important;backdrop-filter:blur(6px) !important}
+</style>
+<script>try{if((localStorage.getItem("glassUI")||"dream")!=="old")document.documentElement.classList.add("dream-ui");}catch(e){document.documentElement.classList.add("dream-ui");}</script>
 </head>
 <body>
 <div id="bootSplash"><span>正在打开猫咪社</span><span class="bs-dots"><i class="bs-dot"></i><i class="bs-dot"></i><i class="bs-dot"></i></span></div>
@@ -2553,6 +2642,16 @@ body{overscroll-behavior:none}
     </div>
   </section>
 
+  <section class="app-page" id="photoWallPage" aria-label="照片墙">
+    <header class="word-topbar">
+      <button class="page-back" id="photoWallBack" aria-label="返回">‹</button>
+      <div class="word-search"><i class="word-search-icon"></i><input id="pwSearchFake" placeholder="照片墙 · 一页四张，左右滑翻页" readonly /></div>
+      <button class="pw-add" id="pwAddPage" aria-label="多添加一页">＋</button>
+    </header>
+    <div class="page-body pw-body" id="pwBody">
+      <div class="pw-track" id="pwTrack"></div>
+    </div>
+  </section>
   <section class="app-page" id="replyPage" aria-label="字卡回复">
     <header class="word-topbar">
       <button class="page-back" id="replyPageBack" aria-label="返回">‹</button>
@@ -2822,6 +2921,17 @@ body{overscroll-behavior:none}
           <div class="beauty-bg-actions">
             <button type="button" class="beauty-mini primary" id="sysCheckUpdateBtn">检查更新</button>
             <button type="button" class="beauty-mini" id="sysHardReloadBtn">强制刷新</button>
+          </div>
+        </div>
+        <h3 class="beauty-inline-title">界面风格</h3>
+        <div class="beauty-bg-row vertical">
+          <div class="beauty-bg-info">
+            <strong>首页外观</strong>
+            <span id="uiStyleStatus">当前：梦核界面 · 雾玻璃封面 + 深色卡片</span>
+          </div>
+          <div class="beauty-bg-actions">
+            <button type="button" class="beauty-mini primary" id="uiDreamBtn">梦核界面</button>
+            <button type="button" class="beauty-mini" id="uiOldBtn">旧界面</button>
           </div>
         </div>
         <h3 class="beauty-inline-title">音乐账号</h3>
@@ -3499,6 +3609,14 @@ body{overscroll-behavior:none}
         weather: { icon: "🌥️", temp: "19°C", text: "SOFT SKY · 5 KM/H" },
         previewTitle: "他的动态", previewText: "说说 · 相册 · 封面头像可换",
         primary: "进入论坛", secondary: "返回长廊"
+      },
+      {
+        icon: "📷", en: "PHOTO WALL", title: "照片墙",
+        desc: "一张一页的拍立得，四张一页；右上角加号能多添一页，左右滑就能翻。",
+        footer: "A ROOM FULL OF LIGHT AND YOU",
+        weather: { icon: "🌤️", temp: "22°C", text: "SOFT LIGHT · 5 KM/H" },
+        previewTitle: "照片墙", previewText: "一页四张 · 可加页 · 左右滑",
+        primary: "打开照片墙", secondary: "返回长廊"
       }
     ];
 
@@ -3514,7 +3632,8 @@ body{overscroll-behavior:none}
       "assets/card-7b2.webp",
       "assets/card-music2.webp",
       "assets/card-3.webp",
-      "assets/card-4.webp"
+      "assets/card-4.webp",
+      "assets/dream-cards.jpg"
     ];
     const UNIFIED_BG = "assets/bg-system.webp";
     const DEFAULT_PAGE_IMAGES = {
@@ -3536,7 +3655,8 @@ body{overscroll-behavior:none}
       7: DEFAULT_CARD_IMAGES[7],
       8: DEFAULT_CARD_IMAGES[8],
       9: DEFAULT_CARD_IMAGES[9],
-      10: DEFAULT_CARD_IMAGES[10]
+      10: DEFAULT_CARD_IMAGES[10],
+      11: DEFAULT_CARD_IMAGES[11]
     };
     const defaultPageBackgrounds = {
       home:"radial-gradient(circle at 50% 42%,rgba(82,112,145,.16),transparent 45%),linear-gradient(180deg,#020304,#080b10 50%,#020304)",
@@ -3554,6 +3674,42 @@ body{overscroll-behavior:none}
       qqManage:`linear-gradient(rgba(236,246,255,.56),rgba(236,246,255,.56)),url("${UNIFIED_BG}") center/cover`,
       music:`linear-gradient(rgba(255,255,255,.34),rgba(255,255,255,.52)),url("assets/music-bg.webp") center/cover`
     };
+
+    /* 梦核界面：默认背景换成梦核那张雾图（用户自己换过的图不受影响） */
+    const DREAM_BACKGROUNDS = {
+      home:`linear-gradient(180deg,rgba(10,17,24,.46),rgba(5,9,14,.74)),url("assets/dream-cover.jpg") center/cover`,
+      sheet:`linear-gradient(rgba(250,252,254,.58),rgba(242,247,251,.68)),url("assets/dream-msg.jpg") center/cover`,
+      word:`linear-gradient(rgba(250,252,254,.58),rgba(242,247,251,.68)),url("assets/dream-cards.jpg") center/cover`,
+      beauty:`linear-gradient(rgba(250,252,254,.60),rgba(242,247,251,.70)),url("assets/dream-cards.jpg") center/cover`,
+      message:`linear-gradient(rgba(250,252,254,.58),rgba(242,247,251,.68)),url("assets/dream-msg.jpg") center/cover`,
+      more:`linear-gradient(rgba(250,252,254,.60),rgba(242,247,251,.70)),url("assets/dream-msg.jpg") center/cover`,
+      reply:`linear-gradient(rgba(250,252,254,.60),rgba(242,247,251,.70)),url("assets/dream-cards.jpg") center/cover`,
+      system:`linear-gradient(rgba(250,252,254,.60),rgba(242,247,251,.70)),url("assets/dream-cover.jpg") center/cover`,
+      slack:`linear-gradient(rgba(250,252,254,.60),rgba(242,247,251,.70)),url("assets/dream-msg.jpg") center/cover`,
+      slackManage:`linear-gradient(rgba(250,252,254,.60),rgba(242,247,251,.70)),url("assets/dream-msg.jpg") center/cover`,
+      pat:`linear-gradient(rgba(250,252,254,.60),rgba(242,247,251,.70)),url("assets/dream-cards.jpg") center/cover`,
+      qq:`linear-gradient(rgba(250,252,254,.60),rgba(242,247,251,.70)),url("assets/dream-msg.jpg") center/cover`,
+      qqManage:`linear-gradient(rgba(250,252,254,.60),rgba(242,247,251,.70)),url("assets/dream-msg.jpg") center/cover`,
+      music:`linear-gradient(rgba(252,253,255,.78),rgba(244,249,252,.88)),url("assets/dream-music.jpg") center/cover`
+    };
+    if (document.documentElement.classList.contains("dream-ui")) {
+      Object.assign(defaultPageBackgrounds, DREAM_BACKGROUNDS);
+    }
+    /* 界面切换时清掉另一套界面遗留的默认背景值，让当前这套的默认生效（自己上传的图不受影响） */
+    try {
+      const uiStamp = localStorage.getItem("glassUI") || "dream";
+      const savedBgs = JSON.parse(localStorage.getItem("glassPageBackgrounds") || "{}");
+      let uiChanged = false;
+      Object.keys(savedBgs).forEach(function(k){
+        const v = String(savedBgs[k] || "");
+        const isDreamAsset = v.indexOf("assets/dream-") >= 0;
+        const isBuiltInOld = v.indexOf("assets/bg-") >= 0 || v === "#ffffff" || /linear-gradient\(180deg,#f[0-9a-f]/i.test(v);
+        const isBuiltInDream = v === DREAM_BACKGROUNDS[k];
+        if (uiStamp !== "old") { if (isBuiltInOld) { delete savedBgs[k]; uiChanged = true; } }
+        else if (isDreamAsset || isBuiltInDream) { delete savedBgs[k]; uiChanged = true; }
+      });
+      if (uiChanged) localStorage.setItem("glassPageBackgrounds", JSON.stringify(savedBgs));
+    } catch (e) {}
 
     // 旧版默认背景（用户没改过的话，升级到新的图片默认）
     const LEGACY_DEFAULT_BACKGROUNDS = {
@@ -8138,7 +8294,7 @@ backdrop-filter: none;
       try { alert("论坛还在装配，稍等一下再点"); } catch (e) {}
     }
     window.openForumPage = openForumPage;
-    try { window.__glassNav = { slack: () => { try { document.querySelectorAll('.app-page.show').forEach(p => p.classList.remove('show')); } catch (e) {} openSlackPage(); }, qq: () => { try { document.querySelectorAll('.app-page.show').forEach(p => p.classList.remove('show')); } catch (e) {} openQQPage(); }, tarot: () => { try { document.querySelectorAll('.app-page.show').forEach(p => p.classList.remove('show')); } catch (e) {} openTarotPage(); }, music: () => { try { document.querySelectorAll('.app-page.show').forEach(p => p.classList.remove('show')); } catch (e) {} openMusicPage(); }, home: () => { try { document.querySelectorAll('.app-page.show').forEach(p => p.classList.remove('show')); } catch (e) {} try { showHomeEnter(); } catch (e) {} }, word: () => openWordPage(), reply: () => { try { document.querySelectorAll('.app-page.show').forEach(p => p.classList.remove('show')); } catch (e) {} openReplyPage(); }, system: () => { try { document.querySelectorAll('.app-page.show').forEach(p => p.classList.remove('show')); } catch (e) {} openSystemLanding(); }, msg: () => showMessageList(), beauty: () => openBeautyPage(), checkin: () => { try { document.querySelectorAll('.app-page.show').forEach(p => p.classList.remove('show')); } catch (e) {} openCheckinPage(); } }; } catch (e) {}
+    try { window.__glassNav = { slack: () => { try { document.querySelectorAll('.app-page.show').forEach(p => p.classList.remove('show')); } catch (e) {} openSlackPage(); }, qq: () => { try { document.querySelectorAll('.app-page.show').forEach(p => p.classList.remove('show')); } catch (e) {} openQQPage(); }, tarot: () => { try { document.querySelectorAll('.app-page.show').forEach(p => p.classList.remove('show')); } catch (e) {} openTarotPage(); }, music: () => { try { document.querySelectorAll('.app-page.show').forEach(p => p.classList.remove('show')); } catch (e) {} openMusicPage(); }, home: () => { try { document.querySelectorAll('.app-page.show').forEach(p => p.classList.remove('show')); } catch (e) {} try { showHomeEnter(); } catch (e) {} }, word: () => openWordPage(), reply: () => { try { document.querySelectorAll('.app-page.show').forEach(p => p.classList.remove('show')); } catch (e) {} openReplyPage(); }, system: () => { try { document.querySelectorAll('.app-page.show').forEach(p => p.classList.remove('show')); } catch (e) {} openSystemLanding(); }, msg: () => showMessageList(), beauty: () => openBeautyPage(), checkin: () => { try { document.querySelectorAll('.app-page.show').forEach(p => p.classList.remove('show')); } catch (e) {} openCheckinPage(); }, forum: () => { try { document.querySelectorAll('.app-page.show').forEach(p => p.classList.remove('show')); } catch (e) {} openForumPage(); }, location: () => { try { document.querySelectorAll('.app-page.show').forEach(p => p.classList.remove('show')); } catch (e) {} openSlackManagePage(); } }; } catch (e) {}
     features.forEach((item, i) => {
       const card = document.createElement("article");
       card.className = "card";
@@ -8175,6 +8331,7 @@ backdrop-filter: none;
           else if (features[i].title === "QQ 人") openQQPage();
           else if (features[i].title === "查岗") openCheckinPage();
           else if (features[i].title === "论坛") openForumPage();
+          else if (features[i].title === "照片墙") openPhotoWall();
           else openSheet(i);
         } else moveTo(i);
       });
@@ -8389,6 +8546,7 @@ backdrop-filter: none;
       else if (item.title === "QQ 人") openQQPage();
       else if (item.title === "查岗") openCheckinPage();
       else if (item.title === "论坛") openForumPage();
+      else if (item.title === "照片墙") openPhotoWall();
       else openSheet(activeIndex);
     });
     document.getElementById("primaryAction").addEventListener("click", () => {
@@ -8417,6 +8575,8 @@ backdrop-filter: none;
         openCheckinPage();
       } else if (item.title === "论坛") {
         openForumPage();
+      } else if (item.title === "照片墙") {
+        openPhotoWall();
       } else {
         alert(`「${item.title}」入口已准备好，下一步接入原有功能页面。`);
       }
@@ -18695,8 +18855,19 @@ const makeQrMatrix = (function () {
 
     renderList();
     paintNow();
-    // 直接打开：index.html#music
-    if (location.hash === "#music") setTimeout(() => window.openMusicPage(), 260);
+    // 直接打开：index.html#music / #chat / #cards / #checkin / #forum / #location / #days
+    (function(){
+      var H=(location.hash||"").replace("#",""); if(!H) return;
+      var MAP={ music:"music", chat:"msg", msg:"msg", cards:"word", checkin:"checkin",
+                forum:"forum", location:"location", days:"system", photos:"slack", system:"system" };
+      var key=MAP[H]; if(!key) return;
+      var n=0;
+      (function run(){
+        if(document.body.classList.contains("gate-locked")){ if(n++<200) setTimeout(run,300); return; }
+        var nav=window.__glassNav;
+        if(!nav || typeof nav[key]!=="function"){ if(n++<60) setTimeout(run,150); return; }
+        try{ nav[key](); }catch(e){}
+      })();
     })();
   })();
   </script>
@@ -20853,6 +21024,164 @@ const makeQrMatrix = (function () {
   setTimeout(function(){ try { init(); } catch(e){} }, 2600);
 })();
 
+</script>
+<script>
+(function(){
+  function cur(){ try{ return localStorage.getItem("glassUI")||"dream"; }catch(e){ return "dream"; } }
+  function sync(){
+    var st=document.getElementById("uiStyleStatus");
+    var d=document.getElementById("uiDreamBtn"), o=document.getElementById("uiOldBtn");
+    if(!st) return;
+    var old=cur()==="old";
+    st.textContent=old?"当前：旧界面 · 原来的长廊封面与浅色卡片":"当前：梦核界面 · 雾玻璃封面 + 深色卡片";
+    if(d) d.className="beauty-mini"+(old?"":" primary");
+    if(o) o.className="beauty-mini"+(old?" primary":"");
+  }
+  function set(v){
+    try{ localStorage.setItem("glassUI",v); }catch(e){}
+    document.documentElement.classList.toggle("dream-ui",v!=="old");
+    sync();
+    setTimeout(function(){ location.reload(); },160);
+  }
+  document.addEventListener("click",function(e){
+    var t=e.target.closest?e.target.closest("#uiDreamBtn,#uiOldBtn"):null;
+    if(!t) return;
+    set(t.id==="uiOldBtn"?"old":"dream");
+  },true);
+  document.addEventListener("DOMContentLoaded",sync);
+  setInterval(sync,1500);
+})();
+</script>
+<script>
+/* ===================== 照片墙：一页四张拍立得 ===================== */
+(function(){
+  var KEY="glassPhotoWall";
+  var page=document.getElementById("photoWallPage");
+  if(!page) return;
+  var track=document.getElementById("pwTrack");
+  var body=document.getElementById("pwBody");
+  var i=0, pages=null;
+
+  function load(){
+    var d=null;
+    try{ d=JSON.parse(localStorage.getItem(KEY)||"null"); }catch(e){ d=null; }
+    if(!d || !Array.isArray(d.pages) || !d.pages.length) d={pages:[[null,null,null,null]]};
+    d.pages=d.pages.map(function(p){ p=Array.isArray(p)?p:[]; return [0,1,2,3].map(function(k){ return p[k]||null; }); });
+    return d;
+  }
+  function save(){ try{ localStorage.setItem(KEY, JSON.stringify(pages)); }catch(e){ toastPW("照片太大，换小一点试试"); } }
+  function toastPW(t){
+    var el=document.getElementById("pwToast");
+    if(!el){ el=document.createElement("div"); el.id="pwToast";
+      el.style.cssText="position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom) + 26px);transform:translateX(-50%);z-index:1200;padding:9px 16px;border-radius:999px;background:rgba(16,26,34,.86);color:#eaf3f9;font-size:12px;letter-spacing:.06em;opacity:0;transition:opacity .2s";
+      document.body.appendChild(el); }
+    el.textContent=t; el.style.opacity="1";
+    clearTimeout(el.__t); el.__t=setTimeout(function(){ el.style.opacity="0"; },1700);
+  }
+
+  function render(){
+    track.innerHTML="";
+    pages.pages.forEach(function(pg, pi){
+      var div=document.createElement("div");
+      div.className="pw-page";
+      pg.forEach(function(src, si){
+        var slot=document.createElement("div");
+        slot.className="pw-slot";
+        slot.dataset.pi=pi; slot.dataset.si=si;
+        if(src){ slot.innerHTML='<img src="'+src+'" alt="">'; }
+        else { slot.innerHTML='<span class="pw-empty">点这里放一张</span>'; }
+        slot.insertAdjacentHTML("beforeend",'<b class="pw-num">'+String(pi+1).padStart(2,"0")+"-"+(si+1)+'</b>');
+        if(src) slot.insertAdjacentHTML("beforeend",'<button class="pw-del" aria-label="删掉这张">×</button>');
+        div.appendChild(slot);
+      });
+      track.appendChild(div);
+    });
+    go(Math.min(i, pages.pages.length-1), true);
+  }
+  function go(n, instant){
+    i=Math.max(0,Math.min(pages.pages.length-1,n));
+    track.style.transition=instant?"none":"transform .32s cubic-bezier(.2,.8,.2,1)";
+    track.style.transform="translateX("+(-i*100)+"%)";
+    if(instant) setTimeout(function(){ track.style.transition="transform .32s cubic-bezier(.2,.8,.2,1)"; },30);
+  }
+
+  function pick(slot){
+    var pi=+slot.dataset.pi, si=+slot.dataset.si;
+    var inp=document.createElement("input");
+    inp.type="file"; inp.accept="image/*";
+    inp.onchange=function(){
+      var f=inp.files&&inp.files[0]; if(!f) return;
+      var rd=new FileReader();
+      rd.onload=function(){
+        var img=new Image();
+        img.onload=function(){
+          var max=1200, w=img.width, h=img.height;
+          if(w>max||h>max){ var r=Math.min(max/w,max/h); w=Math.round(w*r); h=Math.round(h*r); }
+          var cv=document.createElement("canvas"); cv.width=w; cv.height=h;
+          cv.getContext("2d").drawImage(img,0,0,w,h);
+          var out=cv.toDataURL("image/jpeg",0.82);
+          pages.pages[pi][si]=out; save(); render(); toastPW("放好啦");
+        };
+        img.onerror=function(){ toastPW("这张读不出来，换一张试试"); };
+        img.src=rd.result;
+      };
+      rd.readAsDataURL(f);
+    };
+    inp.click();
+  }
+
+  page.addEventListener("click",function(e){
+    var del=e.target.closest&&e.target.closest(".pw-del");
+    var slot=e.target.closest&&e.target.closest(".pw-slot");
+    if(del&&slot){ e.stopPropagation(); pages.pages[+slot.dataset.pi][+slot.dataset.si]=null; save(); render(); return; }
+    if(slot) pick(slot);
+  });
+
+  var add=document.getElementById("pwAddPage");
+  if(add) add.addEventListener("click",function(){
+    pages.pages.push([null,null,null,null]); save();
+    i=pages.pages.length-1; render(); toastPW("加了一页 · 现在共 "+pages.pages.length+" 页");
+  });
+
+  /* 左右滑 */
+  var sx=0, sy=0, drag=null, dx=0;
+  body.addEventListener("pointerdown",function(e){
+    if(e.target.closest(".pw-del")) return;
+    drag={x:e.clientX,y:e.clientY}; dx=0; sx=e.clientX; sy=e.clientY;
+  });
+  body.addEventListener("pointermove",function(e){
+    if(!drag) return;
+    dx=e.clientX-sx;
+    if(Math.abs(dx)>Math.abs(e.clientY-sy)){
+      e.preventDefault();
+      var w=body.clientWidth||1;
+      track.style.transition="none";
+      track.style.transform="translateX(calc("+(-i*100)+"% - "+(dx*.6)+"px))";
+    }
+  },{passive:false});
+  function endDrag(){
+    if(!drag) return; drag=null;
+    if(Math.abs(dx)>40) go(i+(dx<0?1:-1)); else go(i);
+    dx=0;
+  }
+  body.addEventListener("pointerup",endDrag);
+  body.addEventListener("pointercancel",endDrag);
+
+  var back=document.getElementById("photoWallBack");
+  if(back) back.addEventListener("click",function(){
+    page.classList.remove("show");
+    document.body.classList.remove("app-open");
+    if(typeof showHomeEnter==="function"){ try{ showHomeEnter(); }catch(e){} }
+    if(typeof syncClockTheme==="function"){ try{ syncClockTheme(); }catch(e){} }
+  });
+
+  window.openPhotoWall=function(){
+    pages=load(); i=0; render();
+    page.classList.add("show");
+    document.body.classList.add("app-open");
+    try{ if(typeof syncClockTheme==="function") syncClockTheme(); }catch(e){}
+  };
+})();
 </script>
 </body>
 </html>
