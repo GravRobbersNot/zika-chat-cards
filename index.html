@@ -33,7 +33,7 @@
 </script>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover" />
-  <meta name="app-version" content="20261230-101" />
+  <meta name="app-version" content="20261230-102" />
   <title>回忆录 · 玻璃长廊传讯字卡 - 手机端陪伴聊天字卡网页</title>
   <meta name="description" content="回忆录（玻璃长廊 · 传讯字卡）：手机端陪伴感聊天网页。导入字卡让梦角随机回话，支持字卡库分组、问卷、查岗报备、好友动态、表情包、图片、位置、网易云音乐卡片、语音通话与后台保活，所有数据只存本机，不联网上传。" />
   <meta name="keywords" content="回忆录,玻璃长廊,传讯字卡,字卡聊天,陪伴网页,梦角,查岗,报备,好友动态,网易云音乐卡片,单文件网页,手机聊天网页" />
@@ -1638,13 +1638,147 @@ body{overscroll-behavior:none}
 .pw-dots i{width:5px;height:5px;border-radius:50%;background:rgba(60,88,108,.28)}
 .pw-dots i.on{background:rgba(60,88,108,.75)}
 </style>
+<style id="dc-home-style">
+/* ============ 梦核主页（左右滑多页小组件墙）============ */
+html.dream-ui #dcHome{display:flex}
+#dcHome{display:none;position:fixed;inset:0;z-index:6;flex-direction:column;
+  background:linear-gradient(180deg,rgba(10,17,24,.34),rgba(5,9,14,.62)),url("assets/dream-cover.jpg") center/cover;
+  color:#e9f1f7;font-family:system-ui,-apple-system,"PingFang SC",sans-serif;
+  padding:calc(env(safe-area-inset-top) + 10px) 0 calc(env(safe-area-inset-bottom) + 6px)}
+body.app-open #dcHome{visibility:hidden!important;pointer-events:none!important}
+html.dream-ui #stage,html.dream-ui #dots,html.dream-ui #homePrev,html.dream-ui #homeNext,
+html.dream-ui #homeEnter,html.dream-ui .top-info,html.dream-ui .bottom-info{display:none!important}
+#dcHome{flex-direction:column}
+#dcHome .dh-cover{order:1}
+#dcHome .dh-meta{order:2}
+#dcHome .dh-wall{order:3}
+#dcHome .dh-dock{order:4}
+#dcHome .dh-cover{flex:0 0 auto;margin:0 16px 6px;border-radius:14px;overflow:hidden;position:relative;height:86px;box-shadow:0 10px 26px rgba(0,0,0,.34)}
+#dcHome .dh-cover img{width:100%;height:100%;object-fit:cover;display:block}
+#dcHome .dh-cover .sh{position:absolute;inset:0;background:linear-gradient(180deg,rgba(8,14,20,.1),rgba(8,14,20,.72))}
+#dcHome .dh-cover .c2{position:absolute;left:12px;top:9px;z-index:2;color:#fff;text-shadow:0 1px 6px rgba(20,28,40,.5);line-height:1.15}
+#dcHome .dh-cover .c2 b{display:block;font-size:19px;font-weight:600;letter-spacing:.02em}
+#dcHome .dh-cover .c2 s{display:block;font-size:9.5px;opacity:.78;text-decoration:none;margin-top:1px}
+#dcHome .dh-cover .c1{position:absolute;left:13px;right:13px;bottom:9px;display:flex;align-items:flex-end;justify-content:space-between}
+#dcHome .dh-cover .c1 b{font-size:12.5px;font-weight:600;letter-spacing:.1em;color:#f2f8fb}
+#dcHome .dh-cover .c1 b i{font-style:normal;display:block;font-size:6px;letter-spacing:.3em;color:rgba(235,245,251,.6);margin-top:3px}
+#dcHome .dh-cover .c1 span{font-size:7.5px;letter-spacing:.14em;color:rgba(238,247,252,.72)}
+#dcHome .dh-meta{flex:0 0 auto;display:flex;align-items:center;justify-content:center;gap:8px;padding:2px 0 8px;font-size:6.6px;letter-spacing:.16em;color:rgba(234,244,250,.5)}
+#dcHome .dh-meta b{color:#dbe9f2;font-weight:600}
+#dcHome .dh-meta i{width:3px;height:3px;border-radius:50%;background:rgba(233,242,248,.4)}
+#dcHome .dh-wall{flex:1 1 auto;overflow-x:auto;overflow-y:hidden;scroll-snap-type:x mandatory;-webkit-overflow-scrolling:touch;scrollbar-width:none;padding-bottom:10px}
+#dcHome .dh-wall::-webkit-scrollbar{display:none}
+#dcHome .dh-track{display:flex;height:100%;width:100%}
+#dcHome .dh-board{position:relative;flex:0 0 100%;width:100%;height:100%;scroll-snap-align:start;scroll-snap-stop:always}
+#dcHome .dh-wg{position:absolute;display:flex;flex-direction:column;overflow:hidden;border-radius:13px;cursor:pointer;
+  background:linear-gradient(180deg,rgba(250,251,252,.95),rgba(233,236,241,.92));
+  box-shadow:0 12px 26px rgba(8,12,18,.42),0 3px 8px rgba(8,12,18,.3),inset 0 1px 0 rgba(255,255,255,.9);
+  color:#3b3e46;transition:transform .16s}
+#dcHome .dh-wg:active{transform:scale(.975)}
+#dcHome .dh-wg .wgi{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:0}
+#dcHome .dh-wg .wgtint{position:absolute;inset:0;z-index:1;background:linear-gradient(180deg,rgba(246,249,251,.7),rgba(238,243,247,.84))}
+#dcHome .dh-bar{position:relative;z-index:2;flex:0 0 auto;height:16px;display:flex;align-items:center;gap:3px;padding:0 8px;
+  background:linear-gradient(180deg,rgba(255,255,255,.94),rgba(244,246,249,.9));border-bottom:1px solid rgba(20,24,34,.06)}
+#dcHome .dh-bar i{width:4px;height:4px;border-radius:50%;background:#c9ccd4}
+#dcHome .dh-bar b{margin-left:4px;font-size:5.6px;letter-spacing:.16em;color:#858995;font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#dcHome .dh-bar em{margin-left:auto;font-style:normal;font-size:5.2px;letter-spacing:.1em;color:#aeb1b9}
+#dcHome .dh-body{position:relative;z-index:2;flex:1 1 auto;min-height:0;padding:7px 8px;display:flex;flex-direction:column;gap:5px}
+#dcHome .dh-wg.circ .dh-bar{height:0;padding:0;border:0;background:none;overflow:hidden;opacity:0;position:absolute}
+#dcHome .dh-wg.circ .dh-body{align-items:center;justify-content:center;padding:6px}
+#dcHome .dh-wg.circ .dh-bar+ .dh-body{padding-top:0}
+
+/* 聊天 */
+#dcHome .wchat{display:flex;flex-direction:column;gap:4px}
+#dcHome .wchat .b{border-radius:8px 8px 8px 2px;background:#eef0f4;padding:4px 7px;font-size:6.2px;line-height:1.5;color:#474c57;max-width:84%;box-shadow:inset 0 1px 0 #fff}
+#dcHome .wchat .b.me{align-self:flex-end;border-radius:8px 8px 2px 8px;background:#dfe7f4;color:#3f4a5c}
+#dcHome .wchat .in{margin-top:auto;height:14px;border-radius:999px;background:#f2f3f6;border:1px solid rgba(20,24,34,.08);display:flex;align-items:center;padding:0 7px;font-size:5.6px;color:#a5a9b2}
+/* 唱片 */
+#dcHome .wdisc{flex:1 1 auto;display:flex;align-items:center;justify-content:center}
+#dcHome .wdisc .pl{position:relative;width:60%;aspect-ratio:1/1;border-radius:50%;background:radial-gradient(circle at 50% 50%,#2b2d33 0 17%,#191b1f 17% 26%,#3c3f46 26% 27%,#14161a 27% 62%,#3c3f46 62% 63%,#1b1d22 63% 100%);box-shadow:0 8px 18px rgba(0,0,0,.3),inset 0 0 0 1px rgba(255,255,255,.08)}
+#dcHome .wdisc .pl img{position:absolute;inset:26%;width:48%;height:48%;border-radius:50%;object-fit:cover}
+#dcHome .wctl{display:flex;align-items:center;gap:5px}
+#dcHome .wctl i{width:13px;height:13px;border-radius:50%;background:linear-gradient(180deg,#fff,#e4e6ea);display:grid;place-items:center;font-size:6px;color:#6d717b;font-style:normal}
+#dcHome .wbar2{flex:1 1 auto;height:3px;border-radius:2px;background:#dfe1e7;position:relative}
+#dcHome .wbar2:after{content:"";position:absolute;left:0;top:0;height:100%;width:42%;border-radius:2px;background:#9aa0ad}
+/* 卡堆 */
+#dcHome .wstack{flex:1 1 auto;position:relative}
+#dcHome .wstack .c{position:absolute;border-radius:9px;background:#fbfbfd;border:1px solid rgba(20,24,34,.07);box-shadow:0 4px 10px rgba(24,28,38,.12);padding:6px 7px;font-size:6px;line-height:1.55;color:#4c505b;font-family:"Songti SC",serif;overflow:hidden}
+#dcHome .wstack .c1{left:4%;top:8%;width:74%;height:62%}
+#dcHome .wstack .c2{left:16%;top:38%;width:66%;height:56%;background:#fff}
+/* 搜索 / 选项 */
+#dcHome .wsearch{height:16px;border-radius:999px;background:#f3f4f7;border:1px solid rgba(20,24,34,.07);display:flex;align-items:center;gap:4px;padding:0 7px;font-size:6px;color:#a2a6af}
+#dcHome .wchips{display:flex;flex-wrap:wrap;gap:4px}
+#dcHome .wchips span{font-size:5.4px;letter-spacing:.05em;padding:2.5px 6px;border-radius:999px;background:#eef0f4;color:#6c7079;border:1px solid rgba(20,24,34,.05)}
+#dcHome .wchips span.on{background:#dfe7f4;color:#3c4658;font-weight:600}
+/* 便签 */
+#dcHome .wnote{flex:1 1 auto;background:#fdfdfb;border-radius:8px;padding:7px 8px;box-shadow:0 2px 6px rgba(24,28,38,.1);border:1px solid rgba(20,24,34,.05);display:flex;flex-direction:column;gap:3px;overflow:hidden}
+#dcHome .wnote b{font-size:6.8px;letter-spacing:.08em;color:#5b5f69;font-weight:600}
+#dcHome .wnote s{display:block;text-decoration:none;font-size:5.8px;line-height:1.6;color:#8b8f99}
+/* 数字 / 塔罗 / 回复 / 美化 / 系统 / qq */
+#dcHome .wprev{flex:1 1 auto;display:flex;flex-direction:column;gap:4px;min-height:0}
+#dcHome .wprev .big{flex:1 1 auto;border-radius:8px;overflow:hidden;min-height:0;position:relative;background:#e6e8ec}
+#dcHome .wprev .big img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block}
+#dcHome .wprev .th{flex:0 0 auto;display:flex;gap:3px;height:15px}
+#dcHome .wprev .th span{flex:1 1 0;border-radius:4px;overflow:hidden;position:relative}
+#dcHome .wprev .th img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block}
+#dcHome .wnum{flex:1 1 auto;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px}
+#dcHome .wnum b{font-family:"Songti SC",serif;font-size:26px;line-height:1;color:#41454f}
+#dcHome .wnum s{text-decoration:none;font-size:5.6px;letter-spacing:.2em;color:#9599a3}
+#dcHome .wtaro{flex:1 1 auto;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;text-align:center}
+#dcHome .wtaro b{font-family:"Times New Roman",serif;font-size:8px;letter-spacing:.34em;color:#5b606b}
+#dcHome .wtaro s{text-decoration:none;font-size:8.6px;letter-spacing:.14em;color:#41454f;font-weight:600}
+#dcHome .wtaro i{font-style:normal;font-size:5.4px;letter-spacing:.1em;color:#9a9ea8}
+#dcHome .wreply{flex:1 1 auto;display:grid;grid-template-columns:1fr 1fr;gap:4px;align-content:center}
+#dcHome .wreply span{font-size:5.6px;letter-spacing:.04em;color:#7d818b;background:#f2f3f6;border-radius:6px;padding:4px 5px}
+#dcHome .wreply span b{color:#41454f;font-weight:600}
+#dcHome .wbeauty{flex:1 1 auto;display:flex;flex-direction:column;gap:5px;justify-content:center}
+#dcHome .swrow{display:flex;gap:5px}
+#dcHome .swrow i{width:14px;height:14px;border-radius:50%;border:1px solid rgba(20,24,34,.1)}
+#dcHome .swrow i.on{background:#dfe7f4}
+#dcHome .swrow i.b{background:#f3e6e6}
+#dcHome .swrow i.c{background:#e3efe6}
+#dcHome .wbeauty .ln{display:flex;align-items:center;justify-content:space-between;font-size:5.6px;color:#8b8f99}
+#dcHome .wbeauty .ln b{color:#41454f;font-weight:600}
+#dcHome .wtog{display:flex;align-items:center;justify-content:space-between;font-size:6px;color:#767a85;padding:1.5px 0}
+#dcHome .wtog i{width:21px;height:11px;border-radius:999px;background:#dfe1e7;position:relative}
+#dcHome .wtog i:after{content:"";position:absolute;left:1.5px;top:1.5px;width:8px;height:8px;border-radius:50%;background:#fff;box-shadow:0 1px 2px rgba(0,0,0,.2)}
+#dcHome .wtog.on i{background:#9aa6b8}
+#dcHome .wtog.on i:after{left:11px}
+#dcHome .wqq{flex:1 1 auto;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px}
+#dcHome .wqq .face{width:40px;height:40px;border-radius:50%;background:radial-gradient(circle at 50% 38%,#f7eee6,#e6d8cb);position:relative;box-shadow:inset 0 -3px 6px rgba(120,100,84,.18)}
+#dcHome .wqq .face:before,#dcHome .wqq .face:after{content:"";position:absolute;top:16px;width:4px;height:4px;border-radius:50%;background:#5c5348}
+#dcHome .wqq .face:before{left:12px}#dcHome .wqq .face:after{right:12px}
+#dcHome .wqq s{text-decoration:none;font-size:5.6px;letter-spacing:.12em;color:#8b8f99}
+/* 英文情话 */
+#dcHome .love{position:absolute;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;pointer-events:none}
+#dcHome .love .md{display:flex;align-items:center;gap:6px;width:100%}
+#dcHome .love .md i{flex:1 1 auto;height:1px;background:linear-gradient(90deg,transparent,rgba(255,255,255,.4))}
+#dcHome .love .md i.r{background:linear-gradient(90deg,rgba(255,255,255,.4),transparent)}
+#dcHome .love .md b{font-family:"Times New Roman",Georgia,serif;font-weight:400;font-size:7.4px;letter-spacing:.28em;color:rgba(238,247,252,.78);white-space:nowrap}
+#dcHome .love s{text-decoration:none;font-size:5.4px;letter-spacing:.26em;color:rgba(232,242,248,.44)}
+/* 横幅 */
+#dcHome .dh-wg.banner{background:none;box-shadow:0 14px 30px rgba(8,12,18,.4)}
+#dcHome .dh-wg.banner .bi{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:0}
+#dcHome .dh-wg.banner .bt{position:absolute;inset:0;z-index:1;background:linear-gradient(180deg,rgba(8,11,17,.3),rgba(8,11,17,.1) 40%,rgba(6,9,14,.66))}
+#dcHome .dh-wg.banner .art{position:absolute;left:0;right:0;top:50%;transform:translateY(-50%);z-index:2;text-align:center}
+#dcHome .dh-wg.banner .art b{display:block;font-family:"Times New Roman",Georgia,serif;font-weight:400;font-size:10.5px;letter-spacing:.56em;color:rgba(255,255,255,.96);text-indent:.56em;text-shadow:0 2px 14px rgba(0,0,0,.55)}
+#dcHome .dh-wg.banner .art s{display:block;text-decoration:none;margin-top:5px;font-size:5.2px;letter-spacing:.4em;color:rgba(255,255,255,.6);text-indent:.4em}
+#dcHome .dh-wg.banner .hint{position:absolute;left:9px;bottom:7px;z-index:2;font-size:5.2px;letter-spacing:.18em;color:rgba(255,255,255,.42)}
+/* 底栏 */
+#dcHome .dh-dock{flex:0 0 auto;display:flex;justify-content:center;padding:4px 0 2px}
+#dcHome .dh-dockbar{display:flex;align-items:center;gap:7px;padding:6px 12px;border-radius:999px;background:rgba(255,255,255,.10);border:1px solid rgba(255,255,255,.2);backdrop-filter:blur(14px)}
+#dcHome .dh-btn{width:38px;height:38px;border-radius:50%;border:1px solid rgba(255,255,255,.22);background:rgba(255,255,255,.12);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;cursor:pointer;padding:0}
+#dcHome .dh-btn:active{transform:scale(.93)}
+#dcHome .dh-btn svg{width:15px;height:15px;fill:none;stroke:#e6f0f7;stroke-width:1.4;stroke-linecap:round;stroke-linejoin:round}
+#dcHome .dh-btn i{font-style:normal;font-size:4.6px;letter-spacing:.02em;color:rgba(233,242,248,.62)}
+</style>
 <style id="dream-ui-style">
 /* ================= 梦核界面（旧界面可在 系统 → 界面风格 切回） ================= */
 html.dream-ui .cinema{
   background:linear-gradient(180deg,rgba(10,17,24,.5),rgba(5,9,14,.78)),url("assets/dream-cover.jpg") center/cover !important;
   filter:none !important;
 }
-html.dream-ui .status-clock{background:rgba(12,20,28,.5) !important;border:1px solid rgba(255,255,255,.16) !important;backdrop-filter:blur(12px) !important;color:#e6f0f6 !important}
+html.dream-ui .status-clock{display:none!important;background:rgba(12,20,28,.5) !important;border:1px solid rgba(255,255,255,.16) !important;backdrop-filter:blur(12px) !important;color:#e6f0f6 !important}
 html.dream-ui .status-clock b,html.dream-ui .status-clock span,html.dream-ui .status-clock i{color:#e6f0f6 !important}
 html.dream-ui .top-search{background:rgba(255,255,255,.10) !important;border:1px solid rgba(255,255,255,.22) !important;backdrop-filter:blur(12px) !important}
 html.dream-ui .top-search input{color:#e9f2f8 !important}
@@ -1707,6 +1841,7 @@ html.dream-ui .app-page .beauty-inline-section{background-color:rgba(255,255,255
 <script>try{if((localStorage.getItem("glassUI")||"dream")!=="old")document.documentElement.classList.add("dream-ui");}catch(e){document.documentElement.classList.add("dream-ui");}</script>
 </head>
 <body>
+<div id="dcHome" aria-label="梦核主页"></div>
 <div id="bootSplash"><span>正在打开猫咪社</span><span class="bs-dots"><i class="bs-dot"></i><i class="bs-dot"></i><i class="bs-dot"></i></span></div>
 <script>
 /* 早期兜底：启动页绝不长期挡路（App 外壳 / 旧内核里也生效） */
@@ -2927,11 +3062,11 @@ html.dream-ui .app-page .beauty-inline-section{background-color:rgba(255,255,255
         <div class="beauty-bg-row vertical">
           <div class="beauty-bg-info">
             <strong>首页外观</strong>
-            <span id="uiStyleStatus">当前：梦核界面 · 雾玻璃封面 + 深色卡片</span>
+            <span id="uiStyleStatus">当前：梦核主页 · 左右滑小组件墙</span>
           </div>
           <div class="beauty-bg-actions">
-            <button type="button" class="beauty-mini primary" id="uiDreamBtn">梦核界面</button>
-            <button type="button" class="beauty-mini" id="uiOldBtn">旧界面</button>
+            <button type="button" class="beauty-mini primary" id="uiDreamBtn">梦核主页</button>
+            <button type="button" class="beauty-mini" id="uiOldBtn">旧主页</button>
           </div>
         </div>
         <h3 class="beauty-inline-title">音乐账号</h3>
@@ -21033,13 +21168,14 @@ const makeQrMatrix = (function () {
     var d=document.getElementById("uiDreamBtn"), o=document.getElementById("uiOldBtn");
     if(!st) return;
     var old=cur()==="old";
-    st.textContent=old?"当前：旧界面 · 原来的长廊封面与浅色卡片":"当前：梦核界面 · 雾玻璃封面 + 深色卡片";
+    st.textContent=old?"当前：旧主页 · 原来的卡片轮播":"当前：梦核主页 · 左右滑小组件墙";
     if(d) d.className="beauty-mini"+(old?"":" primary");
     if(o) o.className="beauty-mini"+(old?" primary":"");
   }
   function set(v){
     try{ localStorage.setItem("glassUI",v); }catch(e){}
     document.documentElement.classList.toggle("dream-ui",v!=="old");
+    if (v!=="old" && window.__dcHomeRebuild) { try{ window.__dcHomeRebuild(); }catch(e){} }
     sync();
     setTimeout(function(){ location.reload(); },160);
   }
@@ -21050,6 +21186,203 @@ const makeQrMatrix = (function () {
   },true);
   document.addEventListener("DOMContentLoaded",sync);
   setInterval(sync,1500);
+})();
+</script>
+<script>
+/* ===================== 梦核主页：左右滑多页小组件墙 ===================== */
+(function(){
+  var root=document.getElementById("dcHome");
+  if(!root) return;
+  var IMG={cover:"assets/dream-cover.jpg",msg:"assets/dream-msg.jpg",cards:"assets/dream-cards.jpg",music:"assets/dream-music.jpg"};
+  function esc(t){ return String(t==null?"":t).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;"); }
+  function days(){ var n=0; try{ n=parseInt(localStorage.getItem("glassDays")||"",10)||0; }catch(e){ n=0; } return n||218; }
+
+  /* 首页每个组件点了去哪个功能页 */
+  var NAV={
+    msg:function(){ window.__glassNav?window.__glassNav.msg():showMessageList(); },
+    cards:function(){ openWordPage(); },
+    music:function(){ window.__glassNav?window.__glassNav.music():openMusicPage(); },
+    checkin:function(){ window.__glassNav?window.__glassNav.checkin():openCheckinPage(); },
+    forum:function(){ window.__glassNav?window.__glassNav.forum():openForumPage(); },
+    wall:function(){ openPhotoWall(); },
+    days:function(){ openSystemLanding(); },
+    tarot:function(){ window.__glassNav?window.__glassNav.tarot():openTarotPage(); },
+    beauty:function(){ openBeautyPage(); },
+    reply:function(){ window.__glassNav?window.__glassNav.reply():openReplyPage(); },
+    system:function(){ openSystemLanding(); },
+    slack:function(){ window.__glassNav?window.__glassNav.slack():openSlackPage(); },
+    qq:function(){ window.__glassNav?window.__glassNav.qq():openQQPage(); },
+    location:function(){ window.__glassNav?window.__glassNav.location():openSlackManagePage(); },
+    home:function(){}
+  };
+
+  var PAGES=[
+    {items:[
+      {sub:"chat",   k:"msg",    x:0,  y:0,  w:56,   h:28, bar:"传讯", alt:"他：云停在窗边，一直没走。"},
+      {sub:"disc",   k:"music",  x:57, y:0,  w:43,   h:28, circ:1, bar:"音乐"},
+      {sub:"stack",  k:"cards",  x:0,  y:30, w:46,   h:24, bar:"字卡库", alt:"抽到一张星星的卡。"},
+      {sub:"search", k:"checkin",x:47.5,y:30,w:52.5, h:24, bar:"查岗", alt:"这会儿在干嘛？"},
+      {sub:"note",   k:"forum",  x:0,  y:56, w:42,   h:20, bar:"论坛", alt:"窗外的云挂了一整天。"},
+      {sub:"preview",k:"wall",   x:43.5,y:56,w:56.5, h:20, bar:"照片墙"},
+      {sub:"num",    k:"days",   x:0,  y:78, w:26,   h:18, circ:1, bar:"在一起"},
+      {love:1, x:28, y:78, w:72, h:9,  txt:"I LEFT THE WINDOW OPEN", sub:"JUST IN CASE YOU CAME BACK"},
+      {love:1, x:28, y:88.5, w:72, h:7, txt:"THE STARS KEPT YOUR SIDE OF THE ROOM", sub:""}
+    ]},
+    {items:[
+      {sub:"taro",   k:"tarot",  x:0,  y:0,  w:40,   h:28, circ:1, bar:"塔罗牌"},
+      {sub:"beauty", k:"beauty", x:42, y:0,  w:58,   h:28, bar:"字卡美化"},
+      {sub:"replyt", k:"reply",  x:0,  y:30, w:58,   h:22, bar:"字卡回复"},
+      {sub:"system", k:"system", x:59.5,y:30,w:40.5, h:22, bar:"系统"},
+      {love:1, x:0, y:54, w:100, h:7, txt:"EVERY NIGHT I LIGHT ONE MORE STAR", sub:"SO YOU NEVER WALK HOME IN THE DARK"},
+      {sub:"slackt", k:"slack",  x:0,  y:63, w:100,  h:21, bar:"摸鱼小记"},
+      {sub:"qq",     k:"qq",     x:0,  y:86, w:32,   h:14, bar:"QQ 人"},
+      {love:1, x:34, y:86, w:66, h:14, txt:"QUIET HOURS LEARNED YOUR NAME", sub:"NONE OF THEM EVER FORGET IT"}
+    ]},
+    {items:[
+      {sub:"banner", bn:"a", x:0, y:0,  w:100, h:40, art:"DREAMCORE SPACE", suben:"LEAVE THE WINDOW OPEN"},
+      {love:1, x:0, y:41.5, w:100, h:7, txt:"ALL MY NIGHTS BELONG TO YOU", sub:"EVERY ONE OF THEM, YOURS"},
+      {sub:"banner", bn:"b", x:0, y:52, w:100, h:41, art:"NIGHT ARCHIVE", suben:"NO.07 · STILL AWAKE"}
+    ]}
+  ];
+
+  function bar(t,extra){ return '<div class="dh-bar"><i></i><i></i><i></i><b>'+esc(t)+'</b><em>'+(extra||'')+'</em></div>'; }
+
+  function tick(){
+    var el=root.querySelector(".dh-cover .c2"); if(!el) return;
+    var d=new Date(), z=function(n){return (n<10?"0":"")+n;};
+    el.querySelector(".t").textContent=z(d.getHours())+":"+z(d.getMinutes());
+    el.querySelector("s").textContent=(d.getMonth()+1)+"月"+d.getDate()+"日 周"+(d.getDay()===0?"日":"日一二三四五六".charAt(d.getDay()));
+  }
+  setInterval(function(){ if(document.documentElement.classList.contains("dream-ui")) tick(); },20000);
+
+  function body(it){
+    var s=it.sub;
+    if(s==="chat") return '<div class="dh-body"><div class="wchat"><div class="b">'+esc(it.alt||"云停在窗边，一直没走。")+'</div><div class="b me">那我等它走。</div><div class="in">说点什么…</div></div></div>';
+    if(s==="disc") return '<div class="dh-body"><div class="wdisc"><div class="pl"><img src="'+IMG.music+'" alt=""></div></div><div class="wctl"><i>◀</i><i>▶</i><i>■</i><div class="wbar2"></div></div></div>';
+    if(s==="stack") return '<div class="dh-body"><div class="wstack"><div class="c c1">'+esc(it.alt||"抽到一张星星的卡。")+'</div><div class="c c2">夜里我把窗开着，云就进来了。</div></div></div>';
+    if(s==="search") return '<div class="dh-body"><div class="wsearch">⌕ '+esc(it.alt||"这会儿在干嘛？")+'</div><div class="wchips"><span class="on">在忙</span><span>在摸鱼</span><span>刚睡醒</span></div></div>';
+    if(s==="note") return '<div class="dh-body"><div class="wnote"><b>'+esc(it.bar||"论坛")+'</b><s>'+esc(it.alt||"窗外的云挂了一整天。")+'</s><s>· 点赞 3　· 评论 1</s><s>· 刚发的</s></div></div>';
+    if(s==="preview") return '<div class="dh-body"><div class="wprev"><div class="big"><img src="'+IMG.cards+'" alt=""></div><div class="th"><span><img src="'+IMG.msg+'" alt=""></span><span><img src="'+IMG.music+'" alt=""></span><span><img src="'+IMG.cover+'" alt=""></span><span><img src="'+IMG.cards+'" alt=""></span></div></div></div>';
+    if(s==="num") return '<div class="dh-body"><div class="wnum"><b>'+days()+'</b><s>天 · 在一起</s></div></div>';
+    if(s==="taro") return '<div class="dh-body"><div class="wtaro"><b>TAROT</b><s>塔罗牌</s><i>洗牌，抽一张。</i></div></div>';
+    if(s==="beauty") return '<div class="dh-body"><div class="wbeauty"><div class="swrow"><i class="on"></i><i class="b"></i><i class="c"></i></div><div class="ln"><s>气泡</s><b>云絮玻璃</b></div><div class="ln"><s>字号</s><b>13 px</b></div></div></div>';
+    if(s==="replyt") return '<div class="dh-body"><div class="wreply"><span>最短等 <b>20s</b></span><span>最长等 <b>40s</b></span><span>字卡 <b>90%</b></span><span>表情 <b>5%</b></span></div></div>';
+    if(s==="system") return '<div class="dh-body"><div class="wtog on"><span>夜间模式</span><i></i></div><div class="wtog"><span>通知</span><i></i></div><div class="wtog on"><span>全屏</span><i></i></div></div>';
+    if(s==="slackt") return '<div class="dh-body"><div class="wnote"><b>摸鱼小记</b><s>窗外的云挂了一整天。</s><s>今天先这样吧。</s></div></div>';
+    if(s==="qq") return '<div class="dh-body"><div class="wqq"><div class="face"></div><s>跟它说句话</s></div></div>';
+    if(s==="banner"){
+      var custom=null;
+      try{ custom=JSON.parse(localStorage.getItem("dcBanner_"+it.bn)||"null"); }catch(e){}
+      return '<img class="bi" src="'+(custom||IMG.cover)+'" alt=""><div class="bt"></div><div class="art"><b>'+esc(it.art)+'</b><s>'+esc(it.suben||"")+'</s></div><div class="hint">点一下 · 换张图</div>';
+    }
+    return "";
+  }
+
+  function build(){
+    root.innerHTML="";
+    var cover=document.createElement("div");
+    cover.className="dh-cover";
+    cover.innerHTML='<img src="'+IMG.cover+'" alt=""><div class="sh"></div><div class="c2"><b class="t"></b><s></s></div><div class="c1"><b>回忆录<i>DREAMCORE</i></b><span>在一起 '+days()+' 天</span></div>';
+    root.appendChild(cover);
+
+    var meta=document.createElement("div");
+    meta.className="dh-meta";
+    meta.innerHTML='<span>页面 <b>'+PAGES.length+'</b></span><i></i><span>左右滑翻页</span>';
+    root.appendChild(meta);
+
+    var dock=document.createElement("div"); dock.className="dh-dock";
+    dock.innerHTML='<div class="dh-dockbar">'+[
+      ["msg","传讯",'<path d="M4 6.5h16v9.5H9.5L5.5 19v-3H4z"/><path d="M8 10.5h8"/>'],
+      ["cards","字卡",'<rect x="4" y="7.5" width="12" height="9" rx="1.4"/><path d="M8 5.2h11.4a1.4 1.4 0 0 1 1.4 1.4v7.2"/>'],
+      ["music","音乐",'<circle cx="12" cy="12" r="7.6"/><circle cx="12" cy="12" r="1.6"/><path d="M12.6 10.6c2.6-.6 3.6-2.2 3.4-4.2"/>'],
+      ["checkin","查岗",'<circle cx="12" cy="12" r="8"/><path d="M9.9 9.6a2.2 2.2 0 1 1 3 2.1c-.6.3-.9.7-.9 1.4"/><path d="M12 16.4v.1"/>'],
+      ["forum","论坛",'<path d="M4.5 8h15"/><path d="M4.5 12h11"/><path d="M4.5 16h7.5"/>'],
+      ["location","位置",'<path d="M12 20s6-4.7 6-9.2A6 6 0 0 0 6 10.8C6 15.3 12 20 12 20z"/><circle cx="12" cy="10.6" r="2.1"/>']
+    ].map(function(x){ return '<button class="dh-btn" data-k="'+x[0]+'" aria-label="'+x[1]+'"><svg viewBox="0 0 24 24">'+x[2]+'</svg><i>'+x[1]+'</i></button>'; }).join("")+'</div>';
+    root.appendChild(dock);
+
+    var wall=document.createElement("div"); wall.className="dh-wall";
+    var track=document.createElement("div"); track.className="dh-track";
+    wall.appendChild(track); root.appendChild(wall);
+
+    var W=wall.clientWidth||window.innerWidth;
+    var H=Math.max(wall.clientHeight||420,380);
+    track.style.width=(PAGES.length*W)+"px";
+
+    PAGES.forEach(function(pg,pi){
+      var board=document.createElement("div");
+      board.className="dh-board";
+      board.style.width=W+"px"; board.style.height=H+"px"; board.style.flex="0 0 "+W+"px";
+      var PAD=16, IW=W-PAD*2;
+      var LX=function(p){ return PAD+(p/100)*IW; }, WW=function(p){ return (p/100)*IW; }, HH=function(p){ return (p/100)*H; };
+      pg.items.forEach(function(it){
+        if(it.love){
+          var lv=document.createElement("div");
+          lv.className="love";
+          lv.style.left=LX(it.x)+"px"; lv.style.top=HH(it.y)+"px"; lv.style.width=WW(it.w)+"px"; lv.style.height=HH(it.h)+"px";
+          lv.innerHTML='<div class="md"><i></i><b>'+esc(it.txt)+'</b><i class="r"></i></div><s>'+esc(it.sub||"")+'</s>';
+          board.appendChild(lv); return;
+        }
+        var d=document.createElement("div");
+        d.className="dh-wg"+(it.sub==="banner"?" banner":"")+(it.circ?" circ":"");
+        if(it.k) d.dataset.k=it.k;
+        if(it.bn) d.dataset.bn=it.bn;
+        if(it.circ){
+          var sz=Math.min(WW(it.w),HH(it.h));
+          d.style.left=(LX(it.x)+(WW(it.w)-sz)/2)+"px";
+          d.style.top=(HH(it.y)+(HH(it.h)-sz)/2)+"px";
+          d.style.width=sz+"px"; d.style.height=sz+"px"; d.style.borderRadius="50%";
+        }else{
+          d.style.left=LX(it.x)+"px"; d.style.top=HH(it.y)+"px";
+          d.style.width=WW(it.w)+"px"; d.style.height=HH(it.h)+"px";
+        }
+        var tint=(it.sub==="banner")?"":('<img class="wgi" src="'+(it.sub==="chat"||it.sub==="search"?IMG.msg:(it.sub==="stack"||it.sub==="beauty"||it.sub==="preview"?IMG.cards:(it.sub==="disc"?IMG.music:IMG.cover)))+'" alt=""><div class="wgtint"></div>');
+        d.innerHTML=tint+((it.sub==="banner")?"":bar(it.bar||""))+body(it);
+        board.appendChild(d);
+      });
+      track.appendChild(board);
+    });
+
+    tick();
+    root.dataset.built="1";
+  }
+
+  function goFrom(el){
+    if(el.dataset.bn){
+      var inp=document.createElement("input"); inp.type="file"; inp.accept="image/*";
+      inp.onchange=function(){
+        var f=inp.files&&inp.files[0]; if(!f) return;
+        var r=new FileReader();
+        r.onload=function(){
+          var im=new Image();
+          im.onload=function(){
+            var c=document.createElement("canvas"), mw=900, sc=Math.min(1,mw/im.width);
+            c.width=Math.round(im.width*sc); c.height=Math.round(im.height*sc);
+            c.getContext("2d").drawImage(im,0,0,c.width,c.height);
+            try{ localStorage.setItem("dcBanner_"+el.dataset.bn, JSON.stringify(c.toDataURL("image/jpeg",.78))); }catch(e){ return; }
+            build();
+          };
+          im.src=r.result;
+        };
+        r.readAsDataURL(f);
+      };
+      inp.click(); return;
+    }
+    var k=el.dataset.k;
+    if(k && NAV[k]){ try{ NAV[k](); }catch(e){} }
+  }
+
+  root.addEventListener("click",function(e){
+    var t=e.target.closest?e.target.closest(".dh-wg[data-k],.dh-wg[data-bn],.dh-btn[data-k]"):null;
+    if(!t) return;
+    goFrom(t);
+  });
+
+  var rz=null;
+  window.addEventListener("resize",function(){ clearTimeout(rz); rz=setTimeout(function(){ if(document.documentElement.classList.contains("dream-ui")) build(); },260); });
+
+  if(document.documentElement.classList.contains("dream-ui")) build();
+  window.__dcHomeRebuild=build;
 })();
 </script>
 <script>
