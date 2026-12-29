@@ -850,6 +850,42 @@
     display:grid;place-items:center;cursor:pointer;box-shadow:0 6px 16px rgba(80,100,150,.22)}
   body[data-mode="night"] .galadd{background:rgba(40,48,62,.85);color:#dbe3ef;border-color:rgba(255,255,255,.14)}
   .galadd:active{transform:scale(.94)}
+
+  .tarotcard{margin:6px 0 2px;border-radius:18px;padding:26px 18px 24px;text-align:center;
+    border:1px solid rgba(255,255,255,.7);
+    background:radial-gradient(120% 100% at 50% 0%,rgba(255,255,255,.96),rgba(238,243,252,.9));
+    box-shadow:0 14px 34px rgba(112,132,176,.2),inset 0 1px 0 #fff}
+  body[data-mode="night"] .tarotcard{background:radial-gradient(120% 100% at 50% 0%,rgba(46,54,70,.95),rgba(26,32,43,.94));
+    border-color:rgba(255,255,255,.1)}
+  .tnum{font-family:Georgia,serif;font-size:15px;letter-spacing:.3em;color:#8b95a8}
+  .tname{margin-top:8px;font-family:"Songti SC",Georgia,serif;font-size:26px;letter-spacing:.06em;color:#232b3a}
+  body[data-mode="night"] .tname{color:#eaf0fa}
+  .tword{margin-top:10px;font-size:12px;line-height:1.8;color:#5c6678}
+  body[data-mode="night"] .tword{color:#aeb8c8}
+
+
+  .wtaro{flex:1 1 auto;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;
+    border-radius:8px;background:linear-gradient(180deg,#fdfdff,#eef1f8);border:1px solid rgba(30,36,52,.08);
+    box-shadow:inset 0 1px 0 #fff}
+  .wtaro b{font-family:Georgia,serif;font-size:5.6px;letter-spacing:.24em;color:#9aa2b4}
+  .wtaro s{text-decoration:none;font-family:"Songti SC",Georgia,serif;font-size:9.4px;font-weight:700;color:#2f3746}
+  .wtaro i{font-style:normal;font-size:6.4px;font-weight:600;color:#7a8296}
+  body[data-mode="night"] .wtaro{background:linear-gradient(180deg,#242b38,#1b212c);border-color:rgba(255,255,255,.08)}
+  body[data-mode="night"] .wtaro s{color:#e8eef8}
+  body[data-mode="night"] .wtaro i{color:#9aa4b6}
+  .wreply{flex:1 1 auto;display:grid;grid-template-columns:1fr 1fr;gap:5px;align-content:center}
+  .wreply span{font-size:6.4px;font-weight:600;color:#5b6478;padding:4px 6px;border-radius:7px;
+    background:rgba(255,255,255,.9);border:1px solid rgba(30,36,52,.07)}
+  .wreply b{font-weight:800;color:#2f3746}
+  body[data-mode="night"] .wreply span{background:rgba(255,255,255,.08);color:#b6bfd0;border-color:rgba(255,255,255,.1)}
+  body[data-mode="night"] .wreply b{color:#e6ecf6}
+  @media (max-height:720px){
+    .wreply{gap:3px}
+    .wreply span{font-size:5.9px;padding:3px 5px}
+    .wtaro s{font-size:8.2px}
+    .wtaro b{font-size:5px}
+    .wtaro i{font-size:5.8px}
+  }
 </style>
 </head>
 <body data-skin="cloud">
@@ -981,14 +1017,17 @@
 
   var PAGES = [
       { zone:'cloud', items:[
-        {kind:'wg', sub:'chat', k:'msg', x:0, y:0, w:58, h:25, bar:'传讯', alt:'他：云停在窗边，一直没走。'},
-        {kind:'wg', sub:'disc', k:'music', x:60, y:0, w:40, h:25, bar:'音乐', img:'MUSIC'},
-        {kind:'wg', sub:'stack', k:'cards', x:0, y:27, w:46, h:25, bar:'字卡库', alt:'抽到一张星星的卡。'},
-        {kind:'wg', sub:'search', k:'checkin', x:48, y:27, w:52, h:25, bar:'查岗', alt:'这会儿在干嘛？'},
-        {kind:'wg', sub:'note', k:'forum', x:0, y:55, w:31, h:22, bar:'论坛', alt:'窗外的云挂了一整天。'},
-        {kind:'wg', sub:'map', k:'location', x:33, y:55, w:31, h:22, bar:'位置', alt:'1.8 km'},
-        {kind:'wg', sub:'quiz', k:'survey', x:66, y:55, w:34, h:22, bar:'问卷', alt:'想听你说说今天'},
-        {kind:'wg', sub:'preview', k:'wall', x:0, y:79, w:100, h:17, bar:'照片墙'},
+        {kind:'wg', sub:'chat', k:'msg', x:0, y:0, w:58, h:22, bar:'传讯', alt:'他：云停在窗边，一直没走。'},
+        {kind:'wg', sub:'disc', k:'music', x:60, y:0, w:40, h:22, bar:'音乐', img:'MUSIC'},
+        {kind:'wg', sub:'stack', k:'cards', x:0, y:23.5, w:46, h:22, bar:'字卡库', alt:'抽到一张星星的卡。'},
+        {kind:'wg', sub:'search', k:'checkin', x:48, y:23.5, w:52, h:22, bar:'查岗', alt:'这会儿在干嘛？'},
+        {kind:'wg', sub:'note', k:'forum', x:0, y:47, w:31, h:21, bar:'论坛', alt:'窗外的云挂了一整天。'},
+        {kind:'wg', sub:'map', k:'location', x:33, y:47, w:31, h:21, bar:'位置', alt:'1.8 km'},
+        {kind:'wg', sub:'quiz', k:'survey', x:66, y:47, w:34, h:21, bar:'问卷', alt:'想听你说说今天'},
+        {kind:'wg', sub:'taro', k:'tarot', x:0, y:69.5, w:31.5, h:15, bar:'塔罗'},
+        {kind:'wg', sub:'slackt', k:'slack', x:33, y:69.5, w:31.5, h:15, bar:'摸鱼小记'},
+        {kind:'wg', sub:'replyt', k:'reply', x:66, y:69.5, w:34, h:15, bar:'字卡回复'},
+        {kind:'wg', sub:'preview', k:'wall', x:0, y:86, w:100, h:12, bar:'照片墙'},
       ]},
       { zone:'cloud', items:[
         {kind:'wg', sub:'banner', key:'a', bn:'a', x:0, y:0, w:100, h:40, art:'DREAMCORE SPACE', suben:'LEAVE THE WINDOW OPEN'},
@@ -1110,6 +1149,16 @@
         '<div class="th"><span><img src="'+img('cards')+'" alt=""></span><span><img src="'+img('music')+'" alt=""></span>'+
         '<span><img src="'+img('msg')+'" alt=""></span><span><img src="'+img('cover')+'" alt=""></span></div></div></div>';
       bar='照片墙 · 24 张';
+    }else if(it.sub==='taro'){
+      body='<div class="wgb"><div class="wtaro"><b>XVIII</b><s>星星</s><i>还亮着，就还有希望。</i></div></div>';
+      bar='塔罗';
+    }else if(it.sub==='slackt'){
+      body='<div class="wgb"><div class="wnote"><b>摸鱼小记</b><s>窗外的云挂了一整天。</s><s>今天先这样吧。</s></div></div>';
+      bar='摸鱼小记';
+    }else if(it.sub==='replyt'){
+      body='<div class="wgb"><div class="wreply"><span>最短等 <b>20s</b></span><span>最长等 <b>40s</b></span>'+
+        '<span>字卡 <b>90%</b></span><span>表情 <b>5%</b></span></div></div>';
+      bar='字卡回复';
     }else if(it.sub==='clock'){
       var d=new Date(), hh=('0'+d.getHours()).slice(-2), mm=('0'+d.getMinutes()).slice(-2);
       body='<div class="wgb"><div class="wclock"><b class="wc">'+hh+':'+mm+'</b><s>'+d.getMonth()+1+'月'+d.getDate()+'日 · 梦核空间</s></div></div>';
@@ -1124,6 +1173,7 @@
         '<span>星星</span><span>云朵</span><span>夜里</span><span>旧照片</span><span>下雨</span><span>未分组</span></div></div>';
       bar='字卡分组';
     }
+    if(it.bar) bar=it.bar;
     var bgMap={chat:'msg',disc:'music',stack:'cards',search:'msg',note:'cover',map:'cover',preview:'cover'};
     var bgImg=img(bgMap[it.sub]||'cover');
     return '<img class="wgi" src="'+bgImg+'" alt=""><div class="wgtint"></div>'+wgBar(bar, it.k==='wall'?'24':'')+body;
@@ -1372,7 +1422,7 @@
 
 
   /* ===================== 梦核空间 · 站内功能页 ===================== */
-  var MODTITLE={msg:'传讯',cards:'字卡库',music:'音乐',checkin:'查岗',forum:'论坛',location:'位置',days:'在一起天数',gallery:'照片墙',survey:'问卷'};
+  var MODTITLE={msg:'传讯',cards:'字卡库',music:'音乐',checkin:'查岗',forum:'论坛',location:'位置',days:'在一起天数',gallery:'照片墙',survey:'问卷',tarot:'塔罗',slack:'摸鱼小记',reply:'字卡回复'};
   var modEl=document.getElementById('mod'), modBody=document.getElementById('modBody'), modTitle=document.getElementById('modTitle');
   function LSK(k,d){ try{ var v=localStorage.getItem(k); return v?JSON.parse(v):d; }catch(e){ return d; } }
   function LSS(k,v){ try{ localStorage.setItem(k,JSON.stringify(v)); }catch(e){} }
@@ -1387,7 +1437,7 @@
   try{ document.getElementById('covDays').onclick=function(){ openMod('days'); }; }catch(e){}
 
   function openMod(k){
-    var f={msg:rMsg,cards:rCards,music:rMusic,checkin:rCheckin,forum:rForum,location:rLoc,days:rDays,gallery:rGallery,survey:function(){ rCards('quiz'); }}[k];
+    var f={msg:rMsg,cards:rCards,music:rMusic,checkin:rCheckin,forum:rForum,location:rLoc,days:rDays,gallery:rGallery,survey:function(){ rCards('quiz'); },tarot:rTarot,slack:rSlack,reply:rReply}[k];
     if(!f){ toast('这里只做装饰'); return; }
     closeMod();
     modTitle.textContent=MODTITLE[k]||'梦核空间';
@@ -2032,6 +2082,105 @@
         if(o.length<2){ toast('至少两个选项'); return; }
         qs.unshift({q:q,o:o,p:p,t:t}); save(); box.remove(); paint(); toast('问卷已加入');
       };
+    }
+    paint();
+  }
+  var TAROT=[
+    ['0','愚人','一切还没开始，所以什么都有可能。'],
+    ['I','魔术师','手上的东西够用了，动手就行。'],
+    ['II','女祭司','先不说是最好的回答。'],
+    ['III','皇后','把自己养好，别的都会跟上。'],
+    ['IV','皇帝','定一条规矩，然后守住它。'],
+    ['V','教皇','按老的规矩走，也不算错。'],
+    ['VI','恋人','选一个，然后不回头看另一个。'],
+    ['VII','战车','往前走，别停。'],
+    ['VIII','力量','温柔也是一种力气。'],
+    ['IX','隐者','一个人的时候才听得见自己。'],
+    ['X','命运之轮','轮到你了，接住。'],
+    ['XI','正义','该算的账，早晚要算。'],
+    ['XII','倒吊人','换个角度，答案就不一样。'],
+    ['XIII','死神','有些结束是必要的。'],
+    ['XIV','节制','慢一点，刚好。'],
+    ['XV','恶魔','你想要的东西，也在要你。'],
+    ['XVI','塔','倒了就倒了，重新建。'],
+    ['XVII','星星','还亮着，就还有希望。'],
+    ['XVIII','月亮','看不清的时候，先别动。'],
+    ['XIX','太阳','今天可以放心地开心。'],
+    ['XX','审判','该回话了，别再拖。'],
+    ['XXI','世界','这一圈走完了，下一圈开始。']
+  ];
+  function rTarot(){
+    var hist=LSK('dc_tarot',[]);
+    modTitle.textContent='塔罗';
+    function paint(){
+      modBody.innerHTML='<div class="mhint">抽一张 · 他会照着牌跟你说一句话</div>'+
+        '<div class="tarotcard" id="tcard"><div class="tnum" id="tnum">—</div>'+
+        '<div class="tname" id="tname">还没抽</div><div class="tword" id="tword">点下面的按钮，抽今天这张牌。</div></div>'+
+        '<div class="mrow"><button class="mbtn pri wide" id="tdraw">抽 一 张</button></div>'+
+        '<div class="mlist" id="thist"></div>';
+      var box=document.getElementById('thist');
+      box.innerHTML=hist.length?hist.map(function(h){
+        return '<div class="mrow2"><span>'+esc(h.n)+'<em class="gtag">'+esc(h.d)+'</em></span></div>';
+      }).join(''):'<div class="empty">还没有抽过</div>';
+      document.getElementById('tdraw').onclick=function(){
+        var c=TAROT[Math.floor(Math.random()*TAROT.length)];
+        document.getElementById('tnum').textContent=c[0];
+        document.getElementById('tname').textContent=c[1];
+        document.getElementById('tword').textContent=c[2];
+        hist.unshift({n:c[1],d:new Date().toISOString().slice(5,10)});
+        hist=hist.slice(0,20); LSS('dc_tarot',hist); paint();
+      };
+    }
+    paint();
+  }
+
+
+
+  function rSlack(){
+    var list=LSK('dc_slack',[]);
+    modTitle.textContent='摸鱼小记';
+    function save(){ LSS('dc_slack',list); }
+    function paint(){
+      modBody.innerHTML='<div class="mhint">随手记一条 · 存在本机</div>'+
+        '<div class="mrow"><input id="sin" class="minput" placeholder="现在在干嘛…"><button id="sadd" class="mbtn">记</button></div>'+
+        '<div class="mlist" id="slist"></div>';
+      var box=document.getElementById('slist');
+      box.innerHTML=list.length?list.map(function(x,i){
+        return '<div class="mrow2" data-si="'+i+'"><span>'+esc(x.t)+'<em class="gtag">'+esc(x.d)+'</em></span><button class="x" data-ds="'+i+'">×</button></div>';
+      }).join(''):'<div class="empty">还没有记过</div>';
+      [].slice.call(box.querySelectorAll('.x')).forEach(function(b){
+        b.onclick=function(){ list.splice(+b.dataset.ds,1); save(); paint(); };
+      });
+      document.getElementById('sadd').onclick=function(){
+        var i=document.getElementById('sin'), v=i.value.trim(); if(!v) return;
+        list.unshift({t:v, d:(new Date().getMonth()+1)+'/'+new Date().getDate()}); save(); i.value=''; paint();
+      };
+    }
+    paint();
+  }
+
+  function rReply(){
+    var cfg=LSK('dc_reply',{min:20,max:40,pc:90,ps:5,pp:5,n:1});
+    modTitle.textContent='字卡回复';
+    function save(){ LSS('dc_reply',cfg); }
+    function paint(){
+      modBody.innerHTML=
+        '<div class="mhint">他回你的时候，用这些规矩</div>'+
+        row('最短等','秒','rm',cfg.min)+
+        row('最长等','秒','rx',cfg.max)+
+        row('字卡','%','rc',cfg.pc)+
+        row('表情包','%','rs',cfg.ps)+
+        row('图片','%','rp',cfg.pp)+
+        row('一次发几条字卡','条','rn',cfg.n)+
+        '<div class="mhint" style="padding:2px 2px 0">概率加起来超过 100% 会按比例分；改成 0 就是不用这一种。</div>';
+      [['rm','min'],['rx','max'],['rc','pc'],['rs','ps'],['rp','pp'],['rn','n']].forEach(function(kv){
+        var el=document.getElementById('r_'+kv[0]);
+        el.onchange=function(){ var v=+el.value||0; cfg[kv[1]]=v; save(); };
+      });
+      function row(label,unit,id,v){
+        return '<div class="ckprob"><span>'+label+'</span><b>'+v+unit+'</b>'+
+          '<input id="r_'+id+'" type="number" min="0" max="100" value="'+v+'"></div>';
+      }
     }
     paint();
   }
