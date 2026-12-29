@@ -2,7 +2,7 @@
 <html lang="zh-CN">
 <head>
 <meta charset="utf-8" />
-<meta name="app-version" content="dc-8" />
+<meta name="app-version" content="dc-9" />
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover" />
 <title>梦核空间 · 碎片墙（概念版，可点）</title>
 <style>
@@ -440,7 +440,7 @@
   .wide{width:100%;margin:4px 0 14px}
   .mrow{display:flex;align-items:flex-end;gap:6px}
   .mrow.me{justify-content:flex-end}
-  .cav{width:26px;height:26px;flex:0 0 26px;border-radius:50%;overflow:hidden;margin-bottom:2px}
+  .cav{width:var(--cav,26px);height:var(--cav,26px);flex:0 0 var(--cav,26px);border-radius:50%;overflow:hidden;margin-bottom:2px}
   .cav img{width:100%;height:100%;object-fit:cover}
   .btime{display:block;font-size:9px;font-weight:400;opacity:.5;margin-top:3px;text-align:right}
   .quote{padding:5px 8px;border-left:2px solid rgba(90,110,145,.5);background:rgba(90,110,145,.1);border-radius:8px;margin-bottom:5px;font-size:10.5px;line-height:1.5}
@@ -450,6 +450,12 @@
   .cl.chatnight{background-color:#15161c!important;background-image:none!important}
   .cl.chatnight .bub{background:rgba(255,255,255,.1);color:#e4e8f0;border-color:rgba(255,255,255,.12)}
   .cl.chatnight .bub.me{background:#3c5f4a;color:#eaf3ec}
+  .pgl{display:flex;flex-direction:column;gap:7px}
+  .pgrow{display:flex;align-items:center;gap:9px;padding:7px 9px;border-radius:13px;background:rgba(255,255,255,.66);
+    border:1px solid rgba(120,140,180,.18);font-size:12px;color:#39424f}
+  .pgthumb{width:40px;height:26px;border-radius:7px;background:linear-gradient(140deg,#c6d1e2,#9fb0c8);background-size:cover;background-position:center;flex:0 0 40px}
+  .pgrow span{flex:1}
+  .pgrow .mb{height:26px;padding:0 9px;font-size:11px}
   .nyhead{display:flex;align-items:center;gap:10px;padding:12px 12px;border-radius:16px;
     border:1px solid rgba(120,140,180,.2);background:rgba(255,255,255,.72);margin-bottom:10px}
   .nyava{width:42px;height:42px;flex:0 0 42px;border-radius:50%;background:#cfd8e6;background-size:cover;background-position:center;
@@ -546,7 +552,8 @@
   .bub{max-width:78%;padding:9px 13px;border-radius:14px 14px 14px 4px;font-size:12.5px;line-height:1.75;
     background:rgba(255,255,255,.09);border:1px solid rgba(255,255,255,.1);align-self:flex-start;word-break:break-word}
   .bub.me{align-self:flex-end;border-radius:14px 14px 4px 14px;background:linear-gradient(180deg,rgba(255,255,255,.28),rgba(255,255,255,.14))}
-  body[data-mode="day"] .bub{background:#fff;border-color:rgba(0,0,0,.06)}
+  body[data-mode="day"] .bub{background:rgba(255,255,255,var(--balpha,.96));border-color:rgba(0,0,0,.06)}
+  body[data-mode="night"] .bub{background:rgba(255,255,255,calc(var(--balpha,.9) * .12))}
   body[data-mode="day"] .bub.me{background:#dbe6f5}
   .cb{flex:0 0 auto;display:flex;gap:8px;padding-top:4px}
   .post{display:flex;flex-direction:column;gap:6px;padding:13px 14px;border-radius:14px;
@@ -1775,7 +1782,11 @@
     if(!f){ toast('这里只做装饰'); return; }
     closeMod();
     modTitle.textContent=MODTITLE[k]||'梦核空间';
-    try{ modEl.style.setProperty('--modbg','url("'+S[skin].cover+'")'); }catch(e){}
+    try{
+      var gm=LSK('dc_bgmap',{}), pg=gm[k];
+      var src=pg?(pg.indexOf('data:')===0?pg:((window.IMGS||IMGS||{})[pg]||pg)):S[skin].cover;
+      modEl.style.setProperty('--modbg','url("'+src+'")');
+    }catch(e){}
     modEl.classList.add('on');
     if(window.__dcAct) window.__dcAct('');
     modBody.scrollTop=0;
@@ -1894,6 +1905,9 @@
         var bg=LSK('dc_chatbg',{})[cur];
         cl.className='cl'+(bt.style&&bt.style!=='glass'?' bs-'+bt.style:'');
         cl.style.setProperty('--bfs',(bt.fs||12.5)+'px');
+        cl.style.setProperty('--cav',(bt.av||26)+'px');
+        cl.style.setProperty('--balpha',((bt.alpha==null?92:bt.alpha)/100).toString());
+        cl.style.fontFamily=(bt.font==='serif'?'"Songti SC",Georgia,serif':(bt.font==='round'?'"PingFang SC","Hiragino Sans GB",system-ui,sans-serif':'system-ui,-apple-system,"PingFang SC",sans-serif'));
         var bgv=bg?(/^data:/.test(bg)?bg:((window.IMGS||IMGS||{})[bg]||bg)):null;
         cl.style.backgroundImage=bgv?('url("'+bgv+'")'):'none';
         var night=LSK('dc_night',{})[cur];
@@ -3563,7 +3577,9 @@
       .filter(function(x){ return !!IMGS[x[0]]; });
     function paint(){
       var b=LSK('dc_beauty',{});
-      var st=b.style||'glass', fs=b.fs||12.5, bg=b.bg||'';
+      var st=b.style||'glass', fs=b.fs||12.5, bg=b.bg||'', fnt=b.font||'sys';
+      var av=b.av||26, al=Math.round((b.alpha==null?92:b.alpha));
+      var bgmap=LSK('dc_bgmap',{});
       function on(v){ return st===v?' on':''; }
       modBody.innerHTML=
         '<div class="mhint">气泡、字号、聊天背景，改完进传讯就生效</div>'+
@@ -3571,6 +3587,17 @@
           '<button class="mb'+on('glass')+'" data-st="glass">云絮玻璃</button>'+
           '<button class="mb'+on('plain')+'" data-st="plain">极简白</button>'+
           '<button class="mb'+on('ink')+'" data-st="ink">墨夜</button>'+
+        '</div></div>'+
+        '<div class="mfld"><label>字体</label><div class="mbtns">'+
+          '<button class="mb'+(fnt==='sys'?' on':'')+'" data-fnt="sys">默认</button>'+
+          '<button class="mb'+(fnt==='serif'?' on':'')+'" data-fnt="serif">宋体</button>'+
+          '<button class="mb'+(fnt==='round'?' on':'')+'" data-fnt="round">圆体</button>'+
+        '</div></div>'+
+        '<div class="mfld"><label>头像大小</label><div class="mbtns">'+
+          '<button class="mb" data-av="-2">小</button><span class="mval" id="avVal">'+av+' px</span><button class="mb" data-av="2">大</button>'+
+        '</div></div>'+
+        '<div class="mfld"><label>气泡浓度</label><div class="mbtns">'+
+          '<button class="mb" data-al="-8">更透</button><span class="mval" id="alVal">'+al+'%</span><button class="mb" data-al="8">更实</button>'+
         '</div></div>'+
         '<div class="mfld"><label>气泡字号</label><div class="mbtns">'+
           '<button class="mb" data-fs="-0.5">小</button>'+
@@ -3586,6 +3613,13 @@
           '</div>'+
           '<div class="mbtns" style="margin-top:8px"><button class="mb" id="bBgR">用默认底色</button></div>'+
         '</div>'+
+        '<div class="mfld"><label>每个页面单独换背景</label><div class="pgl">'+
+          [['home','首页'],['msg','通讯录与聊天'],['cards','字卡库'],['music','音乐'],['forum','论坛'],['slack','摸鱼小记'],['system','系统'],['beauty','字卡美化']].map(function(x){
+            var has=(bgmap[x[0]]?' style="background-image:url(\''+((bgmap[x[0]].indexOf('data:')===0)?bgmap[x[0]]:((IMGS||{})[bgmap[x[0]]]||''))+ '\')"':'');
+            return '<div class="pgrow"><div class="pgthumb"'+has+'></div><span>'+x[1]+'</span>'+
+              '<button class="mb" data-pgb="'+x[0]+'">换图</button><button class="mb" data-pgr="'+x[0]+'">重置</button></div>';
+          }).join('')+
+        '</div></div>'+
         '<div class="mfoot"><button class="mbtn" id="bReset">全部恢复默认</button></div>';
       function save(o){ var x=LSK('dc_beauty',{}); for(var k in o) x[k]=o[k]; LSS('dc_beauty',x); paint(); }
       [].slice.call(modBody.querySelectorAll('[data-st]')).forEach(function(b2){
@@ -3597,8 +3631,51 @@
           save({fs:Math.max(11,Math.min(17,v))});
         };
       });
+      [].slice.call(modBody.querySelectorAll('[data-fnt]')).forEach(function(b4){
+        b4.onclick=function(){ save({font:b4.dataset.fnt}); toast('字体换了'); };
+      });
+      [].slice.call(modBody.querySelectorAll('[data-av]')).forEach(function(b5){
+        b5.onclick=function(){
+          var v=(LSK('dc_beauty',{}).av||26)+parseFloat(b5.dataset.av);
+          save({av:Math.max(20,Math.min(44,v))});
+        };
+      });
+      [].slice.call(modBody.querySelectorAll('[data-al]')).forEach(function(b6){
+        b6.onclick=function(){
+          var v=(LSK('dc_beauty',{}).alpha==null?92:LSK('dc_beauty',{}).alpha)+parseFloat(b6.dataset.al);
+          save({alpha:Math.max(30,Math.min(100,v))});
+        };
+      });
       [].slice.call(modBody.querySelectorAll('#bgGrid i')).forEach(function(cell){
         cell.onclick=function(){ save({bg:cell.dataset.u}); toast('聊天背景换好了'); };
+      });
+      function upImg(cb){
+        var inp=document.createElement('input'); inp.type='file'; inp.accept='image/*';
+        inp.onchange=function(){
+          var f=inp.files&&inp.files[0]; if(!f) return;
+          var r=new FileReader();
+          r.onload=function(){
+            var im=new Image();
+            im.onload=function(){
+              var cn=document.createElement('canvas'), mw=900, sc=Math.min(1,mw/im.width);
+              cn.width=Math.round(im.width*sc); cn.height=Math.round(im.height*sc);
+              cn.getContext('2d').drawImage(im,0,0,cn.width,cn.height);
+              cb(cn.toDataURL('image/jpeg',0.72));
+            };
+            im.src=r.result;
+          };
+          r.readAsDataURL(f);
+        };
+        inp.click();
+      }
+      [].slice.call(modBody.querySelectorAll('[data-pgb]')).forEach(function(btn){
+        btn.onclick=function(){
+          var k=btn.dataset.pgb;
+          upImg(function(u){ bgmap[k]=u; LSS('dc_bgmap',bgmap); toast('这个页面的背景换好了'); paint(); });
+        };
+      });
+      [].slice.call(modBody.querySelectorAll('[data-pgr]')).forEach(function(btn){
+        btn.onclick=function(){ delete bgmap[btn.dataset.pgr]; LSS('dc_bgmap',bgmap); toast('回到默认'); paint(); };
       });
       modBody.querySelector('#bBgR').onclick=function(){ save({bg:''}); toast('背景回到默认'); };
       modBody.querySelector('#bReset').onclick=function(){ LSS('dc_beauty',{}); paint(); toast('都回到默认了'); };
