@@ -18623,13 +18623,8 @@ const makeQrMatrix = (function () {
         return;
       }
       var okLine = kind==='loc' ? pick('okL',POOL.okL) : kind==='photo' ? pick('okP',POOL.okP) : pick('okB',POOL.okB);
-      /* 选过照片就把照片本身发过去，不能只留一行「报备照片」的字 */
-      if (kind !== 'loc' && sentPhoto){
-        push('mine', '', { type: 'image', src: sentPhoto });
-        if (kind === 'both') push('mine', '［位置］'+km+' 公里 · '+where);
-      } else {
-        push('mine', kind==='loc' ? '［位置］'+km+' 公里 · '+where : kind==='photo' ? '［报备照片］' : '［报备］照片 + '+km+' 公里');
-      }
+      /* 报备发图只留一句「发送了图片」，不把照片本体存进聊天记录 */
+      push('mine', kind==='loc' ? '［位置］'+km+' 公里 · '+where : kind==='photo' ? '发送了图片' : '发送了图片 + ［位置］'+km+' 公里 · '+where);
       push('contact', okLine);
       tip.innerHTML = '<div class="one">'+okLine+'</div><div class="tm">'+clock()+'</div><div class="ok" id="gcTipOk">嗯</div>';
       on(tip);
