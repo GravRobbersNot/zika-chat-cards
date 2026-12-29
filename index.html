@@ -33,7 +33,7 @@
 </script>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-  <meta name="app-version" content="20261229-087" />
+  <meta name="app-version" content="20261229-088" />
   <title>回忆录 · 玻璃长廊传讯字卡 - 手机端陪伴聊天字卡网页</title>
   <meta name="description" content="回忆录（玻璃长廊 · 传讯字卡）：手机端陪伴感聊天网页。导入字卡让梦角随机回话，支持字卡库分组、问卷、查岗报备、好友动态、表情包、图片、位置、网易云音乐卡片、语音通话与后台保活，所有数据只存本机，不联网上传。" />
   <meta name="keywords" content="回忆录,玻璃长廊,传讯字卡,字卡聊天,陪伴网页,梦角,查岗,报备,好友动态,网易云音乐卡片,单文件网页,手机聊天网页" />
@@ -7024,6 +7024,41 @@ backdrop-filter: none;
     }
     let silentWavCache = null;
     let keepAliveAudioEl = null;
+    /* iPhone / iPad：网页在后台会被冻结，只能靠“正在播放的音频”把页面顶住，
+       所以这里单独做一套 iOS 的续播与回前台补救 */
+    const IS_IOS = /iPhone|iPad|iPod/i.test(navigator.userAgent || "") ||
+      (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+    let iosResumeArmed = false;
+    function iosKeepAliveOn(){
+      try { return localStorage.getItem("glassKeepAlive") !== "0"; } catch (e) { return false; }
+    }
+    /* iOS 里页面刷新/重新打开后没有“用户手势”，音频起不来；
+       所以先挂一个一次性监听，用户随便点一下屏幕就把保活音频接回去 */
+    function armIosAudioResume(){
+      if (!IS_IOS || iosResumeArmed) return;
+      iosResumeArmed = true;
+      const resume = () => {
+        if (!iosKeepAliveOn()) { return; }
+        if (!keepAliveAudioEl) startSilentAudio();
+        else if (keepAliveAudioEl.paused) keepAliveAudioEl.play().catch(() => {});
+        if (keepAliveAudioEl && !keepAliveAudioEl.paused) {
+          iosResumeArmed = false;
+          document.removeEventListener("touchend", resume, true);
+          document.removeEventListener("click", resume, true);
+        }
+      };
+      document.addEventListener("touchend", resume, true);
+      document.addEventListener("click", resume, true);
+    }
+    /* 回到前台：先看音频有没有掉，再补一次漏掉的主动消息 */
+    function iosKeepAliveWake(){
+      if (!IS_IOS || !iosKeepAliveOn()) return;
+      if (!keepAliveAudioEl) startSilentAudio();
+      else if (keepAliveAudioEl.paused) { try { keepAliveAudioEl.play().catch(() => {}); } catch (e) {} }
+      try {
+        if (typeof window.__proactiveCatchUp === "function") window.__proactiveCatchUp();
+      } catch (e) {}
+    }
     function silentWavUrl(){
       if (silentWavCache) return silentWavCache;
       const sr = 8000, n = sr;
@@ -7155,6 +7190,8 @@ backdrop-filter: none;
         // 不是 0 音量：极低音量仍算“正在播放”，系统才不容易把这个页面冻结
         el.volume = 0.008;
         el.setAttribute("playsinline", "");
+        el.setAttribute("webkit-playsinline", "");
+        el.setAttribute("x-webkit-airplay", "deny");
         el.style.display = "none";
         document.body.appendChild(el);
         // 后台时用音频的时间进度当心跳：定时器被系统降频，这里仍会往前走
@@ -7547,7 +7584,12 @@ backdrop-filter: none;
       requestWakeLock();
       startSilentAudio();
       keepAliveBtn.textContent = "关闭后台保活";
-      keepAliveStatus.textContent = "已开启；再点一次可关闭。App 里建议允许「后台活动 / 自启动」，长期才不会被系统清掉";
+      if (IS_IOS) {
+        armIosAudioResume();
+        keepAliveStatus.textContent = "已开启（iPhone 版）。锁屏或切到后台时，页面靠一段极轻的音频顶住不被冻结；回来后消息会补上。注意：iOS 不允许网页弹锁屏通知，也不允许后台常驻，页面被系统彻底关掉就得重新打开";
+      } else {
+        keepAliveStatus.textContent = "已开启；再点一次可关闭。App 里建议允许「后台活动 / 自启动」，长期才不会被系统清掉";
+      }
     }
     function stopKeepAlive() {
       localStorage.setItem("glassKeepAlive", "0");
@@ -7560,6 +7602,13 @@ backdrop-filter: none;
       stopSilentAudio();
       keepAliveBtn.textContent = "开启后台保活";
       keepAliveStatus.textContent = "已关闭；切到后台一段时间后可能被系统回收，回来会重新加载";
+    }
+    /* iOS：回到前台、重新显示、页面从缓存恢复时都做一次续播 + 补发 */
+    if (IS_IOS) {
+      document.addEventListener("visibilitychange", () => { if (!document.hidden) iosKeepAliveWake(); });
+      window.addEventListener("pageshow", () => { if (iosKeepAliveOn()) { armIosAudioResume(); iosKeepAliveWake(); } });
+      window.addEventListener("focus", () => { if (!document.hidden) iosKeepAliveWake(); });
+      setTimeout(() => { if (iosKeepAliveOn()) armIosAudioResume(); }, 800);
     }
     function askBatteryWhitelist(){
       try {
@@ -15469,6 +15518,36 @@ backdrop-filter: none;
       "da69654256a11479b31c2ea635560153b869627d19243b1e8f2c3939749e161d",
       "cc1f1794bd8ff8061b7b1baff7a12d0bba31fab6e70193e75855f338325ab707"
     ];
+    /* 门口先自检一次：如果线上已经是新版、而手上这份是旧缓存，
+       旧代码里没有新密钥，输对了也会报“密钥不对”，所以先提示更新 */
+    (function gateVersionCheck(){
+      try {
+        if (!document.body.classList.contains("gate-locked")) return;
+        if (sessionStorage.getItem("glassGateVerChecked") === "1") return;
+        sessionStorage.setItem("glassGateVerChecked", "1");
+        var mine = "";
+        try { mine = document.querySelector('meta[name="app-version"]').getAttribute("content") || ""; } catch (e) {}
+        fetch("version.json?gate=" + Date.now(), { cache: "no-store" })
+          .then(function(r){ return r.json(); })
+          .then(function(d){
+            var far = String((d && d.v) || "");
+            if (!far || !mine || far === mine) return;
+            if (far < mine) return;
+            var g = document.getElementById("gateMsg");
+            if (!g || !document.body.classList.contains("gate-locked")) return;
+            g.className = "gate-msg";
+            g.textContent = "页面是旧版（" + mine + " → " + far + "），正在更新，请稍等…";
+            setTimeout(function(){
+              try {
+                var u = new URL(location.href);
+                u.searchParams.set("_u", far);
+                location.replace(u.toString());
+              } catch (e) { location.reload(); }
+            }, 1200);
+          })
+          .catch(function(){});
+      } catch (e) {}
+    })();
     var mask = document.getElementById("gateMask");
     var input = document.getElementById("gateInput");
     var msgEl = document.getElementById("gateMsg");
@@ -15720,10 +15799,18 @@ backdrop-filter: none;
         msg("正在激活…");
         claimOnce(h).then(function(res){
           if (!res.ok) {
-            /* 联网核验不成功就一律不放行，避免断网绕过一次性 */
+            /* 核验服务器连不上（国内/iOS 常见）：改成只在本机一次性占用后放行，
+               不能因为第三方服务器抽风就把人堵在门外 */
             clearTimeout(slowTimer);
+            if (used.indexOf(h) !== -1) { btn.disabled = false; msg("这个密钥已经用过了，找站长要新的"); return; }
+            used.push(h);
+            try { localStorage.setItem("glassUsedKeys", JSON.stringify(used)); } catch (e) {}
+            try { passSet(h); } catch (e) {}
+            window.__gateUnlocked = true;
+            try { guidePending = false; } catch (e) {}
             btn.disabled = false;
-            msg("连不上验证服务器，请切到流量或换个 WiFi，再点一次进入");
+            msg("已激活（联网核验没连上，改在本机核对）", true);
+            applyUnlocked();
             return;
           }
           if (res.first) { grant(); return; }
@@ -16172,7 +16259,8 @@ backdrop-filter: none;
         });
       } catch (e) {}
       try {
-        if ("mediaSession" in navigator && song2()) {
+        /* 只有音乐真的在放时才占用锁屏信息；否则保活那段会一直显示成某首歌 */
+        if ("mediaSession" in navigator && song2() && !audio.paused && !audio.ended) {
           const sg = song2();
           navigator.mediaSession.metadata = new MediaMetadata({
             title: sg.name || "未知歌曲",
