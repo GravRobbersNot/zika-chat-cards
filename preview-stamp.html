@@ -295,6 +295,72 @@
     padding:7px 13px;border-radius:999px;background:rgba(9,13,19,.94);border:1px solid rgba(255,255,255,.16);
     color:var(--accent-2);font-size:10px;letter-spacing:.14em;opacity:0;transition:.26s;pointer-events:none;z-index:90}
   .toast.on{opacity:1;transform:translateX(-50%) translateY(0)}
+
+  /* ===================== 站内功能页 ===================== */
+  #mod{position:fixed;inset:0;z-index:80;display:none;flex-direction:column;
+    background:linear-gradient(180deg,#0e1219,#0a0e15 55%,#070a10);color:#f2efe8}
+  #mod.on{display:flex}
+  body[data-mode="day"] #mod{background:linear-gradient(180deg,#f5f6f9,#ecedf1 55%,#e3e4ea);color:#23252b}
+  #mod .mbar{flex:0 0 auto;display:flex;align-items:center;gap:10px;padding:calc(env(safe-area-inset-top) + 12px) 16px 10px}
+  #mod .mback{width:32px;height:32px;border-radius:50%;border:1px solid rgba(255,255,255,.18);background:rgba(255,255,255,.06);
+    color:inherit;font-size:15px;line-height:1;cursor:pointer;padding:0}
+  body[data-mode="day"] #mod .mback{border-color:rgba(0,0,0,.1);background:rgba(0,0,0,.03)}
+  #mod .mt{font-size:13px;letter-spacing:.2em;font-weight:600}
+  #mod .ms{margin-left:auto;font-size:7.5px;letter-spacing:.24em;opacity:.45}
+  #mod .mbody{flex:1 1 auto;overflow-y:auto;padding:2px 16px calc(env(safe-area-inset-bottom) + 26px);display:flex;flex-direction:column;gap:10px}
+  .minput{flex:1 1 auto;min-width:0;height:38px;border-radius:999px;border:1px solid rgba(255,255,255,.16);
+    background:rgba(255,255,255,.05);color:inherit;font-family:inherit;font-size:12px;padding:0 14px;outline:none}
+  body[data-mode="day"] .minput{border-color:rgba(0,0,0,.1);background:rgba(255,255,255,.8)}
+  .mbtn{flex:0 0 auto;height:38px;padding:0 16px;border-radius:999px;border:1px solid rgba(255,255,255,.2);
+    background:rgba(255,255,255,.08);color:inherit;font-family:inherit;font-size:11px;letter-spacing:.12em;cursor:pointer}
+  body[data-mode="day"] .mbtn{border-color:rgba(0,0,0,.1);background:rgba(255,255,255,.86)}
+  .mbtn.pri{background:linear-gradient(180deg,rgba(255,255,255,.24),rgba(255,255,255,.1));font-weight:600}
+  .mbtn.wide{width:100%}
+  .mrow{display:flex;gap:8px;align-items:center}
+  .mrow2{display:flex;gap:8px;align-items:center;justify-content:space-between;padding:11px 14px;border-radius:13px;
+    border:1px solid rgba(255,255,255,.1);background:rgba(255,255,255,.04);font-size:11.5px;line-height:1.7}
+  body[data-mode="day"] .mrow2{border-color:rgba(0,0,0,.07);background:rgba(255,255,255,.7)}
+  .mrow2 span{flex:1 1 auto;min-width:0}
+  .mrow2 .x,.mrow2 .p{flex:0 0 auto;width:24px;height:24px;border-radius:50%;border:1px solid rgba(255,255,255,.14);
+    background:transparent;color:inherit;font-size:12px;line-height:1;cursor:pointer;padding:0}
+  .mrow2 .p{width:auto;padding:0 9px;border-radius:999px;font-size:9.5px;letter-spacing:.08em}
+  .mlist{display:flex;flex-direction:column;gap:8px}
+  .empty{font-size:9.5px;letter-spacing:.16em;opacity:.4;text-align:center;padding:16px 0}
+  .mhint{font-size:8px;letter-spacing:.24em;opacity:.45;padding:2px 2px 0}
+  .mcard{position:relative;border-radius:16px;border:1px solid rgba(255,255,255,.12);background:rgba(255,255,255,.05);
+    font-family:"Songti SC","Noto Serif CJK SC",serif;font-size:15px;line-height:2;padding:22px 18px;text-align:center}
+  body[data-mode="day"] .mcard{border-color:rgba(0,0,0,.07);background:#fff}
+  .mcard.big{margin-top:4px;min-height:110px;display:grid;place-items:center}
+  .gcard{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+  .gcard span{display:block;aspect-ratio:1/1;overflow:hidden;border-radius:10px}
+  .gcard img{width:100%;height:100%;object-fit:cover;display:block}
+  /* 聊天 */
+  .cw{flex:1 1 auto;display:flex;flex-direction:column;gap:10px;min-height:0}
+  .cl{flex:1 1 auto;overflow-y:auto;display:flex;flex-direction:column;gap:9px;padding:6px 0 2px}
+  .bub{max-width:78%;padding:9px 13px;border-radius:14px 14px 14px 4px;font-size:12.5px;line-height:1.75;
+    background:rgba(255,255,255,.09);border:1px solid rgba(255,255,255,.1);align-self:flex-start;word-break:break-word}
+  .bub.me{align-self:flex-end;border-radius:14px 14px 4px 14px;background:linear-gradient(180deg,rgba(255,255,255,.28),rgba(255,255,255,.14))}
+  body[data-mode="day"] .bub{background:#fff;border-color:rgba(0,0,0,.06)}
+  body[data-mode="day"] .bub.me{background:#dbe6f5}
+  .cb{flex:0 0 auto;display:flex;gap:8px;padding-top:4px}
+  .post{display:flex;flex-direction:column;gap:6px;padding:13px 14px;border-radius:14px;
+    border:1px solid rgba(255,255,255,.1);background:rgba(255,255,255,.04)}
+  body[data-mode="day"] .post{border-color:rgba(0,0,0,.07);background:rgba(255,255,255,.7)}
+  .post p{margin:0;font-size:12px;line-height:1.8}
+  .post .pf{display:flex;gap:10px;font-size:8px;letter-spacing:.18em;opacity:.45}
+  .post .like{cursor:pointer;background:none;border:0;color:inherit;font-size:8px;letter-spacing:.18em;padding:0}
+  .dist{font-family:"Songti SC",serif;font-size:40px;line-height:1.1;text-align:center;padding:22px 0 6px}
+  .distsub{text-align:center;font-size:9.5px;letter-spacing:.22em;opacity:.55}
+  .qwrap{display:flex;flex-direction:column;gap:8px}
+  .qrow{display:flex;gap:8px;align-items:center;padding:12px 14px;border-radius:13px;border:1px solid rgba(255,255,255,.1);
+    background:rgba(255,255,255,.04);font-size:11.5px}
+  .qrow .ask{flex:0 0 auto;height:26px;padding:0 12px;border-radius:999px;border:1px solid rgba(255,255,255,.18);
+    background:transparent;color:inherit;font-size:9.5px;letter-spacing:.1em;cursor:pointer}
+  .opts{display:flex;flex-wrap:wrap;gap:8px;padding:2px 0 8px}
+  .opt{height:32px;padding:0 14px;border-radius:999px;border:1px solid rgba(255,255,255,.2);
+    background:rgba(255,255,255,.07);color:inherit;font-family:inherit;font-size:10.5px;cursor:pointer}
+  .say{align-self:flex-start;max-width:80%;padding:10px 14px;border-radius:14px 14px 14px 4px;
+    background:rgba(255,255,255,.09);font-size:12px;line-height:1.8}
 </style>
 </head>
 <body data-skin="cloud">
@@ -360,6 +426,15 @@
       </button>
     </div>
   </div>
+</div>
+
+<div id="mod">
+  <div class="mbar">
+    <button class="mback" id="modBack" aria-label="返回">‹</button>
+    <span class="mt" id="modTitle">梦核空间</span>
+    <span class="ms">DREAMCORE</span>
+  </div>
+  <div class="mbody" id="modBody"></div>
 </div>
 
 <div class="toast" id="toast"></div>
@@ -648,12 +723,10 @@
   }
   var MAIN='https://gravrobbersnot.github.io/zika-chat-cards/';
   function openPage(k){
-    if(!k) { toast('这里只做装饰'); return; }
+    if(!k){ toast('这里只做装饰'); return; }
     if(k==='clock'){ toast('就现在 · '+new Date().toTimeString().slice(0,5)); return; }
-    if(k==='days'){ toast('在一起 218 天'); return; }
-    var H={msg:'chat',cards:'cards',music:'music',checkin:'checkin',forum:'forum',location:'location',wall:'photos'};
-    var url = MAIN + (H[k] ? '#'+H[k] : '');
-    try{ window.open(url,'_blank'); }catch(e){ location.href=url; }
+    if(k==='wall'){ openMod('gallery'); return; }
+    openMod(k);
   }
   track.addEventListener('click',function(e){
     var w=e.target.closest ? e.target.closest('.w[data-k]') : null;
@@ -670,6 +743,170 @@
   }
   document.getElementById('modeBtn').onclick=function(){ setMode(mode==='day'?'night':'day'); toast(mode==='day'?'日间 · 浅灰':'夜间 · 深色'); };
   setMode(mode);
+
+
+  /* ===================== 梦核空间 · 站内功能页 ===================== */
+  var MODTITLE={msg:'传讯',cards:'字卡库',music:'音乐',checkin:'查岗',forum:'论坛',location:'位置',days:'在一起天数',gallery:'照片墙'};
+  var modEl=document.getElementById('mod'), modBody=document.getElementById('modBody'), modTitle=document.getElementById('modTitle');
+  function LSK(k,d){ try{ var v=localStorage.getItem(k); return v?JSON.parse(v):d; }catch(e){ return d; } }
+  function LSS(k,v){ try{ localStorage.setItem(k,JSON.stringify(v)); }catch(e){} }
+  function esc(s){ return String(s).replace(/[&<>"']/g,function(c){ return ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c]; }); }
+  function closeMod(){ if(modEl) modEl.classList.remove('on'); }
+  window.__dcOpen=function(k){ openMod(k); };
+  document.getElementById('modBack').onclick=closeMod;
+
+  function openMod(k){
+    var f={msg:rMsg,cards:rCards,music:rMusic,checkin:rCheckin,forum:rForum,location:rLoc,days:rDays,gallery:rGallery}[k];
+    if(!f){ toast('这里只做装饰'); return; }
+    closeMod();
+    modTitle.textContent=MODTITLE[k]||'梦核空间';
+    modEl.classList.add('on');
+    modBody.scrollTop=0;
+    f();
+  }
+
+  /* —— 传讯 —— */
+  var REPLY_POOL=['嗯，我在。','云还在那儿，没动。','刚才走神了，你说什么？','好，听你的。','再聊一会儿吧。','外面有点凉。'];
+  function rMsg(){
+    var list=LSK('dc_chat',[{f:'t',x:'云停在窗边，一直没走。'}]);
+    modBody.innerHTML='<div class="cw"><div class="cl" id="cl"></div>'+
+      '<div class="cb"><input id="ci" class="minput" placeholder="说点什么…"><button id="cs" class="mbtn pri">发送</button></div></div>';
+    var cl=document.getElementById('cl');
+    function paint(){ cl.innerHTML=list.map(function(m){ return '<div class="bub'+(m.f==='me'?' me':'')+'">'+esc(m.x)+'</div>'; }).join(''); cl.scrollTop=cl.scrollHeight; }
+    function push(f,x){ list.push({f:f,x:x}); if(list.length>160) list=list.slice(-160); LSS('dc_chat',list); paint(); }
+    function reply(){ var cs=LSK('dc_cards',[]); var pool=cs.map(function(c){return c.t;}).concat(REPLY_POOL); return pool[Math.floor(Math.random()*pool.length)]; }
+    paint();
+    document.getElementById('cs').onclick=function(){
+      var i=document.getElementById('ci'), v=i.value.trim(); if(!v) return;
+      i.value=''; push('me',v);
+      setTimeout(function(){ push('t',reply()); },900+Math.random()*1700);
+    };
+    document.getElementById('ci').addEventListener('keydown',function(e){ if(e.key==='Enter') document.getElementById('cs').click(); });
+  }
+
+  /* —— 字卡库 —— */
+  function rCards(){
+    var cs=LSK('dc_cards',[{t:'云停在窗边，一直没走。'},{t:'你回来的时候，灯是亮的。'}]);
+    modBody.innerHTML='<div class="mrow"><input id="cin" class="minput" placeholder="写一张新字卡…"><button id="cadd" class="mbtn">添加</button></div>'+
+      '<button id="cdraw" class="mbtn pri wide">抽 一 张</button>'+
+      '<div id="cshow" class="mcard big" style="display:none"></div>'+
+      '<div class="mlist" id="clist"></div>';
+    function paint(){
+      var box=document.getElementById('clist');
+      box.innerHTML=cs.length?cs.map(function(c,i){ return '<div class="mrow2"><span>'+esc(c.t)+'</span><button class="x" data-i="'+i+'">×</button></div>'; }).join(''):'<div class="empty">还没有字卡</div>';
+      [].slice.call(box.querySelectorAll('.x')).forEach(function(b){ b.onclick=function(){ cs.splice(+b.dataset.i,1); LSS('dc_cards',cs); paint(); }; });
+    }
+    paint();
+    document.getElementById('cadd').onclick=function(){
+      var i=document.getElementById('cin'), v=i.value.trim(); if(!v) return;
+      cs.push({t:v}); i.value=''; LSS('dc_cards',cs); paint();
+    };
+    document.getElementById('cdraw').onclick=function(){
+      if(!cs.length){ toast('字卡库是空的'); return; }
+      var s=document.getElementById('cshow'); s.style.display='block'; s.textContent=cs[Math.floor(Math.random()*cs.length)].t;
+    };
+  }
+
+  /* —— 音乐 —— */
+  function rMusic(){
+    var tr=LSK('dc_music',[]), cur=-1;
+    modBody.innerHTML='<div class="mrow"><input id="mu" class="minput" placeholder="粘贴 MP3 直链…"><button id="ma" class="mbtn">添加</button></div>'+
+      '<div class="mlist" id="mlist"></div><audio id="au" controls preload="none" style="width:100%;margin-top:6px"></audio>';
+    var au=document.getElementById('au');
+    function paint(){
+      var box=document.getElementById('mlist');
+      box.innerHTML=tr.length?tr.map(function(t,i){
+        return '<div class="mrow2"><span>'+esc(t.n)+'</span><button class="p" data-i="'+i+'">'+(i===cur?'播放中':'播放')+'</button><button class="x" data-i="'+i+'">×</button></div>';
+      }).join(''):'<div class="empty">还没有歌，粘一条 MP3 直链</div>';
+      [].slice.call(box.querySelectorAll('.p')).forEach(function(b){ b.onclick=function(){ play(+b.dataset.i); }; });
+      [].slice.call(box.querySelectorAll('.x')).forEach(function(b){ b.onclick=function(){ var i=+b.dataset.i; if(i===cur){ au.pause(); cur=-1; } tr.splice(i,1); LSS('dc_music',tr); paint(); }; });
+    }
+    function play(i){ cur=i; au.src=tr[i].u; au.play().catch(function(){}); paint(); }
+    paint();
+    document.getElementById('ma').onclick=function(){
+      var i=document.getElementById('mu'), v=i.value.trim(); if(!v) return;
+      var n=v.split('/').pop().split('?')[0].replace(/\.mp3$/i,'')||'未命名';
+      tr.push({n:n,u:v}); i.value=''; LSS('dc_music',tr); paint();
+    };
+  }
+
+  /* —— 查岗 —— */
+  var CK_Q=['你现在在干嘛呢','你那儿下雨了吗','今天想我了吗','晚上准备吃什么','有没有偷偷想别的事'];
+  var CK_OPTS=['在忙，晚点说','在摸鱼','刚睡醒'];
+  function rCheckin(){
+    modBody.innerHTML='<div class="mhint">选一句问他 · 他立刻回</div><div class="qwrap" id="qlist"></div><div id="ckOut" class="mlist" style="margin-top:6px"></div>';
+    var box=document.getElementById('qlist'), out=document.getElementById('ckOut');
+    box.innerHTML=CK_Q.map(function(q,i){ return '<div class="qrow"><span style="flex:1 1 auto">'+esc(q)+'</span><button class="ask" data-i="'+i+'">问他</button></div>'; }).join('');
+    [].slice.call(box.querySelectorAll('.ask')).forEach(function(b){
+      b.onclick=function(){
+        var qi=+b.dataset.i;
+        out.innerHTML='<div class="opts">'+CK_OPTS.map(function(o,i){ return '<button class="opt" data-o="'+i+'">'+esc(o)+'</button>'; }).join('')+'</div>';
+        [].slice.call(out.querySelectorAll('.opt')).forEach(function(o){
+          o.onclick=function(){
+            var ans=CK_OPTS[+o.dataset.o];
+            out.innerHTML='<div class="say">问：'+esc(CK_Q[qi])+'<br>他说：'+esc(ans==='在忙，晚点说'?'好吧好吧，忙完记得说一声。':(ans==='在摸鱼'?'那我陪你摸一会儿。':'嗯，我也是。'))+'</div>';
+          };
+        });
+      };
+    });
+  }
+
+  /* —— 论坛 —— */
+  var FORUM_DEF=[{t:'窗外那朵云挂了一整天，没散。',l:3},{t:'今天路过旧书店，买了本没封面的。',l:7}];
+  function rForum(){
+    var ps=LSK('dc_forum',FORUM_DEF);
+    modBody.innerHTML='<div class="mrow"><input id="fi" class="minput" placeholder="发一条说说…"><button id="fp" class="mbtn pri">发布</button></div><div class="mlist" id="fl"></div>';
+    function paint(){
+      var box=document.getElementById('fl');
+      box.innerHTML=ps.length?ps.map(function(p,i){
+        return '<div class="post"><p>'+esc(p.t)+'</p><div class="pf"><span>刚发的</span><button class="like" data-i="'+i+'">♡ '+p.l+'</button></div></div>';
+      }).join(''):'<div class="empty">还没有动态</div>';
+      [].slice.call(box.querySelectorAll('.like')).forEach(function(b){ b.onclick=function(){ var i=+b.dataset.i; ps[i].l++; LSS('dc_forum',ps); paint(); }; });
+    }
+    paint();
+    document.getElementById('fp').onclick=function(){
+      var i=document.getElementById('fi'), v=i.value.trim(); if(!v) return;
+      ps.unshift({t:v,l:0}); i.value=''; LSS('dc_forum',ps); paint();
+    };
+  }
+
+  /* —— 位置 —— */
+  function rLoc(){
+    var km=(LSK('dc_km',1.8));
+    modBody.innerHTML='<div class="dist" id="dk">'+km.toFixed(1)+' km</div>'+
+      '<div class="distsub" id="ds">'+(km>0.8?'不在身边 · 在上班':'就在附近')+'</div>'+
+      '<button id="dr" class="mbtn wide" style="margin-top:18px">刷新位置</button>'+
+      '<div class="mhint" style="margin-top:14px">超过 800 米就显示「不在身边 · 在上班」，距离每次刷新都会变</div>';
+    document.getElementById('dr').onclick=function(){
+      var v=Math.round((0.3+Math.random()*2.4)*10)/10;
+      LSS('dc_km',v);
+      document.getElementById('dk').textContent=v.toFixed(1)+' km';
+      document.getElementById('ds').textContent=v>0.8?'不在身边 · 在上班':'就在附近';
+    };
+  }
+
+  /* —— 在一起天数 —— */
+  function rDays(){
+    var n=LSK('dc_days',218);
+    modBody.innerHTML='<div class="mcard big" id="dd">'+n+'<div style="font-size:9px;letter-spacing:.24em;opacity:.5;margin-top:8px">天 · 在一起</div></div>'+
+      '<div class="mrow" style="margin-top:12px"><input id="dn" class="minput" inputmode="numeric" value="'+n+'"><button id="dset" class="mbtn pri">保存</button></div>';
+    document.getElementById('dset').onclick=function(){
+      var v=parseInt(document.getElementById('dn').value,10);
+      if(!(v>=0)) { toast('写个数字'); return; }
+      LSS('dc_days',v);
+      document.getElementById('dd').innerHTML=v+'<div style="font-size:9px;letter-spacing:.24em;opacity:.5;margin-top:8px">天 · 在一起</div>';
+      var sp=document.querySelector('.cover .c1 span'); if(sp) sp.textContent='在一起 '+v+' 天';
+      toast('已改成 '+v+' 天');
+    };
+  }
+
+  /* —— 照片墙 —— */
+  function rGallery(){
+    var seen={}, imgs=[];
+    PAGES.forEach(function(pg){ pg.items.forEach(function(it){ if(it.img && !seen[it.img]){ seen[it.img]=1; imgs.push(it.img); } }); });
+    modBody.innerHTML='<div class="mhint">照片墙 · '+imgs.length+' 张</div><div class="gcard">'+
+      imgs.map(function(u){ return '<span><img src="'+u+'" alt="" decoding="async"></span>'; }).join('')+'</div>';
+  }
 
   document.getElementById('skinCloud').onclick=function(){ setSkin('cloud'); };
   document.getElementById('skinMarket').onclick=function(){ setSkin('market'); };
