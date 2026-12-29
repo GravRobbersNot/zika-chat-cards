@@ -2,7 +2,7 @@
 <html lang="zh-CN">
 <head>
 <meta charset="utf-8" />
-<meta name="app-version" content="dc-6" />
+<meta name="app-version" content="dc-7" />
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover" />
 <title>梦核空间 · 碎片墙（概念版，可点）</title>
 <style>
@@ -393,6 +393,11 @@
   .fadd{position:fixed;right:18px;bottom:calc(env(safe-area-inset-bottom) + 96px);width:52px;height:52px;border-radius:50%;
     border:none;background:#39424f;color:#fff;font-size:26px;line-height:1;box-shadow:0 8px 22px rgba(30,45,70,.32);z-index:30}
   .fbox{position:fixed;inset:0;background:rgba(18,24,36,.4);display:flex;align-items:center;justify-content:center;z-index:60;padding:18px}
+  textarea.minput{height:auto;min-height:108px;border-radius:14px;padding:12px 14px;line-height:1.75;
+    font-size:13px;resize:vertical;width:100%;display:block}
+  .fboxin .minput,.fboxin .minput.full,.fboxin textarea.minput{width:100%!important;flex:0 0 auto;box-sizing:border-box}
+  .fboxin textarea.minput{min-height:120px;font-size:13.5px}
+  .ftext{font-size:13.5px}
   .fboxin{width:100%;max-width:360px;background:#fbfcff;border-radius:18px;padding:15px 16px}
   .fboxin>b{font-size:14px;color:#2c3542}
   .fprev img{width:104px;border-radius:10px;margin-top:8px}
@@ -2862,7 +2867,7 @@
           b.onclick=function(){
             var pid=b.dataset.cmt;
             modBody.insertAdjacentHTML('beforeend','<div class="fbox" id="fbox"><div class="fboxin"><b>写句评论</b>'+
-              '<textarea class="minput full" id="fcmtIn" rows="3" style="height:auto;line-height:1.6;margin:8px 0"></textarea>'+
+              '<textarea class="minput full" id="fcmtIn" rows="3" placeholder="写句评论…" style="margin:8px 0 10px"></textarea>'+
               '<div class="frow"><button class="mbtn pri" id="fcmtOk">发出去</button><button class="mbtn" id="fcmtNo">算了</button></div></div></div>');
             document.getElementById('fcmtNo').onclick=function(){ document.getElementById('fbox').remove(); };
             document.getElementById('fcmtOk').onclick=function(){
@@ -2879,7 +2884,7 @@
         var fa=document.getElementById('fAdd');
         if(fa) fa.onclick=function(){
           modBody.insertAdjacentHTML('beforeend','<div class="fbox" id="fbox"><div class="fboxin"><b>发一条动态</b>'+
-            '<textarea class="minput full" id="fpostIn" rows="4" style="height:auto;line-height:1.7;margin:8px 0" placeholder="今天想说的…"></textarea>'+
+            '<textarea class="minput full" id="fpostIn" rows="5" placeholder="今天想说的…" style="margin:8px 0 10px"></textarea>'+
             '<div class="frow"><button class="mbtn" id="fpostPic">加张图</button><button class="mbtn pri" id="fpostOk">发出去</button><button class="mbtn" id="fpostNo">算了</button></div>'+
             '<div id="fpostPrev" class="fprev"></div></div></div>');
           var pic='';
