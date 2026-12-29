@@ -2,7 +2,7 @@
 <html lang="zh-CN">
 <head>
 <meta charset="utf-8" />
-<meta name="app-version" content="dc-9" />
+<meta name="app-version" content="dc-10" />
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover" />
 <title>梦核空间 · 碎片墙（概念版，可点）</title>
 <style>
@@ -450,6 +450,9 @@
   .cl.chatnight{background-color:#15161c!important;background-image:none!important}
   .cl.chatnight .bub{background:rgba(255,255,255,.1);color:#e4e8f0;border-color:rgba(255,255,255,.12)}
   .cl.chatnight .bub.me{background:#3c5f4a;color:#eaf3ec}
+  .tagw{position:relative;display:inline-block}
+  .tagx{position:absolute;top:-6px;right:-6px;width:17px;height:17px;border-radius:50%;background:rgba(92,110,138,.88);box-shadow:0 1px 4px rgba(40,60,90,.25);
+    color:#fff;font-size:11px;line-height:16px;text-align:center;font-weight:400}
   .pgl{display:flex;flex-direction:column;gap:7px}
   .pgrow{display:flex;align-items:center;gap:9px;padding:7px 9px;border-radius:13px;background:rgba(255,255,255,.66);
     border:1px solid rgba(120,140,180,.18);font-size:12px;color:#39424f}
@@ -1999,7 +2002,9 @@
       };
       document.getElementById('pStk').onclick=function(){ pick=!pick; drawStk(); };
       document.getElementById('pPat').onclick=function(){
-        push('me','我拍了拍'+(c.name||'他')+'的肩',false,true);
+        var pats=LSK('dc_pat',['我拍了拍{他}的肩','我轻轻戳了一下{他}','我拍了拍{他}的小脑袋']);
+        var tpl=pats[Math.floor(Math.random()*pats.length)].replace(/\{他\}/g,(c.name||'他'));
+        push('me',tpl,false,true);
         setTimeout(function(){ push('t','……你手怎么这么凉。',false,true); },800);
       };
       document.getElementById('pLoc').onclick=function(){
@@ -2086,6 +2091,9 @@
           '<s>离开 15–60 分钟回来说「回来」，满 1 小时说「上线」</s>'+
           '<label class="flab" style="margin-top:10px">满 1 小时 · 上线文案</label><input class="minput full" id="gUp" maxlength="30" value="'+esc(ag.up||'')+'">'+
           '<label class="flab" style="margin-top:10px">15–60 分钟 · 回来文案</label><input class="minput full" id="gBack" maxlength="30" value="'+esc(ag.back||'')+'"></div>'+
+        '<div class="fcard"><label class="flab">拍一拍文案 · 一行一句（用 {他} 代表对方名字）</label>'+
+          '<textarea class="minput full" id="patList" rows="4" placeholder="我拍了拍{他}的肩">'+esc(LSK('dc_pat',['我拍了拍{他}的肩','我轻轻戳了一下{他}','我拍了拍{他}的小脑袋']).join('\n'))+'</textarea>'+
+          '<s>点聊天里「拍一拍」会随机抽一句</s></div>'+
         '<button class="mbtn pri wide" id="setSave">保存</button>';
       var bk=document.getElementById('aBack3'); if(bk) bk.onclick=paintChat;
       function tog(id,obj,k,after){
@@ -2139,6 +2147,8 @@
         qt.pct=Math.max(0,Math.min(100,+document.getElementById('quotePct').value||0)); LSS('dc_quote',qt);
         ag.up=document.getElementById('gUp').value||''; ag.back=document.getElementById('gBack').value||'';
         LSS('dc_greet',ag);
+        var pl=(document.getElementById('patList').value||'').split('\n').map(function(x){ return x.trim(); }).filter(Boolean);
+        if(pl.length) LSS('dc_pat',pl);
         toast('保存了'); paintChat();
       };
     }
@@ -2925,8 +2935,8 @@
   function rSlack(){
     var list=LSK('dc_slack',[]);
     modTitle.textContent='摸鱼小记';
-    var PLACES=['在家','在公司','在咖啡店','在路边','在床上','在车上'];
-    var STATES=['在摸鱼','在上班','刚睡醒','在发呆','在吃饭','在等车'];
+    var PLACES=LSK('dc_places',['在家','在公司','在咖啡店','在路边','在床上','在车上']);
+    var STATES=LSK('dc_states',['在摸鱼','在上班','刚睡醒','在发呆','在吃饭','在等车']);
     function save(){ LSS('dc_slack',list); }
     function paint(){
       var place=LSK('dc_slack_place','在家'), state=LSK('dc_slack_state','在摸鱼');
@@ -2935,9 +2945,13 @@
         '<div class="slk-photo" id="sp"><img alt=""></div>'+
         '<div class="mrow"><button class="mbtn" id="spPick">换照片</button><button class="mbtn" id="spClr">去掉照片</button></div>'+
         '<div class="mfld"><label>在哪儿</label><div class="mbtns">'+
-          PLACES.map(function(x){ return '<button class="mb'+(x===place?' on':'')+'" data-pl="'+x+'">'+x+'</button>'; }).join('')+'</div></div>'+
+          PLACES.map(function(x,i){ return '<span class="tagw"><button class="mb'+(x===place?' on':'')+'" data-pl="'+x+'">'+x+'</button><b class="tagx" data-dpl="'+i+'">−</b></span>'; }).join('')+'</div></div>'+
         '<div class="mfld"><label>正在做什么</label><div class="mbtns">'+
-          STATES.map(function(x){ return '<button class="mb'+(x===state?' on':'')+'" data-stt="'+x+'">'+x+'</button>'; }).join('')+'</div></div>'+
+          STATES.map(function(x,i){ return '<span class="tagw"><button class="mb'+(x===state?' on':'')+'" data-stt="'+x+'">'+x+'</button><b class="tagx" data-dst="'+i+'">−</b></span>'; }).join('')+'</div></div>'+
+        '<div class="mfld"><label>自己加「在哪儿」或「在做什么」</label><div class="mrow">'+
+          '<input id="newPl" class="minput" placeholder="新地点，比如：在天台"><button class="mbtn" id="addPl">加地点</button></div>'+
+          '<div class="mrow" style="margin-top:7px"><input id="newSt" class="minput" placeholder="新状态，比如：在听雨"><button class="mbtn" id="addSt">加状态</button></div>'+
+          '<div class="mhint" style="padding:4px 2px 0">长按不了？点下面的标签右上角「−」就删掉自己加的</div></div>'+
         '<div class="mrow"><input id="sin" class="minput" placeholder="再多说一句…"><button id="sadd" class="mbtn pri">记</button></div>'+
         '<div class="mlist" id="slist"></div>';
       var spImg=modBody.querySelector('#sp img');
@@ -2965,6 +2979,22 @@
       modBody.querySelector('#spClr').onclick=function(){ LSS('dc_slack_ph',''); paint(); };
       [].slice.call(modBody.querySelectorAll('[data-pl]')).forEach(function(b){ b.onclick=function(){ LSS('dc_slack_place',b.dataset.pl); paint(); }; });
       [].slice.call(modBody.querySelectorAll('[data-stt]')).forEach(function(b){ b.onclick=function(){ LSS('dc_slack_state',b.dataset.stt); paint(); }; });
+      document.getElementById('addPl').onclick=function(){
+        var v=(document.getElementById('newPl').value||'').trim(); if(!v) return;
+        if(PLACES.indexOf(v)<0){ PLACES.push(v); LSS('dc_places',PLACES); }
+        LSS('dc_slack_place',v); toast('地点加了：'+v); paint();
+      };
+      document.getElementById('addSt').onclick=function(){
+        var v=(document.getElementById('newSt').value||'').trim(); if(!v) return;
+        if(STATES.indexOf(v)<0){ STATES.push(v); LSS('dc_states',STATES); }
+        LSS('dc_slack_state',v); toast('状态加了：'+v); paint();
+      };
+      [].slice.call(modBody.querySelectorAll('[data-dpl]')).forEach(function(b){
+        b.onclick=function(e){ e.stopPropagation(); PLACES.splice(+b.dataset.dpl,1); LSS('dc_places',PLACES); paint(); };
+      });
+      [].slice.call(modBody.querySelectorAll('[data-dst]')).forEach(function(b){
+        b.onclick=function(e){ e.stopPropagation(); STATES.splice(+b.dataset.dst,1); LSS('dc_states',STATES); paint(); };
+      });
       var box=document.getElementById('slist');
       box.innerHTML=list.length?list.map(function(x,i){
         return '<div class="mrow2" data-si="'+i+'"><span>'+esc(x.t)+
