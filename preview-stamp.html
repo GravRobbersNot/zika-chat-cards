@@ -843,6 +843,13 @@
   .cend{margin:20px auto 0;width:56px;height:56px;border-radius:50%;border:0;cursor:pointer;
     background:#d8574f;color:#fff;display:grid;place-items:center;box-shadow:0 10px 22px rgba(180,60,50,.4)}
   .cend svg{width:24px;height:24px}
+
+  .galadd{position:fixed;right:16px;top:calc(env(safe-area-inset-top) + 14px);z-index:95;
+    width:34px;height:34px;border-radius:50%;border:1px solid rgba(255,255,255,.7);
+    background:rgba(255,255,255,.78);backdrop-filter:blur(8px);color:#3f4757;font-size:17px;line-height:1;
+    display:grid;place-items:center;cursor:pointer;box-shadow:0 6px 16px rgba(80,100,150,.22)}
+  body[data-mode="night"] .galadd{background:rgba(40,48,62,.85);color:#dbe3ef;border-color:rgba(255,255,255,.14)}
+  .galadd:active{transform:scale(.94)}
 </style>
 </head>
 <body data-skin="cloud">
@@ -2137,7 +2144,8 @@
     var st=LSK(key,{pages:[[null,null,null,null]]});
     if(!st.pages||!st.pages.length) st={pages:[[null,null,null,null]]};
     var pi=0;
-    modBody.innerHTML='<div class="mhint" id="ghint"></div><div class="gal"><div class="galwrap"><div class="galtrack" id="gt"></div></div><div class="galdots" id="gd"></div></div>';
+    modBody.innerHTML='<button class="galadd" id="galAdd" aria-label="多加一页">＋</button>'+
+      '<div class="mhint" id="ghint"></div><div class="gal"><div class="galwrap"><div class="galtrack" id="gt"></div></div><div class="galdots" id="gd"></div></div>';
     var gt=document.getElementById('gt'), gd=document.getElementById('gd'), hint=document.getElementById('ghint');
     function save(){ try{ localStorage.setItem(key,JSON.stringify(st)); }catch(e){ toast('空间不够，换张小图试试'); } }
     function render(){
@@ -2196,6 +2204,12 @@
       if(Math.abs(dx)>34 && Math.abs(dx)>Math.abs(dy)*1.2 && !isTouchOnInput(e.target)){ turn(dx<0?1:-1); }
     },{passive:true});
     function isTouchOnInput(t){ return t && t.closest && t.closest('input,button'); }
+    var addBtn=document.getElementById('galAdd');
+    if(addBtn) addBtn.onclick=function(){
+      st.pages.push([null,null,null,null]);
+      pi=st.pages.length-1; save(); render();
+      toast('加了一页 · 现在共 '+st.pages.length+' 页');
+    };
     render();
   }
 
