@@ -452,11 +452,11 @@
   .wnum s{text-decoration:none;font-size:5.8px;letter-spacing:.22em;color:#9599a3}
   /* 预览 */
   .wprev{flex:1 1 auto;display:flex;flex-direction:column;gap:4px;min-height:0}
-  .wprev .big{flex:1 1 auto;border-radius:8px;overflow:hidden;min-height:0}
-  .wprev .big img{width:100%;height:100%;object-fit:cover;display:block}
+  .wprev .big{flex:1 1 auto;border-radius:8px;overflow:hidden;min-height:0;position:relative;background:#e6e8ec}
+  .wprev .big img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block}
   .wprev .th{flex:0 0 auto;display:flex;gap:3px;height:16px}
-  .wprev .th span{flex:1 1 0;border-radius:4px;overflow:hidden}
-  .wprev .th img{width:100%;height:100%;object-fit:cover;display:block}
+  .wprev .th span{flex:1 1 0;border-radius:4px;overflow:hidden;position:relative}
+  .wprev .th img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block}
   /* 时钟 */
   .wclock{flex:1 1 auto;display:flex;flex-direction:column;justify-content:center;gap:3px}
   .wclock b{font-size:26px;font-weight:300;letter-spacing:-.02em;line-height:1;color:#3f434d;font-variant-numeric:tabular-nums}
@@ -590,36 +590,24 @@
 
   var PAGES = [
       { zone:'cloud', items:[
-        {kind:'wg', sub:'chat', k:'msg', x:0, y:2, w:58, h:32, bar:'传讯', alt:'他：云停在窗边，一直没走。'},
-        {kind:'wg', sub:'disc', k:'music', x:60, y:2, w:40, h:32, bar:'音乐', img:'MUSIC'},
-        {kind:'wg', sub:'stack', k:'cards', x:0, y:38, w:46, h:26, bar:'字卡库', alt:'抽到一张星星的卡。'},
-        {kind:'wg', sub:'search', k:'checkin', x:48, y:38, w:52, h:26, bar:'查岗', alt:'这会儿在干嘛？'},
-        {kind:'wg', sub:'note', k:'forum', x:0, y:68, w:46, h:29, bar:'论坛', alt:'窗外的云挂了一整天。'},
-        {kind:'wg', sub:'map', k:'location', x:48, y:68, w:52, h:29, bar:'位置', alt:'1.8 km'},
+        {kind:'wg', sub:'chat', k:'msg', x:0, y:0, w:58, h:24, bar:'传讯', alt:'他：云停在窗边，一直没走。'},
+        {kind:'wg', sub:'disc', k:'music', x:60, y:0, w:40, h:24, bar:'音乐', img:'MUSIC'},
+        {kind:'wg', sub:'stack', k:'cards', x:0, y:26, w:46, h:22, bar:'字卡库', alt:'抽到一张星星的卡。'},
+        {kind:'wg', sub:'search', k:'checkin', x:48, y:26, w:52, h:22, bar:'查岗', alt:'这会儿在干嘛？'},
+        {kind:'wg', sub:'note', k:'forum', x:0, y:50, w:46, h:22, bar:'论坛', alt:'窗外的云挂了一整天。'},
+        {kind:'wg', sub:'map', k:'location', x:48, y:50, w:52, h:22, bar:'位置', alt:'1.8 km'},
+        {kind:'wg', sub:'num', k:'days', x:0, y:74, w:30, h:20, bar:'在一起', alt:'218'},
+        {kind:'wg', sub:'preview', k:'wall', x:32, y:74, w:68, h:20, bar:'照片墙'},
       ]},
       { zone:'market', items:[
-        {kind:'wg', sub:'chat', k:'msg', x:0, y:2, w:58, h:32, bar:'传讯', alt:'他：买了番茄，等你说要做面。'},
-        {kind:'wg', sub:'disc', k:'music', x:60, y:2, w:40, h:32, bar:'音乐', img:'MUSIC'},
-        {kind:'wg', sub:'stack', k:'cards', x:0, y:38, w:46, h:26, bar:'字卡库', alt:'抽到一张花与橘的卡。'},
-        {kind:'wg', sub:'search', k:'checkin', x:48, y:38, w:52, h:26, bar:'查岗', alt:'他问：这会儿在干嘛？'},
-        {kind:'wg', sub:'note', k:'forum', x:0, y:68, w:46, h:29, bar:'论坛', alt:'篮子放在桌上，还没收。'},
-        {kind:'wg', sub:'map', k:'location', x:48, y:68, w:52, h:29, bar:'位置', alt:'1.8 km'},
-      ]},
-      { zone:'cloud', items:[
-        {kind:'wg', sub:'num', k:'days', x:0, y:2, w:46, h:30, bar:'在一起', alt:'218'},
-        {kind:'wg', sub:'preview', k:'wall', x:48, y:2, w:52, h:30, bar:'照片墙', imgs:'WALL'},
-        {kind:'wg', sub:'clock', k:'clock', x:0, y:36, w:46, h:26, bar:'时间'},
-        {kind:'wg', sub:'toggle', k:'mode', x:48, y:36, w:52, h:26, bar:'系统', tog:'1'},
-        {kind:'wg', sub:'note', k:'forum', x:0, y:66, w:46, h:31, bar:'小记', alt:'今天没做什么，也过了。'},
-        {kind:'wg', sub:'fold', k:'cards', x:48, y:66, w:52, h:31, bar:'分组'},
-      ]},
-      { zone:'market', items:[
-        {kind:'wg', sub:'num', k:'days', x:0, y:2, w:46, h:30, bar:'在一起', alt:'218'},
-        {kind:'wg', sub:'preview', k:'wall', x:48, y:2, w:52, h:30, bar:'照片墙', imgs:'WALL'},
-        {kind:'wg', sub:'clock', k:'clock', x:0, y:36, w:46, h:26, bar:'时间'},
-        {kind:'wg', sub:'toggle', k:'mode', x:48, y:36, w:52, h:26, bar:'系统', tog:'1'},
-        {kind:'wg', sub:'note', k:'forum', x:0, y:66, w:46, h:31, bar:'小记', alt:'今天没做什么，也过了。'},
-        {kind:'wg', sub:'fold', k:'cards', x:48, y:66, w:52, h:31, bar:'分组'},
+        {kind:'wg', sub:'chat', k:'msg', x:0, y:0, w:58, h:24, bar:'传讯', alt:'他：买了番茄，等你说要做面。'},
+        {kind:'wg', sub:'disc', k:'music', x:60, y:0, w:40, h:24, bar:'音乐', img:'MUSIC'},
+        {kind:'wg', sub:'stack', k:'cards', x:0, y:26, w:46, h:22, bar:'字卡库', alt:'抽到一张花与橘的卡。'},
+        {kind:'wg', sub:'search', k:'checkin', x:48, y:26, w:52, h:22, bar:'查岗', alt:'他问：这会儿在干嘛？'},
+        {kind:'wg', sub:'note', k:'forum', x:0, y:50, w:46, h:22, bar:'论坛', alt:'篮子放在桌上，还没收。'},
+        {kind:'wg', sub:'map', k:'location', x:48, y:50, w:52, h:22, bar:'位置', alt:'1.8 km'},
+        {kind:'wg', sub:'num', k:'days', x:0, y:74, w:30, h:20, bar:'在一起', alt:'218'},
+        {kind:'wg', sub:'preview', k:'wall', x:32, y:74, w:68, h:20, bar:'照片墙'},
       ]},
   ];
 
