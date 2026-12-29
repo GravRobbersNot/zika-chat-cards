@@ -6,134 +6,147 @@
 <title>梦核空间 · 碎片墙（概念版，可点）</title>
 <style>
   :root{
-    --accent:#a9c6e2;
-    --accent-2:#e8f1fa;
-    --ink:#f3f0e9;
-    --glow:rgba(160,200,240,.22);
+    --accent:#a9c6e2; --accent-2:#e8f1fa; --ink:#f3f0e9; --glow:rgba(160,200,240,.22);
+    --edge:rgba(255,255,255,.13);
   }
-  body[data-skin="market"]{
-    --accent:#d8a86a;
-    --accent-2:#f6e6cd;
-    --glow:rgba(240,190,130,.18);
-  }
+  body[data-skin="market"]{ --accent:#d8a86a; --accent-2:#f6e6cd; --glow:rgba(240,190,130,.18); --edge:rgba(255,255,255,.11); }
   *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
   html,body{height:100%;margin:0;overflow:hidden;background:#06090e;color:var(--ink);
     font-family:-apple-system,"PingFang SC","Noto Serif CJK SC","Songti SC",serif;
     touch-action:manipulation;-webkit-text-size-adjust:100%}
-  #bg{position:fixed;inset:-8%;background-size:cover;background-position:center;
-    filter:blur(9px) saturate(1.05);opacity:.5}
+  #bg{position:fixed;inset:-8%;background-size:cover;background-position:center;filter:blur(10px) saturate(1.05);opacity:.45}
   #veil{position:fixed;inset:0;background:
-      radial-gradient(110% 60% at 50% -6%, var(--glow), transparent 60%),
-      linear-gradient(180deg, rgba(5,9,14,.55), rgba(4,7,11,.88) 48%, rgba(4,6,9,.96))}
+      radial-gradient(110% 56% at 50% -4%, var(--glow), transparent 62%),
+      linear-gradient(180deg, rgba(5,9,14,.52), rgba(4,7,11,.88) 46%, rgba(4,6,9,.96))}
   #grain{position:fixed;inset:0;pointer-events:none;z-index:2;opacity:.05;mix-blend-mode:overlay;
     background-image:url("data:image/svg+xml;charset=utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' width='140' height='140'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='140' height='140' filter='url(%23n)' opacity='.55'/%3E%3C/svg%3E")}
   #vig{position:fixed;inset:0;pointer-events:none;z-index:3;
-    background:radial-gradient(120% 88% at 50% 38%, transparent 55%, rgba(2,4,7,.6) 100%)}
+    background:radial-gradient(122% 86% at 50% 34%, transparent 56%, rgba(2,4,7,.62) 100%)}
 
   .app{position:relative;z-index:7;height:100%;display:flex;flex-direction:column;
-    padding:calc(env(safe-area-inset-top) + 10px) 0 calc(env(safe-area-inset-bottom) + 6px)}
+    padding:calc(env(safe-area-inset-top) + 8px) 0 calc(env(safe-area-inset-bottom) + 4px)}
 
-  /* ---------- 报头 ---------- */
-  .top{flex:0 0 auto;padding:0 20px 8px}
-  .row1{display:flex;align-items:flex-start;justify-content:space-between;gap:10px}
-  .en{font-size:8.5px;letter-spacing:.44em;color:var(--accent);opacity:.8}
-  h1{margin:5px 0 0;font-size:26px;font-weight:500;letter-spacing:.24em;
-    background:linear-gradient(180deg,#fff,#dce9f6 42%,var(--accent-2) 66%,#b9a887);
+  /* 报头 */
+  .top{flex:0 0 auto;padding:0 20px 8px;display:flex;align-items:flex-start;justify-content:space-between}
+  .en{font-size:8px;letter-spacing:.44em;color:var(--accent);opacity:.8}
+  h1{margin:4px 0 0;font-size:23px;font-weight:500;letter-spacing:.26em;
+    background:linear-gradient(180deg,#fff,#dbe8f5 40%,var(--accent-2) 66%,#b9a887);
     -webkit-background-clip:text;background-clip:text;color:transparent;
-    filter:drop-shadow(0 0 16px rgba(170,205,240,.35))}
-  .sub{margin-top:3px;font-size:8px;letter-spacing:.42em;color:rgba(243,240,233,.42)}
-  .skins{display:flex;gap:7px;padding-top:6px}
-  .skins button{width:24px;height:24px;border-radius:50%;border:1px solid rgba(255,255,255,.3);cursor:pointer;padding:0;opacity:.6;transition:.2s}
-  .skins button.on{opacity:1;box-shadow:0 0 0 1.5px rgba(255,255,255,.85),0 0 14px var(--glow)}
-  .skins .s1{background:linear-gradient(140deg,#1b3a5e,#8fbde6)}
-  .skins .s2{background:linear-gradient(140deg,#241a12,#c98a4b)}
+    filter:drop-shadow(0 0 14px rgba(170,205,240,.3))}
+  .sub{margin-top:2px;font-size:7.5px;letter-spacing:.4em;color:rgba(243,240,233,.4)}
+  .skins{display:flex;gap:7px;padding-top:5px}
+  .skins button{width:22px;height:22px;border-radius:50%;border:1px solid rgba(255,255,255,.3);cursor:pointer;padding:0;opacity:.55;transition:.2s}
+  .skins button.on{opacity:1;box-shadow:0 0 0 1.5px rgba(255,255,255,.8),0 0 12px var(--glow)}
+  .s1{background:linear-gradient(140deg,#1b3a5e,#8fbde6)}
+  .s2{background:linear-gradient(140deg,#241a12,#c98a4b)}
 
-  .meta{display:flex;align-items:center;gap:9px;margin-top:13px;font-size:9.5px;letter-spacing:.14em;color:rgba(243,240,233,.55);flex-wrap:wrap}
+  /* 封面 */
+  .cover{flex:0 0 auto;margin:0 16px 4px;position:relative;height:32vw;max-height:138px;overflow:hidden;
+    border-radius:62px 62px 12px 12px;
+    box-shadow:0 16px 32px rgba(0,0,0,.5),0 0 0 1px var(--edge),inset 0 1px 0 rgba(255,255,255,.18)}
+  .cover img{width:100%;height:100%;object-fit:cover;display:block;filter:saturate(1.04)}
+  .cover .shade{position:absolute;inset:0;background:linear-gradient(180deg,rgba(6,10,16,.12),rgba(6,10,16,.18) 46%,rgba(5,8,13,.82))}
+  .cover .c1{position:absolute;left:14px;right:14px;bottom:10px;display:flex;align-items:flex-end;justify-content:space-between;gap:8px}
+  .cover .c1 b{font-size:14px;font-weight:600;letter-spacing:.22em;text-shadow:0 1px 8px rgba(0,0,0,.6)}
+  .cover .c1 b i{font-style:normal;display:block;font-size:6.5px;letter-spacing:.32em;color:rgba(255,255,255,.6);margin-top:3px}
+  .cover .c1 span{font-size:7.5px;letter-spacing:.2em;color:rgba(255,255,255,.64);text-shadow:0 1px 6px rgba(0,0,0,.6)}
+
+  .meta{flex:0 0 auto;display:flex;align-items:center;justify-content:center;gap:8px;
+    padding:6px 20px 4px;font-size:8.5px;letter-spacing:.14em;color:rgba(243,240,233,.5)}
   .meta .dot{width:3px;height:3px;border-radius:50%;background:var(--accent);opacity:.7}
-  .meta b{color:var(--accent-2);font-weight:600;font-size:11.5px;letter-spacing:.06em}
+  .meta b{color:var(--accent-2);font-weight:600;font-size:10.5px}
 
-  /* ---------- 碎片墙 ---------- */
+  /* 拼贴区 */
   .wall{flex:1 1 auto;overflow-y:auto;overflow-x:hidden;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;
-    padding:4px 14px 10px;transition:filter .3s;
-    -webkit-mask-image:linear-gradient(180deg,#000 90%,rgba(0,0,0,.25));mask-image:linear-gradient(180deg,#000 90%,rgba(0,0,0,.25))}
-  .board{display:grid;grid-template-columns:repeat(12,1fr);grid-auto-rows:8px;gap:8px 9px;grid-auto-flow:dense;
-    padding:2px 0 6px}
-  .w{position:relative;border-radius:10px;overflow:hidden;cursor:pointer;
-    transform:rotate(var(--rot,0deg));
-    box-shadow:0 10px 26px rgba(0,0,0,.45),0 0 0 1px rgba(255,255,255,.07),inset 0 1px 0 rgba(255,255,255,.15);
-    transition:transform .3s cubic-bezier(.2,.8,.2,1),opacity .3s;will-change:transform}
-  .w:active{transform:rotate(var(--rot,0deg)) scale(.975)}
-  .w img{width:100%;height:100%;object-fit:cover;display:block;filter:saturate(1.02) contrast(1.02)}
+    padding:2px 16px 6px;transition:filter .3s;
+    -webkit-mask-image:linear-gradient(180deg,#000 92%,rgba(0,0,0,.2));mask-image:linear-gradient(180deg,#000 92%,rgba(0,0,0,.2))}
+  .board{position:relative;width:100%;height:100%;min-height:100%;transition:opacity .26s ease, transform .26s ease}
+  .board.out{opacity:0;transform:translateX(12px)}
+
+  .w{position:absolute;overflow:hidden;cursor:pointer;
+    box-shadow:0 14px 30px rgba(0,0,0,.45),0 0 0 1px var(--edge),inset 0 1px 0 rgba(255,255,255,.14);
+    transition:transform .28s cubic-bezier(.2,.8,.2,1),opacity .3s;will-change:transform}
+  .w:active{transform:scale(.972)}
+  .w img{width:100%;height:100%;object-fit:cover;display:block}
   .w .tint{position:absolute;inset:0;pointer-events:none;
-    background:linear-gradient(180deg,rgba(4,7,12,.5),rgba(6,10,16,.12) 26%,rgba(6,10,16,.26) 52%,rgba(5,8,13,.88))}
-  body[data-skin="market"] .w .tint{background:linear-gradient(180deg,rgba(12,8,6,.14),rgba(12,8,6,.3) 50%,rgba(8,5,4,.88))}
-  .w .idx{position:absolute;left:9px;top:8px;font-size:7.5px;letter-spacing:.3em;color:rgba(255,255,255,.75);text-shadow:0 1px 4px rgba(0,0,0,.6)}
-  .w .cap{position:absolute;left:10px;right:10px;bottom:9px}
-  .w .cap p{margin:0;font-size:12px;line-height:1.55;color:rgba(247,243,235,.92);
-    display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;text-shadow:0 1px 6px rgba(0,0,0,.7)}
-  .w .cap span{display:block;margin-top:4px;font-size:7.5px;letter-spacing:.24em;color:rgba(255,255,255,.5)}
-  /* 文字块：让拼贴有节奏的“空白” */
-  .w.wordcard{cursor:default;display:flex;flex-direction:column;justify-content:space-between;
-    padding:13px 14px;backdrop-filter:blur(10px);
-    background:radial-gradient(130% 110% at 16% 0,rgba(170,205,240,.13),transparent 62%),
-               linear-gradient(160deg,rgba(255,255,255,.06),rgba(255,255,255,.015));
-    border:1px solid rgba(255,255,255,.12)}
-  body[data-skin="market"] .w.wordcard{background:radial-gradient(130% 110% at 16% 0,rgba(240,190,130,.14),transparent 62%),
+    background:linear-gradient(180deg,rgba(4,7,12,.42),rgba(6,10,16,.1) 26%,rgba(6,10,16,.28) 54%,rgba(5,8,13,.88))}
+  body[data-skin="market"] .w .tint{background:linear-gradient(180deg,rgba(10,7,5,.44),rgba(12,8,6,.14) 26%,rgba(12,8,6,.3) 54%,rgba(8,5,4,.9))}
+  .w .idx{position:absolute;left:9px;top:7px;font-size:6.5px;letter-spacing:.28em;color:rgba(255,255,255,.72);text-shadow:0 1px 4px rgba(0,0,0,.6)}
+  .w .cap{position:absolute;left:9px;right:9px;bottom:8px}
+  .w .cap p{margin:0;font-size:11px;line-height:1.5;color:rgba(247,243,235,.92);
+    display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;text-shadow:0 1px 6px rgba(0,0,0,.75)}
+  .w .cap span{display:block;margin-top:3px;font-size:6.5px;letter-spacing:.24em;color:rgba(255,255,255,.46)}
+
+  .rect{border-radius:11px}
+  .arch{border-radius:48% 48% 11px 11px / 34% 34% 11px 11px}
+  .circ{border-radius:50%}
+  .pill{border-radius:999px}
+  .blob{border-radius:64% 36% 58% 42% / 46% 58% 42% 54%}
+  .circ .cap,.circ .idx{left:0;right:0;text-align:center}
+  .circ .cap{bottom:15%}
+  .circ .cap p{display:none}
+  .circ .cap span{font-size:6px;letter-spacing:.2em;color:rgba(255,255,255,.55)}
+  .pill .cap p{-webkit-line-clamp:1}
+  .blob .cap p{display:none}
+  .blob .cap{bottom:14%;text-align:center;left:0;right:0}
+
+  .w.txtblock{cursor:default;display:flex;flex-direction:column;justify-content:space-between;padding:11px 12px;
+    backdrop-filter:blur(9px);border-radius:13px;
+    background:radial-gradient(130% 110% at 16% 0,rgba(170,205,240,.14),transparent 62%),
+               linear-gradient(160deg,rgba(255,255,255,.06),rgba(255,255,255,.015))}
+  body[data-skin="market"] .w.txtblock{background:radial-gradient(130% 110% at 16% 0,rgba(240,190,130,.15),transparent 62%),
                linear-gradient(160deg,rgba(255,255,255,.055),rgba(255,255,255,.012))}
-  .w.wordcard .k{font-size:7px;letter-spacing:.36em;color:rgba(238,243,250,.55)}
-  .w.wordcard .k:after{content:"";display:block;width:18px;height:1px;margin-top:8px;background:var(--accent);opacity:.55}
-  .w.wordcard .v{font-family:"Songti SC","Noto Serif CJK SC",serif;font-size:24px;font-weight:400;
-    letter-spacing:.04em;color:#fbf8f1;line-height:1}
-  .w.wordcard .note{font-size:8.5px;line-height:1.7;color:rgba(240,236,228,.4);letter-spacing:.04em;
-    padding-top:9px;border-top:1px solid rgba(255,255,255,.09);font-family:"Hannotate SC","Kaiti SC",serif}
-  .w.wordcard .v em{display:block;font-style:normal;font-family:-apple-system,"PingFang SC",sans-serif;
-    font-size:8px;letter-spacing:.28em;color:rgba(243,240,233,.45);margin-top:9px}
-  .w.wordcard.dark{background:radial-gradient(130% 110% at 16% 0,rgba(150,190,235,.16),transparent 62%),
+  .txtblock .k{font-size:6.5px;letter-spacing:.34em;color:rgba(238,243,250,.55)}
+  .txtblock .k:after{content:"";display:block;width:16px;height:1px;margin-top:6px;background:var(--accent);opacity:.55}
+  .txtblock .v{font-family:"Songti SC","Noto Serif CJK SC",serif;font-size:20px;letter-spacing:.04em;color:#fbf8f1;line-height:1}
+  .txtblock .v em{display:block;font-style:normal;font-family:-apple-system,"PingFang SC",sans-serif;
+    font-size:7px;letter-spacing:.26em;color:rgba(243,240,233,.44);margin-top:6px}
+  .txtblock.dark{background:radial-gradient(130% 110% at 16% 0,rgba(150,190,235,.16),transparent 62%),
                linear-gradient(160deg,rgba(12,19,29,.8),rgba(8,12,19,.55))}
-  .w.gone{opacity:0;transform:rotate(var(--rot,0deg)) scale(.82)}
 
-  /* ---------- 底栏 ---------- */
-  .dock{flex:0 0 auto;padding:8px 20px 2px;display:flex;flex-direction:column;align-items:center;gap:8px}
-  .hint{font-size:9px;letter-spacing:.2em;color:rgba(243,240,233,.36)}
-  .draw{position:relative;width:100%;max-width:320px;height:44px;border-radius:999px;
-    border:1px solid rgba(255,255,255,.22);color:var(--accent-2);cursor:pointer;
-    background:linear-gradient(180deg,rgba(255,255,255,.11),rgba(255,255,255,.03));
-    font-family:inherit;font-size:12px;letter-spacing:.28em;backdrop-filter:blur(10px);
-    box-shadow:0 12px 30px rgba(0,0,0,.45),inset 0 1px 0 rgba(255,255,255,.2)}
+  /* 底栏：翻页 + 抽一块 */
+  .dock{flex:0 0 auto;padding:4px 20px 2px;display:flex;flex-direction:column;align-items:center;gap:7px}
+  .pager{display:flex;align-items:center;gap:12px;font-size:8.5px;letter-spacing:.3em;color:rgba(243,240,233,.5)}
+  .pager button{width:26px;height:26px;border-radius:50%;border:1px solid rgba(255,255,255,.18);
+    background:rgba(255,255,255,.05);color:rgba(243,240,233,.8);font-size:12px;line-height:1;cursor:pointer;padding:0}
+  .pager button:disabled{opacity:.25}
+  .pager .n b{color:var(--accent-2);font-weight:600}
+  .hint{font-size:8px;letter-spacing:.2em;color:rgba(243,240,233,.32)}
+  .draw{width:100%;max-width:310px;height:40px;border-radius:999px;cursor:pointer;
+    border:1px solid rgba(255,255,255,.2);color:var(--accent-2);
+    background:linear-gradient(180deg,rgba(255,255,255,.1),rgba(255,255,255,.028));
+    font-family:inherit;font-size:11px;letter-spacing:.28em;backdrop-filter:blur(10px);
+    box-shadow:0 12px 28px rgba(0,0,0,.42),inset 0 1px 0 rgba(255,255,255,.18)}
   .draw:active{transform:translateY(1px)}
-  .pager{display:flex;gap:5px}
-  .pager i{width:4px;height:4px;border-radius:50%;background:rgba(243,240,233,.2)}
-  .pager i.on{background:var(--accent);box-shadow:0 0 8px var(--glow)}
 
-  /* ---------- 放大看一句 ---------- */
-  .sheet{position:fixed;inset:0;z-index:60;display:none;place-items:center;padding:24px 20px}
+  /* 放大 */
+  .sheet{position:fixed;inset:0;z-index:60;display:none;place-items:center;padding:22px 20px}
   .sheet.on{display:grid}
-  .sheet .dim{position:absolute;inset:0;background:radial-gradient(70% 56% at 50% 42%,rgba(4,7,12,.55),rgba(3,5,9,.93));backdrop-filter:blur(7px)}
-  .big{position:relative;width:100%;max-width:318px;border-radius:12px;overflow:hidden;
+  .dim{position:absolute;inset:0;background:radial-gradient(70% 56% at 50% 42%,rgba(4,7,12,.5),rgba(3,5,9,.92));backdrop-filter:blur(7px)}
+  .big{position:relative;width:100%;max-width:306px;border-radius:12px;overflow:hidden;
     transform:translateY(10px) scale(.96);opacity:0;transition:.42s cubic-bezier(.2,.8,.2,1);
     box-shadow:0 30px 70px rgba(0,0,0,.65),0 0 0 1px rgba(255,255,255,.12)}
   .sheet.on .big{transform:none;opacity:1}
-  .big .photo{position:relative;aspect-ratio:4/3;background:#0a1018}
-  .big .photo img{width:100%;height:100%;object-fit:cover;display:block}
-  .big .photo .tint{position:absolute;inset:0;background:linear-gradient(180deg,transparent 46%,rgba(4,7,12,.55))}
-  .big .photo .idx{position:absolute;left:13px;top:11px;font-size:8px;letter-spacing:.3em;color:rgba(255,255,255,.8)}
-  .big .paper{background:linear-gradient(180deg,#f7efe2,#efe4d4);color:#3a3128;padding:19px 20px 17px}
-  .big .paper .ttl{font-size:8px;letter-spacing:.34em;color:#987f4d;margin-bottom:11px}
-  .big .paper .txt{font-size:15.5px;line-height:1.95;font-family:"Hannotate SC","HanziPen SC","Kaiti SC",serif;text-align:center}
-  .big .paper .foot{display:flex;justify-content:space-between;align-items:center;margin-top:15px;font-size:8px;letter-spacing:.18em;color:#a08a5c}
-  .seal{width:42px;height:42px;border-radius:50%;border:1px solid rgba(160,90,66,.5);color:rgba(160,90,66,.8);
-    display:grid;place-items:center;text-align:center;font-size:6.5px;line-height:1.2;transform:rotate(-10deg)}
+  .photo{position:relative;aspect-ratio:4/3;background:#0a1018}
+  .photo img{width:100%;height:100%;object-fit:cover;display:block}
+  .photo .tint{position:absolute;inset:0;background:linear-gradient(180deg,transparent 46%,rgba(4,7,12,.55))}
+  .photo .idx{position:absolute;left:13px;top:10px;font-size:7.5px;letter-spacing:.3em;color:rgba(255,255,255,.8)}
+  .paper{background:linear-gradient(180deg,#f7efe2,#efe4d4);color:#3a3128;padding:17px 20px 15px}
+  .paper .ttl{font-size:7.5px;letter-spacing:.34em;color:#987f4d;margin-bottom:9px}
+  .paper .txt{font-size:14.5px;line-height:1.95;font-family:"Hannotate SC","HanziPen SC","Kaiti SC",serif;text-align:center}
+  .paper .foot{display:flex;justify-content:space-between;align-items:center;margin-top:13px;font-size:7.5px;letter-spacing:.18em;color:#a08a5c}
+  .seal{width:38px;height:38px;border-radius:50%;border:1px solid rgba(160,90,66,.5);color:rgba(160,90,66,.8);
+    display:grid;place-items:center;text-align:center;font-size:6px;line-height:1.2;transform:rotate(-10deg)}
 
-  .acts{position:fixed;left:0;right:0;bottom:calc(env(safe-area-inset-bottom) + 22px);
+  .acts{position:fixed;left:0;right:0;bottom:calc(env(safe-area-inset-bottom) + 18px);
     display:flex;justify-content:center;gap:10px;padding:0 24px;z-index:61}
-  .acts button{flex:1 1 0;max-width:152px;height:42px;border-radius:999px;font-family:inherit;font-size:11.5px;
-    letter-spacing:.2em;cursor:pointer;backdrop-filter:blur(10px)}
-  .acts .g{border:1px solid rgba(255,255,255,.24);background:rgba(255,255,255,.07);color:rgba(243,240,233,.82)}
+  .acts button{flex:1 1 0;max-width:150px;height:40px;border-radius:999px;font-family:inherit;font-size:11px;letter-spacing:.2em;cursor:pointer;backdrop-filter:blur(10px)}
+  .acts .g{border:1px solid rgba(255,255,255,.22);background:rgba(255,255,255,.07);color:rgba(243,240,233,.82)}
   .acts .s{border:1px solid rgba(255,255,255,.3);background:linear-gradient(180deg,rgba(255,255,255,.18),rgba(255,255,255,.05));color:#fff}
 
-  .toast{position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom) + 78px);transform:translateX(-50%) translateY(8px);
-    padding:8px 15px;border-radius:999px;background:rgba(9,13,19,.94);border:1px solid rgba(255,255,255,.16);
-    color:var(--accent-2);font-size:11px;letter-spacing:.14em;opacity:0;transition:.26s;pointer-events:none;z-index:90}
+  .toast{position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom) + 70px);transform:translateX(-50%) translateY(8px);
+    padding:8px 14px;border-radius:999px;background:rgba(9,13,19,.94);border:1px solid rgba(255,255,255,.16);
+    color:var(--accent-2);font-size:10.5px;letter-spacing:.14em;opacity:0;transition:.26s;pointer-events:none;z-index:90}
   .toast.on{opacity:1;transform:translateX(-50%) translateY(0)}
 </style>
 </head>
@@ -142,33 +155,42 @@
 
 <div class="app">
   <div class="top">
-    <div class="row1">
-      <div class="brand">
-        <div class="en">D R E A M C O R E &nbsp;S P A C E</div>
-        <h1>梦核空间</h1>
-        <div class="sub" id="subTxt">LIMINAL ARCHIVE · NO.07</div>
-      </div>
-      <div class="skins">
-        <button class="s1 on" id="skinHall" aria-label="长廊区"></button>
-        <button class="s2" id="skinMarket" aria-label="深夜区"></button>
-      </div>
+    <div>
+      <div class="en">D R E A M C O R E &nbsp;S P A C E</div>
+      <h1>梦核空间</h1>
+      <div class="sub" id="subTxt">LIMINAL ARCHIVE · NO.07</div>
     </div>
-    <div class="meta">
-      <span>在一起 <b>218</b> 天</span><i class="dot"></i>
-      <span>碎片 <b id="total">7</b></span><i class="dot"></i>
-      <span>已收 <b id="kept">0</b></span><i class="dot"></i>
-      <span>今日余 <b id="left">5</b></span>
+    <div class="skins">
+      <button class="s1 on" id="skinHall" aria-label="长廊区"></button>
+      <button class="s2" id="skinMarket" aria-label="深夜区"></button>
     </div>
+  </div>
+
+  <div class="cover" id="cover">
+    <img id="coverImg" alt="">
+    <div class="shade"></div>
+    <div class="c1">
+      <b id="coverZone">长廊区<i>LIMINAL</i></b>
+      <span>在一起 218 天</span>
+    </div>
+  </div>
+
+  <div class="meta">
+    <span>碎片 <b id="total">8</b></span><i class="dot"></i>
+    <span>已收 <b id="kept">0</b></span><i class="dot"></i>
+    <span>今日余 <b id="left">5</b></span>
   </div>
 
   <div class="wall" id="wall">
     <div class="board" id="board"></div>
-    <div style="height:6px"></div>
   </div>
 
   <div class="dock">
-    <div class="pager"><i class="on"></i><i></i><i></i></div>
-    <div class="hint">点一块碎片 · 看这句字卡</div>
+    <div class="pager">
+      <button id="prevBtn" aria-label="上一页">‹</button>
+      <span class="n">第 <b id="pageNo">1</b> / 2 页</span>
+      <button id="nextBtn" aria-label="下一页">›</button>
+    </div>
     <button class="draw" id="drawBtn">入 梦 · 抽 一 块</button>
   </div>
 </div>
@@ -193,59 +215,127 @@
 <script>
 (function(){
   var S = {
-    hall:{ bg:'assets/stamp/hall1.jpg', sub:'LIMINAL ARCHIVE · NO.07', zone:'长廊区', en:'LIMINAL' },
-    market:{ bg:'assets/stamp/market1.jpg', sub:'NIGHT ARCHIVE · NO.12', zone:'深夜区', en:'NIGHT' }
+    hall:{ bg:'assets/stamp/hall1.jpg', cover:'assets/stamp/hall3.jpg', sub:'LIMINAL ARCHIVE · NO.07',
+           zone:'长廊区', en:'LIMINAL' },
+    market:{ bg:'assets/stamp/market1.jpg', cover:'assets/stamp/market2.jpg', sub:'NIGHT ARCHIVE · NO.12',
+           zone:'深夜区', en:'NIGHT' }
   };
 
-  /* c = 栅格列数(共12)  r = 行数(每行8px) —— 尺寸都不齐，拼起来才不规则 */
-  var HALL = [
-    {img:'assets/stamp/hall1.jpg', no:'01', t:'今天也想见你一面。', cap:'长廊区 · 吊灯还亮着', c:7, r:17, rot:-1.1},
-    {img:'assets/stamp/hall2.jpg', no:'02', t:'你走之后，光还留在原地。', cap:'长廊区 · 彩窗', c:5, r:12, rot:1.4},
-    {txt:'218', sub:'天 · 在一起', label:'TOGETHER', c:5, r:10, rot:-.8, dark:true},
-    {img:'assets/stamp/hall5.jpg', no:'03', t:'玻璃窗外是山，窗内是我。', cap:'长廊区 · 望山', c:7, r:14, rot:.9},
-    {img:'assets/stamp/hall3.jpg', no:'04', t:'风从长廊尽头吹过来，很轻。', cap:'长廊区 · 尽头', c:5, r:16, rot:-1.6},
-    {txt:'DREAMCORE', sub:'此地无风 · 只有回声', label:'ARCHIVE NO.07', c:7, r:7, rot:1.1},
-    {img:'assets/stamp/hall4.jpg', no:'05', t:'今天的蓝，比你上次来时深一点。', cap:'长廊区 · 彩光', c:12, r:13, rot:-.5}
-  ];
-  var MARKET = [
-    {img:'assets/stamp/market1.jpg', no:'11', t:'买了番茄和一罐橄榄油，等你说要做面。', cap:'深夜区 · 购物篮', c:7, r:17, rot:1.2},
-    {img:'assets/stamp/market2.jpg', no:'12', t:'郁金香和橘子，一共花了三十七块。', cap:'深夜区 · 花与橘', c:5, r:15, rot:-1.3},
-    {txt:'01:47', sub:'凌晨 · 超市', label:'STILL AWAKE', note:'超市的灯太白，站了一会儿才走。', c:5, r:15, rot:.9, dark:true},
-    {img:'assets/stamp/market4.jpg', no:'14', t:'面包要趁热，你也一样。', cap:'深夜区 · 法棍', c:7, r:13, rot:-1},
-    {img:'assets/stamp/market3.jpg', no:'13', t:'饭团、布丁和茶，今天的晚饭就这些。', cap:'深夜区 · 夜宵', c:12, r:12, rot:.6}
-  ];
+  /* 每区两页：x/y/w 是拼贴板百分比，shape 决定形状，ratio 决定高宽比 */
+  var PAGES = {
+    hall: [
+      { ratio:'1 / 1.42', items:[
+        {img:'assets/stamp/hall1.jpg', no:'01', t:'今天也想见你一面。', cap:'吊灯还亮着',
+         shape:'rect', x:0, y:0, w:58, ratio:'4/5.2'},
+        {img:'assets/stamp/hall2.jpg', no:'02', t:'你走之后，光还留在原地。', cap:'彩窗',
+         shape:'circ', x:61, y:0, w:39, ratio:'1/1'},
+        {txt:'218', sub:'天 · 在一起', label:'TOGETHER', dark:true, kind:'txt', x:58, y:29, w:42, h:12},
+        {img:'assets/stamp/hall4.jpg', no:'04', t:'风从长廊尽头吹过来，很轻。', cap:'彩光',
+         shape:'pill', x:46, y:44, w:54, ratio:'3.3/1'},
+        {img:'assets/stamp/hall3.jpg', no:'03', t:'玻璃窗外是山，窗内是我。', cap:'望山',
+         shape:'arch', x:0, y:55, w:44, ratio:'3/4'},
+        {txt:'DREAMCORE', sub:'此地无风 · 只有回声', label:'ARCHIVE NO.07', kind:'txt', x:46, y:60, w:54, h:24}
+      ]},
+      { ratio:'1 / 1.34', items:[
+        {img:'assets/stamp/hall5.jpg', no:'05', t:'今天的蓝，比你上次来时深一点。', cap:'拱窗',
+         shape:'blob', x:0, y:5, w:64, ratio:'1/1.14'},
+        {txt:'NO.07', sub:'长廊尽头 · 没有出口', label:'LIMINAL', kind:'txt', x:66, y:2, w:34, h:22},
+        {deco:true, shape:'circ', x:66, y:27, w:34, ratio:'1/1'},
+        {note:'这一页空得多，像走到长廊尽头：只有彩光和回声，没有人。', x:0, y:60, w:100, h:14, kind:'quote'},
+        {end:true, pageLabel:'2 / 2', x:0, y:82, w:100, h:9}
+      ]}
+    ],
+    market: [
+      { ratio:'1 / 1.4', items:[
+        {img:'assets/stamp/market1.jpg', no:'11', t:'买了番茄和一罐橄榄油，等你说要做面。', cap:'购物篮',
+         shape:'rect', x:0, y:0, w:58, ratio:'4/5'},
+        {img:'assets/stamp/market2.jpg', no:'12', t:'郁金香和橘子，一共花了三十七块。', cap:'花与橘',
+         shape:'circ', x:61, y:0, w:39, ratio:'1/1'},
+        {txt:'01:47', sub:'凌晨 · 超市', label:'STILL AWAKE', dark:true, kind:'txt', x:58, y:30, w:42, h:13},
+        {img:'assets/stamp/market3.jpg', no:'13', t:'饭团、布丁和茶，今天的晚饭就这些。', cap:'夜宵',
+         shape:'pill', x:47, y:42, w:53, ratio:'3.3/1'},
+        {img:'assets/stamp/market4.jpg', no:'14', t:'面包要趁热，你也一样。', cap:'法棍',
+         shape:'arch', x:0, y:54, w:45, ratio:'3/4'},
+        {note:'夜里的购物篮，装的全是明天。', x:47, y:56, w:53, h:22, kind:'quote'},
+        {end:true, pageLabel:'1 / 2', x:46, y:82, w:54, h:8}
+      ]},
+      { ratio:'1 / 1.28', items:[
+        {img:'assets/stamp/market3.jpg', no:'13', t:'超市的灯太白，我站了一会儿才走。', cap:'夜宵',
+         shape:'blob', x:0, y:0, w:62, ratio:'1/1.1'},
+        {txt:'NIGHT', sub:'这里没有白天', label:'NIGHT MARKET', kind:'txt', x:65, y:3, w:35, h:24},
+        {img:'assets/stamp/market2.jpg', no:'12', t:'郁金香插在水杯里，能撑三天。', cap:'花与橘',
+         shape:'circ', x:65, y:30, w:35, ratio:'1/1'},
+        {note:'第二页只放夜里的东西：花、包、还有没关的灯。', x:0, y:58, w:62, h:16, kind:'quote'},
+        {end:true, pageLabel:'2 / 2', x:0, y:82, w:100, h:9}
+      ]}
+    ]
+  };
 
-  var skin='hall', kept=0, left=5, curEl=null;
+  var skin='hall', page=0, kept=0, left=5, curEl=null;
   var board=document.getElementById('board');
-  function data(){ return skin==='hall'?HALL:MARKET; }
 
+  function pages(){ return PAGES[skin]; }
   function paint(){
     document.getElementById('bg').style.backgroundImage='url("'+S[skin].bg+'")';
+    document.getElementById('coverImg').src=S[skin].cover;
     document.getElementById('subTxt').textContent=S[skin].sub;
+    document.getElementById('coverZone').innerHTML=S[skin].zone+'<i>'+S[skin].en+'</i>';
   }
 
   function render(){
-    board.innerHTML='';
-    data().forEach(function(it){
-      var d=document.createElement('div');
-      d.className='w'+(it.txt?' wordcard'+(it.dark?' dark':''):'');
-      d.style.gridColumn='span '+it.c;
-      d.style.gridRow='span '+it.r;
-      d.style.setProperty('--rot',(it.rot||0)+'deg');
-      if(it.txt){
-        d.innerHTML='<div class="k">'+(it.label||S[skin].zone)+'</div>'+
-                    '<div class="v">'+it.txt+(it.sub?'<em>'+it.sub+'</em>':'')+'</div>'+
-                    (it.note?'<div class="note">'+it.note+'</div>':'');
-        d.addEventListener('click',function(){ toast((it.label||'')+' · '+(it.sub||'')); });
-      }else{
-        d.innerHTML='<img src="'+it.img+'" alt="" loading="lazy"><div class="tint"></div>'+
-                    '<div class="idx">'+it.no+' &nbsp;—&nbsp; '+S[skin].en+'</div>'+
-                    '<div class="cap"><p>'+it.t+'</p><span>'+(it.cap||S[skin].zone)+'</span></div>';
-        d.addEventListener('click',function(){ open(it,d); });
-      }
-      board.appendChild(d);
-    });
-    document.getElementById('total').textContent=String(data().length);
+    var pg=pages()[page];
+    board.classList.add('out');
+    setTimeout(function(){
+      board.innerHTML='';
+      board.style.height='100%';
+      var total=0;
+      pg.items.forEach(function(it){
+        if(it.img) total++;
+        var d=document.createElement('div');
+        if(it.end){
+          d.className='w'; d.style.background='none'; d.style.boxShadow='none'; d.style.cursor='default';
+          d.style.left=it.x+'%'; d.style.top=it.y+'%'; d.style.width=it.w+'%'; d.style.height=it.h+'%';
+          d.style.display='flex'; d.style.alignItems='center'; d.style.justifyContent='center';
+          d.innerHTML='<div style="display:flex;align-items:center;gap:9px;width:100%;opacity:.35">'+
+                      '<i style="flex:1;height:1px;background:linear-gradient(90deg,transparent,rgba(255,255,255,.55))"></i>'+
+                      '<span style="font-size:6.5px;letter-spacing:.34em;color:#fff">END OF PAGE · '+(it.pageLabel||'')+'</span>'+
+                      '<i style="flex:1;height:1px;background:linear-gradient(90deg,rgba(255,255,255,.55),transparent)"></i></div>';
+          board.appendChild(d); return;
+        }
+        if(it.kind==='quote'){
+          d.className='w txtblock';
+          d.style.left=it.x+'%'; d.style.top=it.y+'%'; d.style.width=it.w+'%'; d.style.height=it.h+'%';
+          d.innerHTML='<div class="k">'+S[skin].zone+' · 留白</div><div class="v" style="font-size:11px;line-height:1.9;letter-spacing:.04em">'+it.note+'</div>';
+          d.style.cursor='default';
+          board.appendChild(d); return;
+        }
+        d.className='w '+(it.kind==='txt'?('txtblock'+(it.dark?' dark':'')):(it.shape||'rect'));
+        d.style.left=it.x+'%'; d.style.top=it.y+'%'; d.style.width=it.w+'%';
+        if(it.kind==='txt'){ d.style.height=it.h+'%'; } else { d.style.aspectRatio=it.ratio; }
+        if(it.deco){
+          d.style.background='radial-gradient(120% 120% at 30% 20%,rgba(180,210,240,.18),transparent 60%),linear-gradient(160deg,rgba(255,255,255,.07),rgba(255,255,255,.02))';
+          d.style.border='1px solid rgba(255,255,255,.1)';
+          d.innerHTML='<div class="idx" style="left:0;right:0;text-align:center;top:50%;transform:translateY(-50%);letter-spacing:.2em">END<br>NO.07</div>';
+          d.style.cursor='default';
+          board.appendChild(d); return;
+        }
+        if(it.kind==='txt'){
+          d.innerHTML='<div class="k">'+(it.label||'')+'</div><div class="v">'+it.txt+(it.sub?'<em>'+it.sub+'</em>':'')+'</div>';
+          d.addEventListener('click',function(){ toast(it.txt+' · '+(it.sub||'')); });
+        }else{
+          d.innerHTML='<img src="'+it.img+'" alt="" loading="lazy"><div class="tint"></div>'+
+                      '<div class="idx">'+it.no+'</div>'+
+                      '<div class="cap"><p>'+it.t+'</p><span>'+(it.cap||'')+'</span></div>';
+          d.addEventListener('click',function(){ open(it,d); });
+        }
+        board.appendChild(d);
+      });
+      document.getElementById('total').textContent=String(total);
+      document.getElementById('pageNo').textContent=String(page+1);
+      document.getElementById('prevBtn').disabled=(page===0);
+      document.getElementById('nextBtn').disabled=(page===pages().length-1);
+      board.classList.remove('out');
+    },170);
   }
 
   function open(it,el){
@@ -271,36 +361,46 @@
     clearTimeout(t.__t);t.__t=setTimeout(function(){t.classList.remove('on')},1500);
   }
 
+  function gotopage(p,cb){
+    page=p; document.getElementById('wall').scrollTop=0; render();
+    if(cb) setTimeout(cb,260);
+  }
+
   function draw(){
-    if(left<=0){ toast('今天的五张已经用完了'); return; }
-    var nodes=[].slice.call(board.querySelectorAll('.w:not(.wordcard)'));
-    if(!nodes.length) return;
-    var k=Math.floor(Math.random()*nodes.length);
-    nodes.forEach(function(n,i){
-      n.style.transitionDelay=(i*30)+'ms';
-      n.style.transform='rotate('+(((i%2?1:-1)*(1.8+Math.random()*2)).toFixed(2))+'deg) scale(.97)';
-    });
-    setTimeout(function(){
-      nodes.forEach(function(n){ n.style.transitionDelay='0ms'; n.style.transform=''; });
-      left--;document.getElementById('left').textContent=String(left);
-      var el=nodes[k];
-      el.scrollIntoView({block:'center',behavior:'smooth'});
+    if(left<=0){ toast('今天的五块已经用完了'); return; }
+    var all=[];
+    pages().forEach(function(pg,pi){ pg.items.forEach(function(it){ if(it.img) all.push({it:it,page:pi}); }); });
+    if(!all.length) return;
+    var pick=all[Math.floor(Math.random()*all.length)];
+    var first=(pick.page!==page);
+    var go=function(){
+      var nodes=[].slice.call(board.querySelectorAll('.w'));
+      nodes.forEach(function(n,i){ n.style.transitionDelay=(i*30)+'ms'; n.style.transform='scale(.96)'; });
       setTimeout(function(){
-        open(data().filter(function(x){return !x.txt})[k], el);
-      },400);
-    },340);
+        nodes.forEach(function(n){ n.style.transitionDelay='0ms'; n.style.transform=''; });
+        left--;document.getElementById('left').textContent=String(left);
+        var targets=[].slice.call(board.querySelectorAll('.w')).filter(function(n){ return n.querySelector('img'); });
+        var t=null;
+        targets.forEach(function(n){ if(n.querySelector('.idx').textContent===pick.it.no) t=n; });
+        if(t){ t.scrollIntoView({block:'center',behavior:'smooth'}); }
+        setTimeout(function(){ open(pick.it,t); },380);
+      },320);
+    };
+    if(first){ gotopage(pick.page,go); } else { go(); }
   }
 
   document.getElementById('skinHall').onclick=function(){ skin='hall';document.body.dataset.skin='hall';
-    this.classList.add('on');document.getElementById('skinMarket').classList.remove('on');paint();render(); };
+    this.classList.add('on');document.getElementById('skinMarket').classList.remove('on');paint();gotopage(0); };
   document.getElementById('skinMarket').onclick=function(){ skin='market';document.body.dataset.skin='market';
-    this.classList.add('on');document.getElementById('skinHall').classList.remove('on');paint();render(); };
+    this.classList.add('on');document.getElementById('skinHall').classList.remove('on');paint();gotopage(0); };
+  document.getElementById('prevBtn').onclick=function(){ if(page>0) gotopage(page-1); };
+  document.getElementById('nextBtn').onclick=function(){ if(page<pages().length-1) gotopage(page+1); };
   document.getElementById('drawBtn').onclick=draw;
   document.getElementById('dim').onclick=close;
   document.getElementById('closeBtn').onclick=close;
   document.getElementById('keepBtn').onclick=function(){
     kept++;document.getElementById('kept').textContent=String(kept);
-    if(curEl) curEl.classList.add('gone');
+    if(curEl) curEl.style.opacity='0';
     close();toast('已收进字卡库');
   };
 
