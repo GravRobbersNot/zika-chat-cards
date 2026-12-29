@@ -1370,9 +1370,7 @@
       modBody.innerHTML=
         chips+
         '<div class="mrow"><input id="cin" class="minput" placeholder="写一张新字卡…"><button id="cadd" class="mbtn">加</button></div>'+
-        '<div class="mrow"><button class="mbtn '+(batch?'pri':'')+'" id="cBatch">批量</button>'+
-          '<button class="mbtn pri" id="cdraw">抽一张</button></div>'+
-        '<div class="mcard big" id="cshow" style="display:none"></div>'+
+        '<div class="mrow"><button class="mbtn '+(batch?'pri':'')+'" id="cBatch">批量勾选</button></div>'+
         '<div class="mrow"><button class="mbtn" id="impTxt">导入 TXT</button><button class="mbtn" id="impJson">导入 JSON</button><button class="mbtn danger" id="clrAll">清空</button></div>'+
         '<div class="batchbar'+(batch?' on':'')+'" id="bbar">'+
           '<span id="bcount">已选 0</span>'+
@@ -1381,7 +1379,7 @@
           '<button class="mbtn danger" id="bDel">删除</button>'+
         '</div>'+
         '<div class="mlist" id="clist"></div>'+
-        '<div class="mhint" style="padding:4px 2px 0">抽一张＝从整库里随机挑一张给你看；批量＝勾选多张一起移动分组或删除。</div>';
+        '<div class="mhint" style="padding:4px 2px 0">批量＝勾选多张，一起移到某个分组或一起删掉。</div>';
 
       [].slice.call(modBody.querySelectorAll('.gchip[data-g]')).forEach(function(b){
         b.onclick=function(){ filter=b.dataset.g; paint(); };
@@ -1434,13 +1432,6 @@
       document.getElementById('cadd').onclick=function(){
         var i=document.getElementById('cin'), v=i.value.trim(); if(!v) return;
         cs.push({t:v, g:(filter==='all'||filter==='none')?'':filter}); i.value=''; save(); paint();
-      };
-      document.getElementById('cdraw').onclick=function(){
-        if(!cs.length){ toast('字卡库是空的'); return; }
-        var pool=cs.filter(function(c){ return filter==='all' ? true : (filter==='none' ? !c.g : c.g===filter); });
-        if(!pool.length){ toast('这一栏没有字卡'); return; }
-        var s=document.getElementById('cshow'); s.style.display='block';
-        s.textContent=pool[Math.floor(Math.random()*pool.length)].t;
       };
       document.getElementById('impTxt').onclick=function(){ imp('text/plain,.txt'); };
       document.getElementById('impJson').onclick=function(){ imp('application/json,.json'); };
@@ -1595,12 +1586,10 @@
         '<div class="loc-num">'+num(m)+'</div>'+
         '<div class="loc-say'+(far?' far':'')+'">'+esc(memo)+'</div>'+
         '<div class="loc-bar'+(far?' far':'')+'"><i style="width:'+pct+'%"></i></div></div>'+
-        '<div class="locrow"><button class="mbtn pri" id="locAgain">再看一次</button>'+
-        '<button class="mbtn" id="locSay">换句话</button></div>'+
+        '<div class="locrow"><button class="mbtn pri wide" id="locAgain">再看一次距离</button></div>'+
         '<div class="lochint">超过 800 米就算不在身边；距离每次随机，句子的语气会跟着远近变。</div>'+
         '</div>';
       document.getElementById('locAgain').onclick=function(){ m=meters(); memo=phrase(m); LSS('dc_m',m); LSS('dc_msay',memo); paint(); };
-      document.getElementById('locSay').onclick=function(){ memo=phrase(m); LSS('dc_msay',memo); paint(); };
     }
     paint();
   }
