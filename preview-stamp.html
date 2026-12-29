@@ -753,6 +753,18 @@
   .ckprob input{flex:1 1 auto;accent-color:#6d7fb0}
   body[data-mode="night"] .ckprob{background:rgba(255,255,255,.06);color:#aab4c4;border-color:rgba(255,255,255,.12)}
   body[data-mode="night"] .ckprob b{color:#dbe3ef}
+
+  .batchbar{display:none;align-items:center;gap:7px;padding:8px 10px;border-radius:13px;
+    border:1px solid rgba(120,140,180,.24);background:rgba(255,255,255,.72);margin:2px 0 6px}
+  .batchbar.on{display:flex}
+  body[data-mode="night"] .batchbar{background:rgba(255,255,255,.07);border-color:rgba(255,255,255,.12)}
+  .batchbar span{font-size:10.5px;color:#5a6377;margin-right:auto}
+  body[data-mode="night"] .batchbar span{color:#aab4c4}
+  .batchbar .mbtn{height:26px;padding:0 10px;font-size:10.5px}
+  .mrow2.on{outline:1.5px solid rgba(110,130,190,.7);background:rgba(150,175,225,.16)}
+  .mrow2 .ck{flex:0 0 auto;width:17px;height:17px;border-radius:6px;border:1.4px solid rgba(120,140,180,.5);
+    display:grid;place-items:center;font-style:normal;font-size:10px;color:#3d4a66;background:#fff}
+  .mrow2.on .ck{background:#3d4a66;border-color:#3d4a66;color:#fff}
 </style>
 </head>
 <body data-skin="cloud">
@@ -1345,8 +1357,10 @@
     var cs=LSK('dc_cards',[{t:'云停在窗边，一直没走。'},{t:'你回来的时候，灯是亮的。'}]);
     var groups=LSK('dc_groups',['日常','晚安']);
     var filter='all';
+    var batch=false, sel={};
     modTitle.textContent='字卡库';
     function save(){ LSS('dc_cards',cs); LSS('dc_groups',groups); }
+    function selCount(){ return Object.keys(sel).length; }
     function paint(){
       var list=cs.filter(function(c){ return filter==='all' ? true : (filter==='none' ? !c.g : c.g===filter); });
       var chips='<div class="gcrow"><button class="gchip'+(filter==='all'?' on':'')+'" data-g="all">全部 '+cs.length+'</button>'+
@@ -1356,11 +1370,18 @@
       modBody.innerHTML=
         chips+
         '<div class="mrow"><input id="cin" class="minput" placeholder="写一张新字卡…"><button id="cadd" class="mbtn">加</button></div>'+
-        '<div class="mrow"><button class="mbtn pri wide" id="cdraw">抽 一 张</button></div>'+
+        '<div class="mrow"><button class="mbtn '+(batch?'pri':'')+'" id="cBatch">批量</button>'+
+          '<button class="mbtn pri" id="cdraw">抽一张</button></div>'+
         '<div class="mcard big" id="cshow" style="display:none"></div>'+
         '<div class="mrow"><button class="mbtn" id="impTxt">导入 TXT</button><button class="mbtn" id="impJson">导入 JSON</button><button class="mbtn danger" id="clrAll">清空</button></div>'+
+        '<div class="batchbar'+(batch?' on':'')+'" id="bbar">'+
+          '<span id="bcount">已选 0</span>'+
+          '<button class="mbtn" id="bAll">全选</button>'+
+          '<button class="mbtn" id="bMove">移到分组</button>'+
+          '<button class="mbtn danger" id="bDel">删除</button>'+
+        '</div>'+
         '<div class="mlist" id="clist"></div>'+
-        '<div class="mhint" style="padding:4px 2px 0">TXT：一行一张卡。JSON：可写 ["第一张","第二张"] 或 [{"t":"内容","g":"分组"}]。</div>';
+        '<div class="mhint" style="padding:4px 2px 0">抽一张＝从整库里随机挑一张给你看；批量＝勾选多张一起移动分组或删除。</div>';
 
       [].slice.call(modBody.querySelectorAll('.gchip[data-g]')).forEach(function(b){
         b.onclick=function(){ filter=b.dataset.g; paint(); };
@@ -1371,11 +1392,44 @@
       var box=document.getElementById('clist');
       box.innerHTML=list.length?list.map(function(c){
         var i=cs.indexOf(c);
-        return '<div class="mrow2"><span>'+esc(c.t)+(c.g?'<em class="gtag">'+esc(c.g)+'</em>':'')+'</span><button class="x" data-i="'+i+'">×</button></div>';
+        return '<div class="mrow2'+(sel[i]?' on':'')+'" data-i="'+i+'">'+
+          (batch?'<em class="ck">'+(sel[i]?'✓':'')+'</em>':'')+
+          '<span>'+esc(c.t)+(c.g?'<em class="gtag">'+esc(c.g)+'</em>':'')+'</span>'+
+          (batch?'':'<button class="x" data-i="'+i+'">×</button>')+'</div>';
       }).join(''):'<div class="empty">这一栏还没有字卡</div>';
-      [].slice.call(box.querySelectorAll('.x')).forEach(function(b){
-        b.onclick=function(){ cs.splice(+b.dataset.i,1); save(); paint(); };
+
+      [].slice.call(box.querySelectorAll('.mrow2')).forEach(function(row){
+        var i=+row.dataset.i;
+        if(batch){ row.onclick=function(){ sel[i]?delete sel[i]:sel[i]=1; paint(); }; }
       });
+      [].slice.call(box.querySelectorAll('.x')).forEach(function(b){
+        b.onclick=function(e){ e.stopPropagation(); cs.splice(+b.dataset.i,1); save(); paint(); };
+      });
+
+      var bb=document.getElementById('bbar');
+      document.getElementById('bcount').textContent='已选 '+selCount();
+      document.getElementById('cBatch').onclick=function(){ batch=!batch; if(!batch) sel={}; paint(); };
+      document.getElementById('bAll').onclick=function(){
+        var all=list.every(function(c){ return sel[cs.indexOf(c)]; });
+        list.forEach(function(c){ var i=cs.indexOf(c); if(all) delete sel[i]; else sel[i]=1; });
+        paint();
+      };
+      document.getElementById('bMove').onclick=function(){
+        var idx=Object.keys(sel); if(!idx.length){ toast('先勾几张'); return; }
+        var name=prompt('移到哪个分组？（写新名字就是新建；写「无」= 取消分组）','');
+        if(name===null) return;
+        name=name.trim(); if(!name) return;
+        var g=(name==='无'||name==='取消'||name==='')?'':name;
+        if(g && groups.indexOf(g)<0) groups.push(g);
+        idx.forEach(function(k){ cs[+k].g=g; });
+        sel={}; save(); paint(); toast('已移动 '+idx.length+' 张'+(g?' 到「'+g+'」':' 到未分组'));
+      };
+      document.getElementById('bDel').onclick=function(){
+        var idx=Object.keys(sel); if(!idx.length){ toast('先勾几张'); return; }
+        if(!confirm('删除勾选的 '+idx.length+' 张字卡？')) return;
+        idx.sort(function(a,b){return b-a;}).forEach(function(k){ cs.splice(+k,1); });
+        sel={}; save(); paint(); toast('已删除 '+idx.length+' 张');
+      };
 
       document.getElementById('cadd').onclick=function(){
         var i=document.getElementById('cin'), v=i.value.trim(); if(!v) return;
@@ -1383,8 +1437,10 @@
       };
       document.getElementById('cdraw').onclick=function(){
         if(!cs.length){ toast('字卡库是空的'); return; }
+        var pool=cs.filter(function(c){ return filter==='all' ? true : (filter==='none' ? !c.g : c.g===filter); });
+        if(!pool.length){ toast('这一栏没有字卡'); return; }
         var s=document.getElementById('cshow'); s.style.display='block';
-        s.textContent=cs[Math.floor(Math.random()*cs.length)].t;
+        s.textContent=pool[Math.floor(Math.random()*pool.length)].t;
       };
       document.getElementById('impTxt').onclick=function(){ imp('text/plain,.txt'); };
       document.getElementById('impJson').onclick=function(){ imp('application/json,.json'); };
@@ -1409,7 +1465,9 @@
             }catch(e){ toast('这个文件读不出来'); return; }
             if(!add.length){ toast('没读到字卡'); return; }
             var seen={}; cs.forEach(function(c){ seen[c.t]=1; });
-            var n=0; add.forEach(function(c){ if(!seen[c.t]){ seen[c.t]=1; cs.push(c); n++; } });
+            var n=0; add.forEach(function(c){
+              if(!seen[c.t]){ seen[c.t]=1; if(c.g && groups.indexOf(c.g)<0) groups.push(c.g); cs.push(c); n++; }
+            });
             save(); paint(); toast('导入 '+n+' 张 · 去掉重复 '+(add.length-n)+' 张');
           };
           r.readAsText(f,'utf-8');
@@ -1419,7 +1477,7 @@
       document.getElementById('clrAll').onclick=function(){
         if(!cs.length) return;
         if(!confirm('清空字卡库？共 '+cs.length+' 张，清了就没了。')) return;
-        cs=[]; save(); paint();
+        cs=[]; sel={}; save(); paint();
       };
     }
     paint();
