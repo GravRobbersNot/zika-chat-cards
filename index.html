@@ -33,7 +33,7 @@
 </script>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-  <meta name="app-version" content="20261230-094" />
+  <meta name="app-version" content="20261230-095" />
   <title>回忆录 · 玻璃长廊传讯字卡 - 手机端陪伴聊天字卡网页</title>
   <meta name="description" content="回忆录（玻璃长廊 · 传讯字卡）：手机端陪伴感聊天网页。导入字卡让梦角随机回话，支持字卡库分组、问卷、查岗报备、好友动态、表情包、图片、位置、网易云音乐卡片、语音通话与后台保活，所有数据只存本机，不联网上传。" />
   <meta name="keywords" content="回忆录,玻璃长廊,传讯字卡,字卡聊天,陪伴网页,梦角,查岗,报备,好友动态,网易云音乐卡片,单文件网页,手机聊天网页" />
@@ -443,6 +443,8 @@ body.page-open .status-clock i{display:none}
     .reply-line{display:flex;flex-wrap:wrap;align-items:center;gap:6px;font-size:16px;font-weight:650;color:#263445;line-height:2.2}
     .reply-num{width:58px;height:38px;padding:0 4px;border:0;border-radius:11px;background:#e9eff6;box-shadow:inset 0 2px 6px rgba(90,120,150,.26),inset 0 -1px 0 rgba(255,255,255,.95);text-align:center;font-size:18px;font-weight:700;color:#3d7bb0;outline:0;-moz-appearance:textfield;appearance:textfield}
     .reply-num::-webkit-outer-spin-button,.reply-num::-webkit-inner-spin-button{-webkit-appearance:none;margin:0}
+    /* 数字框别跟着手写体走，不然 1 看着像一道竖线 */
+    .reply-num{font-variant-numeric:tabular-nums}
     .reply-num:focus{background:#dde8f4;box-shadow:inset 0 2px 7px rgba(90,120,150,.34),0 0 0 1.5px rgba(126,169,213,.55)}
     .reply-hint{margin:-6px 0 0;font-size:12px;color:#8a9aa9;line-height:1.6}
     .reply-section-title{margin:22px 4px 10px;font-size:13px;font-weight:600;color:#6d8ba4;letter-spacing:.06em}
@@ -1178,6 +1180,8 @@ body.page-open .status-clock i{display:none}
     @font-face{font-family:'GlassHand';src:url('fonts/hand/fb24.woff2?v=1') format('woff2');unicode-range:U+9607,U+9613,U+9618,U+961B,U+961E,U+9620,U+9623-9624,U+9627-9628,U+962C-962D,U+962F-9630,U+9638-963A,U+9641,U+9643,U+964A,U+964E-964F,U+9651-9653,U+9657-9658,U+965C-965E,U+9663,U+9665-9666,U+966B,U+966D,U+966F-9671,U+9673,U+9678,U+967A-9684,U+9687,U+9689-968A,U+968E,U+9691-9693,U+9695-9696,U+969B,U+969D-96A4,U+96A8-96AA,U+96AC,U+96AE-96AF,U+96B1-96B2,U+96B4,U+96B7-96B8,U+96BA-96BB,U+96BF,U+96C2-96C3,U+96C8,U+96CA-96CB,U+96D1,U+96D3-96D4,U+96D6-96DF,U+96E1-96E3,U+96E5,U+96EB,U+96F0-96F2,U+96F5,U+96F8,U+96FA-96FB,U+96FD,U+96FF,U+9702-9703,U+9705,U+970A-970B,U+9710-9712,U+9718-971B,U+971D,U+971F-9729,U+972B-972C,U+972E-972F,U+9731,U+9733,U+9735-9736,U+973A-973B,U+973D,U+973F,U+9742-9749,U+974B,U+974D,U+974F-9751,U+9754-9755,U+9757-9758,U+975A,U+975C-975D,U+975F,U+9763-9764,U+9766-9768,U+976A-976E,U+9770-9772,U+9777-977B,U+977D-9784,U+9786,U+9788-978A,U+978C,U+978E-9790,U+9793,U+9797,U+9799-979F,U+97A1-97A2,U+97A4-97A8,U+97AA,U+97AC,U+97AE,U+97B3,U+97B5-97B7,U+97B9-97BB,U+97BD-97BF,U+97C1-97C9,U+97CB-97D0,U+97D3-97D9,U+97DB-97E1,U+97E3-97E5,U+97E8,U+97EE,U+97F0-97F2,U+97F4,U+97F8-97FB,U+97FD-9808,U+980A,U+980C-9818,U+981A-9821,U+9823-9824,U+9826-9829,U+982B-9830,U+9832,U+9834-9835,U+9837-9839,U+983B-983E,U+9841,U+9843-9860,U+9862-9867,U+9869-986C,U+986F-9874,U+988B,U+988E,U+9892,U+9895,U+9899,U+98A3,U+98A8-98AA,U+98AC-98AF,U+98B1-98B4,U+98B6-98B8,U+98BA-98C4,U+98C6-98C9,U+98CB-98CC,U+98CF-98D0,U+98D4,U+98D6-98D7,U+98DB-98DD,U+98E0-98E6,U+98E9-98EB,U+98ED-98EF,U+98F1-98F2,U+98F4,U+98F6,U+98F9-98FA,U+98FC-9905,U+9907-990A,U+990C,U+990E-990F,U+9911-9918,U+991A-9921,U+9924-992D,U+992F-9933,U+9935-9943,U+9945-994E,U+9950-9953,U+9956-9959,U+995B-9962,U+9964,U+9966,U+9973,U+9978-9979,U+997B,U+997E,U+9982-9983,U+9989,U+998C,U+998E,U+999C-999E,U+99A1,U+99A3,U+99A6-99A7,U+99AB-99B5,U+99B9-99BD,U+99BF,U+99C1-99C9,U+99CB-99DF,U+99E1-99E7,U+99E9-99EA,U+99EC-99EE,U+99F0-99F2,U+99F4,U+99F6-99FF,U+9A01-9A17,U+9A19-9A1E,U+9A20,U+9A22-9A25,U+9A27-9A32,U+9A34-9A3B,U+9A3D-9A46,U+9A48-9A4A,U+9A4C-9A50,U+9A52-9A5B,U+9A5E-9A60,U+9A62,U+9A64-9A6B,U+9A72,U+9A83,U+9A89,U+9A8D-9A8E,U+9A94-9A95,U+9A99,U+9AA6,U+9AAB,U+9AAD,U+9AAF,U+9AB3-9AB5,U+9AB9,U+9ABB,U+9ABD-9ABF,U+9AC3-9AC4,U+9AC6-9AC8,U+9ACA,U+9ACD-9AD0,U+9AD2,U+9AD4-9AD7,U+9AD9,U+9ADC,U+9ADE,U+9AE0,U+9AE2-9AE5,U+9AE7,U+9AE9-9AEA,U+9AEC,U+9AEE,U+9AF1-9AF4,U+9AF6-9AF7,U+9AFA,U+9AFC-9B02,U+9B04-9B07,U+9B09-9B0E,U+9B10-9B12,U+9B15-9B1A,U+9B1E,U+9B20-9B22,U+9B24-9B2E,U+9B30-9B31,U+9B33-9B37,U+9B39-9B3A,U+9B3E-9B3F,U+9B46,U+9B4A-9B4C,U+9B4E,U+9B52,U+9B55-9B56,U+9B58-9B5C,U+9B5F-9B64,U+9B66-9B69,U+9B6C,U+9B6E-9B77,U+9B79-9B7E,U+9B80-9B88,U+9B8A-9B98,U+9B9A-9BA8,U+9BAA-9BAB,U+9BAD-9BB1,U+9BB3-9BBB,U+9BBD,U+9BBF-9BC1,U+9BC3-9BC4,U+9BC6-9BCA,U+9BCF,U+9BD1-9BD7,U+9BD9-9BE8,U+9BEA-9BEE,U+9BF0-9BF2,U+9BF4-9BF8,U+9BFA-9BFB,U+9BFD-9C10,U+9C12-9C15,U+9C17,U+9C1B-9C1D,U+9C1F-9C21,U+9C23-9C25,U+9C27-9C37,U+9C39-9C3F;font-display:swap;font-style:normal;font-weight:400}
     @font-face{font-family:'GlassHand';src:url('fonts/hand/fb25.woff2?v=1') format('woff2');unicode-range:U+9C40-9C50,U+9C52-9C5A,U+9C5D-9C60,U+9C62-9C68,U+9C6A,U+9C6D-9C7B,U+9C7D-9C7E,U+9C80,U+9C83-9C84,U+9C89-9C8A,U+9C8C,U+9C8F,U+9C93,U+9C96-9C99,U+9C9D,U+9CAA,U+9CAC,U+9CAF,U+9CB9,U+9CBE-9CC2,U+9CC8-9CC9,U+9CD1-9CD2,U+9CDA-9CDB,U+9CE0-9CE1,U+9CE3-9CE7,U+9CE9-9CF7,U+9CF9-9D00,U+9D02-9D09,U+9D0E,U+9D10,U+9D12-9D15,U+9D17-9D19,U+9D1B-9D20,U+9D22-9D23,U+9D25-9D26,U+9D28-9D31,U+9D33-9D34,U+9D36-9D38,U+9D3B,U+9D3D-9D48,U+9D4A-9D4C,U+9D4E-9D61,U+9D63-9D64,U+9D67-9D6C,U+9D6E-9D8D,U+9D8F-9D90,U+9D92-9D94,U+9D96-9DAD,U+9DAF,U+9DB1-9DBC,U+9DBE-9DD3,U+9DD5-9DDF,U+9DE1-9DE6,U+9DE8-9DE9,U+9DEB-9DF0,U+9DF2-9DFB,U+9DFD-9E07,U+9E09-9E15,U+9E17-9E1E,U+9E24,U+9E27,U+9E2E,U+9E30,U+9E34,U+9E3B-9E3C,U+9E40,U+9E4D,U+9E50,U+9E52-9E54,U+9E56,U+9E59,U+9E5D,U+9E5F-9E62,U+9E65,U+9E6E-9E6F,U+9E72,U+9E74-9E75,U+9E78-9E7D,U+9E80-9E81,U+9E83-9E86,U+9E89-9E8A,U+9E8C-9E8E,U+9E90-9E91,U+9E94-9E9C,U+9E9E,U+9EA0-9EA1,U+9EA4-9EA5,U+9EA7-9EB0,U+9EB5-9EB7,U+9EB9-9EBA,U+9EBC,U+9EBF-9EC3,U+9EC7-9EC8,U+9ECC,U+9ED0,U+9ED2-9ED3,U+9ED5-9ED7,U+9ED9-9EDA,U+9EDE,U+9EE1,U+9EE4,U+9EE6,U+9EE8,U+9EEB,U+9EED-9EEE,U+9EF0-9EF7,U+9EFA,U+9EFD,U+9EFF-9F03,U+9F06-9F0A,U+9F0C,U+9F0F,U+9F12,U+9F15-9F16,U+9F18,U+9F1A-9F1C,U+9F1E-9F1F,U+9F21,U+9F23-9F2B,U+9F2D-9F2E,U+9F30-9F36,U+9F38,U+9F40-9F43,U+9F45-9F4F,U+9F52-9F6C,U+9F6E-9F72,U+9F74-9F7C,U+9F7E,U+9F81-9F82,U+9F8D-9F8E,U+9F90-9F92,U+9F94-9F96,U+9F98,U+9F9C-9F9D,U+9FA2,U+9FA4-9FA5;font-display:swap;font-style:normal;font-weight:400}
     html.glass-force-font body,html.glass-force-font body *{font-family:var(--app-font)!important}
+    /* 强制换字体时，数字输入框仍用系统字，避免 1、7 这类数字看成一道竖线 */
+    html.glass-force-font body input[type="number"],html.glass-force-font body input[inputmode="numeric"],html.glass-force-font body .reply-num{font-family:-apple-system,"PingFang SC","Microsoft YaHei",system-ui,sans-serif!important;font-variant-numeric:tabular-nums}
     html.glass-force-font body :where(p,span,b,em,label,li,div){text-shadow:0 0 .5px rgba(255,255,255,.4)}
     html.glass-force-font body *{font-synthesis:none;-webkit-font-smoothing:antialiased}
     html.glass-force-font body :is(b,strong,h1,h2,h3,h4,button,.message-chat-text,.word-text,.chat-quiz-q,.wq-head b){font-weight:400!important}
@@ -1432,6 +1436,7 @@ body.page-open .status-clock i{display:none}
     .qq-pet{position:fixed;z-index:66;left:0;top:0;width:92px;touch-action:none;user-select:none;-webkit-user-select:none;cursor:grab;will-change:transform;transform:translate3d(0,0,0)}
     .qq-pet[hidden]{display:none!important}
     .qq-pet.qq-drag{cursor:grabbing}
+    .qq-pet.qq-dock{opacity:.9}
     .qq-pet.qq-pop .qq-pet-body{animation:qqPop .34s cubic-bezier(.2,.86,.24,1)}
     .qq-pet-body svg{display:block;width:100%;height:auto;pointer-events:none}
     .qq-pet-bubble{position:absolute;left:50%;bottom:calc(100% + 2px);z-index:6;transform:translateX(-50%);max-width:210px;width:max-content;background:#fff;border:1.5px solid #CFE1F3;border-radius:13px;padding:6px 10px;font-size:12.5px;line-height:1.45;color:#2B3C55;box-shadow:0 8px 18px rgba(40,70,110,.18);text-align:center}
@@ -2807,6 +2812,15 @@ body.page-open .status-clock i{display:none}
           <div class="beauty-bg-actions">
             <button type="button" class="beauty-mini primary" id="sysCheckUpdateBtn">检查更新</button>
             <button type="button" class="beauty-mini" id="sysHardReloadBtn">强制刷新</button>
+          </div>
+        </div>
+        <h3 class="beauty-inline-title">音乐账号</h3>
+        <div class="beauty-bg-row vertical">
+          <div class="beauty-bg-info">
+            <strong>网易云音乐</strong>
+            <span>换号或登录出问题时，在这里退出，再去音乐页重新扫码</span>
+          </div>
+          <div class="beauty-bg-actions">
             <button type="button" class="beauty-mini" id="sysNyLogoutBtn">退出网易云</button>
           </div>
         </div>
@@ -14192,6 +14206,41 @@ backdrop-filter: none;
     }
     function qqPetElFor(id){ return document.querySelector('.qq-pet[data-petid="' + String(id) + '"]'); }
     function qqPetElRef(){ return qqPets[0] ? qqPetElFor(qqPets[0].id) : null; }
+    /* 换到内容页（字卡/系统/音乐/设置等）时，把他的小人自动停到右下角，
+       否则它默认那片位置会正好压在正文上；回到首页和聊天页再放回原处 */
+    function qqPetAutoDockNow(){
+      try {
+        const chatOn = !!document.querySelector("#messageBlankPage.show");
+        const otherOn = !!document.querySelector(".app-page.show");
+        const dockY = Math.max(52, window.innerHeight - 112 - 14);
+        qqPets.forEach(p => {
+          const el = qqPetElFor(p.id);
+          if (!el) return;
+          if (!chatOn && otherOn) {
+            if (!p.docked) { p.dockMem = { x: p.x, y: p.y }; p.docked = true; }
+            p.x = Math.max(2, window.innerWidth - 100);
+            p.y = dockY;
+            el.classList.add("qq-dock");
+          } else if (p.docked) {
+            p.docked = false;
+            if (p.dockMem) { p.x = p.dockMem.x; p.y = p.dockMem.y; }
+            el.classList.remove("qq-dock");
+          }
+          qqPetPlace(el, p);
+        });
+        qqPetsSave();
+      } catch (e) {}
+    }
+    window.__qqPetAutoDock = qqPetAutoDockNow;
+    (function qqPetDockWatcher(){
+      let t = null;
+      const run = () => { if (t) return; t = setTimeout(() => { t = null; qqPetAutoDockNow(); }, 240); };
+      try {
+        const obs = new MutationObserver(run);
+        document.querySelectorAll(".app-page").forEach(pp => obs.observe(pp, { attributes: true, attributeFilter: ["class"] }));
+        document.addEventListener("visibilitychange", run);
+      } catch (e) {}
+    })();
     function qqPetPlace(el, p){
       const w = 92, h = 112;
       p.x = Math.max(2, Math.min(Math.max(2, window.innerWidth - w - 2), Number(p.x) || 0));
@@ -20311,6 +20360,8 @@ const makeQrMatrix = (function () {
   }
   function showTab(name){
     tab = name;
+    /* 没先打开论坛页就点 tab（或数据被清过）时别炸，先把当前会话的数据准备好 */
+    if (!cur && !ensureCur()) return;
     page.querySelectorAll('.fm-tabs button').forEach(function(b){ b.classList.toggle('on', b.dataset.tab === name); });
     feedEl.style.display = name === 'feed' ? '' : 'none';
     albumEl.style.display = name === 'album' ? 'grid' : 'none';
