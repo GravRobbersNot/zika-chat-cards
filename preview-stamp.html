@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-<title>字卡邮票册 · 概念版（可点）</title>
+<title>梦核空间 · 梦境邮册（概念版，可点）</title>
 <style>
   :root{
     --gold:#c8a469;
@@ -25,15 +25,25 @@
   body[data-skin="market"] #veil{background:
       radial-gradient(120% 66% at 50% -8%, rgba(255,186,110,.16), transparent 62%),
       linear-gradient(180deg, rgba(14,10,7,.66), rgba(10,8,6,.92) 52%, rgba(6,5,4,.96))}
+  #bloom{position:fixed;inset:0;pointer-events:none;z-index:1;
+    background:
+      radial-gradient(46% 24% at 50% 10%, rgba(205,228,255,.20), transparent 72%),
+      radial-gradient(34% 20% at 84% 66%, rgba(255,226,180,.10), transparent 74%),
+      radial-gradient(50% 26% at 18% 88%, rgba(150,190,230,.10), transparent 76%)}
+  #grain{position:fixed;inset:0;pointer-events:none;z-index:2;opacity:.055;mix-blend-mode:overlay;
+    background-image:url("data:image/svg+xml;charset=utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' width='140' height='140'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='140' height='140' filter='url(%23n)' opacity='.55'/%3E%3C/svg%3E")}
+  #vig{position:fixed;inset:0;pointer-events:none;z-index:3;
+    background:radial-gradient(120% 90% at 50% 40%, transparent 52%, rgba(2,4,8,.55) 100%)}
   body[data-skin="market"]{--gold:#c99b58;--gold-2:#eed3a2;--line:rgba(201,155,88,.42)}
   .app{position:relative;height:100%;display:flex;flex-direction:column;padding:calc(env(safe-area-inset-top) + 8px) 0 calc(env(safe-area-inset-bottom) + 6px)}
   /* ---------- 报头 ---------- */
   .masthead{flex:0 0 auto;padding:0 20px;text-align:center}
-  .masthead .en{font-size:9.5px;letter-spacing:.42em;color:var(--gold);opacity:.9}
-  .masthead h1{margin:6px 0 2px;font-size:27px;letter-spacing:.22em;font-weight:600;
-    background:linear-gradient(180deg,#fbf3e2,var(--gold) 62%,#8e6f3c);
+  .masthead .en{font-size:9px;letter-spacing:.46em;color:var(--gold);opacity:.85}
+  .masthead h1{margin:8px 0 2px;font-size:29px;letter-spacing:.3em;font-weight:500;
+    background:linear-gradient(180deg,#ffffff,#dbe9f6 30%,var(--gold-2) 62%,#a98a55);
     -webkit-background-clip:text;background-clip:text;color:transparent;
-    text-shadow:0 1px 0 rgba(0,0,0,.35)}
+    filter:drop-shadow(0 0 14px rgba(190,215,240,.5)) drop-shadow(0 1px 0 rgba(0,0,0,.4))}
+  .masthead .cn-sub{margin-top:1px;font-size:8.5px;letter-spacing:.5em;color:rgba(242,236,225,.5)}
   .rule{display:flex;align-items:center;gap:10px;margin:9px 0 0;color:var(--gold);opacity:.7}
   .rule i{flex:1 1 auto;height:1px;background:linear-gradient(90deg,transparent,var(--line),transparent)}
   .rule span{font-size:10px;letter-spacing:.28em;white-space:nowrap}
@@ -77,10 +87,10 @@
     background:linear-gradient(180deg, rgba(0,0,0,0) 46%, rgba(0,0,0,.42) 84%, rgba(0,0,0,.62)),
                radial-gradient(130% 90% at 50% 0, rgba(255,225,170,.1), transparent 62%);
     pointer-events:none}
-  .stamp .cap{position:absolute;left:0;right:0;bottom:0;padding:8px 9px 7px;color:#f5eee2;
+  .stamp .cap{position:absolute;left:0;right:0;bottom:0;padding:8px 8px 7px;color:#f5eee2;
     display:flex;align-items:flex-end;justify-content:space-between;gap:6px}
-  .stamp .cap b{font-size:10.5px;font-weight:600;letter-spacing:.14em;text-shadow:0 1px 3px rgba(0,0,0,.7)}
-  .stamp .cap em{font-style:normal;font-size:8.5px;letter-spacing:.1em;color:rgba(245,238,226,.7)}
+  .stamp .cap b{font-size:10px;font-weight:600;letter-spacing:.1em;text-shadow:0 1px 3px rgba(0,0,0,.7)}
+  .stamp .cap em{font-style:normal;font-size:7.2px;letter-spacing:.02em;color:rgba(245,238,226,.66);white-space:nowrap}
   .stamp .num{position:absolute;top:7px;right:7px;font-size:8px;letter-spacing:.1em;
     padding:2px 5px;border:1px solid rgba(255,255,255,.34);border-radius:2px;color:#fff9ee;
     background:rgba(0,0,0,.28);backdrop-filter:blur(2px)}
@@ -147,16 +157,20 @@
 <body data-skin="hall">
 <div id="bg"></div>
 <div id="veil"></div>
+<div id="bloom"></div>
+<div id="grain"></div>
+<div id="vig"></div>
 
 <div class="skin">
-  <button id="skinHall" class="on" aria-label="蓝金教堂主题"></button>
-  <button id="skinMarket" aria-label="暗金杂货主题"></button>
+  <button id="skinHall" class="on" aria-label="长廊区主题"></button>
+  <button id="skinMarket" aria-label="深夜区主题"></button>
 </div>
 
 <div class="app">
   <div class="masthead">
-    <div class="en">MAOMI SOCIETY</div>
-    <h1>猫咪社</h1>
+    <div class="en">D R E A M C O R E &nbsp; S P A C E</div>
+    <h1>梦核空间</h1>
+    <div class="cn-sub">LIMINAL ARCHIVE · NO.07</div>
     <div class="rule"><i></i><span id="days">在一起 218 天</span><i></i></div>
     <div class="stats">
       <span>本册 <b id="total">8</b> 枚</span>
@@ -174,8 +188,8 @@
 
   <div class="dock">
     <div class="pages"><i class="on"></i><i></i><i></i><i></i></div>
-    <div class="hint">点一枚邮票 → 翻到背面看字卡</div>
-    <button class="draw" id="drawBtn">洗 牌 · 抽 一 张</button>
+    <div class="hint">点一枚邮票 · 翻面看字卡</div>
+    <button class="draw" id="drawBtn">入 梦 · 抽 一 张</button>
   </div>
 </div>
 
@@ -184,10 +198,10 @@
   <div class="flipper" id="flipper">
     <div class="face front"><img id="vImg" alt=""><div class="goldframe"></div></div>
     <div class="face back">
-      <div class="ttl" id="vNo">NO. 01 · 玻璃长廊</div>
+      <div class="ttl" id="vNo">DREAMCORE · NO.01</div>
       <div class="txt" id="vTxt">今天也想见你一面。</div>
-      <div class="meta" id="vMeta">2026.12.30 · 猫咪社</div>
-      <div class="stampmark">猫咪社<br>已阅</div>
+      <div class="meta" id="vMeta">2026.12.30 · 梦核空间</div>
+      <div class="stampmark">梦核空间<br>已归档</div>
     </div>
   </div>
   <div class="vbtns">
@@ -200,8 +214,8 @@
 <script>
 (function(){
   var SKINS = {
-    hall:{ bg:'assets/stamp/hall1.jpg', bg2:'assets/stamp/hall3.jpg', label:'玻璃长廊' },
-    market:{ bg:'assets/stamp/market1.jpg', bg2:'assets/stamp/market4.jpg', label:'深夜杂货' }
+    hall:{ bg:'assets/stamp/hall1.jpg', bg2:'assets/stamp/hall3.jpg', label:'长廊区', en:'LIMINAL' },
+    market:{ bg:'assets/stamp/market1.jpg', bg2:'assets/stamp/market4.jpg', label:'深夜区', en:'NIGHT' }
   };
 
   var HALL = [
@@ -241,9 +255,9 @@
       d.innerHTML =
         '<div class="perf">' +
           '<div class="art"><img src="' + item.img + '" alt="" loading="lazy">' +
-            '<span class="postmark">MAOMI<br>SOCIETY</span>' +
+            '<span class="postmark">DREAM<br>CORE</span>' +
             '<span class="num">NO.' + item.no + '</span>' +
-            '<div class="cap"><b>' + SKINS[skin].label + '</b><em>218 天</em></div>' +
+            '<div class="cap"><b>' + SKINS[skin].label + '</b><em>' + SKINS[skin].en + ' · 218天</em></div>' +
           '</div>' +
         '</div>';
       d.addEventListener('click', function(){ open(item); });
@@ -259,11 +273,11 @@
     var viewer = document.getElementById('viewer');
     var flipper = document.getElementById('flipper');
     document.getElementById('vImg').src = item.img;
-    document.getElementById('vNo').textContent = 'NO. ' + item.no + ' · ' + SKINS[skin].label;
+    document.getElementById('vNo').textContent = 'DREAMCORE · NO.' + item.no + ' · ' + SKINS[skin].label;
     document.getElementById('vTxt').textContent = item.t;
     var d = new Date();
     document.getElementById('vMeta').textContent =
-      d.getFullYear() + '.' + String(d.getMonth()+1).padStart(2,'0') + '.' + String(d.getDate()).padStart(2,'0') + ' · 猫咪社';
+      d.getFullYear() + '.' + String(d.getMonth()+1).padStart(2,'0') + '.' + String(d.getDate()).padStart(2,'0') + ' · 梦核空间';
     viewer.classList.add('on');
     flipper.classList.remove('flip');
     /* 先给一眼票面，再自动翻到背面 */
