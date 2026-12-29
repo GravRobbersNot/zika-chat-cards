@@ -11861,12 +11861,12 @@ backdrop-filter: none;
       document.getElementById("callWidgetName").textContent = chat ? chat.name : "通话中";
       persistCallLive();
     }
-    function closeCall(durationText){
+    function closeCall(durationText, role){
       stopCallTimer();
       clearCallLive();
       document.getElementById("callLayer").hidden = true;
       document.getElementById("callWidget").hidden = true;
-      if (durationText) appendChatMessage(callChatId, { role: "contact", type: "text", text: durationText });
+      if (durationText) appendChatMessage(callChatId, { role: role === "mine" ? "mine" : "contact", type: "text", text: durationText });
       renderChatMessages();
     }
     function startIncomingCall(chatId){
@@ -11986,7 +11986,7 @@ backdrop-filter: none;
       document.getElementById("callLayer").hidden = true;
     });
     document.getElementById("callWidgetHangup").addEventListener("click", () => {
-      closeCall(`通话结束 ${formatCallTime(callSeconds)}`);
+      closeCall(`已挂断电话 · 通话 ${formatCallTime(callSeconds)}`, "mine");
     });
     /* 页面重载（手动刷新、自动更新、切前后台回来）以后，通话接着走，不因为刷新就断 */
     (function restoreLiveCall(){
