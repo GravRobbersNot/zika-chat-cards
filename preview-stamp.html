@@ -2,7 +2,7 @@
 <html lang="zh-CN">
 <head>
 <meta charset="utf-8" />
-<meta name="app-version" content="dc-11" />
+<meta name="app-version" content="dc-12" />
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover" />
 <title>梦核空间 · 碎片墙（概念版，可点）</title>
 <style>
@@ -458,6 +458,22 @@
   .bubbleHe{background:rgba(120,140,180,.14);color:#39424f;margin-right:22%}
   .ckit .pdel{position:absolute;top:8px;right:9px}
   .ckit{position:relative}
+  .avprev{padding:14px 12px;border-radius:16px;background:rgba(120,140,180,.1);border:1px solid rgba(120,140,180,.16);margin-bottom:10px}
+  .avrow{display:flex;align-items:flex-end;gap:8px}
+  .cavpv{width:26px;height:26px;flex:0 0 auto;border-radius:50%;overflow:hidden;background:linear-gradient(140deg,#cfd8e6,#a9b8cd);
+    display:flex;align-items:center;justify-content:center;color:#fff;font-size:11px}
+  .cavpv img{width:100%;height:100%;object-fit:cover}
+  .bubpv{max-width:74%;padding:9px 12px;border-radius:14px 14px 14px 4px;line-height:1.7;font-size:12.5px;
+    background:rgba(255,255,255,var(--balpha,.92));color:#2b3038;border:1px solid rgba(0,0,0,.05)}
+  .bubpv .btime{display:block;font-size:9px;font-weight:400;opacity:.45;margin-top:3px;text-align:right}
+  .sld{display:flex;align-items:center;gap:9px;margin-top:8px}
+  .sld span{font-size:10px;color:#8b95a5;flex:0 0 auto}
+  .sld input[type=range]{flex:1;-webkit-appearance:none;height:4px;border-radius:2px;
+    background:linear-gradient(90deg,#4a5f8c,#c6d2e2);outline:none}
+  .sld input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:20px;height:20px;border-radius:50%;
+    background:#fff;border:2px solid #4a5f8c;box-shadow:0 2px 6px rgba(40,60,90,.25)}
+  .sldv{text-align:center;margin-top:6px}
+  .sldv b{font-size:12px;color:#4a5f8c;font-weight:600}
   .tagw{position:relative;display:inline-block}
   .tagx{position:absolute;top:-6px;right:-6px;width:17px;height:17px;border-radius:50%;background:rgba(92,110,138,.88);box-shadow:0 1px 4px rgba(40,60,90,.25);
     color:#fff;font-size:11px;line-height:16px;text-align:center;font-weight:400}
@@ -1780,9 +1796,16 @@
     if(window.__dcModBack && window.__dcModBack()) return;
     closeMod();
   };
+  try{
+    var hcImg=LSK('dc_homecover',''); if(hcImg){ var ci=document.getElementById('coverImg'); if(ci) ci.src=hcImg; }
+    var hcNm=LSK('dc_homename',''); if(hcNm){ var cz=document.getElementById('coverZone'); if(cz) cz.innerHTML=hcNm+'<i>'+(S[skin].en||'')+'</i>'; }
+  }catch(e){}
   try{ var cd=document.getElementById('covDays'); if(cd){ cd.textContent='在一起 '+dcDays()+' 天'; cd.onclick=function(){ openMod('days'); }; } }catch(e){}
 
   function actBtn(html){ if(window.__dcAct) window.__dcAct(html); }
+  function dcApplyBg(k){
+    dcApplyBg(k);
+  }
   window.__dcAct=function(html){
     var a=document.getElementById('modAct'); if(!a) return;
     a.innerHTML=html||'';
@@ -1829,7 +1852,7 @@
 
     /* ——— 通讯录 ——— */
     function paintList(){
-      view='list'; modTitle.textContent='通讯录';
+      view='list'; modTitle.textContent='通讯录'; dcApplyBg('msg');
       actBtn('<button class="micon" id="aAdd" aria-label="新建">＋</button><button class="micon" id="aMore" aria-label="管理">⋯</button>');
       var rows=list.map(function(c){
         return '<div class="crow" data-c="'+c.id+'">'+
@@ -1888,7 +1911,7 @@
 
     /* ——— 聊天 ——— */
     function paintChat(){
-      view='chat'; manage=false; tab=null;
+      view='chat'; manage=false; tab=null; dcApplyBg('chat');
       var c=cById(cur)||list[0]; cur=c.id;
       modTitle.textContent=c.name||'他';
       actBtn('<button class="micon" id="aSet" aria-label="设置">⋯</button>');
@@ -2067,7 +2090,7 @@
 
     /* ——— 传讯设置（聊天页右上 ⋯） ——— */
     function paintSet(){
-      view='set'; modTitle.textContent='传讯设置';
+      view='set'; modTitle.textContent='传讯设置'; dcApplyBg('msgset');
       actBtn('<button class="micon" id="aBack3">‹</button>');
       var c=cById(cur)||list[0];
       var bgmap=LSK('dc_chatbg',{}), night=LSK('dc_night',{});
@@ -3773,17 +3796,22 @@
           '<button class="mb'+(fnt==='serif'?' on':'')+'" data-fnt="serif">宋体</button>'+
           '<button class="mb'+(fnt==='round'?' on':'')+'" data-fnt="round">圆体</button>'+
         '</div></div>'+
-        '<div class="mfld"><label>头像大小</label><div class="mbtns">'+
-          '<button class="mb" data-av="-2">小</button><span class="mval" id="avVal">'+av+' px</span><button class="mb" data-av="2">大</button>'+
-        '</div></div>'+
-        '<div class="mfld"><label>气泡浓度</label><div class="mbtns">'+
-          '<button class="mb" data-al="-8">更透</button><span class="mval" id="alVal">'+al+'%</span><button class="mb" data-al="8">更实</button>'+
-        '</div></div>'+
-        '<div class="mfld"><label>气泡字号</label><div class="mbtns">'+
-          '<button class="mb" data-fs="-0.5">小</button>'+
-          '<span class="mval">'+fs+' px</span>'+
-          '<button class="mb" data-fs="0.5">大</button>'+
-        '</div></div>'+
+        '<div class="mfld"><label>头像大小 · 拖一下看效果</label>'+
+          '<div class="avprev" id="avPrev">'+
+            '<div class="avrow"><div class="cavpv" id="pvAv"><img id="pvAvImg" alt=""></div>'+
+              '<div class="bubpv" id="pvBub">云停在窗边，一直没走。<b class="btime">02:40</b></div></div>'+
+          '</div>'+
+          '<div class="sld"><span>20</span><input type="range" id="avR" min="20" max="48" step="1" value="'+av+'"><span>48</span></div>'+
+          '<div class="sldv"><b id="avVal">'+av+' px</b></div>'+
+        '</div>'+
+        '<div class="mfld"><label>气泡字号 · 拖一下看效果</label>'+
+          '<div class="sld"><span>11</span><input type="range" id="fsR" min="11" max="18" step="0.5" value="'+fs+'"><span>18</span></div>'+
+          '<div class="sldv"><b id="fsVal">'+fs+' px</b></div>'+
+        '</div>'+
+        '<div class="mfld"><label>气泡浓度</label>'+
+          '<div class="sld"><span>30%</span><input type="range" id="alR" min="30" max="100" step="2" value="'+al+'"><span>100%</span></div>'+
+          '<div class="sldv"><b id="alVal">'+al+'%</b></div>'+
+        '</div>'+
         '<div class="mfld"><label>聊天背景（梦核空间里的图）</label>'+
           '<div class="imgrid" id="bgGrid">'+
             SITE.map(function(x){
@@ -3793,8 +3821,18 @@
           '</div>'+
           '<div class="mbtns" style="margin-top:8px"><button class="mb" id="bBgR">用默认底色</button></div>'+
         '</div>'+
+        '<div class="mfld"><label>首页最上面的横条（云间区）</label>'+
+          '<div class="pgrow" style="margin-top:6px"><div class="pgthumb" id="hcThumb"'+(LSK('dc_homecover','')?' style="background-image:url(\''+(LSK('dc_homecover','').indexOf('data:')===0?LSK('dc_homecover',''):((IMGS||{})[LSK('dc_homecover','')]||''))+'\')"':'')+'></div>'+
+            '<span>云间区 · 那条横条图和标题</span>'+
+            '<button class="mb" id="hcUp">换图</button><button class="mb" id="hcReset">重置</button></div>'+
+          '<div class="fcard" style="margin-top:8px"><label class="flab">横条上的字</label>'+
+            '<div class="frow"><input class="minput full" id="hcName" maxlength="10" value="'+esc(LSK('dc_homename','云间区'))+'">'+
+            '<button class="mbtn" id="hcNameSave">改</button></div></div>'+
+        '</div>'+
         '<div class="mfld"><label>每个页面单独换背景</label><div class="pgl">'+
-          [['home','首页'],['msg','通讯录与聊天'],['cards','字卡库'],['music','音乐'],['forum','论坛'],['slack','摸鱼小记'],['system','系统'],['beauty','字卡美化']].map(function(x){
+          [['home','首页'],['msg','通讯录'],['chat','聊天'],['msgset','传讯设置'],['cards','字卡库'],['reply','字卡回复'],
+           ['beauty','字卡美化'],['system','系统'],['slack','摸鱼小记'],['tarot','塔罗'],['music','音乐'],
+           ['checkin','查岗'],['forum','论坛'],['location','位置'],['days','在一起'],['gallery','照片墙']].map(function(x){
             var has=(bgmap[x[0]]?' style="background-image:url(\''+((bgmap[x[0]].indexOf('data:')===0)?bgmap[x[0]]:((IMGS||{})[bgmap[x[0]]]||''))+ '\')"':'');
             return '<div class="pgrow"><div class="pgthumb"'+has+'></div><span>'+x[1]+'</span>'+
               '<button class="mb" data-pgb="'+x[0]+'">换图</button><button class="mb" data-pgr="'+x[0]+'">重置</button></div>';
@@ -3814,18 +3852,32 @@
       [].slice.call(modBody.querySelectorAll('[data-fnt]')).forEach(function(b4){
         b4.onclick=function(){ save({font:b4.dataset.fnt}); toast('字体换了'); };
       });
+      var avR=document.getElementById('avR'), fsR=document.getElementById('fsR'), alR=document.getElementById('alR');
+      var pvAv=document.getElementById('pvAv'), pvBub=document.getElementById('pvBub'), pvImg=document.getElementById('pvAvImg');
+      if(pvImg){ var c0=LSK('dc_contacts',[{id:'him',name:'他',ava:''}])||[]; if(c0[0]&&c0[0].ava) pvImg.src=c0[0].ava; else pvImg.style.display='none'; }
+      function applyPrev(){
+        if(pvAv) pvAv.style.width=pvAv.style.height=avR.value+'px';
+        if(pvBub) pvBub.style.fontSize=fsR.value+'px';
+        if(pvBub) pvBub.style.setProperty('--balpha',(alR.value/100).toString());
+        var a1=document.getElementById('avVal'); if(a1) a1.textContent=avR.value+' px';
+        var f1=document.getElementById('fsVal'); if(f1) f1.textContent=fsR.value+' px';
+        var l1=document.getElementById('alVal'); if(l1) l1.textContent=alR.value+'%';
+      }
+      function commit(){
+        var x=LSK('dc_beauty',{});
+        x.av=+avR.value; x.fs=+fsR.value; x.alpha=+alR.value;
+        LSS('dc_beauty',x); applyPrev();
+      }
+      if(avR){ avR.oninput=function(){ applyPrev(); }; avR.onchange=commit;
+        fsR.oninput=function(){ applyPrev(); }; fsR.onchange=commit;
+        alR.oninput=function(){ applyPrev(); }; alR.onchange=commit; applyPrev(); }
       [].slice.call(modBody.querySelectorAll('[data-av]')).forEach(function(b5){
         b5.onclick=function(){
           var v=(LSK('dc_beauty',{}).av||26)+parseFloat(b5.dataset.av);
           save({av:Math.max(20,Math.min(44,v))});
         };
       });
-      [].slice.call(modBody.querySelectorAll('[data-al]')).forEach(function(b6){
-        b6.onclick=function(){
-          var v=(LSK('dc_beauty',{}).alpha==null?92:LSK('dc_beauty',{}).alpha)+parseFloat(b6.dataset.al);
-          save({alpha:Math.max(30,Math.min(100,v))});
-        };
-      });
+
       [].slice.call(modBody.querySelectorAll('#bgGrid i')).forEach(function(cell){
         cell.onclick=function(){ save({bg:cell.dataset.u}); toast('聊天背景换好了'); };
       });
@@ -3848,6 +3900,25 @@
         };
         inp.click();
       }
+      var hcUp=document.getElementById('hcUp'); if(hcUp) hcUp.onclick=function(){
+        upImg(function(u){
+          LSS('dc_homecover',u);
+          var im=document.getElementById('coverImg'); if(im){ im.src=u; }
+          toast('首页那条横条换好了'); paint();
+        });
+      };
+      var hcR=document.getElementById('hcReset'); if(hcR) hcR.onclick=function(){
+        LSS('dc_homecover','');
+        var im=document.getElementById('coverImg'); if(im){ im.src=S[skin].cover; }
+        toast('回到默认那条'); paint();
+      };
+      var hcS=document.getElementById('hcNameSave'); if(hcS) hcS.onclick=function(){
+        var v=(document.getElementById('hcName').value||'').trim();
+        if(!v){ toast('写个字'); return; }
+        LSS('dc_homename',v);
+        var z=document.getElementById('coverZone'); if(z) z.innerHTML=v+'<i>'+(S[skin].en||'')+'</i>';
+        toast('横条的字改了'); paint();
+      };
       [].slice.call(modBody.querySelectorAll('[data-pgb]')).forEach(function(btn){
         btn.onclick=function(){
           var k=btn.dataset.pgb;
