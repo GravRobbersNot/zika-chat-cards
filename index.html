@@ -33,7 +33,7 @@
 </script>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover" />
-  <meta name="app-version" content="20261230-099" />
+  <meta name="app-version" content="20261230-100" />
   <title>回忆录 · 玻璃长廊传讯字卡 - 手机端陪伴聊天字卡网页</title>
   <meta name="description" content="回忆录（玻璃长廊 · 传讯字卡）：手机端陪伴感聊天网页。导入字卡让梦角随机回话，支持字卡库分组、问卷、查岗报备、好友动态、表情包、图片、位置、网易云音乐卡片、语音通话与后台保活，所有数据只存本机，不联网上传。" />
   <meta name="keywords" content="回忆录,玻璃长廊,传讯字卡,字卡聊天,陪伴网页,梦角,查岗,报备,好友动态,网易云音乐卡片,单文件网页,手机聊天网页" />
@@ -8138,7 +8138,7 @@ backdrop-filter: none;
       try { alert("论坛还在装配，稍等一下再点"); } catch (e) {}
     }
     window.openForumPage = openForumPage;
-    try { window.__glassNav = { slack: () => { try { document.querySelectorAll('.app-page.show').forEach(p => p.classList.remove('show')); } catch (e) {} openSlackPage(); }, qq: () => { try { document.querySelectorAll('.app-page.show').forEach(p => p.classList.remove('show')); } catch (e) {} openQQPage(); }, tarot: () => { try { document.querySelectorAll('.app-page.show').forEach(p => p.classList.remove('show')); } catch (e) {} openTarotPage(); }, music: () => { try { document.querySelectorAll('.app-page.show').forEach(p => p.classList.remove('show')); } catch (e) {} openMusicPage(); }, home: () => { try { document.querySelectorAll('.app-page.show').forEach(p => p.classList.remove('show')); } catch (e) {} try { showHomeEnter(); } catch (e) {} }, word: () => openWordPage(), reply: () => { try { document.querySelectorAll('.app-page.show').forEach(p => p.classList.remove('show')); } catch (e) {} openReplyPage(); }, system: () => { try { document.querySelectorAll('.app-page.show').forEach(p => p.classList.remove('show')); } catch (e) {} openSystemLanding(); }, msg: () => showMessageList(), beauty: () => openBeautyPage(), checkin: () => { try { document.querySelectorAll('.app-page.show').forEach(p => p.classList.remove('show')); } catch (e) {} openCheckinPage(); }, forum: () => { try { document.querySelectorAll('.app-page.show').forEach(p => p.classList.remove('show')); } catch (e) {} openForumPage(); }, location: () => { try { document.querySelectorAll('.app-page.show').forEach(p => p.classList.remove('show')); } catch (e) {} openSlackManagePage(); } }; } catch (e) {}
+    try { window.__glassNav = { slack: () => { try { document.querySelectorAll('.app-page.show').forEach(p => p.classList.remove('show')); } catch (e) {} openSlackPage(); }, qq: () => { try { document.querySelectorAll('.app-page.show').forEach(p => p.classList.remove('show')); } catch (e) {} openQQPage(); }, tarot: () => { try { document.querySelectorAll('.app-page.show').forEach(p => p.classList.remove('show')); } catch (e) {} openTarotPage(); }, music: () => { try { document.querySelectorAll('.app-page.show').forEach(p => p.classList.remove('show')); } catch (e) {} openMusicPage(); }, home: () => { try { document.querySelectorAll('.app-page.show').forEach(p => p.classList.remove('show')); } catch (e) {} try { showHomeEnter(); } catch (e) {} }, word: () => openWordPage(), reply: () => { try { document.querySelectorAll('.app-page.show').forEach(p => p.classList.remove('show')); } catch (e) {} openReplyPage(); }, system: () => { try { document.querySelectorAll('.app-page.show').forEach(p => p.classList.remove('show')); } catch (e) {} openSystemLanding(); }, msg: () => showMessageList(), beauty: () => openBeautyPage(), checkin: () => { try { document.querySelectorAll('.app-page.show').forEach(p => p.classList.remove('show')); } catch (e) {} openCheckinPage(); } }; } catch (e) {}
     features.forEach((item, i) => {
       const card = document.createElement("article");
       card.className = "card";
@@ -18695,19 +18695,8 @@ const makeQrMatrix = (function () {
 
     renderList();
     paintNow();
-    // 直接打开：index.html#music / #chat / #cards / #checkin / #forum / #location / #days
-    (function(){
-      var H=(location.hash||"").replace("#",""); if(!H) return;
-      var MAP={ music:"music", chat:"msg", msg:"msg", cards:"word", checkin:"checkin",
-                forum:"forum", location:"location", days:"system", photos:"slack", system:"system" };
-      var key=MAP[H]; if(!key) return;
-      var n=0;
-      (function run(){
-        if(document.body.classList.contains("gate-locked")){ if(n++<200) setTimeout(run,300); return; }
-        var nav=window.__glassNav;
-        if(!nav || typeof nav[key]!=="function"){ if(n++<60) setTimeout(run,150); return; }
-        try{ nav[key](); }catch(e){}
-      })();
+    // 直接打开：index.html#music
+    if (location.hash === "#music") setTimeout(() => window.openMusicPage(), 260);
     })();
   })();
   </script>
