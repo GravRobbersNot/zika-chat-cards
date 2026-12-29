@@ -33,7 +33,7 @@
 </script>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover" />
-  <meta name="app-version" content="20261230-103" />
+  <meta name="app-version" content="20261230-104" />
   <title>浅梦层 · 玻璃长廊传讯字卡 - 手机端陪伴聊天字卡网页</title>
   <meta name="description" content="浅梦层（玻璃长廊 · 传讯字卡）：手机端陪伴感聊天网页。导入字卡让梦角随机回话，支持字卡库分组、问卷、查岗报备、好友动态、表情包、图片、位置、网易云音乐卡片、语音通话与后台保活，所有数据只存本机，不联网上传。" />
   <meta name="keywords" content="浅梦层,玻璃长廊,传讯字卡,字卡聊天,陪伴网页,梦角,查岗,报备,好友动态,网易云音乐卡片,单文件网页,手机聊天网页" />
@@ -1671,17 +1671,17 @@ html.dream-ui #homeEnter,html.dream-ui .top-info,html.dream-ui .bottom-info{disp
 #dcHome .dh-track{display:flex;height:100%;width:100%}
 #dcHome .dh-board{position:relative;flex:0 0 100%;width:100%;height:100%;scroll-snap-align:start;scroll-snap-stop:always}
 #dcHome .dh-wg{position:absolute;display:flex;flex-direction:column;overflow:hidden;border-radius:13px;cursor:pointer;
-  background:linear-gradient(180deg,rgba(250,251,252,.95),rgba(233,236,241,.92));
+  background:linear-gradient(180deg,#f8f8fa,#ebebef);
   box-shadow:0 12px 26px rgba(8,12,18,.42),0 3px 8px rgba(8,12,18,.3),inset 0 1px 0 rgba(255,255,255,.9);
   color:#3b3e46;transition:transform .16s}
 #dcHome .dh-wg:active{transform:scale(.975)}
 #dcHome .dh-wg .wgi{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:0}
-#dcHome .dh-wg .wgtint{position:absolute;inset:0;z-index:1;background:linear-gradient(180deg,rgba(246,249,251,.7),rgba(238,243,247,.84))}
-#dcHome .dh-bar{position:relative;z-index:2;flex:0 0 auto;height:16px;display:flex;align-items:center;gap:3px;padding:0 8px;
+#dcHome .dh-wg .wgtint{position:absolute;inset:0;z-index:1;background:linear-gradient(180deg,rgba(246,247,250,.5),rgba(240,241,245,.62) 60%,rgba(232,233,238,.7))}
+#dcHome .dh-bar{position:relative;z-index:2;flex:0 0 auto;height:20px;display:flex;align-items:center;gap:3.5px;padding:0 9px;
   background:linear-gradient(180deg,rgba(255,255,255,.94),rgba(244,246,249,.9));border-bottom:1px solid rgba(20,24,34,.06)}
-#dcHome .dh-bar i{width:4px;height:4px;border-radius:50%;background:#c9ccd4}
-#dcHome .dh-bar b{margin-left:4px;font-size:5.6px;letter-spacing:.16em;color:#858995;font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-#dcHome .dh-bar em{margin-left:auto;font-style:normal;font-size:5.2px;letter-spacing:.1em;color:#aeb1b9}
+#dcHome .dh-bar i{width:5.4px;height:5.4px;border-radius:50%;background:#b7bac2}
+#dcHome .dh-bar b{margin-left:5px;font-size:7.4px;letter-spacing:.1em;color:#3c404a;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#dcHome .dh-bar em{margin-left:auto;font-style:normal;font-size:6.4px;font-weight:600;letter-spacing:.06em;color:#6a6f7a}
 #dcHome .dh-body{position:relative;z-index:2;flex:1 1 auto;min-height:0;padding:7px 8px;display:flex;flex-direction:column;gap:5px}
 #dcHome .dh-wg.circ .dh-bar{height:0;padding:0;border:0;background:none;overflow:hidden;opacity:0;position:absolute}
 #dcHome .dh-wg.circ .dh-body{align-items:center;justify-content:center;padding:6px}
@@ -1696,6 +1696,9 @@ html.dream-ui #homeEnter,html.dream-ui .top-info,html.dream-ui .bottom-info{disp
 #dcHome .wdisc{flex:1 1 auto;display:flex;align-items:center;justify-content:center}
 #dcHome .wdisc .pl{position:relative;width:60%;aspect-ratio:1/1;border-radius:50%;background:radial-gradient(circle at 50% 50%,#2b2d33 0 17%,#191b1f 17% 26%,#3c3f46 26% 27%,#14161a 27% 62%,#3c3f46 62% 63%,#1b1d22 63% 100%);box-shadow:0 8px 18px rgba(0,0,0,.3),inset 0 0 0 1px rgba(255,255,255,.08)}
 #dcHome .wdisc .pl img{position:absolute;inset:26%;width:48%;height:48%;border-radius:50%;object-fit:cover}
+#dcHome .wdisc .arm{position:absolute;right:-4%;top:-6%;width:38%;height:38%;transform:rotate(28deg)}
+#dcHome .wdisc .arm:before{content:"";position:absolute;left:50%;top:0;width:2px;height:74%;background:#c8cbd2;border-radius:2px}
+#dcHome .wdisc .arm:after{content:"";position:absolute;left:calc(50% - 3px);bottom:0;width:6px;height:6px;border-radius:50%;background:#b7bac2}
 #dcHome .wctl{display:flex;align-items:center;gap:5px}
 #dcHome .wctl i{width:13px;height:13px;border-radius:50%;background:linear-gradient(180deg,#fff,#e4e6ea);display:grid;place-items:center;font-size:6px;color:#6d717b;font-style:normal}
 #dcHome .wbar2{flex:1 1 auto;height:3px;border-radius:2px;background:#dfe1e7;position:relative}
@@ -21261,7 +21264,7 @@ const makeQrMatrix = (function () {
   function body(it){
     var s=it.sub;
     if(s==="chat") return '<div class="dh-body"><div class="wchat"><div class="b">'+esc(it.alt||"云停在窗边，一直没走。")+'</div><div class="b me">那我等它走。</div><div class="in">说点什么…</div></div></div>';
-    if(s==="disc") return '<div class="dh-body"><div class="wdisc"><div class="pl"><img src="'+IMG.music+'" alt=""></div></div><div class="wctl"><i>◀</i><i>▶</i><i>■</i><div class="wbar2"></div></div></div>';
+    if(s==="disc") return '<div class="dh-body"><div class="wdisc"><div class="pl"><img src="'+IMG.music+'" alt=""><i class="arm"></i></div></div><div class="wctl"><i>◀</i><i>▶</i><i>■</i><div class="wbar2"></div></div></div>';
     if(s==="stack") return '<div class="dh-body"><div class="wstack"><div class="c c1">'+esc(it.alt||"抽到一张星星的卡。")+'</div><div class="c c2">夜里我把窗开着，云就进来了。</div></div></div>';
     if(s==="search") return '<div class="dh-body"><div class="wsearch">⌕ '+esc(it.alt||"这会儿在干嘛？")+'</div><div class="wchips"><span class="on">在忙</span><span>在摸鱼</span><span>刚睡醒</span></div></div>';
     if(s==="note") return '<div class="dh-body"><div class="wnote"><b>'+esc(it.bar||"论坛")+'</b><s>'+esc(it.alt||"窗外的云挂了一整天。")+'</s><s>· 点赞 3　· 评论 1</s><s>· 刚发的</s></div></div>';
