@@ -651,7 +651,8 @@
     if(!k) { toast('这里只做装饰'); return; }
     if(k==='clock'){ toast('就现在 · '+new Date().toTimeString().slice(0,5)); return; }
     if(k==='days'){ toast('在一起 218 天'); return; }
-    var url = MAIN + (k==='music' ? '#music' : '');
+    var H={msg:'chat',cards:'cards',music:'music',checkin:'checkin',forum:'forum',location:'location',wall:'photos'};
+    var url = MAIN + (H[k] ? '#'+H[k] : '');
     try{ window.open(url,'_blank'); }catch(e){ location.href=url; }
   }
   track.addEventListener('click',function(e){
