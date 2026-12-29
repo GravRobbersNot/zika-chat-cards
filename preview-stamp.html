@@ -2,7 +2,7 @@
 <html lang="zh-CN">
 <head>
 <meta charset="utf-8" />
-<meta name="app-version" content="dc-5" />
+<meta name="app-version" content="dc-6" />
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover" />
 <title>梦核空间 · 碎片墙（概念版，可点）</title>
 <style>
@@ -445,6 +445,17 @@
   .cl.chatnight{background-color:#15161c!important;background-image:none!important}
   .cl.chatnight .bub{background:rgba(255,255,255,.1);color:#e4e8f0;border-color:rgba(255,255,255,.12)}
   .cl.chatnight .bub.me{background:#3c5f4a;color:#eaf3ec}
+  .daycard{border-radius:20px;padding:30px 18px 26px;text-align:center;color:#fff;
+    background:linear-gradient(160deg,#9fb0c8,#5f7191 70%,#4b5b78);box-shadow:0 14px 36px rgba(50,70,100,.28);margin:0 0 14px}
+  .daycard .dnum{display:block;font-size:52px;font-weight:300;letter-spacing:.04em;line-height:1}
+  .daycard .dlab{display:block;font-size:10px;letter-spacing:.14em;opacity:.72;margin-top:10px}
+  .daycard .dsub{display:block;font-style:normal;font-size:10.5px;letter-spacing:.08em;opacity:.6;margin-top:12px}
+  .drow{display:flex;align-items:center;gap:5px}
+  .dsel{flex:1;text-align:center;text-align-last:center;padding:0 4px}
+  .dunit{font-size:11px;color:#8496a6;flex:0 0 auto}
+  .mcard big .dlab{}
+  .dlab{font-size:9px;letter-spacing:.24em;opacity:.5;margin-top:8px}
+  .dsub{font-size:10.5px;letter-spacing:.06em;opacity:.6;margin-top:10px}
   .syssec{font-size:9px;letter-spacing:.2em;color:#8b93a2;font-weight:700;margin:16px 2px 6px}
   .sysrow{border-radius:16px;border:1px solid rgba(120,140,180,.2);background:rgba(255,255,255,.7);
     padding:12px 13px;margin-bottom:8px}
@@ -1396,7 +1407,7 @@
       body='<div class="wgb"><div class="wmap"><div class="pin"></div><div class="rv">'+(it.alt||'1.8 km')+' · 不在身边</div></div></div>';
       bar='位置';
     }else if(it.sub==='num'){
-      body='<div class="wgb"><div class="wnum"><b>'+(it.alt||'218')+'</b><s>天 · 在一起</s></div></div>';
+      body='<div class="wgb"><div class="wnum"><b>'+dcDays()+'</b><s>天 · 在一起</s></div></div>';
       bar='在一起';
     }else if(it.sub==='preview'){
       body='<div class="wgb"><div class="wprev"><div class="big"><img src="'+img('cover')+'" alt=""></div>'+
@@ -1684,6 +1695,21 @@
 
 
   /* ===================== 梦核空间 · 站内功能页 ===================== */
+  function dcDays(){
+    var ds=LSK('dc_date','');
+    if(ds){
+      var m=/^(\d{4})-(\d{1,2})-(\d{1,2})$/.exec(ds);
+      if(m){
+        var d=new Date(+m[1],+m[2]-1,+m[3]);
+        var t=new Date(); t.setHours(0,0,0,0);
+        if(!isNaN(d.getTime())){
+          var n=Math.floor((t.getTime()-d.getTime())/86400000)+1;
+          if(n>0){ LSS('dc_days',n); return n; }
+        }
+      }
+    }
+    return LSK('dc_days',218);
+  }
   var MODTITLE={msg:'传讯',cards:'字卡库',music:'音乐',checkin:'查岗',forum:'论坛',location:'位置',days:'在一起天数',gallery:'照片墙',survey:'问卷',tarot:'塔罗',slack:'摸鱼小记',reply:'字卡回复',beauty:'字卡美化',system:'系统'};
   var modEl=document.getElementById('mod'), modBody=document.getElementById('modBody'), modTitle=document.getElementById('modTitle');
   function LSK(k,d){ try{ var v=localStorage.getItem(k); return v?JSON.parse(v):d; }catch(e){ return d; } }
@@ -1696,7 +1722,7 @@
     if(window.__dcModBack && window.__dcModBack()) return;
     closeMod();
   };
-  try{ document.getElementById('covDays').onclick=function(){ openMod('days'); }; }catch(e){}
+  try{ var cd=document.getElementById('covDays'); if(cd){ cd.textContent='在一起 '+dcDays()+' 天'; cd.onclick=function(){ openMod('days'); }; } }catch(e){}
 
   window.__dcAct=function(html){
     var a=document.getElementById('modAct'); if(!a) return;
@@ -3018,17 +3044,58 @@
 
   /* —— 在一起天数 —— */
   function rDays(){
-    var n=LSK('dc_days',218);
-    modBody.innerHTML='<div class="mcard big" id="dd">'+n+'<div style="font-size:9px;letter-spacing:.24em;opacity:.5;margin-top:8px">天 · 在一起</div></div>'+
-      '<div class="mrow" style="margin-top:12px"><input id="dn" class="minput" inputmode="numeric" value="'+n+'"><button id="dset" class="mbtn pri">保存</button></div>';
-    document.getElementById('dset').onclick=function(){
-      var v=parseInt(document.getElementById('dn').value,10);
-      if(!(v>=0)) { toast('写个数字'); return; }
-      LSS('dc_days',v);
-      document.getElementById('dd').innerHTML=v+'<div style="font-size:9px;letter-spacing:.24em;opacity:.5;margin-top:8px">天 · 在一起</div>';
-      var sp=document.querySelector('.cover .c1 span'); if(sp) sp.textContent='在一起 '+v+' 天';
-      toast('已改成 '+v+' 天');
-    };
+    function fmt(d){ return d.getFullYear()+'-'+('0'+(d.getMonth()+1)).slice(-2)+'-'+('0'+d.getDate()).slice(-2); }
+    function parse(str){
+      var m=/^(\d{4})-(\d{1,2})-(\d{1,2})$/.exec(String(str||''));
+      if(!m) return null;
+      var y=+m[1], mo=+m[2], da=+m[3];
+      if(mo<1||mo>12||da<1||da>31) return null;
+      var d=new Date(y,mo-1,da);
+      if(d.getFullYear()!==y||d.getMonth()!==mo-1||d.getDate()!==da) return null;
+      return d;
+    }
+    function daysSince(dateStr){
+      var d=parse(dateStr); if(!d) return null;
+      var t0=new Date(); t0.setHours(0,0,0,0);
+      return Math.floor((t0.getTime()-d.getTime())/86400000)+1;
+    }
+    var dateStr=LSK('dc_date','');
+    if(!dateStr){
+      var legacy=LSK('dc_days',null);
+      if(legacy){ var t=new Date(); t.setHours(0,0,0,0); t.setDate(t.getDate()-(legacy-1)); dateStr=fmt(t); LSS('dc_date',dateStr); }
+    }
+    function paint(){
+      var n=daysSince(dateStr);
+      var d=parse(dateStr);
+      modTitle.textContent='在一起';
+      var y0=d?d.getFullYear():2000, m0=d?d.getMonth()+1:1, d0=d?d.getDate():1;
+      var ys=''; for(var y=2000;y<=2026;y++){ ys+='<option value="'+y+'"'+(y===y0?' selected':'')+'>'+y+'</option>'; }
+      var ms=''; for(var m=1;m<=12;m++){ ms+='<option value="'+m+'"'+(m===m0?' selected':'')+'>'+m+'</option>'; }
+      var ds2=''; for(var dd=1;dd<=31;dd++){ ds2+='<option value="'+dd+'"'+(dd===d0?' selected':'')+'>'+dd+'</option>'; }
+      modBody.innerHTML=
+        '<div class="daycard" id="dd"><b class="dnum">'+(n===null?'—':n)+'</b>'+
+          '<s class="dlab">天 · 在一起</s>'+
+          '<i class="dsub">'+(d?(d.getFullYear()+' 年 '+(d.getMonth()+1)+' 月 '+d.getDate()+' 日 开始'):'还没填开始的那一天')+'</i></div>'+
+        '<div class="fcard"><label class="flab">在一起的那一天（填年月日，天数自动算）</label>'+
+          '<div class="drow"><select class="minput dsel" id="dY">'+ys+'</select><span class="dunit">年</span>'+
+          '<select class="minput dsel" id="dM">'+ms+'</select><span class="dunit">月</span>'+
+          '<select class="minput dsel" id="dD">'+ds2+'</select><span class="dunit">日</span></div>'+
+          '<s>当天算第 1 天，之后每天加 1；保存后首页封面上的「在一起 X 天」和那张圆卡一起变</s></div>'+
+        '<button class="mbtn pri wide" id="dSave">保存</button>'+
+        (n!==null&&n>0?'<div class="fcard"><div class="srow"><b>已经走过的日子</b></div><s>'+
+          Math.floor((n-1)/365)+' 年 '+Math.floor((n-1)%365/30)+' 个月 · 一共 '+(n-1)+' 个整夜</s></div>':'');
+      function grab(){ return document.getElementById('dY').value+'-'+document.getElementById('dM').value+'-'+document.getElementById('dD').value; }
+      document.getElementById('dSave').onclick=function(){
+        var v=grab();
+        if(!parse(v)){ toast('这个日子不成立，看看月份和天数'); return; }
+        dateStr=v; LSS('dc_date',dateStr);
+        var nn=daysSince(dateStr); LSS('dc_days',nn);
+        var sp=document.getElementById('covDays'); if(sp) sp.textContent='在一起 '+nn+' 天';
+        [].slice.call(document.querySelectorAll('[data-days]')).forEach(function(el){ el.textContent=nn; });
+        toast('改成 '+nn+' 天了'); paint(); if(window.__dcRedraw) window.__dcRedraw();
+      };
+    }
+    paint();
   }
 
   /* —— 照片墙 —— */
