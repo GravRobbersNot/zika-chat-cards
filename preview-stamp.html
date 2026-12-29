@@ -86,6 +86,11 @@
     box-shadow:inset 0 0 0 1px rgba(255,255,255,.13),inset 0 -18px 24px -18px rgba(0,0,0,.8);
     mix-blend-mode:soft-light}
   .w.txtblock:after,.w.clock:after{mix-blend-mode:screen;opacity:.85}
+  .anno{position:absolute;pointer-events:none;z-index:14;line-height:1.55;
+    font-size:5.6px;letter-spacing:.15em;color:rgba(255,255,255,.42);white-space:nowrap}
+  .anno:before{content:"";display:block;width:10px;height:1px;margin-bottom:3.5px;
+    background:linear-gradient(90deg,rgba(255,255,255,.45),rgba(255,255,255,.05))}
+  .anno span{display:block;text-shadow:0 1px 6px rgba(0,0,0,.85)}
   .deco{position:absolute;display:grid;place-items:center;text-align:center;pointer-events:none;
     border:1px dashed rgba(255,255,255,.2);background:radial-gradient(120% 120% at 34% 18%,rgba(255,255,255,.05),transparent 62%);
     box-shadow:inset 0 0 22px rgba(0,0,0,.28)}
@@ -96,16 +101,17 @@
     background:linear-gradient(180deg,rgba(4,7,12,.36),rgba(6,10,16,.06) 26%,rgba(6,10,16,.24) 54%,rgba(5,8,13,.86))}
   body[data-skin="market"] .w .tint{background:linear-gradient(180deg,rgba(10,7,5,.4),rgba(12,8,6,.1) 26%,rgba(12,8,6,.26) 54%,rgba(8,5,4,.88))}
   .w .idx{position:absolute;left:8px;top:6px;font-size:6px;letter-spacing:.26em;color:rgba(255,255,255,.7);text-shadow:0 1px 4px rgba(0,0,0,.6)}
-  .w .cap{position:absolute;left:8px;right:8px;bottom:7px;display:flex;align-items:flex-end;gap:6px}
-  .w .cap .l{flex:1 1 auto;min-width:0}
-  .w .cap p{margin:0;font-size:10.5px;line-height:1.45;color:rgba(247,243,235,.92);
+  .w .cap{position:absolute;left:9px;right:9px;bottom:8px}
+  .w .cap .l{min-width:0}
+  .w .cap p{margin:0;font-size:10px;line-height:1.45;color:rgba(247,243,235,.92);
     display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;text-shadow:0 1px 6px rgba(0,0,0,.75)}
-  .w .cap span{display:block;margin-top:3px;font-size:6px;letter-spacing:.2em;color:rgba(255,255,255,.44)}
+  .w .cap span{display:block;margin-top:3px;font-size:6px;letter-spacing:.18em;color:rgba(255,255,255,.46);
+    white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
   .w .cap .h{flex:0 0 auto;font-style:normal;font-size:5.5px;letter-spacing:.08em;white-space:nowrap;
     color:rgba(255,255,255,.52);padding:2px 5.5px;border-radius:999px;
     border:1px solid rgba(255,255,255,.17);background:rgba(6,10,16,.42);backdrop-filter:blur(3px);
     box-shadow:0 1px 0 rgba(255,255,255,.08) inset}
-  .circ .cap,.blob .cap{flex-direction:column;align-items:center;gap:3px}
+  .circ .cap,.blob .cap{text-align:center;left:0;right:0}
   .circ .cap .h,.blob .cap .h{padding:1.5px 4.5px;font-size:5px}
   .pill .cap .h{font-size:5px;padding:1.5px 4.5px}
 
@@ -278,55 +284,70 @@
   var PAGES = {
     hall:[
       { items:[
-        {kind:'clock', x:0, y:0, w:46, h:19},
-        {img:'assets/stamp/hall1.jpg', no:'01', t:'今天也想见你一面。', cap:'吊灯还亮着', shape:'rect', x:48, y:0, w:52, ratio:'4/5.2'},
-        {img:'assets/stamp/hall2.jpg', no:'02', t:'你走之后，光还留在原地。', cap:'彩窗', shape:'circ', x:0, y:21, w:34, ratio:'1/1'},
-        {txt:'218', sub:'天 · 在一起', label:'TOGETHER', hint:'常驻 · 不消失', kind:'txt', x:0, y:49, w:44, h:14},
-        {img:'assets/stamp/hall4.jpg', no:'04', t:'风从长廊尽头吹过来，很轻。', cap:'彩光', shape:'pill', x:0, y:65, w:52, ratio:'3.3/1'},
-        {img:'assets/stamp/hall3.jpg', no:'03', t:'玻璃窗外是山，窗内是我。', cap:'望山', shape:'arch', x:54, y:52, w:40, ratio:'3/4'},
-        {txt:'DREAMCORE', sub:'此地无风 · 只有回声', label:'ARCHIVE NO.07', hint:'点一下 · 报题', kind:'txt', x:0, y:77, w:52, h:17}
+        {kind:'clock', x:0, y:0, w:44, h:19, note:{x:0, y:20.5, w:44, txt:'点一下 · 报时'}},
+        {img:'assets/stamp/hall1.jpg', no:'01', t:'他：今天也想见你一面。', cap:'传讯 · 12 条未读', shape:'rect', x:52, y:0, w:48, ratio:'4/3.6',
+          note:{x:52, y:31.5, w:48, txt:'点开 · 进传讯'}},
+        {img:'assets/stamp/hall2.jpg', no:'02', t:'抽到一张旧字卡。', cap:'字卡库 · 218 张', shape:'circ', x:0, y:38, w:34, ratio:'1/1',
+          note:{x:0, y:63.5, w:34, txt:'点开 · 抽一块'}},
+        {img:'assets/stamp/hall4.jpg', no:'03', t:'他在放歌，问你要不要听。', cap:'音乐 · 网易云', shape:'blob', x:52, y:36, w:48, ratio:'1/0.78',
+          note:{x:52, y:64.5, w:48, txt:'点开 · 唱片页'}},
+        {img:'assets/stamp/hall3.jpg', no:'04', t:'他问：这会儿在干嘛？', cap:'查岗 · 三个选项', shape:'pill', x:0, y:68, w:100, ratio:'4.8/1',
+          note:{x:0, y:84, w:100, txt:'点开 · 回他一句'}}
       ]},
       { items:[
-        {img:'assets/stamp/hall5.jpg', no:'05', t:'今天的蓝，比你上次来时深一点。', cap:'拱窗', shape:'blob', x:0, y:0, w:58, ratio:'1/1.12'},
-        {deco:true, shape:'circ', x:62, y:2, w:32, ratio:'1/1'},
-        {txt:'NO.07', sub:'长廊尽头 · 没有出口', label:'LIMINAL', kind:'txt', x:62, y:28, w:38, h:16},
-        {note:'这一页空得多，像走到长廊尽头：只有彩光和回声，没有人。', x:0, y:52, w:100, h:18, kind:'quote'},
-        {end:true, pageLabel:'2 / 2', x:0, y:80, w:100, h:8}
+        {img:'assets/stamp/hall5.jpg', no:'05', t:'他在论坛里发了一条说说。', cap:'论坛 · 好友动态', shape:'rect', x:0, y:2, w:52, ratio:'4/4.2',
+          note:{x:0, y:41.5, w:52, txt:'点开 · 看动态'}},
+        {txt:'1.8 km', sub:'不在身边 · 在上班', label:'LOCATION', kind:'txt', x:56, y:2, w:44, h:17,
+          note:{x:56, y:20.5, w:44, txt:'点开 · 看位置'}},
+        {txt:'218', sub:'天 · 在一起', label:'TOGETHER', kind:'txt', x:56, y:25, w:44, h:16,
+          note:{x:56, y:42.5, w:44, txt:'点一下 · 改天数'}},
+        {note:'两页都是封面预览：字卡、音乐、查岗、位置、论坛、相册按玻璃长廊里原来的分区排。', x:0, y:46, w:100, h:19, kind:'quote'},
+        {end:true, pageLabel:'2 / 2', x:0, y:72, w:100, h:8}
       ]}
     ],
     cloud:[
       { items:[
-        {kind:'clock', x:0, y:0, w:46, h:19},
-        {img:'assets/stamp3/cloud1.jpg', no:'06', t:'云停在窗边，一直没走。', cap:'卧室 · 月亮', shape:'rect', x:48, y:0, w:52, ratio:'4/5.2'},
-        {img:'assets/stamp3/cloud2.jpg', no:'07', t:'星星是从云里掉下来的。', cap:'云与星', shape:'circ', x:0, y:21, w:34, ratio:'1/1'},
-        {txt:'02:10', sub:'夜里 · 还没睡', label:'STILL DREAMING', hint:'常驻 · 不消失', kind:'txt', x:0, y:49, w:44, h:14},
-        {img:'assets/stamp3/cloud3.jpg', no:'08', t:'灯关了一半，云还在亮。', cap:'云灯', shape:'pill', x:0, y:65, w:52, ratio:'3.3/1'},
-        {img:'assets/stamp3/cloud4.jpg', no:'09', t:'窗外是夜，窗内是更轻的夜。', cap:'窗与云', shape:'arch', x:54, y:52, w:40, ratio:'3/4'},
-        {txt:'CLOUD', sub:'这里的时间走得慢', label:'ROOM NO.03', hint:'点一下 · 报题', kind:'txt', x:0, y:77, w:52, h:17}
+        {kind:'clock', x:0, y:0, w:44, h:19, note:{x:0, y:20.5, w:44, txt:'点一下 · 报时'}},
+        {img:'assets/stamp3/cloud1.jpg', no:'01', t:'他：云停在窗边，一直没走。', cap:'传讯 · 12 条未读', shape:'rect', x:52, y:0, w:48, ratio:'4/3.6',
+          note:{x:52, y:31.5, w:48, txt:'点开 · 进传讯'}},
+        {img:'assets/stamp3/cloud2.jpg', no:'02', t:'抽到一张星星的卡。', cap:'字卡库 · 218 张', shape:'circ', x:0, y:38, w:34, ratio:'1/1',
+          note:{x:0, y:63.5, w:34, txt:'点开 · 抽一块'}},
+        {img:'assets/stamp3/cloud3.jpg', no:'03', t:'他在放歌，问你要不要听。', cap:'音乐 · 网易云', shape:'blob', x:52, y:36, w:48, ratio:'1/0.78',
+          note:{x:52, y:64.5, w:48, txt:'点开 · 唱片页'}},
+        {img:'assets/stamp3/cloud4.jpg', no:'04', t:'他问：这会儿在干嘛？', cap:'查岗 · 三个选项', shape:'pill', x:0, y:68, w:100, ratio:'4.8/1',
+          note:{x:0, y:84, w:100, txt:'点开 · 回他一句'}}
       ]},
       { items:[
-        {img:'assets/stamp3/cloud4.jpg', no:'09', t:'云在墙上留了一块影子。', cap:'窗与云', shape:'blob', x:0, y:0, w:56, ratio:'1/1.1'},
-        {deco:true, shape:'circ', x:60, y:2, w:34, ratio:'1/1'},
-        {txt:'DREAM', sub:'云、星、和没关的灯', label:'CLOUD ROOM', kind:'txt', x:60, y:28, w:40, h:16},
-        {note:'第二页只留云：白得发亮的那种，看久了会困。', x:0, y:50, w:62, h:17, kind:'quote'},
+        {img:'assets/stamp3/cloud1.jpg', no:'05', t:'他在论坛里发了一条说说。', cap:'论坛 · 好友动态', shape:'rect', x:0, y:2, w:52, ratio:'4/4.2',
+          note:{x:0, y:41.5, w:52, txt:'点开 · 看动态'}},
+        {txt:'1.8 km', sub:'不在身边 · 在上班', label:'LOCATION', kind:'txt', x:56, y:2, w:44, h:17,
+          note:{x:56, y:20.5, w:44, txt:'点开 · 看位置'}},
+        {txt:'218', sub:'天 · 在一起', label:'TOGETHER', kind:'txt', x:56, y:25, w:44, h:16,
+          note:{x:56, y:42.5, w:44, txt:'点一下 · 改天数'}},
+        {note:'两页都是封面预览：字卡、音乐、查岗、位置、论坛、相册按玻璃长廊里原来的分区排。', x:0, y:46, w:100, h:19, kind:'quote'},
         {end:true, pageLabel:'2 / 2', x:0, y:72, w:100, h:8}
       ]}
     ],
     market:[
       { items:[
-        {kind:'clock', x:0, y:0, w:46, h:19},
-        {img:'assets/stamp3/night1.jpg', no:'11', t:'买了番茄和一罐橄榄油，等你说要做面。', cap:'购物篮', shape:'rect', x:48, y:0, w:52, ratio:'4/5.2'},
-        {img:'assets/stamp3/night2.jpg', no:'12', t:'郁金香和橘子，一共花了三十七块。', cap:'花与橘', shape:'circ', x:0, y:21, w:34, ratio:'1/1'},
-        {txt:'01:47', sub:'凌晨 · 超市', label:'STILL AWAKE', hint:'常驻 · 不消失', kind:'txt', x:0, y:49, w:44, h:14},
-        {img:'assets/stamp3/night3.jpg', no:'13', t:'饭团、布丁和茶，今天的晚饭就这些。', cap:'夜宵', shape:'pill', x:0, y:65, w:52, ratio:'3.3/1'},
-        {img:'assets/stamp3/night4.jpg', no:'14', t:'面包要趁热，你也一样。', cap:'法棍', shape:'arch', x:54, y:52, w:40, ratio:'3/4'},
-        {note:'夜里的购物篮，装的全是明天。', x:0, y:74, w:52, h:15, kind:'quote'}
+        {kind:'clock', x:0, y:0, w:44, h:19, note:{x:0, y:20.5, w:44, txt:'点一下 · 报时'}},
+        {img:'assets/stamp3/night1.jpg', no:'01', t:'他：买了番茄，等你说要做面。', cap:'传讯 · 12 条未读', shape:'rect', x:52, y:0, w:48, ratio:'4/3.6',
+          note:{x:52, y:31.5, w:48, txt:'点开 · 进传讯'}},
+        {img:'assets/stamp3/night2.jpg', no:'02', t:'抽到一张花与橘的卡。', cap:'字卡库 · 218 张', shape:'circ', x:0, y:38, w:34, ratio:'1/1',
+          note:{x:0, y:63.5, w:34, txt:'点开 · 抽一块'}},
+        {img:'assets/stamp3/night3.jpg', no:'03', t:'他在放歌，问你要不要听。', cap:'音乐 · 网易云', shape:'blob', x:52, y:36, w:48, ratio:'1/0.78',
+          note:{x:52, y:64.5, w:48, txt:'点开 · 唱片页'}},
+        {img:'assets/stamp3/night4.jpg', no:'04', t:'他问：这会儿在干嘛？', cap:'查岗 · 三个选项', shape:'pill', x:0, y:68, w:100, ratio:'4.8/1',
+          note:{x:0, y:84, w:100, txt:'点开 · 回他一句'}}
       ]},
       { items:[
-        {img:'assets/stamp3/night3.jpg', no:'13', t:'超市的灯太白，我站了一会儿才走。', cap:'夜宵', shape:'blob', x:0, y:0, w:56, ratio:'1/1.1'},
-        {deco:true, shape:'circ', x:60, y:2, w:34, ratio:'1/1'},
-        {txt:'NIGHT', sub:'这里没有白天', label:'NIGHT MARKET', kind:'txt', x:60, y:28, w:40, h:16},
-        {note:'第二页只放夜里的东西：花、包、还有没关的灯。', x:0, y:50, w:62, h:17, kind:'quote'},
+        {img:'assets/stamp3/night1.jpg', no:'05', t:'他在论坛里发了一条说说。', cap:'论坛 · 好友动态', shape:'rect', x:0, y:2, w:52, ratio:'4/4.2',
+          note:{x:0, y:41.5, w:52, txt:'点开 · 看动态'}},
+        {txt:'1.8 km', sub:'不在身边 · 在上班', label:'LOCATION', kind:'txt', x:56, y:2, w:44, h:17,
+          note:{x:56, y:20.5, w:44, txt:'点开 · 看位置'}},
+        {txt:'218', sub:'天 · 在一起', label:'TOGETHER', kind:'txt', x:56, y:25, w:44, h:16,
+          note:{x:56, y:42.5, w:44, txt:'点一下 · 改天数'}},
+        {note:'两页都是封面预览：字卡、音乐、查岗、位置、论坛、相册按玻璃长廊里原来的分区排。', x:0, y:46, w:100, h:19, kind:'quote'},
         {end:true, pageLabel:'2 / 2', x:0, y:72, w:100, h:8}
       ]}
     ]
@@ -346,7 +367,7 @@
   function pad2(n){ return String(n).padStart(2,'0'); }
   function clockHTML(){
     var d=new Date(), wk=['周日','周一','周二','周三','周四','周五','周六'][d.getDay()];
-    return '<div class="k"><i></i>DREAMCORE<span class="h">点一下 · 报时</span></div>'+
+    return '<div class="k"><i></i>DREAMCORE</div>'+
            '<div class="tm" data-clock>'+pad2(d.getHours())+':'+pad2(d.getMinutes())+'</div>'+
            '<div class="dt">'+pad2(d.getMonth()+1)+'月'+pad2(d.getDate())+'日 '+wk+' · 梦核空间</div>'+
            '<div class="bars"><i style="height:3px"></i><i style="height:5px"></i><i style="height:7px"></i><i style="height:9px"></i></div>';
@@ -369,6 +390,13 @@
     var imgs=0;
 
     pg.items.forEach(function(it){
+      if(it.note && typeof it.note==='object'){
+        var n=document.createElement('div');
+        n.className='anno';
+        n.style.left=LX(it.note.x)+'px'; n.style.top=HH(it.note.y)+'px'; n.style.width=WW(it.note.w)+'px';
+        n.innerHTML='<span>'+it.note.txt+'</span>';
+        board.appendChild(n);
+      }
       var d=document.createElement('div');
       if(it.end){
         d.className='endline';
@@ -409,8 +437,7 @@
         d.className='w txtblock'; d.style.zIndex='11';
         d.style.left=LX(it.x)+'px'; d.style.top=HH(it.y)+'px';
         d.style.width=WW(it.w)+'px'; d.style.height=HH(it.h)+'px';
-        d.innerHTML='<i class="h">'+(it.hint||'点一下 · 说明')+'</i>'+
-                    '<div class="k">'+(it.label||'')+'</div><div class="v">'+it.txt+(it.sub?'<em>'+it.sub+'</em>':'')+'</div>';
+        d.innerHTML='<div class="k">'+(it.label||'')+'</div><div class="v">'+it.txt+(it.sub?'<em>'+it.sub+'</em>':'')+'</div>';
         d.addEventListener('click',function(){ toast(it.txt+' · '+(it.sub||'')); });
         board.appendChild(d); return;
       }
@@ -418,11 +445,9 @@
       d.className='w '+(it.shape||'rect'); d.style.zIndex='5';
       d.style.left=LX(it.x)+'px'; d.style.top=HH(it.y)+'px';
       d.style.width=WW(it.w)+'px'; d.style.aspectRatio=it.ratio;
-      var HINT={rect:'点开 · 看整句',circ:'点开 · 看整句',arch:'点开 · 看整句',pill:'点开 · 看整句',blob:'点开 · 看整句'};
       d.innerHTML='<img src="'+it.img+'" alt="" loading="lazy"><div class="tint"></div>'+
                   '<div class="idx">'+it.no+'</div>'+
-                  '<div class="cap"><div class="l"><p>'+it.t+'</p><span>'+(it.cap||'')+'</span></div>'+
-                  '<i class="h">'+(it.hint||HINT[it.shape||'rect']||'点开 · 看整句')+'</i></div>';
+                  '<div class="cap"><p>'+it.t+'</p><span>'+(it.cap||'')+'</span></div>';
       d.addEventListener('click',function(){ open(it,d); });
       board.appendChild(d);
     });
