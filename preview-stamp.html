@@ -2,7 +2,7 @@
 <html lang="zh-CN">
 <head>
 <meta charset="utf-8" />
-<meta name="app-version" content="dc-1" />
+<meta name="app-version" content="dc-2" />
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover" />
 <title>梦核空间 · 碎片墙（概念版，可点）</title>
 <style>
@@ -299,9 +299,9 @@
 
   /* ===================== 站内功能页 ===================== */
   #mod{position:fixed;inset:0;z-index:80;display:none;flex-direction:column;
-    background:linear-gradient(180deg,#0e1219,#0a0e15 55%,#070a10);color:#f2efe8}
+    background-color:#0b0f16;color:#f2efe8}
   #mod.on{display:flex}
-  body[data-mode="day"] #mod{background:linear-gradient(180deg,#f5f6f9,#ecedf1 55%,#e3e4ea);color:#23252b}
+  body[data-mode="day"] #mod{background-color:#f2f4f8;color:#23252b}
   #mod .mbar{flex:0 0 auto;display:flex;align-items:center;gap:10px;padding:calc(env(safe-area-inset-top) + 12px) 16px 10px}
   #mod .mback{width:32px;height:32px;border-radius:50%;border:1px solid rgba(255,255,255,.18);background:rgba(255,255,255,.06);
     color:inherit;font-size:15px;line-height:1;cursor:pointer;padding:0}
@@ -318,6 +318,19 @@
   .mbtn.pri{background:linear-gradient(180deg,rgba(255,255,255,.24),rgba(255,255,255,.1));font-weight:600}
   .mbtn.wide{width:100%}
   .mrow{display:flex;gap:8px;align-items:center}
+  .mfld{margin:10px 0 2px}
+  .mfld>label{display:block;font-size:9px;letter-spacing:.16em;opacity:1;font-weight:700;color:#6b7480;margin-bottom:6px}
+  body[data-mode="night"] .mfld>label{color:#a9b2c2}
+  .mbtns{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+  .mb{height:34px;padding:0 14px;border-radius:999px;border:1px solid rgba(255,255,255,.22);
+    background:rgba(255,255,255,.08);color:#eef3fb;font-size:12.5px;font-weight:650}
+  .mb.on{background:rgba(233,241,255,.92);color:#26303f;border-color:rgba(255,255,255,.9)}
+  body[data-mode="day"] .mb{background:rgba(255,255,255,.86);color:#37414f;border-color:rgba(40,60,90,.14)}
+  body[data-mode="day"] .mb.on{background:#39455c;color:#fff;border-color:#39455c}
+  .mval{font-size:12.5px;font-weight:700;padding:0 6px}
+  .mprev{margin-top:8px}
+  .mprev img{width:54px;height:54px;border-radius:14px;object-fit:cover;border:1px solid rgba(255,255,255,.3)}
+  .mfoot{margin:14px 0 8px}
   .mrow2{display:flex;gap:8px;align-items:center;justify-content:space-between;padding:11px 14px;border-radius:13px;
     border:1px solid rgba(255,255,255,.1);background:rgba(255,255,255,.04);font-size:11.5px;line-height:1.7}
   body[data-mode="day"] .mrow2{border-color:rgba(0,0,0,.07);background:rgba(255,255,255,.7)}
@@ -337,7 +350,16 @@
   .gcard img{width:100%;height:100%;object-fit:cover;display:block}
   /* 聊天 */
   .cw{flex:1 1 auto;display:flex;flex-direction:column;gap:10px;min-height:0}
-  .cl{flex:1 1 auto;overflow-y:auto;display:flex;flex-direction:column;gap:9px;padding:6px 0 2px}
+  .cl{flex:1 1 auto;overflow-y:auto;display:flex;flex-direction:column;gap:9px;padding:6px 0 2px;
+    background-size:cover;background-position:center;--bfs:12.5px}
+  .cl .bub{font-size:var(--bfs,12.5px)}
+  .cl.bs-plain .bub{background:#fff;color:#2b3038;border-color:rgba(0,0,0,.07)}
+  .cl.bs-plain .bub.me{background:#dbe6f5;color:#28313f}
+  body[data-mode="night"] .cl.bs-plain .bub{background:#2b323d;color:#e6ebf4}
+  body[data-mode="night"] .cl.bs-plain .bub.me{background:#3d4a63}
+  .cl.bs-ink .bub{background:linear-gradient(160deg,#3d4659,#2a3040);color:#e8edf7;border-color:rgba(255,255,255,.1)}
+  .cl.bs-ink .bub.me{background:linear-gradient(160deg,#5a6a8c,#46557a);color:#f2f6ff}
+  .cl .avv{width:26px;height:26px;border-radius:50%;object-fit:cover;background:#dfe5ee}
   .bub{max-width:78%;padding:9px 13px;border-radius:14px 14px 14px 4px;font-size:12.5px;line-height:1.75;
     background:rgba(255,255,255,.09);border:1px solid rgba(255,255,255,.1);align-self:flex-start;word-break:break-word}
   .bub.me{align-self:flex-end;border-radius:14px 14px 4px 14px;background:linear-gradient(180deg,rgba(255,255,255,.28),rgba(255,255,255,.14))}
@@ -511,7 +533,7 @@
   #mod{background-image:var(--modbg,none);background-size:cover;background-position:center 30%}
   #mod:before{content:"";position:absolute;inset:0;pointer-events:none;
     background:linear-gradient(180deg,rgba(14,18,25,.86),rgba(10,14,21,.93) 55%,rgba(7,10,16,.96))}
-  body[data-mode="day"] #mod:before{background:linear-gradient(180deg,rgba(245,246,249,.94),rgba(236,237,241,.95) 55%,rgba(227,228,233,.97))}
+  body[data-mode="day"] #mod:before{background:linear-gradient(180deg,rgba(251,252,254,.88),rgba(247,249,253,.90) 45%,rgba(240,243,250,.93))}
   #mod .mbar,#mod .mbody{position:relative;z-index:1}
 
   .wg .wgi{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block;z-index:0}
@@ -873,6 +895,17 @@
   body[data-mode="night"] .wtaro{background:linear-gradient(180deg,#242b38,#1b212c);border-color:rgba(255,255,255,.08)}
   body[data-mode="night"] .wtaro s{color:#e8eef8}
   body[data-mode="night"] .wtaro i{color:#9aa4b6}
+  .wbeauty{flex:1 1 auto;display:flex;flex-direction:column;gap:6px;padding-bottom:2px}
+  .wbeauty .swrow{display:flex;gap:6px;align-items:center}
+  .wbeauty .sw{width:26px;height:26px;flex:0 0 auto;border-radius:9px;border:1px solid rgba(90,120,150,.35);
+    background:linear-gradient(160deg,#fff,#eef3fb);box-shadow:0 3px 8px rgba(60,80,110,.16)}
+  .wbeauty .sw.on{width:32px;height:32px;border-radius:11px;background:linear-gradient(160deg,#ffffff,#e4ecfa);
+    border-color:rgba(70,100,140,.5)}
+  .wbeauty .sw.b{background:linear-gradient(160deg,#dfe9fb,#c9d9f2)}
+  .wbeauty .sw.c{background:linear-gradient(160deg,#3b4459,#262c3b)}
+  .wbeauty .ln{display:flex;align-items:center;gap:6px;font-size:6.4px;color:#5a6472;font-weight:700}
+  .wbeauty .ln s{text-decoration:none;padding:2px 6px;border-radius:999px;background:rgba(255,255,255,.8);border:1px solid rgba(90,120,150,.16)}
+  .wbeauty .ln b{font-size:6.6px;color:#2f3947}
   .wreply{flex:1 1 auto;display:grid;grid-template-columns:1fr 1fr;gap:5px;align-content:center}
   .wreply span{font-size:6.4px;font-weight:600;color:#5b6478;padding:4px 6px;border-radius:7px;
     background:rgba(255,255,255,.9);border:1px solid rgba(30,36,52,.07)}
@@ -1022,8 +1055,8 @@
         {kind:'wg', sub:'stack', k:'cards', x:0, y:23.5, w:46, h:22, bar:'字卡库', alt:'抽到一张星星的卡。'},
         {kind:'wg', sub:'search', k:'checkin', x:48, y:23.5, w:52, h:22, bar:'查岗', alt:'这会儿在干嘛？'},
         {kind:'wg', sub:'note', k:'forum', x:0, y:47, w:31, h:21, bar:'论坛', alt:'窗外的云挂了一整天。'},
-        {kind:'wg', sub:'map', k:'location', x:33, y:47, w:31, h:21, bar:'位置', alt:'1.8 km'},
-        {kind:'wg', sub:'quiz', k:'survey', x:66, y:47, w:34, h:21, bar:'问卷', alt:'想听你说说今天'},
+        {kind:'wg', sub:'beauty', k:'beauty', x:33, y:47, w:31, h:21, bar:'字卡美化'},
+        {kind:'wg', sub:'system', k:'system', x:66, y:47, w:34, h:21, bar:'系统'},
         {kind:'wg', sub:'taro', k:'tarot', x:0, y:69.5, w:31.5, h:15, bar:'塔罗'},
         {kind:'wg', sub:'slackt', k:'slack', x:33, y:69.5, w:31.5, h:15, bar:'摸鱼小记'},
         {kind:'wg', sub:'replyt', k:'reply', x:66, y:69.5, w:34, h:15, bar:'字卡回复'},
@@ -1138,6 +1171,17 @@
       body='<div class="wgb"><div class="wsearch"><span class="wq">?</span><span>'+(it.alt||'想听你说说今天')+'</span></div>'+
         '<div class="wchips"><span class="on">开心</span><span>有点累</span><span>还好</span></div></div>';
       bar='问卷';
+    }else if(it.sub==='beauty'){
+      body='<div class="wgb"><div class="wbeauty">'+
+        '<div class="swrow"><i class="sw on"></i><i class="sw b"></i><i class="sw c"></i></div>'+
+        '<div class="ln"><s>气泡</s><b>云絮玻璃</b></div>'+
+        '<div class="ln"><s>字号</s><b>13 px</b></div></div></div>';
+      bar='字卡美化';
+    }else if(it.sub==='system'){
+      body='<div class="wgb"><div class="wtog on"><span>夜间模式</span><i></i></div>'+
+        '<div class="wtog"><span>通知</span><i></i></div>'+
+        '<div class="wtog on"><span>全屏</span><i></i></div></div>';
+      bar='系统';
     }else if(it.sub==='map'){
       body='<div class="wgb"><div class="wmap"><div class="pin"></div><div class="rv">'+(it.alt||'1.8 km')+' · 不在身边</div></div></div>';
       bar='位置';
@@ -1174,7 +1218,7 @@
       bar='字卡分组';
     }
     if(it.bar) bar=it.bar;
-    var bgMap={chat:'msg',disc:'music',stack:'cards',search:'msg',note:'cover',map:'cover',preview:'cover'};
+    var bgMap={chat:'msg',disc:'music',stack:'cards',search:'msg',note:'cover',map:'cover',preview:'cover',beauty:'cards',system:'cover'};
     var bgImg=img(bgMap[it.sub]||'cover');
     return '<img class="wgi" src="'+bgImg+'" alt=""><div class="wgtint"></div>'+wgBar(bar, it.k==='wall'?'24':'')+body;
   }
@@ -1422,7 +1466,7 @@
 
 
   /* ===================== 梦核空间 · 站内功能页 ===================== */
-  var MODTITLE={msg:'传讯',cards:'字卡库',music:'音乐',checkin:'查岗',forum:'论坛',location:'位置',days:'在一起天数',gallery:'照片墙',survey:'问卷',tarot:'塔罗',slack:'摸鱼小记',reply:'字卡回复'};
+  var MODTITLE={msg:'传讯',cards:'字卡库',music:'音乐',checkin:'查岗',forum:'论坛',location:'位置',days:'在一起天数',gallery:'照片墙',survey:'问卷',tarot:'塔罗',slack:'摸鱼小记',reply:'字卡回复',beauty:'字卡美化',system:'系统'};
   var modEl=document.getElementById('mod'), modBody=document.getElementById('modBody'), modTitle=document.getElementById('modTitle');
   function LSK(k,d){ try{ var v=localStorage.getItem(k); return v?JSON.parse(v):d; }catch(e){ return d; } }
   function LSS(k,v){ try{ localStorage.setItem(k,JSON.stringify(v)); }catch(e){} }
@@ -1437,7 +1481,7 @@
   try{ document.getElementById('covDays').onclick=function(){ openMod('days'); }; }catch(e){}
 
   function openMod(k){
-    var f={msg:rMsg,cards:rCards,music:rMusic,checkin:rCheckin,forum:rForum,location:rLoc,days:rDays,gallery:rGallery,survey:function(){ rCards('quiz'); },tarot:rTarot,slack:rSlack,reply:rReply}[k];
+    var f={msg:rMsg,cards:rCards,music:rMusic,checkin:rCheckin,forum:rForum,location:rLoc,days:rDays,gallery:rGallery,survey:function(){ rCards('quiz'); },tarot:rTarot,slack:rSlack,reply:rReply,beauty:rBeauty,system:function(){ closeMod(); if(window.__dcSystem) window.__dcSystem(); }}[k];
     if(!f){ toast('这里只做装饰'); return; }
     closeMod();
     modTitle.textContent=MODTITLE[k]||'梦核空间';
@@ -1501,6 +1545,10 @@
 
         var cl=document.getElementById('cl');
         function render(){
+          var bt=LSK('dc_beauty',{});
+          cl.className='cl'+(bt.style&&bt.style!=='glass'?' bs-'+bt.style:'');
+          cl.style.setProperty('--bfs',(bt.fs||12.5)+'px');
+          cl.style.backgroundImage=bt.bg?'url("'+bt.bg+'")':'none';
           cl.innerHTML=st.msgs.map(function(m){
             var body=m.h ? m.x : esc(m.x);
             var cls = m.f==='me' ? ' me' : '';
@@ -2288,6 +2336,70 @@
   }
 
   /* —— 照片墙 —— */
+  /* —— 字卡美化 —— */
+  function rBeauty(){
+    function paint(){
+      var b=LSK('dc_beauty',{});
+      var st=b.style||'glass', fs=b.fs||12.5;
+      function on(v){ return st===v?' on':''; }
+      modBody.innerHTML=
+        '<div class="mhint">气泡、字号、聊天背景与头像，改完即时生效</div>'+
+        '<div class="mfld"><label>气泡样式</label><div class="mbtns">'+
+          '<button class="mb'+on('glass')+'" data-st="glass">云絮玻璃</button>'+
+          '<button class="mb'+on('plain')+'" data-st="plain">极简白</button>'+
+          '<button class="mb'+on('ink')+'" data-st="ink">墨夜</button>'+
+        '</div></div>'+
+        '<div class="mfld"><label>气泡字号</label><div class="mbtns">'+
+          '<button class="mb" data-fs="-0.5">小</button>'+
+          '<span class="mval">'+(fs)+' px</span>'+
+          '<button class="mb" data-fs="0.5">大</button>'+
+        '</div></div>'+
+        '<div class="mfld"><label>聊天背景</label><div class="mbtns">'+
+          '<button class="mb" id="bBg">选一张图</button>'+
+          '<button class="mb" id="bBgR">恢复默认</button>'+
+        '</div></div>'+
+        '<div class="mfld"><label>他的头像</label><div class="mbtns">'+
+          '<button class="mb" id="bAva">从相册选</button>'+
+          '<button class="mb" id="bAvaR">恢复默认</button>'+
+        '</div>'+
+        (b.ava?'<div class="mprev"><img src="'+b.ava+'" alt=""></div>':'')+'</div>'+
+        '<div class="mfoot"><button class="mbtn" id="bReset">全部恢复默认</button></div>';
+      function save(o){ var x=LSK('dc_beauty',{}); for(var k in o) x[k]=o[k]; LSS('dc_beauty',x); paint(); }
+      [].slice.call(modBody.querySelectorAll('[data-st]')).forEach(function(b2){
+        b2.onclick=function(){ save({style:b2.dataset.st}); toast('气泡换成「'+b2.textContent+'」'); };
+      });
+      [].slice.call(modBody.querySelectorAll('[data-fs]')).forEach(function(b3){
+        b3.onclick=function(){ var v=(LSK('dc_beauty',{}).fs||12.5)+parseFloat(b3.dataset.fs);
+          v=Math.max(11,Math.min(17,v)); save({fs:v}); };
+      });
+      modBody.querySelector('#bBg').onclick=function(){ pickImg(function(u){ save({bg:u}); toast('聊天背景换好了'); }); };
+      modBody.querySelector('#bBgR').onclick=function(){ save({bg:''}); toast('背景回到默认'); };
+      modBody.querySelector('#bAva').onclick=function(){ pickImg(function(u){ save({ava:u}); toast('头像换好了'); }); };
+      modBody.querySelector('#bAvaR').onclick=function(){ save({ava:''}); toast('头像回到默认'); };
+      modBody.querySelector('#bReset').onclick=function(){ LSS('dc_beauty',{}); paint(); toast('都回到默认了'); };
+    }
+    function pickImg(cb){
+      var inp=document.createElement('input'); inp.type='file'; inp.accept='image/*';
+      inp.onchange=function(){
+        var f=inp.files&&inp.files[0]; if(!f) return;
+        var r=new FileReader();
+        r.onload=function(){
+          var im=new Image();
+          im.onload=function(){
+            var c=document.createElement('canvas'), mw=760, sc=Math.min(1,mw/im.width);
+            c.width=Math.round(im.width*sc); c.height=Math.round(im.height*sc);
+            c.getContext('2d').drawImage(im,0,0,c.width,c.height);
+            cb(c.toDataURL('image/jpeg',0.8));
+          };
+          im.src=r.result;
+        };
+        r.readAsDataURL(f);
+      };
+      inp.click();
+    }
+    paint();
+  }
+
   function rGallery(){
     var key='dc_photos';
     var st=LSK(key,{pages:[[null,null,null,null]]});
@@ -2386,6 +2498,7 @@
   var gs=document.getElementById('gsheet');
   function open(){ gs.classList.add('on'); sync(); }
   function close(){ gs.classList.remove('on'); }
+  window.__dcSystem=open;
   document.getElementById('gearBtn').onclick=open;
   document.getElementById('gClose').onclick=close;
   gs.addEventListener('click',function(e){ if(e.target===gs) close(); });
