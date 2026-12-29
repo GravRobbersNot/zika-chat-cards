@@ -801,6 +801,48 @@
   .bub.pic{padding:6px;background:rgba(255,255,255,.9)}
   body[data-mode="night"] .bub.pic{background:rgba(40,48,60,.9)}
   .bubimg{display:block;max-width:190px;max-height:210px;border-radius:12px;object-fit:cover}
+
+  .cp{display:none;flex-direction:column;gap:8px}
+  .cp.on{display:flex}
+  .cprow{display:flex;gap:8px;overflow-x:auto;padding:2px 0}
+  .cpb{flex:0 0 auto;width:54px;height:54px;border-radius:14px;border:1px solid rgba(120,140,180,.22);
+    background:rgba(255,255,255,.72);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;
+    color:#4b5568;cursor:pointer;font-family:inherit}
+  .cpb svg{width:19px;height:19px}
+  .cpb i{font-style:normal;font-size:9px;letter-spacing:.02em;color:#6c7688}
+  body[data-mode="night"] .cpb{background:rgba(255,255,255,.07);border-color:rgba(255,255,255,.12);color:#cfd7e4}
+  body[data-mode="night"] .cpb i{color:#9aa5b6}
+  .plus{flex:0 0 auto;width:34px;height:34px;border-radius:50%;border:1px solid rgba(120,140,180,.26);
+    background:rgba(255,255,255,.7);color:#4b5568;font-size:16px;line-height:1;cursor:pointer}
+  body[data-mode="night"] .plus{background:rgba(255,255,255,.08);color:#cfd7e4;border-color:rgba(255,255,255,.14)}
+  .stkpanel{display:none;flex-direction:column;gap:7px;padding:9px 10px;border-radius:14px;
+    border:1px solid rgba(120,140,180,.2);background:rgba(255,255,255,.72)}
+  .stkpanel.on{display:flex}
+  body[data-mode="night"] .stkpanel{background:rgba(255,255,255,.06);border-color:rgba(255,255,255,.12)}
+  .stkhead{display:flex;align-items:center;gap:8px;font-size:10.5px;color:#6a7386}
+  .stkhead span{margin-right:auto}
+  .stkhead .mbtn{height:24px;padding:0 10px;font-size:10px}
+  .stkgrid{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;max-height:150px;overflow-y:auto}
+  .stkcell{position:relative;aspect-ratio:1/1;border-radius:9px;overflow:hidden;background:rgba(120,140,180,.1);cursor:pointer}
+  .stkcell img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+  .stkdel{position:absolute;right:2px;top:1px;width:15px;height:15px;border-radius:50%;background:rgba(20,24,34,.6);
+    color:#fff;font-size:10px;line-height:15px;text-align:center;font-weight:700}
+  .bub.stk{padding:0;background:none;border:0;box-shadow:none}
+  .bub.stk:after{display:none}
+  .stkimg{display:block;max-width:130px;max-height:130px;object-fit:contain}
+  .callov{position:fixed;inset:0;z-index:220;display:flex;align-items:center;justify-content:center;
+    background:rgba(10,12,18,.5);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
+  .callcard{width:min(300px,86vw);border-radius:22px;padding:26px 20px 22px;text-align:center;
+    background:radial-gradient(120% 100% at 50% 0%,rgba(255,255,255,.95),rgba(236,241,250,.94));
+    box-shadow:0 24px 60px rgba(10,14,24,.45)}
+  body[data-mode="night"] .callcard{background:radial-gradient(120% 100% at 50% 0%,rgba(46,54,70,.97),rgba(26,32,43,.97));color:#e6ecf6}
+  .cavatar{width:66px;height:66px;border-radius:50%;margin:0 auto 10px;display:grid;place-items:center;
+    font-size:20px;color:#3f4757;background:linear-gradient(140deg,#e7ecf6,#c9d3e8)}
+  .cname{font-size:15px;font-weight:700;letter-spacing:.06em}
+  .cstat{margin-top:5px;font-size:11.5px;color:#7d879a;font-variant-numeric:tabular-nums}
+  .cend{margin:20px auto 0;width:56px;height:56px;border-radius:50%;border:0;cursor:pointer;
+    background:#d8574f;color:#fff;display:grid;place-items:center;box-shadow:0 10px 22px rgba(180,60,50,.4)}
+  .cend svg{width:24px;height:24px}
 </style>
 </head>
 <body data-skin="cloud">
@@ -1353,16 +1395,31 @@
   function rMsg(){
     var key='dc_chat2';
     var st=LSK(key,{msgs:[{f:'t',x:'云停在窗边，一直没走。'},{f:'me',x:'那我等它走。'}]});
-    var view='list';
+    var stickers=LSK('dc_stickers',[]);
+    var view='list', pick=false, call=null;
+    function save(){ LSS(key,st); LSS('dc_stickers',stickers); }
+    function reply(){
+      var cs=LSK('dc_cards',[]);
+      var roles=LSK('dc_roles',[]);
+      var r0=roles[0], use=cs;
+      if(r0&&r0.gs&&r0.gs.length) use=cs.filter(function(c){ return c.g&&r0.gs.indexOf(c.g)>=0; });
+      if(!use.length) use=cs;
+      var pool=use.filter(function(c){ return !c.img; }).map(function(c){ return c.t; }).concat(REPLY_POOL);
+      var imgs=use.filter(function(c){ return !!c.img; });
+      if(imgs.length && Math.random()<0.22) return {x:'<img class="bubimg" src="'+imgs[Math.floor(Math.random()*imgs.length)].img+'" alt="">', h:1};
+      if(stickers.length && Math.random()<0.12) return {x:'<img class="stkimg" src="'+stickers[Math.floor(Math.random()*stickers.length)]+'" alt="">', h:1};
+      return {x:pool[Math.floor(Math.random()*pool.length)]};
+    }
     function paint(){
-      window.__dcModBack=null;
       if(view==='list'){
         modTitle.textContent='传讯';
         var last=st.msgs[st.msgs.length-1]||{x:''};
+        var t=new Date();
         modBody.innerHTML='<div class="mhint">2 个联系人 · 都在线</div>'+
           '<div class="clist">'+
-          '<div class="crow" id="goHim"><div class="av">他</div><div class="ci"><b>他</b><s>'+esc(last.x.slice(0,16))+'</s></div>'+
-          '<em>'+new Date().getHours()+':'+(new Date().getMinutes()<10?'0':'')+new Date().getMinutes()+'</em></div>'+
+          '<div class="crow" id="goHim"><div class="av">他</div><div class="ci"><b>他</b><s>'+
+            esc(String(last.x||'').replace(/<[^>]+>/g,'［图片］').slice(0,16))+'</s></div>'+
+          '<em>'+(t.getHours()<10?'0':'')+t.getHours()+':'+(t.getMinutes()<10?'0':'')+t.getMinutes()+'</em></div>'+
           '<div class="crow"><div class="av" style="background:linear-gradient(140deg,#d9dbe2,#c2c6d0);color:#4a4e58">我</div>'+
           '<div class="ci"><b>我自己</b><s>云还在那儿，没动。</s></div><em>—</em></div>'+
           '</div>';
@@ -1371,36 +1428,158 @@
       }else{
         modTitle.textContent='他';
         modBody.innerHTML='<div class="cw"><div class="cl" id="cl"></div>'+
-          '<div class="cb"><input id="ci" class="minput" placeholder="说点什么…"><button id="cs" class="mbtn pri">发送</button></div></div>';
+          '<div class="cp" id="cp">'+
+            '<div class="cprow">'+
+              '<button class="cpb" id="pPic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><rect x="3.5" y="5.5" width="17" height="13" rx="3"/><circle cx="9" cy="10.2" r="1.6"/><path d="M4.5 16.5l4.6-4.2 3.4 3 3-2.6 4 3.8"/></svg><i>图片</i></button>'+
+              '<button class="cpb" id="pStk"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><circle cx="12" cy="12" r="8.4"/><path d="M9 10.4h.01M15 10.4h.01M8.6 14.4c.9 1.4 2.1 2.1 3.4 2.1s2.5-.7 3.4-2.1"/></svg><i>表情</i></button>'+
+              '<button class="cpb" id="pPat"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M4 12.5c0-3.4 3.6-6 8-6s8 2.6 8 6-3.6 6-8 6-8-2.6-8-6z"/><path d="M9 6.5V4M15 6.5V4"/></svg><i>拍一拍</i></button>'+
+              '<button class="cpb" id="pCall"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5.2 4.8h3l1.6 4-2 1.4a11 11 0 0 0 5.9 5.9l1.4-2 4 1.6v3c0 1-.8 1.8-1.8 1.7C11 20 4 13 3.5 6.6c-.1-1 .7-1.8 1.7-1.8z"/></svg><i>电话</i></button>'+
+              '<button class="cpb" id="pLoc"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s6.5-6.3 6.5-10.8a6.5 6.5 0 1 0-13 0C5.5 14.7 12 21 12 21z"/><circle cx="12" cy="10.1" r="2.3"/></svg><i>位置</i></button>'+
+            '</div>'+
+            '<div class="stkpanel" id="stkPanel"></div>'+
+          '</div>'+
+          '<div class="cb"><button class="plus" id="plusBtn">＋</button>'+
+            '<input id="ci" class="minput" placeholder="说点什么…">'+
+            '<button id="cs" class="mbtn pri">发送</button></div></div>';
+
         var cl=document.getElementById('cl');
-        function render(){ cl.innerHTML=st.msgs.map(function(m){
-          var body=m.h ? m.x : esc(m.x);
-          return '<div class="bub'+(m.f==='me'?' me':'')+(m.h?' pic':'')+'">'+body+'</div>';
-        }).join(''); cl.scrollTop=cl.scrollHeight; }
-        function push(f,x,html){ st.msgs.push({f:f,x:x,h:!!html}); if(st.msgs.length>120) st.msgs=st.msgs.slice(-120); LSS(key,st); render(); }
+        function render(){
+          cl.innerHTML=st.msgs.map(function(m){
+            var body=m.h ? m.x : esc(m.x);
+            var cls = m.f==='me' ? ' me' : '';
+            if(m.h && /stkimg/.test(m.x)) cls += ' stk';
+            else if(m.h) cls += ' pic';
+            return '<div class="bub'+cls+'">'+body+'</div>';
+          }).join('');
+          cl.scrollTop=cl.scrollHeight;
+        }
+        function push(f,x,html,quiet){
+          st.msgs.push({f:f,x:x,h:!!html});
+          if(st.msgs.length>120) st.msgs=st.msgs.slice(-120);
+          save(); render();
+          if(!quiet && window.__dcChime) window.__dcChime();
+        }
         render();
+
         document.getElementById('cs').onclick=function(){
           var inp=document.getElementById('ci'), v=inp.value.trim(); if(!v) return;
           inp.value=''; push('me',v);
-          setTimeout(function(){
-            var cs=LSK('dc_cards',[]);
-            var roles=LSK('dc_roles',[]);
-            var r0=roles[0];
-            var use=cs;
-            if(r0&&r0.gs&&r0.gs.length) use=cs.filter(function(c){ return c.g&&r0.gs.indexOf(c.g)>=0; });
-            if(!use.length) use=cs;
-            var pool=use.filter(function(c){ return !c.img; }).map(function(c){ return c.t; }).concat(REPLY_POOL);
-            var imgs=use.filter(function(c){ return !!c.img; });
-            if(imgs.length && Math.random()<0.25){
-              push('t','<img class="bubimg" src="'+imgs[Math.floor(Math.random()*imgs.length)].img+'" alt="">', true);
-            }else{
-              push('t',pool[Math.floor(Math.random()*pool.length)]);
-            }
-          },900+Math.random()*1700);
+          setTimeout(function(){ var r=reply(); push('t',r.x,r.h); },900+Math.random()*1700);
         };
         document.getElementById('ci').addEventListener('keydown',function(e){ if(e.key==='Enter') document.getElementById('cs').click(); });
+        document.getElementById('plusBtn').onclick=function(){
+          var p=document.getElementById('cp');
+          p.classList.toggle('on'); pick=false;
+        };
+        document.getElementById('pPic').onclick=function(){
+          var inp=document.createElement('input'); inp.type='file'; inp.accept='image/*';
+          inp.onchange=function(){
+            var f=inp.files&&inp.files[0]; if(!f) return;
+            var r=new FileReader();
+            r.onload=function(){
+              var im=new Image();
+              im.onload=function(){
+                var c=document.createElement('canvas'), mw=760, sc=Math.min(1,mw/im.width);
+                c.width=Math.round(im.width*sc); c.height=Math.round(im.height*sc);
+                c.getContext('2d').drawImage(im,0,0,c.width,c.height);
+                push('me','<img class="bubimg" src="'+c.toDataURL('image/jpeg',0.78)+'" alt="">',true);
+                setTimeout(function(){ var r2=reply(); push('t',r2.x,r2.h); },900+Math.random()*1500);
+              };
+              im.src=r.result;
+            };
+            r.readAsDataURL(f);
+          };
+          inp.click();
+        };
+        document.getElementById('pStk').onclick=function(){ pick=!pick; drawStk(); };
+        document.getElementById('pPat').onclick=function(){
+          push('me','我拍了拍他的肩',false,true);
+          setTimeout(function(){ push('t','……你手怎么这么凉。',false,true); },800);
+        };
+        document.getElementById('pLoc').onclick=function(){
+          var km=LSK('dc_km',null);
+          var m=LSK('dc_m',null)||(900+Math.floor(Math.random()*2500));
+          LSS('dc_m',m);
+          var txt = m>=1000 ? (Math.round(m/100)/10).toFixed(1)+' 公里' : m+' 米';
+          push('me','［位置］'+txt+(m>800?' · 不在身边':' · 就在附近'),false,true);
+        };
+        document.getElementById('pCall').onclick=function(){ startCall(); };
+
+        var panel=document.getElementById('stkPanel');
+        function drawStk(){
+          if(!pick){ panel.classList.remove('on'); panel.innerHTML=''; return; }
+          panel.classList.add('on');
+          panel.innerHTML='<div class="stkhead"><span>表情包</span><button class="mbtn" id="stkAdd">＋ 添加</button></div>'+
+            '<div class="stkgrid">'+stickers.map(function(u,i){
+              return '<div class="stkcell" data-i="'+i+'"><img src="'+u+'" alt=""><b class="stkdel" data-d="'+i+'">−</b></div>';
+            }).join('')+'</div>'+
+            (stickers.length?'':'<div class="mhint" style="padding:2px 0 0">还没有表情包，点「＋ 添加」从相册加</div>');
+          var addBtn=document.getElementById('stkAdd');
+          if(addBtn) addBtn.onclick=function(){
+            var inp=document.createElement('input'); inp.type='file'; inp.accept='image/*'; inp.multiple=true;
+            inp.onchange=function(){
+              var fs=[].slice.call(inp.files||[]); if(!fs.length) return;
+              var n=0;
+              fs.forEach(function(f){
+                var r=new FileReader();
+                r.onload=function(){
+                  var im=new Image();
+                  im.onload=function(){
+                    var c=document.createElement('canvas'), mw=320, sc=Math.min(1,mw/im.width);
+                    c.width=Math.round(im.width*sc); c.height=Math.round(im.height*sc);
+                    var cx=c.getContext('2d'); cx.drawImage(im,0,0,c.width,c.height);
+                    stickers.push(c.toDataURL('image/png'));
+                    n++; if(n===fs.length){ save(); drawStk(); toast('加了 '+n+' 张表情'); }
+                  };
+                  im.src=r.result;
+                };
+                r.readAsDataURL(f);
+              });
+            };
+            inp.click();
+          };
+          [].slice.call(panel.querySelectorAll('.stkcell')).forEach(function(cell){
+            cell.onclick=function(e){
+              if(e.target.classList.contains('stkdel')) return;
+              var u=stickers[+cell.dataset.i];
+              push('me','<img class="stkimg" src="'+u+'" alt="">',true);
+              setTimeout(function(){ var r=reply(); push('t',r.x,r.h); },900+Math.random()*1500);
+            };
+          });
+          [].slice.call(panel.querySelectorAll('.stkdel')).forEach(function(b){
+            b.onclick=function(e){ e.stopPropagation(); stickers.splice(+b.dataset.d,1); save(); drawStk(); };
+          });
+        }
         window.__dcModBack=function(){ view='list'; paint(); return true; };
       }
+    }
+
+    /* --- 通话：接通后不自动挂断，只有一个挂断圆钮 --- */
+    function startCall(){
+      if(call) return;
+      var sec=0;
+      var ov=document.createElement('div'); ov.className='callov';
+      ov.innerHTML='<div class="callcard"><div class="cavatar">他</div>'+
+        '<div class="cname">他</div><div class="cstat" id="cstat">正在接通…</div>'+
+        '<button class="cend" id="cend" aria-label="挂断"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M5.2 15.2h3l1.6-3.4-2-1.4a11 11 0 0 1 5.9-2.4l1.4 2 3.4-1.6v3c0 .9-.7 1.6-1.6 1.6C11 13 5.9 14 5.2 15.2z"/></svg></button>'+
+        '</div>';
+      document.body.appendChild(ov);
+      call={ov:ov, t:null};
+      setTimeout(function(){
+        var stt=document.getElementById('cstat');
+        if(!stt) return;
+        call.t=setInterval(function(){
+          sec++;
+          var s=Math.floor(sec%60), m=Math.floor(sec/60);
+          stt.textContent=(m<10?'0':'')+m+':'+(s<10?'0':'')+s;
+        },1000);
+        stt.textContent='00:00';
+      },1400);
+      document.getElementById('cend').onclick=function(){
+        if(call&&call.t) clearInterval(call.t);
+        ov.remove(); call=null;
+        toast('通话结束');
+      };
     }
     paint();
     rMsg.back=function(){ if(view==='chat'){ view='list'; paint(); return true; } return false; };
@@ -1759,8 +1938,7 @@
         '<div class="mhint">选一句发过去 · 他会立刻软软地回一句</div>'+
         '<div class="qwrap" id="qlist"></div>'+
         '<div class="mrow"><input id="qin" class="minput" placeholder="加一句新的问法…"><button id="qadd" class="mbtn">加</button></div>'+
-        '<div id="ckOut"></div>'+
-        '<div class="ckprob"><span>他主动问你的概率</span><b id="ckpv">'+prob+'%</b><input id="ckp" type="range" min="0" max="100" step="5" value="'+prob+'"></div>';
+        '<div id="ckOut"></div>';
       var box=document.getElementById('qlist');
       box.innerHTML=qs.map(function(q,i){
         return '<div class="qrow"><span style="flex:1 1 auto">'+esc(q)+'</span>'+
@@ -1776,9 +1954,6 @@
         var i=document.getElementById('qin'), v=i.value.trim(); if(!v) return;
         qs.push(v); LSS('dc_ckq',qs); i.value=''; paint();
       };
-      var r=document.getElementById('ckp');
-      r.oninput=function(){ prob=+r.value; document.getElementById('ckpv').textContent=prob+'%'; };
-      r.onchange=function(){ LSS('dc_ckp',prob); };
     }
     function ask(q){
       var out=document.getElementById('ckOut');
@@ -1822,8 +1997,7 @@
     function meters(){ return Math.random()<0.4 ? (60+Math.floor(Math.random()*730)) : (900+Math.floor(Math.random()*3300)); }
     function phrase(m){ var p= m<=800 ? ['就在身边','离你不远','隔着两条街'] : ['不在身边','在工作，有点事','有点远，晚点回去','还在忙，走不开'];
       return p[Math.floor(Math.random()*p.length)]; }
-    var m=LSK('dc_m',null); if(!m){ m=meters(); LSS('dc_m',m); }
-    var memo=LSK('dc_msay',''); if(!memo){ memo=phrase(m); LSS('dc_msay',memo); }
+    var m=meters(); var memo=phrase(m); LSS('dc_m',m);
     modTitle.textContent='位置';
     function num(m){ return m>=1000 ? (Math.round(m/100)/10).toFixed(1)+'<em>公里</em>' : m+'<em>米</em>'; }
     function paint(){
@@ -1835,10 +2009,8 @@
         '<div class="loc-num">'+num(m)+'</div>'+
         '<div class="loc-say'+(far?' far':'')+'">'+esc(memo)+'</div>'+
         '<div class="loc-bar'+(far?' far':'')+'"><i style="width:'+pct+'%"></i></div></div>'+
-        '<div class="locrow"><button class="mbtn pri wide" id="locAgain">再看一次距离</button></div>'+
-        '<div class="lochint">超过 800 米就算不在身边；距离每次随机，句子的语气会跟着远近变。</div>'+
+        '<div class="lochint">超过 800 米就算不在身边</div>'+
         '</div>';
-      document.getElementById('locAgain').onclick=function(){ m=meters(); memo=phrase(m); LSS('dc_m',m); LSS('dc_msay',memo); paint(); };
     }
     paint();
   }
