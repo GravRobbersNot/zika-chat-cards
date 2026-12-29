@@ -33,7 +33,7 @@
 </script>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover" />
-  <meta name="app-version" content="20261230-106" />
+  <meta name="app-version" content="20261230-107" />
   <title>浅梦层 · 玻璃长廊传讯字卡 - 手机端陪伴聊天字卡网页</title>
   <meta name="description" content="浅梦层（玻璃长廊 · 传讯字卡）：手机端陪伴感聊天网页。导入字卡让梦角随机回话，支持字卡库分组、问卷、查岗报备、好友动态、表情包、图片、位置、网易云音乐卡片、语音通话与后台保活，所有数据只存本机，不联网上传。" />
   <meta name="keywords" content="浅梦层,玻璃长廊,传讯字卡,字卡聊天,陪伴网页,梦角,查岗,报备,好友动态,网易云音乐卡片,单文件网页,手机聊天网页" />
@@ -1843,11 +1843,14 @@ html.dream-ui .page-back{color:#e8f1f7 !important}
 /* 功能页：淡雾玻璃底 */
 html.dream-ui .app-page{background-color:transparent !important;backdrop-filter:blur(0.5px) !important}
 html.dream-ui .app-page > *{background-color:transparent !important}
-html.dream-ui .app-page [class*="topbar"],
+html.dream-ui .app-page > [class*="topbar"],
 html.dream-ui .app-page .page-body,
 html.dream-ui .app-page .message-contact-list,
 html.dream-ui .app-page .word-list,
 html.dream-ui .app-page .beauty-inline-section{background-color:rgba(255,255,255,.42) !important;backdrop-filter:blur(6px) !important}
+html.dream-ui .message-topbar-profile,
+html.dream-ui .message-topbar-name,
+html.dream-ui .message-topbar-profile *{background-color:transparent !important;box-shadow:none !important}
 </style>
 <script>try{if((localStorage.getItem("glassUI")||"dream")!=="old")document.documentElement.classList.add("dream-ui");}catch(e){document.documentElement.classList.add("dream-ui");}</script>
 </head>
