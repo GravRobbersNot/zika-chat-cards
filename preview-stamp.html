@@ -1175,6 +1175,8 @@
       flash(el, '· '+k+' ·');
     };
     if(found.page!==page){ go(found.page,true); setTimeout(hit,480); } else hit();
+    // 底栏小圆钮：先亮一下对应的卡片，再直接进功能页
+    setTimeout(function(){ openMod(k); }, found.page!==page?520:120);
   }
   function flash(el,label){
     if(!el) return;
