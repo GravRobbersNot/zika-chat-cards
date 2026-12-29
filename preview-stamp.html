@@ -15,7 +15,7 @@
   html,body{height:100%;margin:0;overflow:hidden;background:#070a10;color:var(--ink);
     font-family:-apple-system,"PingFang SC","Noto Serif CJK SC","Songti SC",serif;
     touch-action:manipulation;-webkit-text-size-adjust:100%}
-  #bg{position:fixed;inset:-10%;background-size:cover;background-position:center;filter:blur(20px) brightness(.42) saturate(.85);opacity:.42}
+  #bg{position:fixed;inset:-10%;transform:translateZ(0);background-size:cover;background-position:center;filter:blur(20px) brightness(.42) saturate(.85);opacity:.42}
   #veil{position:fixed;inset:0;background:
       radial-gradient(110% 56% at 50% -4%, var(--glow), transparent 62%),
       linear-gradient(180deg, rgba(4,7,11,.62), rgba(3,6,10,.9) 46%, rgba(3,5,8,.97))}
@@ -43,14 +43,54 @@
   .skins{display:flex;gap:6px;padding-top:5px}
   .skins button{width:21px;height:21px;border-radius:50%;border:1px solid rgba(255,255,255,.3);cursor:pointer;padding:0;opacity:.5;transition:.2s}
   .skins button.on{opacity:1;box-shadow:0 0 0 1.5px rgba(255,255,255,.8),0 0 12px var(--glow)}
+  .modeBtn{width:21px;height:21px;border-radius:50%;border:1px solid rgba(255,255,255,.3);cursor:pointer;padding:0;
+    background:linear-gradient(140deg,#f3f4f6,#c9ccd4);display:grid;place-items:center;font-family:inherit}
+  .modeBtn span{font-size:6.5px;letter-spacing:0;color:#3b3e46;line-height:1}
   .s1{background:linear-gradient(140deg,#1b3a5e,#8fbde6)}
+
+  /* ===== 日间模式：浅灰底 ===== */
+  body[data-mode="day"]{background:#e7e8ec;--ink:#23252b}
+  body[data-mode="day"] #bg{filter:blur(26px) brightness(1.3) saturate(.5);opacity:.2}
+  body[data-mode="day"] #veil{background:linear-gradient(180deg,rgba(238,239,243,.94),rgba(231,232,237,.9) 46%,rgba(220,221,227,.95))}
+  body[data-mode="day"] #vig{opacity:0}
+  body[data-mode="day"] #grain{opacity:.02}
+  body[data-mode="day"] .en{color:#8e9099}
+  body[data-mode="day"] h1{color:#23252b;text-shadow:none;background:none;-webkit-text-fill-color:#23252b}
+  body[data-mode="day"] .sub{color:#8b8d96}
+  body[data-mode="day"] .meta{color:#8b8d96;background:rgba(255,255,255,.5);border-color:rgba(0,0,0,.06)}
+  body[data-mode="day"] .meta b{color:#3a3d45}
+  body[data-mode="day"] .w{box-shadow:0 7px 20px rgba(40,44,56,.14),0 2px 6px rgba(40,44,56,.1),0 0 0 1px rgba(0,0,0,.06)}
+  body[data-mode="day"] .w:after{background:linear-gradient(158deg,rgba(255,255,255,.5),transparent 28%,transparent 72%,rgba(0,0,0,.1))}
+  body[data-mode="day"] .w.txtblock{background:linear-gradient(180deg,rgba(255,255,255,.92),rgba(246,246,249,.88));color:#2a2d34}
+  body[data-mode="day"] .txtblock .k{color:#8b8d96}
+  body[data-mode="day"] .txtblock .v{color:#2a2d34}
+  body[data-mode="day"] .clock{background:linear-gradient(180deg,rgba(255,255,255,.92),rgba(243,244,247,.9));color:#23252b}
+  body[data-mode="day"] .clock .k{color:#8b8d96}
+  body[data-mode="day"] .clock .dt{color:#8b8d96}
+  body[data-mode="day"] .clock .tm{color:#23252b}
+  body[data-mode="day"] .clock .bars i{background:rgba(40,44,56,.35)}
+  body[data-mode="day"] .anno{color:rgba(55,58,68,.62)}
+  body[data-mode="day"] .anno span{text-shadow:none}
+  body[data-mode="day"] .anno:before{background:rgba(60,64,74,.4)}
+  body[data-mode="day"] .dockbar{background:rgba(255,255,255,.78);border-color:rgba(0,0,0,.07);box-shadow:0 6px 18px rgba(40,44,56,.12)}
+  body[data-mode="day"] .dbtn{background:rgba(255,255,255,.6);border-color:rgba(0,0,0,.08)}
+  body[data-mode="day"] .dbtn svg{stroke:#3f424a}
+  body[data-mode="day"] .dbtn i{color:#73767f}
+  body[data-mode="day"] .dbtn:active{background:rgba(0,0,0,.05)}
+  body[data-mode="day"] .cover .shade{background:linear-gradient(180deg,rgba(6,10,16,.05),rgba(6,10,16,.2) 40%,rgba(5,8,13,.82))}
+  body[data-mode="day"] .cover .c1 b{color:#fff}
+  body[data-mode="day"] .endhint{color:rgba(60,63,72,.4)}
+  body[data-mode="day"] .endtag{color:#3c3f48}
+  body[data-mode="day"] .w.stat .tint{background:linear-gradient(180deg,rgba(5,8,13,.62),rgba(5,8,13,.2) 42%,rgba(5,8,13,.8))}
+  body[data-mode="day"] .modeBtn{background:linear-gradient(140deg,#33363d,#5b5f69)}
+  body[data-mode="day"] .modeBtn span{color:#f2f3f6}
   .s2{background:linear-gradient(140deg,#6a5570,#f0c6e4)}
   .s3{background:linear-gradient(140deg,#241a12,#c98a4b)}
 
   .cover{flex:0 0 auto;margin:0 16px 4px;position:relative;height:30vw;max-height:128px;overflow:hidden;
     border-radius:58px 58px 12px 12px;
     box-shadow:0 16px 32px rgba(0,0,0,.5),0 0 0 1px var(--edge),inset 0 1px 0 rgba(255,255,255,.18)}
-  .cover img{width:100%;height:100%;object-fit:cover;display:block;filter:saturate(1.04)}
+  .cover img{width:100%;height:100%;object-fit:cover;display:block}
   .cover .shade{position:absolute;inset:0;background:linear-gradient(180deg,rgba(6,10,16,.1),rgba(6,10,16,.16) 46%,rgba(5,8,13,.8))}
   .cover .c1{position:absolute;left:14px;right:14px;bottom:9px;display:flex;align-items:flex-end;justify-content:space-between;gap:8px}
   .cover .c1 b{font-size:13.5px;font-weight:600;letter-spacing:.22em;text-shadow:0 1px 8px rgba(0,0,0,.6)}
@@ -89,18 +129,29 @@
   .w.hit{box-shadow:
       0 30px 52px -14px rgba(0,0,0,.7),0 12px 22px -8px rgba(0,0,0,.5),
       0 0 0 2px rgba(255,255,255,.75),0 0 22px 4px var(--glow),inset 0 1px 0 rgba(255,255,255,.28)}
+  .w.stat img,.w.quotecard img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block}
   .w.stat .tint{background:linear-gradient(180deg,rgba(5,8,13,.55),rgba(5,8,13,.12) 42%,rgba(5,8,13,.72))}
   .w.stat .st{position:absolute;inset:0;padding:11px 12px;display:flex;flex-direction:column;justify-content:space-between}
   .w.stat .st .k{font-size:6px;letter-spacing:.3em;color:rgba(255,255,255,.72);text-shadow:0 1px 5px rgba(0,0,0,.8)}
   .w.stat .st .v{font-family:"Songti SC","Noto Serif CJK SC",serif;font-size:21px;line-height:1;color:#fff;
     text-shadow:0 2px 12px rgba(0,0,0,.85)}
+  .w.stat.mid .st{justify-content:center;align-items:center;text-align:center;gap:6px;padding:10px 8px}
+  .w.stat.mid .st .v{font-size:24px}
   .w.stat .st .s{font-size:7px;letter-spacing:.16em;color:rgba(255,255,255,.78);text-shadow:0 1px 6px rgba(0,0,0,.85)}
 
+  .w.wallcard .wallgrid{position:absolute;inset:0;display:grid;grid-template-columns:repeat(5,1fr);gap:4px}
+  .w.wallcard .wallgrid span{position:relative;overflow:hidden;display:block}
+  .w.wallcard .wallgrid img{position:static;width:100%;height:100%;object-fit:cover;display:block}
+  .w.wallcard .tint{position:absolute;inset:0;background:linear-gradient(180deg,rgba(5,8,13,.62),rgba(5,8,13,.12) 42%,rgba(4,7,11,.82))}
+  .w.wallcard .k{position:absolute;left:11px;bottom:10px;font-size:8px;letter-spacing:.26em;color:#fff;text-shadow:0 1px 8px rgba(0,0,0,.9)}
+  .w.wallcard .k b{font-weight:600}
   .w.quotecard{display:block}
   .w.quotecard .tint{background:linear-gradient(180deg,rgba(5,8,13,.5),rgba(5,8,13,.72) 34%,rgba(4,7,11,.92))}
   .w.quotecard .k{position:absolute;left:13px;top:11px;font-size:6px;letter-spacing:.3em;color:rgba(255,255,255,.68)}
   .w.quotecard .v{position:absolute;left:13px;right:13px;bottom:12px;font-size:10.5px;line-height:1.85;
     color:#fff;text-shadow:0 1px 8px rgba(0,0,0,.9)}
+  .endhint{font-size:6px;letter-spacing:.3em;color:rgba(255,255,255,.26)}
+  .endtag{font-size:6px;letter-spacing:.32em;color:#fff;white-space:nowrap}
   .anno{position:absolute;pointer-events:none;z-index:14;line-height:1.55;
     font-size:6px;letter-spacing:.15em;color:rgba(255,255,255,.58);white-space:nowrap}
   .anno:before{content:"";display:block;width:10px;height:1px;margin-bottom:3.5px;
@@ -111,8 +162,9 @@
     box-shadow:inset 0 0 22px rgba(0,0,0,.28)}
   .deco span{font-size:5.5px;letter-spacing:.26em;color:rgba(255,255,255,.34);line-height:2.1}
   .w:active{transform:scale(.972)}
-  .w img{width:100%;height:100%;object-fit:cover;object-position:50% 44%;display:block;
-    backface-visibility:hidden}
+  .w img{width:100%;height:100%;object-fit:cover;object-position:50% 44%;display:block}
+  .w.circ img{border-radius:50%;overflow:hidden}
+  .w.circ{isolation:isolate}
   .w.rect img{object-position:50% 42%}
   .w.arch img{object-position:50% 38%}
   .w.pill img{object-position:50% 50%}
@@ -256,6 +308,7 @@
       <div class="sub" id="subTxt">LIMINAL ARCHIVE · NO.07</div>
     </div>
     <div class="skins">
+      <button class="modeBtn" id="modeBtn" aria-label="日间 / 夜间"><span id="modeTxt">日</span></button>
       <button class="s2 on" id="skinCloud" aria-label="云间区"></button>
       <button class="s3" id="skinMarket" aria-label="深夜区"></button>
     </div>
@@ -335,9 +388,10 @@
           note:{x:0, y:41.5, w:52, txt:'点开 · 看动态'}},
         {txt:'1.8 km', img:'assets/stamp4/cloud-pill.jpg', sub:'不在身边 · 在上班', label:'LOCATION', kind:'txt', k:'location', shape:'stat', x:56, y:2, w:44, h:18,
           note:{x:56, y:21.5, w:44, txt:'点开 · 看位置'}},
-        {txt:'218', img:'assets/stamp4/cloud-music.jpg', sub:'天 · 在一起', label:'TOGETHER', kind:'txt', k:'days', shape:'stat', x:56, y:26, w:44, h:18,
+        {txt:'218', img:'assets/stamp4/cloud-music.jpg', sub:'天 · 在一起', label:'TOGETHER', kind:'txt', k:'days', shape:'stat', center:true, x:56, y:26, w:44, h:18,
           note:{x:56, y:45.5, w:44, txt:'点一下 · 改天数'}},
-        {note:'两页都是封面预览：字卡、音乐、查岗、位置、论坛、天数按玻璃长廊里原来的分区排。', img:'assets/stamp4/cloud-cards.jpg', x:0, y:48, w:100, h:19, kind:'quote'},
+        {kind:'wall', k:'wall', cnt:'24', imgs:['assets/stamp4/cloud-cards.jpg','assets/stamp4/cloud-music.jpg','assets/stamp4/cloud-pill.jpg','assets/stamp4/cloud-msg.jpg','assets/stamp4/cloud-cover.jpg'], x:0, y:48, w:100, h:19,
+          note:{x:0, y:68.5, w:100, txt:'点开 · 看照片'}},
         {end:true, pageLabel:'2 / 2', x:0, y:74, w:100, h:8}
       ]},
       { zone:'market', items:[
@@ -356,9 +410,10 @@
           note:{x:0, y:41.5, w:52, txt:'点开 · 看动态'}},
         {txt:'1.8 km', img:'assets/stamp4/market-pill.jpg', sub:'不在身边 · 在上班', label:'LOCATION', kind:'txt', k:'location', shape:'stat', x:56, y:2, w:44, h:18,
           note:{x:56, y:21.5, w:44, txt:'点开 · 看位置'}},
-        {txt:'218', img:'assets/stamp4/market-music.jpg', sub:'天 · 在一起', label:'TOGETHER', kind:'txt', k:'days', shape:'stat', x:56, y:26, w:44, h:18,
+        {txt:'218', img:'assets/stamp4/market-music.jpg', sub:'天 · 在一起', label:'TOGETHER', kind:'txt', k:'days', shape:'stat', center:true, x:56, y:26, w:44, h:18,
           note:{x:56, y:45.5, w:44, txt:'点一下 · 改天数'}},
-        {note:'两页都是封面预览：字卡、音乐、查岗、位置、论坛、天数按玻璃长廊里原来的分区排。', img:'assets/stamp4/market-cards.jpg', x:0, y:48, w:100, h:19, kind:'quote'},
+        {kind:'wall', k:'wall', cnt:'24', imgs:['assets/stamp4/market-cards.jpg','assets/stamp4/market-music.jpg','assets/stamp4/market-pill.jpg','assets/stamp4/market-msg.jpg','assets/stamp4/market-cover.jpg'], x:0, y:48, w:100, h:19,
+          note:{x:0, y:68.5, w:100, txt:'点开 · 看照片'}},
         {end:true, pageLabel:'2 / 2', x:0, y:74, w:100, h:8}
       ]}
   ];
@@ -424,10 +479,10 @@
         d.style.cssText='position:absolute;left:'+LX(it.x)+'px;top:'+HH(it.y)+'px;width:'+WW(it.w)+'px;height:'+HH(it.h)+'px;'+
           'cursor:default;display:flex;align-items:center;justify-content:center;overflow:visible';
         d.innerHTML='<div style="display:flex;flex-direction:column;align-items:center;gap:7px;width:100%">'+
-          '<span style="font-size:6px;letter-spacing:.3em;color:rgba(255,255,255,.26)">这一页留白 · 只放回声</span>'+
+          '<span class="endhint">这一页留白 · 只放回声</span>'+
           '<div style="display:flex;align-items:center;gap:8px;width:100%;opacity:.3">'+
           '<i style="flex:1;height:1px;background:linear-gradient(90deg,transparent,rgba(255,255,255,.55))"></i>'+
-          '<span style="font-size:6px;letter-spacing:.32em;color:#fff;white-space:nowrap">END OF PAGE · '+(it.pageLabel||'')+'</span>'+
+          '<span class="endtag">END OF PAGE · '+(it.pageLabel||'')+'</span>'+
           '<i style="flex:1;height:1px;background:linear-gradient(90deg,rgba(255,255,255,.55),transparent)"></i></div></div>';
         board.appendChild(d); return;
       }
@@ -437,6 +492,15 @@
         d.style.left=LX(it.x)+'px'; d.style.top=HH(it.y)+'px';
         d.style.width=WW(it.w)+'px'; d.style.height=HH(it.h)+'px';
         d.innerHTML=clockHTML();
+        board.appendChild(d); return;
+      }
+      if(it.kind==='wall'){
+        d.className='w wallcard';
+        if(it.k) d.dataset.k=it.k;
+        d.style.left=LX(it.x)+'px'; d.style.top=HH(it.y)+'px';
+        d.style.width=WW(it.w)+'px'; d.style.height=HH(it.h)+'px';
+        d.innerHTML='<div class="wallgrid">'+it.imgs.map(function(u){return '<span><img src="'+u+'" alt="" decoding="async"></span>';}).join('')+'</div>'+
+          '<div class="tint"></div><div class="k">照片墙 · <b>'+(it.cnt||'24')+'</b> 张</div>';
         board.appendChild(d); return;
       }
       if(it.kind==='quote'){
@@ -471,7 +535,7 @@
       }
       if(it.kind==='txt' && it.img){
         imgs++;
-        d.className='w stat';
+        d.className='w stat'+(it.center?' mid':'');
         if(it.k) d.dataset.k=it.k;
         d.style.left=LX(it.x)+'px'; d.style.top=HH(it.y)+'px';
         d.style.width=WW(it.w)+'px'; d.style.height=HH(it.h)+'px';
@@ -582,6 +646,30 @@
     var first=-1; PAGES.forEach(function(pg,i){ if(pg.zone===s && first<0) first=i; });
     if(first>=0){ page=first; wallEl.scrollTo({left:first*wallEl.clientWidth,behavior:'smooth'}); }
   }
+  var MAIN='https://gravrobbersnot.github.io/zika-chat-cards/';
+  function openPage(k){
+    if(!k) { toast('这里只做装饰'); return; }
+    if(k==='clock'){ toast('就现在 · '+new Date().toTimeString().slice(0,5)); return; }
+    if(k==='days'){ toast('在一起 218 天'); return; }
+    var url = MAIN + (k==='music' ? '#music' : '');
+    try{ window.open(url,'_blank'); }catch(e){ location.href=url; }
+  }
+  track.addEventListener('click',function(e){
+    var w=e.target.closest ? e.target.closest('.w[data-k]') : null;
+    if(!w) return;
+    openPage(w.dataset.k);
+  });
+
+  /* 日 / 夜 */
+  var mode=localStorage.getItem('dc_mode')||'day';
+  function setMode(m){
+    mode=m; document.body.dataset.mode=m;
+    document.getElementById('modeTxt').textContent = (m==='day'?'日':'夜');
+    try{ localStorage.setItem('dc_mode',m); }catch(e){}
+  }
+  document.getElementById('modeBtn').onclick=function(){ setMode(mode==='day'?'night':'day'); toast(mode==='day'?'日间 · 浅灰':'夜间 · 深色'); };
+  setMode(mode);
+
   document.getElementById('skinCloud').onclick=function(){ setSkin('cloud'); };
   document.getElementById('skinMarket').onclick=function(){ setSkin('market'); };
   [].slice.call(document.querySelectorAll('.dbtn')).forEach(function(btn){
