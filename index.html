@@ -33,12 +33,12 @@
 </script>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover" />
-  <meta name="app-version" content="20261230-102" />
-  <title>回忆录 · 玻璃长廊传讯字卡 - 手机端陪伴聊天字卡网页</title>
-  <meta name="description" content="回忆录（玻璃长廊 · 传讯字卡）：手机端陪伴感聊天网页。导入字卡让梦角随机回话，支持字卡库分组、问卷、查岗报备、好友动态、表情包、图片、位置、网易云音乐卡片、语音通话与后台保活，所有数据只存本机，不联网上传。" />
-  <meta name="keywords" content="回忆录,玻璃长廊,传讯字卡,字卡聊天,陪伴网页,梦角,查岗,报备,好友动态,网易云音乐卡片,单文件网页,手机聊天网页" />
+  <meta name="app-version" content="20261230-103" />
+  <title>浅梦层 · 玻璃长廊传讯字卡 - 手机端陪伴聊天字卡网页</title>
+  <meta name="description" content="浅梦层（玻璃长廊 · 传讯字卡）：手机端陪伴感聊天网页。导入字卡让梦角随机回话，支持字卡库分组、问卷、查岗报备、好友动态、表情包、图片、位置、网易云音乐卡片、语音通话与后台保活，所有数据只存本机，不联网上传。" />
+  <meta name="keywords" content="浅梦层,玻璃长廊,传讯字卡,字卡聊天,陪伴网页,梦角,查岗,报备,好友动态,网易云音乐卡片,单文件网页,手机聊天网页" />
   <meta property="og:type" content="website" />
-  <meta property="og:title" content="回忆录 · 玻璃长廊传讯字卡" />
+  <meta property="og:title" content="浅梦层 · 玻璃长廊传讯字卡" />
   <meta property="og:description" content="手机端陪伴感聊天网页：字卡随机回话、查岗报备、好友动态、音乐卡片、语音通话，数据只存本机。" />
   <meta property="og:url" content="https://gravrobbersnot.github.io/zika-chat-cards/" />
   <link rel="canonical" href="https://gravrobbersnot.github.io/zika-chat-cards/" />
@@ -50,7 +50,7 @@
   <meta name="mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="default" />
-  <meta name="apple-mobile-web-app-title" content="回忆录" />
+  <meta name="apple-mobile-web-app-title" content="浅梦层" />
   <link rel="apple-touch-startup-image" href="assets/icon-512.png" />
   <style>
     /* 键盘弹起时把内页高度绑到可视视口，避免底部露出黑条 */
@@ -1641,7 +1641,7 @@ body{overscroll-behavior:none}
 <style id="dc-home-style">
 /* ============ 梦核主页（左右滑多页小组件墙）============ */
 html.dream-ui #dcHome{display:flex}
-#dcHome{display:none;position:fixed;inset:0;z-index:6;flex-direction:column;
+#dcHome{display:none;position:fixed;inset:0;z-index:6;flex-direction:column;pointer-events:auto!important;
   background:linear-gradient(180deg,rgba(10,17,24,.34),rgba(5,9,14,.62)),url("assets/dream-cover.jpg") center/cover;
   color:#e9f1f7;font-family:system-ui,-apple-system,"PingFang SC",sans-serif;
   padding:calc(env(safe-area-inset-top) + 10px) 0 calc(env(safe-area-inset-bottom) + 6px)}
@@ -3162,7 +3162,7 @@ html.dream-ui .app-page .beauty-inline-section{background-color:rgba(255,255,255
         <div class="beauty-bg-row vertical">
           <div class="beauty-bg-info">
             <strong>装到桌面 / 安卓安装包</strong>
-            <span id="installHint">安卓手机点一下直接下载安装包，装完桌面就有「回忆录」图标；iPhone 用 Safari 打开本页 → 点底部「分享」→「添加到主屏幕」，桌面也会有一个「回忆录」，打开就是全屏，网站一更新它就是新版</span>
+            <span id="installHint">安卓手机点一下直接下载安装包，装完桌面就有「浅梦层」图标；iPhone 用 Safari 打开本页 → 点底部「分享」→「添加到主屏幕」，桌面也会有一个「浅梦层」，打开就是全屏，网站一更新它就是新版</span>
           </div>
           <div class="beauty-bg-actions">
             <button type="button" class="beauty-mini primary" id="installAppBtn">添加到桌面</button>
@@ -5942,7 +5942,7 @@ backdrop-filter: none;
         if (!isIOS) return;
         const standalone = (window.matchMedia && window.matchMedia("(display-mode: standalone)").matches) || window.navigator.standalone;
         if (standalone) { installHintText("已经是装好的样子在运行了，网站更新时点开就是新版"); return; }
-        installHintText("iPhone 装法（两种都行）：① 点下面按钮下载「描述文件」，装完桌面自动出现「回忆录」图标；② 或者用 Safari 点底部「分享」→「添加到主屏幕」。两种都是全屏、跟网站一起更新，不用重装。");
+        installHintText("iPhone 装法（两种都行）：① 点下面按钮下载「描述文件」，装完桌面自动出现「浅梦层」图标；② 或者用 Safari 点底部「分享」→「添加到主屏幕」。两种都是全屏、跟网站一起更新，不用重装。");
       })();
       window.addEventListener("appinstalled", () => { installHintText("已经装到桌面了，去桌面点图标打开就行"); installPrompt = null; });
       document.addEventListener("click", e => {
@@ -5958,10 +5958,10 @@ backdrop-filter: none;
               return;
             }
           } catch (err) {}
-          installHintText("正在下载安卓安装包…下好点开就能装，装完桌面就有「回忆录」图标");
+          installHintText("正在下载安卓安装包…下好点开就能装，装完桌面就有「浅梦层」图标");
           const a = document.createElement("a");
           a.href = "./apk/glass-corridor-latest.apk?v=" + encodeURIComponent(label() || String(Date.now()));
-          a.download = "回忆录.apk";
+          a.download = "浅梦层.apk";
           a.rel = "noopener";
           document.body.appendChild(a);
           a.click();
@@ -5979,10 +5979,10 @@ backdrop-filter: none;
         }
         const ua2 = navigator.userAgent || "";
         if (/iPhone|iPad|iPod/i.test(ua2)) {
-          installHintText("正在下载 iPhone 描述文件…下好后打开「设置」，最上面会出现「已下载描述文件」，点它 →「安装」→ 输入锁屏密码，桌面就有「回忆录」图标了。");
+          installHintText("正在下载 iPhone 描述文件…下好后打开「设置」，最上面会出现「已下载描述文件」，点它 →「安装」→ 输入锁屏密码，桌面就有「浅梦层」图标了。");
           const a2 = document.createElement("a");
           a2.href = "./ios/recall.mobileconfig?v=" + Date.now();
-          a2.download = "回忆录.mobileconfig";
+          a2.download = "浅梦层.mobileconfig";
           a2.rel = "noopener";
           document.body.appendChild(a2);
           a2.click();
@@ -6582,6 +6582,7 @@ backdrop-filter: none;
       document.querySelectorAll("body *").forEach(el => {
         try {
           if (el.id === "bootSplash") return;
+          if (el.id === "dcHome" || (el.closest && el.closest("#dcHome"))) return;
           const cs = getComputedStyle(el);
           if (cs.position !== "fixed" && cs.position !== "absolute") return;
           if (cs.display === "none" || cs.visibility === "hidden") return;
@@ -6660,6 +6661,7 @@ backdrop-filter: none;
       document.querySelectorAll("body *").forEach(el => {
         try {
           if (el === document.body || el === document.documentElement) return;
+          if (el.id === "dcHome" || (el.closest && el.closest("#dcHome"))) return;
           if (el.tagName === "SCRIPT" || el.tagName === "STYLE" || el.tagName === "LINK") return;
           if (el.matches(KEEP_SEL) || el.closest(".app-page") || el.closest(".card") || el.closest(".cinema")) return;
           const cs = getComputedStyle(el);
@@ -6697,6 +6699,7 @@ backdrop-filter: none;
         const vw = window.innerWidth, vh = window.innerHeight;
         Array.prototype.forEach.call(document.body.children, el => {
           try {
+            if (el.id === "dcHome") return;
             const cs = getComputedStyle(el);
             if (cs.position !== "fixed") return;
             if (el.hidden || el.classList.contains("show") || el.classList.contains("on")) return;
@@ -13766,7 +13769,7 @@ backdrop-filter: none;
       { icon: "🔮", title: "塔罗", text: "下面输入框写任何问题，点「抽牌」会先洗牌，等你在右上「设置」里定的秒数才把牌翻出来。\n一次最多抽 3 张；牌是整副 78 张随机打乱，正位逆位都会出；抽过的记录在设置里的「历史记录」可以按时间翻。" },
       { icon: "🙂", title: "QQ 人", text: "点「点击进入」看到一个小人，下方说话，它会随机给你一个表情和颜文字。右上「设置」里：上传自己的形象（自动抠背景）、换发色和瞳色、选它说什么话（只讲颜文字 / 字卡库的话 / 自定义台词）、以及「出现在其他页面」开关（默认开，可以拖着在整个界面移动）。" },
       { icon: "🐟", title: "摸鱼小记 · 系统", text: "摸鱼小记：放一张此刻的照片，写地点和正在做什么，每 30 分钟自动换，右上「⋯」管理地址和状态。\n系统页：备份恢复、通知、音效、保活，还有「指引与说明」，随时能再看一遍。" },
-      { icon: "📱", title: "装到手机桌面", text: "安卓：系统页「装到桌面」点一下，直接下载安装包「回忆录」，装完桌面就有图标。\niPhone：只能用 Safari 打开本页 → 点底部「分享」→「添加到主屏幕」，桌面也会出现「回忆录」图标，点开是全屏、没有地址栏；网站上更新什么，它点开就是新版，不需要重新安装。\n要注意：iPhone 上的网页版没有安卓 APK 那套后台保活，切到后台久了系统会把它冻住，消息可能等你回到页面才补发。" }
+      { icon: "📱", title: "装到手机桌面", text: "安卓：系统页「装到桌面」点一下，直接下载安装包「浅梦层」，装完桌面就有图标。\niPhone：只能用 Safari 打开本页 → 点底部「分享」→「添加到主屏幕」，桌面也会出现「浅梦层」图标，点开是全屏、没有地址栏；网站上更新什么，它点开就是新版，不需要重新安装。\n要注意：iPhone 上的网页版没有安卓 APK 那套后台保活，切到后台久了系统会把它冻住，消息可能等你回到页面才补发。" }
     ];
     const guideMask = document.getElementById("guideMask");
     const aboutMask = document.getElementById("aboutMask");
@@ -21282,7 +21285,7 @@ const makeQrMatrix = (function () {
     root.innerHTML="";
     var cover=document.createElement("div");
     cover.className="dh-cover";
-    cover.innerHTML='<img src="'+IMG.cover+'" alt=""><div class="sh"></div><div class="c2"><b class="t"></b><s></s></div><div class="c1"><b>回忆录<i>DREAMCORE</i></b><span>在一起 '+days()+' 天</span></div>';
+    cover.innerHTML='<img src="'+IMG.cover+'" alt=""><div class="sh"></div><div class="c2"><b class="t"></b><s></s></div><div class="c1"><b>浅梦层<i>DREAMCORE</i></b><span>在一起 '+days()+' 天</span></div>';
     root.appendChild(cover);
 
     var meta=document.createElement("div");
@@ -21343,6 +21346,7 @@ const makeQrMatrix = (function () {
       track.appendChild(board);
     });
 
+    root.style.pointerEvents="auto";
     tick();
     root.dataset.built="1";
   }
