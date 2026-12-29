@@ -102,7 +102,7 @@
   .meta .dot{width:3px;height:3px;border-radius:50%;background:var(--accent);opacity:.7}
   .meta b{color:var(--accent-2);font-weight:600;font-size:10.5px}
 
-  .wall{flex:1 1 auto;overflow-x:auto;overflow-y:hidden;-webkit-overflow-scrolling:touch;
+  .wall{flex:1 1 auto;padding-bottom:8px;overflow-x:auto;overflow-y:hidden;-webkit-overflow-scrolling:touch;
     overscroll-behavior-x:contain;scroll-snap-type:x mandatory;scrollbar-width:none;transition:filter .3s;
     padding:2px 0 6px;
     -webkit-mask-image:linear-gradient(180deg,#000 92%,rgba(0,0,0,.2));mask-image:linear-gradient(180deg,#000 92%,rgba(0,0,0,.2))}
@@ -493,6 +493,25 @@
   .galdots i{width:4px;height:4px;border-radius:50%;background:rgba(255,255,255,.28)}
   body[data-mode="day"] .galdots i{background:rgba(60,64,74,.2)}
   .galdots i.on{background:#8b93a3}
+
+  /* 传讯联系人 */
+  .clist{display:flex;flex-direction:column;gap:8px}
+  .crow{display:flex;align-items:center;gap:11px;padding:11px 13px;border-radius:14px;
+    border:1px solid rgba(255,255,255,.1);background:rgba(255,255,255,.05);cursor:pointer}
+  body[data-mode="day"] .crow{border-color:rgba(0,0,0,.06);background:rgba(255,255,255,.72)}
+  .crow .av{width:34px;height:34px;border-radius:12px;display:grid;place-items:center;font-size:12px;
+    font-family:"Songti SC",serif;color:#fff;background:linear-gradient(140deg,#7f8ba1,#5b6577)}
+  .crow .ci{flex:1 1 auto;min-width:0}
+  .crow .ci b{display:block;font-size:12px;font-weight:600}
+  .crow .ci s{display:block;text-decoration:none;font-size:5.6px;letter-spacing:0;opacity:.5;margin-top:3px;
+    white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .crow em{font-style:normal;font-size:8px;opacity:.4}
+  /* 功能页背景用梦核图 */
+  #mod{background-image:var(--modbg,none);background-size:cover;background-position:center 30%}
+  #mod:before{content:"";position:absolute;inset:0;pointer-events:none;
+    background:linear-gradient(180deg,rgba(14,18,25,.86),rgba(10,14,21,.93) 55%,rgba(7,10,16,.96))}
+  body[data-mode="day"] #mod:before{background:linear-gradient(180deg,rgba(245,246,249,.94),rgba(236,237,241,.95) 55%,rgba(227,228,233,.97))}
+  #mod .mbar,#mod .mbody{position:relative;z-index:1}
 </style>
 </head>
 <body data-skin="cloud">
@@ -517,7 +536,7 @@
     <div class="shade"></div>
     <div class="c1">
       <b id="coverZone">长廊区<i>LIMINAL</i></b>
-      <span>在一起 218 天</span>
+      <span id="covDays">在一起 218 天</span>
     </div>
   </div>
 
@@ -590,24 +609,22 @@
 
   var PAGES = [
       { zone:'cloud', items:[
-        {kind:'wg', sub:'chat', k:'msg', x:0, y:0, w:58, h:24, bar:'传讯', alt:'他：云停在窗边，一直没走。'},
-        {kind:'wg', sub:'disc', k:'music', x:60, y:0, w:40, h:24, bar:'音乐', img:'MUSIC'},
-        {kind:'wg', sub:'stack', k:'cards', x:0, y:26, w:46, h:22, bar:'字卡库', alt:'抽到一张星星的卡。'},
-        {kind:'wg', sub:'search', k:'checkin', x:48, y:26, w:52, h:22, bar:'查岗', alt:'这会儿在干嘛？'},
-        {kind:'wg', sub:'note', k:'forum', x:0, y:50, w:46, h:22, bar:'论坛', alt:'窗外的云挂了一整天。'},
-        {kind:'wg', sub:'map', k:'location', x:48, y:50, w:52, h:22, bar:'位置', alt:'1.8 km'},
-        {kind:'wg', sub:'num', k:'days', x:0, y:74, w:30, h:20, bar:'在一起', alt:'218'},
-        {kind:'wg', sub:'preview', k:'wall', x:32, y:74, w:68, h:20, bar:'照片墙'},
+        {kind:'wg', sub:'chat', k:'msg', x:0, y:0, w:58, h:25, bar:'传讯', alt:'他：云停在窗边，一直没走。'},
+        {kind:'wg', sub:'disc', k:'music', x:60, y:0, w:40, h:25, bar:'音乐', img:'MUSIC'},
+        {kind:'wg', sub:'stack', k:'cards', x:0, y:27, w:46, h:25, bar:'字卡库', alt:'抽到一张星星的卡。'},
+        {kind:'wg', sub:'search', k:'checkin', x:48, y:27, w:52, h:25, bar:'查岗', alt:'这会儿在干嘛？'},
+        {kind:'wg', sub:'note', k:'forum', x:0, y:55, w:46, h:22, bar:'论坛', alt:'窗外的云挂了一整天。'},
+        {kind:'wg', sub:'map', k:'location', x:48, y:55, w:52, h:22, bar:'位置', alt:'1.8 km'},
+        {kind:'wg', sub:'preview', k:'wall', x:0, y:79, w:100, h:17, bar:'照片墙'},
       ]},
       { zone:'market', items:[
-        {kind:'wg', sub:'chat', k:'msg', x:0, y:0, w:58, h:24, bar:'传讯', alt:'他：买了番茄，等你说要做面。'},
-        {kind:'wg', sub:'disc', k:'music', x:60, y:0, w:40, h:24, bar:'音乐', img:'MUSIC'},
-        {kind:'wg', sub:'stack', k:'cards', x:0, y:26, w:46, h:22, bar:'字卡库', alt:'抽到一张花与橘的卡。'},
-        {kind:'wg', sub:'search', k:'checkin', x:48, y:26, w:52, h:22, bar:'查岗', alt:'他问：这会儿在干嘛？'},
-        {kind:'wg', sub:'note', k:'forum', x:0, y:50, w:46, h:22, bar:'论坛', alt:'篮子放在桌上，还没收。'},
-        {kind:'wg', sub:'map', k:'location', x:48, y:50, w:52, h:22, bar:'位置', alt:'1.8 km'},
-        {kind:'wg', sub:'num', k:'days', x:0, y:74, w:30, h:20, bar:'在一起', alt:'218'},
-        {kind:'wg', sub:'preview', k:'wall', x:32, y:74, w:68, h:20, bar:'照片墙'},
+        {kind:'wg', sub:'chat', k:'msg', x:0, y:0, w:58, h:25, bar:'传讯', alt:'他：买了番茄，等你说要做面。'},
+        {kind:'wg', sub:'disc', k:'music', x:60, y:0, w:40, h:25, bar:'音乐', img:'MUSIC'},
+        {kind:'wg', sub:'stack', k:'cards', x:0, y:27, w:46, h:25, bar:'字卡库', alt:'抽到一张花与橘的卡。'},
+        {kind:'wg', sub:'search', k:'checkin', x:48, y:27, w:52, h:25, bar:'查岗', alt:'他问：这会儿在干嘛？'},
+        {kind:'wg', sub:'note', k:'forum', x:0, y:55, w:46, h:22, bar:'论坛', alt:'篮子放在桌上，还没收。'},
+        {kind:'wg', sub:'map', k:'location', x:48, y:55, w:52, h:22, bar:'位置', alt:'1.8 km'},
+        {kind:'wg', sub:'preview', k:'wall', x:0, y:79, w:100, h:17, bar:'照片墙'},
       ]},
   ];
 
@@ -943,13 +960,19 @@
   function esc(s){ return String(s).replace(/[&<>"']/g,function(c){ return ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c]; }); }
   function closeMod(){ if(modEl) modEl.classList.remove('on'); }
   window.__dcOpen=function(k){ openMod(k); };
-  document.getElementById('modBack').onclick=closeMod;
+  var modBack=closeMod;
+  document.getElementById('modBack').onclick=function(){
+    if(window.__dcModBack && window.__dcModBack()) return;
+    closeMod();
+  };
+  try{ document.getElementById('covDays').onclick=function(){ openMod('days'); }; }catch(e){}
 
   function openMod(k){
     var f={msg:rMsg,cards:rCards,music:rMusic,checkin:rCheckin,forum:rForum,location:rLoc,days:rDays,gallery:rGallery}[k];
     if(!f){ toast('这里只做装饰'); return; }
     closeMod();
     modTitle.textContent=MODTITLE[k]||'梦核空间';
+    try{ modEl.style.setProperty('--modbg','url("'+S[skin].cover+'")'); }catch(e){}
     modEl.classList.add('on');
     modBody.scrollTop=0;
     f();
@@ -958,23 +981,49 @@
   /* —— 传讯 —— */
   var REPLY_POOL=['嗯，我在。','云还在那儿，没动。','刚才走神了，你说什么？','好，听你的。','再聊一会儿吧。','外面有点凉。'];
   function rMsg(){
-    var list=LSK('dc_chat',[{f:'t',x:'云停在窗边，一直没走。'}]);
-    modBody.innerHTML='<div class="cw"><div class="cl" id="cl"></div>'+
-      '<div class="cb"><input id="ci" class="minput" placeholder="说点什么…"><button id="cs" class="mbtn pri">发送</button></div></div>';
-    var cl=document.getElementById('cl');
-    function paint(){ cl.innerHTML=list.map(function(m){ return '<div class="bub'+(m.f==='me'?' me':'')+'">'+esc(m.x)+'</div>'; }).join(''); cl.scrollTop=cl.scrollHeight; }
-    function push(f,x){ list.push({f:f,x:x}); if(list.length>160) list=list.slice(-160); LSS('dc_chat',list); paint(); }
-    function reply(){ var cs=LSK('dc_cards',[]); var pool=cs.map(function(c){return c.t;}).concat(REPLY_POOL); return pool[Math.floor(Math.random()*pool.length)]; }
+    var key='dc_chat2';
+    var st=LSK(key,{msgs:[{f:'t',x:'云停在窗边，一直没走。'},{f:'me',x:'那我等它走。'}]});
+    var view='list';
+    function paint(){
+      window.__dcModBack=null;
+      if(view==='list'){
+        modTitle.textContent='传讯';
+        var last=st.msgs[st.msgs.length-1]||{x:''};
+        modBody.innerHTML='<div class="mhint">2 个联系人 · 都在线</div>'+
+          '<div class="clist">'+
+          '<div class="crow" id="goHim"><div class="av">他</div><div class="ci"><b>他</b><s>'+esc(last.x.slice(0,16))+'</s></div>'+
+          '<em>'+new Date().getHours()+':'+(new Date().getMinutes()<10?'0':'')+new Date().getMinutes()+'</em></div>'+
+          '<div class="crow"><div class="av" style="background:linear-gradient(140deg,#d9dbe2,#c2c6d0);color:#4a4e58">我</div>'+
+          '<div class="ci"><b>我自己</b><s>云还在那儿，没动。</s></div><em>—</em></div>'+
+          '</div>';
+        document.getElementById('goHim').onclick=function(){ view='chat'; paint(); };
+        window.__dcModBack=null;
+      }else{
+        modTitle.textContent='他';
+        modBody.innerHTML='<div class="cw"><div class="cl" id="cl"></div>'+
+          '<div class="cb"><input id="ci" class="minput" placeholder="说点什么…"><button id="cs" class="mbtn pri">发送</button></div></div>';
+        var cl=document.getElementById('cl');
+        function render(){ cl.innerHTML=st.msgs.map(function(m){ return '<div class="bub'+(m.f==='me'?' me':'')+'">'+esc(m.x)+'</div>'; }).join(''); cl.scrollTop=cl.scrollHeight; }
+        function push(f,x){ st.msgs.push({f:f,x:x}); if(st.msgs.length>120) st.msgs=st.msgs.slice(-120); LSS(key,st); render(); }
+        render();
+        document.getElementById('cs').onclick=function(){
+          var inp=document.getElementById('ci'), v=inp.value.trim(); if(!v) return;
+          inp.value=''; push('me',v);
+          setTimeout(function(){
+            var cs=LSK('dc_cards',[]);
+            var pool=(cs.length?cs.map(function(c){return c.t;}):[]).concat(REPLY_POOL);
+            push('t',pool[Math.floor(Math.random()*pool.length)]);
+          },900+Math.random()*1700);
+        };
+        document.getElementById('ci').addEventListener('keydown',function(e){ if(e.key==='Enter') document.getElementById('cs').click(); });
+        window.__dcModBack=function(){ view='list'; paint(); return true; };
+      }
+    }
     paint();
-    document.getElementById('cs').onclick=function(){
-      var i=document.getElementById('ci'), v=i.value.trim(); if(!v) return;
-      i.value=''; push('me',v);
-      setTimeout(function(){ push('t',reply()); },900+Math.random()*1700);
-    };
-    document.getElementById('ci').addEventListener('keydown',function(e){ if(e.key==='Enter') document.getElementById('cs').click(); });
+    rMsg.back=function(){ if(view==='chat'){ view='list'; paint(); return true; } return false; };
   }
 
-  /* —— 字卡库 —— */
+  /* —— 字卡库 —— */  /* —— 字卡库 —— */
   function rCards(){
     var cs=LSK('dc_cards',[{t:'云停在窗边，一直没走。'},{t:'你回来的时候，灯是亮的。'}]);
     modBody.innerHTML='<div class="mrow"><input id="cin" class="minput" placeholder="写一张新字卡…"><button id="cadd" class="mbtn">添加</button></div>'+
