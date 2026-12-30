@@ -33,7 +33,7 @@
 </script>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover" />
-  <meta name="app-version" content="20261230-125" />
+  <meta name="app-version" content="20261230-126" />
   <title>浅梦层 · 玻璃长廊传讯字卡 - 手机端陪伴聊天字卡网页</title>
   <meta name="description" content="浅梦层（玻璃长廊 · 传讯字卡）：手机端陪伴感聊天网页。导入字卡让梦角随机回话，支持字卡库分组、问卷、查岗报备、好友动态、表情包、图片、位置、网易云音乐卡片、语音通话与后台保活，所有数据只存本机，不联网上传。" />
   <meta name="keywords" content="浅梦层,玻璃长廊,传讯字卡,字卡聊天,陪伴网页,梦角,查岗,报备,好友动态,网易云音乐卡片,单文件网页,手机聊天网页" />
@@ -1630,7 +1630,7 @@ html.heat-saver *, html.heat-saver *::before, html.heat-saver *::after{
 html.heat-saver .disc, html.heat-saver .mm-disc{ animation-play-state: paused !important; }
 
 /* ===== 性能兜底：卡顿/发烫时先把最贵的那层毛玻璃关掉（参考这类壳子做法） ===== */
-html.perf-low *{ backdrop-filter:none !important; -webkit-backdrop-filter:none !important; }
+/* 掉帧时只把本来有毛玻璃的那几层调薄（具体元素由脚本挑），别给没有的层乱加模糊 */
 html.perf-low .dh-wg, html.perf-low .page-card, html.perf-low .message-preview-bubble{
   box-shadow:0 6px 16px rgba(70,95,125,.10) !important;
 }
@@ -22953,13 +22953,35 @@ const makeQrMatrix = (function () {
 
   /* 2) 掉帧检测：连续掉帧就把毛玻璃关掉，画面顺了再恢复 */
   var freq = 0, jank = 0, last = 0, rafId = null, low = false;
+  var tuned = [];   /* 被临时调薄的毛玻璃层：[元素, 原来的 inline 值] */
+  function lightenGlass(){
+    try{
+      tuned = [];
+      var all = document.querySelectorAll("div,section,header,aside,nav,article,button,li,span");
+      for(var i=0;i<all.length;i++){
+        var el=all[i];
+        var cs=getComputedStyle(el);
+        var bf=cs.backdropFilter||cs.webkitBackdropFilter;
+        if(!bf || bf==="none") continue;
+        tuned.push([el, el.style.backdropFilter||"", el.style.webkitBackdropFilter||""]);
+        el.style.backdropFilter="blur(6px)";
+        el.style.webkitBackdropFilter="blur(6px)";
+      }
+    }catch(e){}
+  }
+  function restoreGlass(){
+    try{
+      for(var i=0;i<tuned.length;i++){ var t=tuned[i]; t[0].style.backdropFilter=t[1]; t[0].style.webkitBackdropFilter=t[2]; }
+    }catch(e){}
+    tuned = [];
+  }
   function monitor(ts){
     if(last){ var d = ts - last; if(d > 33) jank++; }
     last = ts; freq++;
     if(freq >= 120){
       var ratio = jank / freq;
-      if(ratio > 0.18 && !low){ low = true; document.documentElement.classList.add("perf-low"); }
-      else if(ratio < 0.05 && low){ low = false; document.documentElement.classList.remove("perf-low"); }
+      if(ratio > 0.18 && !low){ low = true; document.documentElement.classList.add("perf-low"); lightenGlass(); }
+      else if(ratio < 0.05 && low){ low = false; document.documentElement.classList.remove("perf-low"); restoreGlass(); }
       freq = 0; jank = 0;
     }
     rafId = requestAnimationFrame(monitor);
