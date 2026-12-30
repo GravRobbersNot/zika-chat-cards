@@ -33,7 +33,7 @@
 </script>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover" />
-  <meta name="app-version" content="20261230-121" />
+  <meta name="app-version" content="20261230-122" />
   <title>浅梦层 · 玻璃长廊传讯字卡 - 手机端陪伴聊天字卡网页</title>
   <meta name="description" content="浅梦层（玻璃长廊 · 传讯字卡）：手机端陪伴感聊天网页。导入字卡让梦角随机回话，支持字卡库分组、问卷、查岗报备、好友动态、表情包、图片、位置、网易云音乐卡片、语音通话与后台保活，所有数据只存本机，不联网上传。" />
   <meta name="keywords" content="浅梦层,玻璃长廊,传讯字卡,字卡聊天,陪伴网页,梦角,查岗,报备,好友动态,网易云音乐卡片,单文件网页,手机聊天网页" />
@@ -3217,6 +3217,16 @@ html.dream-ui .message-topbar-profile *{background-color:transparent !important;
     <div class="page-body system-blank-body">
       <div id="systemSearchResult" class="word-empty" hidden></div>
       <div id="systemSettingsContent" class="beauty-inline-section">
+        <h3 class="beauty-inline-title">存储空间</h3>
+        <div class="beauty-bg-row vertical">
+          <div class="beauty-bg-info">
+            <strong>本机已用 <span id="sysStoreUsed">—</span></strong>
+            <span id="sysStoreHint">表情包、照片默认存在小容量空间里，加几张就满；搬一次到大容量空间之后还能继续加</span>
+          </div>
+          <div class="beauty-bg-actions">
+            <button type="button" class="beauty-mini primary" id="sysSlimBtn">图片搬家 · 省空间</button>
+          </div>
+        </div>
         <h3 class="beauty-inline-title">版本与更新</h3>
         <div class="beauty-bg-row vertical">
           <div class="beauty-bg-info">
@@ -12542,13 +12552,7 @@ backdrop-filter: none;
           const data = await conv(item.avatar);
           if (data) { item.avatar = data; changed = true; }
         }
-        for (const list of [stickerStore, wordImages]) {
-          if (!Array.isArray(list)) continue;
-          for (let i = 0; i < list.length; i += 1) {
-            const data = await conv(list[i]);
-            if (data) { list[i] = data; changed = true; }
-          }
-        }
+        /* 表情包 / 字卡图不再搬回 localStorage：它们本来就是被搬进大容量存储图省的，搬回来等于白省 */
         if (changed) {
           saveMessageProfiles();
           saveMessageContacts();
@@ -13615,9 +13619,19 @@ backdrop-filter: none;
             fr.readAsDataURL(file);
           } catch (e) { res(""); }
         });
-        let src = raw ? await compressStickerKeepAlpha(raw, 760, 0.92) : "";
-        if (!src) src = await compressImageFile(file, 760, 0.92);
-        if (src && !stickerStore.includes(src)) stickerStore.push(src);
+        let src = raw ? await compressStickerKeepAlpha(raw, 520, 0.8) : "";
+        if (!src) src = await compressImageFile(file, 520, 0.8);
+        if (src) {
+          /* 表情包优先放进大容量存储（IndexedDB），localStorage 只留一个短引用，这样能多加几十张 */
+          let ref = "";
+          /* 第一次用图库时数据库可能还在建表，写失败就再试，最多三次 */
+          for (let attempt = 0; attempt < 3 && !ref; attempt += 1) {
+            try { ref = window.__glassToIdb ? await window.__glassToIdb(src, "sticker") : ""; } catch (e) { ref = ""; }
+            if (!ref) await new Promise(r => setTimeout(r, 180));
+          }
+          const use = ref || src;
+          if (!stickerStore.includes(use)) stickerStore.push(use);
+        }
       }
       saveStickers();
       renderStickerGrid();
@@ -17589,10 +17603,12 @@ backdrop-filter: none;
     window.__glassMiniLayout = applyMiniLayout;
     setInterval(() => {
       try {
+        if (document.hidden) return;
+        if (!miniEl || miniEl.hidden) return;      /* 小窗没出来就别一秒一次地算 */
         applyMiniLayout();
-        if (miniEl && miniPagedot && miniFolded && miniDot) miniDot.textContent = miniTimeText();
+        if (miniPagedot && miniFolded && miniDot) miniDot.textContent = miniTimeText();
       } catch (e) {}
-    }, 700);
+    }, 1500);
 
     paintMini();
     }
@@ -21818,6 +21834,12 @@ const makeQrMatrix = (function () {
               var card=root.querySelector('.dh-wg[data-bn="'+bn+'"] img.bi');
               if(card) card.src=out;
             }catch(e){}
+            /* 图存去大容量存储，localStorage 只留短引用，省空间 */
+            if(window.__glassToIdb){
+              window.__glassToIdb(out,"banner").then(function(ref){
+                if(ref){ try{ localStorage.setItem("dcBanner_"+bn, JSON.stringify(ref)); }catch(e){} }
+              }).catch(function(){});
+            }
             try{ if(window.toast) toast("换好这张图了"); }catch(e){}
           };
           im.onerror=function(){ try{ inp.remove(); }catch(e){} try{ if(window.toast) toast("这张图读不出来，换一张"); }catch(e){} };
@@ -22071,7 +22093,7 @@ const makeQrMatrix = (function () {
   }
   window.__fixChatBars = dedupe;
   var t = null;
-  function run(){ if (t) return; t = setTimeout(function(){ t = null; dedupe(); }, 120); }
+  function run(){ if (t) return; t = setTimeout(function(){ t = null; if (document.hidden) return; dedupe(); }, 800); }
   try{
     var obs = new MutationObserver(run);
     obs.observe(document.body, { childList: true, subtree: true });
@@ -22131,9 +22153,22 @@ const makeQrMatrix = (function () {
     }catch(e){}
   }
   window.__recolorDreamButtons=recolor;
-  var t=null;
-  function run(){ if(t) return; t=setTimeout(function(){ t=null; if(document.documentElement.classList.contains("dream-ui")) recolor(); },180); }
-  try{ new MutationObserver(run).observe(document.body,{childList:true,subtree:true}); }catch(e){}
+  var t=null, obs=null, busy=false;
+  function run(){
+    if(t) return;
+    t=setTimeout(function(){
+      t=null;
+      if(document.hidden) return;                                  /* 后台不烧 CPU */
+      if(!document.documentElement.classList.contains("dream-ui")) return;
+      if(busy) return;
+      busy=true;
+      try{ if(obs) obs.disconnect(); }catch(e){}                   /* 刷色会改内联样式，先断开免得自己触发自己 */
+      try{ recolor(); }catch(e){}
+      try{ if(obs) obs.observe(document.body,{childList:true,subtree:true}); }catch(e){}
+      busy=false;
+    },1000);                                                       /* 原来 180ms，太频繁会一直重排 */
+  }
+  try{ obs=new MutationObserver(run); obs.observe(document.body,{childList:true,subtree:true}); }catch(e){}
   document.addEventListener("click",function(){ setTimeout(run,220); },true);
   if(document.readyState==="loading") document.addEventListener("DOMContentLoaded",run); else run();
   setTimeout(run,900); setTimeout(run,2600);
@@ -22480,6 +22515,195 @@ const makeQrMatrix = (function () {
     if(!st.running && st.pending){ head='他发来邀请'; sub=String(st.pending.title).replace(/^一起/,'')+' · '+st.pending.dur+' 分钟'; }
     el.innerHTML='<b>'+head+'</b><s>'+sub+'</s>';
   };
+})();
+</script>
+<script>
+/* ===================== 空间管家：把图片搬进大容量存储（IndexedDB） ===================== */
+(function(){
+  var DB=null;
+  function db(){
+    if(DB) return DB;
+    DB=new Promise(function(resolve){
+      try{
+        var req=indexedDB.open("glassMediaDB",2);
+        req.onupgradeneeded=function(){
+          var d=req.result;
+          if(!d.objectStoreNames.contains("videos")) d.createObjectStore("videos");
+          if(!d.objectStoreNames.contains("media")) d.createObjectStore("media");
+        };
+        req.onsuccess=function(){ resolve(req.result); };
+        req.onerror=function(){ resolve(null); };
+      }catch(e){ resolve(null); }
+    });
+    return DB;
+  }
+  function putBlob(id, blob){
+    return db().then(function(d){
+      if(!d) return false;
+      return new Promise(function(resolve){
+        try{
+          var tx=d.transaction("media","readwrite");
+          tx.objectStore("media").put(blob,id);
+          tx.oncomplete=function(){ resolve(true); };
+          tx.onerror=function(){ resolve(false); };
+        }catch(e){ resolve(false); }
+      });
+    });
+  }
+  function dataUrlToBlob(dataUrl){
+    try{
+      var parts=String(dataUrl).split(",");
+      var mime=(parts[0].match(/:(.*?);/)||[])[1]||"image/jpeg";
+      var bin=atob(parts[1]);
+      var arr=new Uint8Array(bin.length);
+      for(var i=0;i<bin.length;i++) arr[i]=bin.charCodeAt(i);
+      return new Blob([arr],{type:mime});
+    }catch(e){ return null; }
+  }
+  var seq=0;
+  function toIdb(dataUrl, prefix){
+    if(!dataUrl || String(dataUrl).indexOf("data:")!==0) return Promise.resolve("");
+    var blob=dataUrlToBlob(dataUrl);
+    if(!blob) return Promise.resolve("");
+    var id=(prefix||"img")+"_"+Date.now()+"_"+Math.random().toString(36).slice(2,7)+"_"+(seq++);
+    return putBlob(id,blob).then(function(ok){ return ok? ("idb:"+id) : ""; });
+  }
+  window.__glassToIdb=toIdb;
+
+  function usageKB(){
+    var total=0;
+    try{
+      for(var i=0;i<localStorage.length;i++){
+        var k=localStorage.key(i);
+        var v=localStorage.getItem(k)||"";
+        total+=k.length+v.length;
+      }
+    }catch(e){}
+    return Math.round(total*2/1024); /* UTF-16 大致按 2 字节算 */
+  }
+  function fmtKB(kb){
+    return kb>=1024? (kb/1024).toFixed(2)+" MB" : kb+" KB";
+  }
+  function paintUsage(){
+    var el=document.getElementById("sysStoreUsed");
+    if(el) el.textContent=fmtKB(usageKB());
+  }
+  window.__glassPaintStoreUsage=paintUsage;
+
+  /* 把某个 key 里所有 data: 图片换成 idb: 短引用 */
+  function migrateList(list, prefix){
+    var chain=Promise.resolve();
+    list.forEach(function(v,i){
+      if(typeof v!=="string" || v.indexOf("data:")!==0) return;
+      chain=chain.then(function(){
+        return toIdb(v, prefix).then(function(ref){ if(ref) list[i]=ref; });
+      });
+    });
+    return chain;
+  }
+  function migrateKeyArray(key, prefix){
+    var arr=null;
+    try{ arr=JSON.parse(localStorage.getItem(key)||"null"); }catch(e){ arr=null; }
+    if(!Array.isArray(arr) || !arr.length) return Promise.resolve(0);
+    var before=arr.length;
+    return migrateList(arr, prefix).then(function(){
+      try{ localStorage.setItem(key, JSON.stringify(arr)); }catch(e){}
+      return before;
+    });
+  }
+  function migrateKeyString(key, prefix){
+    var v=null;
+    try{ v=JSON.parse(localStorage.getItem(key)||"null"); }catch(e){ v=null; }
+    if(typeof v!=="string" || v.indexOf("data:")!==0) return Promise.resolve(false);
+    return toIdb(v,prefix).then(function(ref){
+      if(!ref) return false;
+      try{ localStorage.setItem(key, JSON.stringify(ref)); }catch(e){}
+      return true;
+    });
+  }
+
+  function slimAll(){
+    var before=usageKB();
+    var jobs=[];
+    jobs.push(migrateKeyArray("glassStickers","sticker"));
+    jobs.push(migrateKeyArray("glassWordImages","wordimg"));
+    /* 字卡图片：按联系人分开存的 */
+    try{
+      var byChat=JSON.parse(localStorage.getItem("glassWordImagesByChat")||"null");
+      if(byChat && typeof byChat==="object"){
+        var chain=Promise.resolve();
+        Object.keys(byChat).forEach(function(cid){
+          var arr=byChat[cid];
+          if(!Array.isArray(arr)) return;
+          chain=chain.then(function(){ return migrateList(arr,"wordimg"); });
+        });
+        jobs.push(chain.then(function(){
+          try{ localStorage.setItem("glassWordImagesByChat", JSON.stringify(byChat)); }catch(e){}
+        }));
+      }
+    }catch(e){}
+    /* 照片墙 */
+    jobs.push((function(){
+      var d=null;
+      try{ d=JSON.parse(localStorage.getItem("glassPhotoWall")||"null"); }catch(e){ d=null; }
+      if(!d || !Array.isArray(d.pages)) return Promise.resolve();
+      var chain=Promise.resolve();
+      d.pages.forEach(function(pg){
+        (pg||[]).forEach(function(item,i){
+          if(typeof item==="string" && item.indexOf("data:")===0){
+            chain=chain.then(function(){ return toIdb(item,"photo").then(function(ref){ if(ref) pg[i]=ref; }); });
+            return;
+          }
+          if(item && typeof item==="object" && typeof item.src==="string" && item.src.indexOf("data:")===0){
+            chain=chain.then(function(){ return toIdb(item.src,"photo").then(function(ref){ if(ref) item.src=ref; }); });
+          }
+        });
+      });
+      return chain.then(function(){
+        try{ localStorage.setItem("glassPhotoWall", JSON.stringify(d)); }catch(e){}
+      });
+    })());
+    /* 首页两张横幅 */
+    jobs.push(migrateKeyString("dcBanner_a","banner"));
+    jobs.push(migrateKeyString("dcBanner_b","banner"));
+    /* 陪伴页中间那张图 */
+    jobs.push((function(){
+      var d=null;
+      try{ d=JSON.parse(localStorage.getItem("glassCompanion")||"null"); }catch(e){ d=null; }
+      if(!d || typeof d!=="object" || typeof d.img!=="string" || d.img.indexOf("data:")!==0) return Promise.resolve();
+      return toIdb(d.img,"companion").then(function(ref){
+        if(!ref) return;
+        d.img=ref;
+        try{ localStorage.setItem("glassCompanion", JSON.stringify(d)); }catch(e){}
+      });
+    })());
+    return Promise.all(jobs).then(function(){
+      var after=usageKB();
+      paintUsage();
+      return { before:before, after:after };
+    });
+  }
+  window.__glassSlimStorage=slimAll;
+
+  var btn=document.getElementById("sysSlimBtn");
+  if(btn) btn.addEventListener("click", function(){
+    if(btn.disabled) return;
+    btn.disabled=true;
+    var old=btn.textContent;
+    btn.textContent="搬家中…";
+    slimAll().then(function(r){
+      btn.disabled=false; btn.textContent=old;
+      var freed=Math.max(0, r.before-r.after);
+      try{
+        if(window.toast) toast(freed>0? ("腾出 "+fmtKB(freed)+" ，又能多加几十张图了") : "已经都在大容量空间里了");
+      }catch(e){}
+    }).catch(function(){
+      btn.disabled=false; btn.textContent=old;
+      try{ if(window.toast) toast("有几张图没搬成功，再点一次试试"); }catch(e){}
+    });
+  });
+  if(document.readyState==="loading") document.addEventListener("DOMContentLoaded", paintUsage); else paintUsage();
+  setInterval(paintUsage, 8000);
 })();
 </script>
 </body>
