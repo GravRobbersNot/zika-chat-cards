@@ -33,7 +33,7 @@
 </script>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover" />
-  <meta name="app-version" content="20261230-137" />
+  <meta name="app-version" content="20261230-138" />
   <title>浅梦层 · 玻璃长廊传讯字卡 - 手机端陪伴聊天字卡网页</title>
   <meta name="description" content="浅梦层（玻璃长廊 · 传讯字卡）：手机端陪伴感聊天网页。导入字卡让梦角随机回话，支持字卡库分组、问卷、查岗报备、好友动态、表情包、图片、位置、网易云音乐卡片、语音通话与后台保活，所有数据只存本机，不联网上传。" />
   <meta name="keywords" content="浅梦层,玻璃长廊,传讯字卡,字卡聊天,陪伴网页,梦角,查岗,报备,好友动态,网易云音乐卡片,单文件网页,手机聊天网页" />
@@ -5530,10 +5530,18 @@ backdrop-filter: none;
     function replyPool(chatId){
       const target = chatId || (typeof currentChatId !== "undefined" ? currentChatId : "");
       const pool = [];
+      let targetIsGroup = false;
+      try {
+        const tc = findContactById(target);
+        targetIsGroup = !!(tc && tc.type === "group");
+      } catch (e) { targetIsGroup = false; }
       Object.entries(wordStore).forEach(([group, list]) => {
         if (!isGroupEnabled(group)) return;
-        if (typeof groupAllowedForChat === "function" && !groupAllowedForChat(group, target)) return;
-        if (typeof roleGroupAllowed === "function" && !roleGroupAllowed(target, group)) return;
+        /* 群聊不是某个梦角：不套「这个梦角用哪些分组」的限制，用所有开着的分组 */
+        if (!targetIsGroup) {
+          if (typeof groupAllowedForChat === "function" && !groupAllowedForChat(group, target)) return;
+          if (typeof roleGroupAllowed === "function" && !roleGroupAllowed(target, group)) return;
+        }
         (list || []).forEach(text => { if (text) pool.push({ type: "text", text: String(text) }); });
       });
       wordImages.forEach(src => { if (src) pool.push({ type: "sticker", src }); });
@@ -6173,7 +6181,8 @@ backdrop-filter: none;
         if (chObj && chObj.type === "group") {
           const gmList = groupMembersOf(chObj);
           if (gmList.length > 1) {
-            const want = Math.min(gmList.length, 3);
+            /* 群里所有人一人一句：有几个人就几条，最多 6 个 */
+            const want = Math.min(gmList.length, 6);
             if (picked.length < want) {
               const extra = pool.filter(w => !picked.some(pk => pk === w || (pk && w && pk.text === w.text && pk.type === w.type)));
               while (picked.length < want && extra.length) {
@@ -21419,6 +21428,8 @@ const makeQrMatrix = (function () {
       var st = DB.chats[cidv];
       if (!st || !Array.isArray(st.posts)) return;
       var c = contacts().filter(function(x){ return String(x.id) === String(cidv); })[0] || {};
+      /* 群聊不是梦角：群里没有「说说」这一说，别把它混进好友动态 */
+      if (c && c.type === 'group') return;
       var nm = String((c && c.name) || st.name || '他');
       var avv = String((c && c.avatar) || st.avatar || '');
       st.posts.forEach(function(p){
@@ -21646,7 +21657,7 @@ const makeQrMatrix = (function () {
   /* 别的梦角来留言（开关关掉就不来） */
   function otherComment(){
     if (cur.set && cur.set.crossCm === false) return false;
-    var others = contacts().filter(function(c){ return String(c.id) !== String(cid); });
+    var others = contacts().filter(function(c){ return String(c.id) !== String(cid) && c.type !== 'group'; });
     if (!others.length || !cur.posts.length) return false;
     var who = pick(others);
     var target = cur.posts[Math.floor(Math.random() * Math.min(2, cur.posts.length))];
