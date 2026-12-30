@@ -33,7 +33,7 @@
 </script>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover" />
-  <meta name="app-version" content="20261230-113" />
+  <meta name="app-version" content="20261230-114" />
   <title>浅梦层 · 玻璃长廊传讯字卡 - 手机端陪伴聊天字卡网页</title>
   <meta name="description" content="浅梦层（玻璃长廊 · 传讯字卡）：手机端陪伴感聊天网页。导入字卡让梦角随机回话，支持字卡库分组、问卷、查岗报备、好友动态、表情包、图片、位置、网易云音乐卡片、语音通话与后台保活，所有数据只存本机，不联网上传。" />
   <meta name="keywords" content="浅梦层,玻璃长廊,传讯字卡,字卡聊天,陪伴网页,梦角,查岗,报备,好友动态,网易云音乐卡片,单文件网页,手机聊天网页" />
@@ -1658,9 +1658,16 @@ html.dream-ui .role-chip,html.dream-ui .word-tab{
 html.dream-ui .reply-scope-pick{color:#41637f!important}
 /* 运行期兜底：还残留的旧浅蓝按钮，统一刷成梦核色 */
 
-.together-actions{flex-wrap:wrap;gap:8px;align-items:center}
-#togetherDateInput{font-family:inherit;font-size:13px;padding:8px 10px;border-radius:12px;border:1px solid rgba(120,150,180,.35);background:#fff;color:#22384c;letter-spacing:.02em}
-html.dream-ui #togetherDateInput{background:rgba(255,255,255,.94);border-color:rgba(150,178,204,.5);color:#22384c}
+.together-actions{display:block;width:100%}
+.together-actions .together-date-group{margin-bottom:9px}
+.together-btn-row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.together-btn-row .beauty-mini{flex:0 0 auto}
+.together-date-group{display:flex;align-items:center;gap:6px}
+.together-date-group input{font-family:inherit;font-size:14px;text-align:center;padding:9px 6px;border-radius:12px;border:1px solid rgba(120,150,180,.35);background:#fff;color:#22384c;letter-spacing:.02em;pointer-events:auto;-webkit-appearance:none;appearance:none}
+.together-date-group input:focus{outline:none;border-color:#6f95b6;box-shadow:0 0 0 3px rgba(111,149,182,.18)}
+#tgYear{width:74px}#tgMonth{width:52px}#tgDay{width:52px}
+.together-date-group s{font-size:12px;color:#7d94a8;text-decoration:none}
+html.dream-ui .together-date-group input{background:rgba(255,255,255,.96);border-color:rgba(150,178,204,.5);color:#22384c}
 /* 梦核模式：查岗页 / 论坛页 一并换成梦核配色（这两页是动态生成的，单独覆盖） */
 html.dream-ui .gc-page{background:linear-gradient(180deg,rgba(247,251,254,.92),rgba(233,241,249,.95)),url("assets/dream-cards.jpg") center/cover fixed !important;color:#26374a !important}
 html.dream-ui .gc-pg-head .bk,html.dream-ui .gc-pg-head .st{color:#41637f !important;border-color:rgba(160,186,210,.9) !important;background:rgba(255,255,255,.9) !important}
@@ -3128,9 +3135,18 @@ html.dream-ui .message-topbar-profile *{background-color:transparent !important;
             <span id="togetherHint">填上那一天，主页和数卡上的天数会自动算</span>
           </div>
           <div class="beauty-bg-actions together-actions">
-            <input type="date" id="togetherDateInput" aria-label="在一起的开始日期" />
-            <button type="button" class="beauty-mini primary" id="togetherSaveBtn">保存</button>
-            <button type="button" class="beauty-mini" id="togetherClearBtn">恢复默认</button>
+            <div class="together-date-group">
+              <input type="number" id="tgYear" inputmode="numeric" min="1900" max="2100" placeholder="2024" aria-label="年" />
+              <s>年</s>
+              <input type="number" id="tgMonth" inputmode="numeric" min="1" max="12" placeholder="05" aria-label="月" />
+              <s>月</s>
+              <input type="number" id="tgDay" inputmode="numeric" min="1" max="31" placeholder="20" aria-label="日" />
+              <s>日</s>
+            </div>
+            <div class="together-btn-row">
+              <button type="button" class="beauty-mini primary" id="togetherSaveBtn">保存</button>
+              <button type="button" class="beauty-mini" id="togetherClearBtn">恢复默认</button>
+            </div>
           </div>
         </div>
         <h3 class="beauty-inline-title">界面风格</h3>
@@ -8511,7 +8527,7 @@ backdrop-filter: none;
       try { openSystemLanding(); } catch (e) {}
       setTimeout(function(){
         try{
-          var inp=document.getElementById("togetherDateInput");
+          var inp=document.getElementById("tgYear")||document.getElementById("togetherDateInput");
           if(inp){ try{ inp.scrollIntoView({block:"center",behavior:"smooth"}); }catch(e){} }
           try{ window.__togetherPaint && window.__togetherPaint(); }catch(e){}
         }catch(e){}
@@ -21248,11 +21264,24 @@ const makeQrMatrix = (function () {
   function sync(){
     /* —— 在一起：开始日期 —— */
     (function(){
-      var inp=document.getElementById("togetherDateInput");
+      var yIn=document.getElementById("tgYear"), mIn=document.getElementById("tgMonth"), dIn=document.getElementById("tgDay");
       var hint=document.getElementById("togetherHint");
+      function pad(n){ return (String(n).length<2?"0":"")+n; }
+      function readParts(){
+        var y=parseInt((yIn&&yIn.value)||"",10), mo=parseInt((mIn&&mIn.value)||"",10), da=parseInt((dIn&&dIn.value)||"",10);
+        if(!y||!mo||!da) return "";
+        if(y<1900||y>2100||mo<1||mo>12||da<1||da>31) return "";
+        return y+"-"+pad(mo)+"-"+pad(da);
+      }
+      function fillParts(v){
+        var p=String(v||"").split("-");
+        if(yIn && document.activeElement!==yIn) yIn.value=p[0]||"";
+        if(mIn && document.activeElement!==mIn) mIn.value=p[1]||"";
+        if(dIn && document.activeElement!==dIn) dIn.value=p[2]||"";
+      }
       function paint(){
         var v=""; try{ v=localStorage.getItem("glassTogetherDate")||""; }catch(e){}
-        if(inp && document.activeElement!==inp) inp.value=v;
+        fillParts(v);
         if(hint){
           if(v){
             var t=new Date(v+"T00:00:00");
@@ -21267,12 +21296,19 @@ const makeQrMatrix = (function () {
       paint();
       var save=document.getElementById("togetherSaveBtn");
       if(save) save.addEventListener("click",function(){
-        var v=(inp&&inp.value||"").trim();
-        if(!/^\d{4}-\d{2}-\d{2}$/.test(v)){ try{ window.toast&&toast("先选一个日期"); }catch(e){} return; }
+        var v=readParts();
+        if(!v){ try{ window.toast&&toast("年月日都填上，年份 1900-2100"); }catch(e){} return; }
+        if(new Date(v+"T00:00:00").getTime()>Date.now()+86400000){ try{ window.toast&&toast("这天还没到呢"); }catch(e){} return; }
         try{ localStorage.setItem("glassTogetherDate",v); }catch(e){}
         paint();
         try{ window.__dcHomeRebuild && window.__dcHomeRebuild(); }catch(e){}
         try{ window.toast&&toast("已保存，主页天数已更新"); }catch(e){}
+      });
+      [yIn,mIn,dIn].forEach(function(el){
+        if(!el) return;
+        el.addEventListener("input",function(){
+          el.value=String(el.value||"").replace(/[^0-9]/g,"").slice(0,4);
+        });
       });
       var clr=document.getElementById("togetherClearBtn");
       if(clr) clr.addEventListener("click",function(){
