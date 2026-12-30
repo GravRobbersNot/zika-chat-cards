@@ -33,7 +33,7 @@
 </script>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover" />
-  <meta name="app-version" content="20261230-112" />
+  <meta name="app-version" content="20261230-113" />
   <title>浅梦层 · 玻璃长廊传讯字卡 - 手机端陪伴聊天字卡网页</title>
   <meta name="description" content="浅梦层（玻璃长廊 · 传讯字卡）：手机端陪伴感聊天网页。导入字卡让梦角随机回话，支持字卡库分组、问卷、查岗报备、好友动态、表情包、图片、位置、网易云音乐卡片、语音通话与后台保活，所有数据只存本机，不联网上传。" />
   <meta name="keywords" content="浅梦层,玻璃长廊,传讯字卡,字卡聊天,陪伴网页,梦角,查岗,报备,好友动态,网易云音乐卡片,单文件网页,手机聊天网页" />
@@ -1640,6 +1640,24 @@ body{overscroll-behavior:none}
 </style>
 
 <style id="dc-extra-style">
+/* ===== 按钮统一成梦核深雾蓝（旧版浅蓝 #7ea9d5 那一套全换掉） ===== */
+html.dream-ui .reply-toggle.on,html.dream-ui .reply-save,
+html.dream-ui .role-chip.on,html.dream-ui .reply-scope.on,
+html.dream-ui .word-tab.active,html.dream-ui .fm-tab.active,
+html.dream-ui .beauty-mini.primary:not(.ghost){
+  background:linear-gradient(170deg,#6f95b6,#41637f)!important;
+  color:#f4f9fd!important;border-color:transparent!important;
+  box-shadow:0 6px 16px rgba(52,80,108,.26)!important;
+}
+html.dream-ui .reply-scope,html.dream-ui .reply-scope-pick,
+html.dream-ui .role-chip,html.dream-ui .word-tab{
+  background:rgba(255,255,255,.9)!important;
+  color:#3c5a76!important;
+  border-color:rgba(150,178,204,.5)!important;
+}
+html.dream-ui .reply-scope-pick{color:#41637f!important}
+/* 运行期兜底：还残留的旧浅蓝按钮，统一刷成梦核色 */
+
 .together-actions{flex-wrap:wrap;gap:8px;align-items:center}
 #togetherDateInput{font-family:inherit;font-size:13px;padding:8px 10px;border-radius:12px;border:1px solid rgba(120,150,180,.35);background:#fff;color:#22384c;letter-spacing:.02em}
 html.dream-ui #togetherDateInput{background:rgba(255,255,255,.94);border-color:rgba(150,178,204,.5);color:#22384c}
@@ -21696,6 +21714,64 @@ const makeQrMatrix = (function () {
   document.addEventListener("click", function(){ setTimeout(dedupe, 200); }, true);
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", dedupe); else dedupe();
   setTimeout(dedupe, 800); setTimeout(dedupe, 2500);
+})();
+</script>
+<script>
+/* ===== 旧版浅蓝按钮统一刷成梦核深雾蓝（覆盖动态生成的页） ===== */
+(function(){
+  var DEEP = "linear-gradient(170deg,#6f95b6,#41637f)";
+  var DEEP_TXT = "#f4f9fd";
+  function isOldBlue(r,g,b){
+    /* #7ea9d5 系列 */
+    if (Math.abs(r-126)<28 && Math.abs(g-169)<28 && Math.abs(b-213)<28) return true;
+    /* #db eaf7 / #e7f1fa 极浅蓝 */
+    if (r>205 && r<246 && g>225 && g<250 && b>238 && b-r>8) return true;
+    /* #eaf4ff */
+    if (r>225 && r<245 && g>238 && g<250 && b>=248) return true;
+    return false;
+  }
+  function recolor(scope){
+    try{
+      /* 输入框/数字块里残留的旧浅蓝：换成白玻璃 + 雾蓝边，不再是那种蓝底块 */
+      (scope||document).querySelectorAll("input:not([type=checkbox]):not([type=radio]):not([type=range]),textarea,select,.reply-num,.word-num,[class*=num-input]").forEach(function(el){
+        var cs=getComputedStyle(el);
+        if(cs.display==="none"||cs.visibility==="hidden") return;
+        var m=cs.backgroundColor.match(/rgba?\((\d+), (\d+), (\d+)(?:, ([\d.]+))?\)/);
+        if(!m) return;
+        var a=m[4]===undefined?1:parseFloat(m[4]); if(a<0.5) return;
+        var r=+m[1],g=+m[2],b=+m[3];
+        if(!isOldBlue(r,g,b)) return;
+        if(el.dataset.dcRecolored==="1") return;
+        el.dataset.dcRecolored="1";
+        el.style.setProperty("background","rgba(255,255,255,.94)","important");
+        el.style.setProperty("border-color","rgba(150,178,204,.55)","important");
+        el.style.setProperty("color","#35526b","important");
+      });
+      (scope||document).querySelectorAll("button,.btn,[role=button]").forEach(function(el){
+        var cs=getComputedStyle(el);
+        if(cs.display==="none"||cs.visibility==="hidden") return;
+        var m=cs.backgroundColor.match(/rgba?\((\d+), (\d+), (\d+)(?:, ([\d.]+))?\)/);
+        if(!m) return;
+        var a = m[4]===undefined?1:parseFloat(m[4]);
+        if(a<0.5) return;
+        var r=+m[1],g=+m[2],b=+m[3];
+        if(!isOldBlue(r,g,b)) return;
+        if(el.dataset.dcRecolored==="1") return;
+        el.dataset.dcRecolored="1";
+        el.style.setProperty("background",DEEP,"important");
+        el.style.setProperty("color",DEEP_TXT,"important");
+        el.style.setProperty("border-color","transparent","important");
+        el.style.setProperty("box-shadow","0 6px 16px rgba(52,80,108,.26)","important");
+      });
+    }catch(e){}
+  }
+  window.__recolorDreamButtons=recolor;
+  var t=null;
+  function run(){ if(t) return; t=setTimeout(function(){ t=null; if(document.documentElement.classList.contains("dream-ui")) recolor(); },180); }
+  try{ new MutationObserver(run).observe(document.body,{childList:true,subtree:true}); }catch(e){}
+  document.addEventListener("click",function(){ setTimeout(run,220); },true);
+  if(document.readyState==="loading") document.addEventListener("DOMContentLoaded",run); else run();
+  setTimeout(run,900); setTimeout(run,2600);
 })();
 </script>
 </body>
