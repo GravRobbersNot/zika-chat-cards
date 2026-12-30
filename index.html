@@ -33,7 +33,7 @@
 </script>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover" />
-  <meta name="app-version" content="20261230-126" />
+  <meta name="app-version" content="20261230-127" />
   <title>浅梦层 · 玻璃长廊传讯字卡 - 手机端陪伴聊天字卡网页</title>
   <meta name="description" content="浅梦层（玻璃长廊 · 传讯字卡）：手机端陪伴感聊天网页。导入字卡让梦角随机回话，支持字卡库分组、问卷、查岗报备、好友动态、表情包、图片、位置、网易云音乐卡片、语音通话与后台保活，所有数据只存本机，不联网上传。" />
   <meta name="keywords" content="浅梦层,玻璃长廊,传讯字卡,字卡聊天,陪伴网页,梦角,查岗,报备,好友动态,网易云音乐卡片,单文件网页,手机聊天网页" />
@@ -684,6 +684,10 @@ body{overscroll-behavior:none}
     .plus-icon{width:26px;font-size:17px;text-align:center;color:#4b6d8c}
     .sticker-panel{position:absolute;left:0;right:0;bottom:calc(env(safe-area-inset-bottom) + 58px);z-index:14;background:#fff;border-top:1px solid #eee;border-radius:16px 16px 0 0;box-shadow:0 -12px 30px rgba(0,0,0,.12);padding:12px 14px 10px;max-height:52%;display:flex;flex-direction:column}
     .sticker-panel[hidden]{display:none}
+    /* 表情包/快捷面板要压住浮在外面的小人，不然小人会挡住网格 */
+    body.page-open .app-page .sticker-panel{z-index:900!important}
+    /* 表情包面板打开时先把浮在页面上的小人收起来，不然会挡住网格 */
+    body.sticker-open .qq-pet{display:none!important}
     .pat-quick-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;overflow-y:auto;max-height:190px;padding:2px 2px 4px}
     .pat-quick-item{min-height:52px;max-height:52px;border:1px solid rgba(60,95,130,.26);border-radius:11px;background:#fff;color:#2f4256;box-shadow:0 2px 8px rgba(40,70,105,.07);font-size:11px;line-height:1.35;padding:6px 5px;display:flex;align-items:center;justify-content:center;text-align:center;overflow:hidden;word-break:break-word}
     .pat-quick-item:active{background:#e6f1fb}
@@ -698,6 +702,12 @@ body{overscroll-behavior:none}
     .sticker-head-actions{display:flex;gap:8px}
     .sticker-head-actions button{height:30px;padding:0 12px;border-radius:15px;border:0;background:#f1f5f9;color:#405a72;font-size:13px}
     .sticker-head-actions #stickerAddBtn{background:#7ea9d5;color:#fff}
+
+    .sticker-tabs{display:flex;gap:8px;padding:0 2px 8px}
+    .sticker-tab{flex:1;height:34px;border-radius:12px;border:1px solid rgba(140,175,205,.42);background:rgba(255,255,255,.72);color:#5a7691;font-size:13px;letter-spacing:.06em}
+    .sticker-tab.on{background:linear-gradient(165deg,#eaf3fa,#cfe0ee);color:#2c4b66;border-color:rgba(150,178,204,.6);font-weight:600}
+    .sticker-item.builtin{background:#f7fbff}
+    .sticker-item.builtin img{background:transparent;padding:4px;box-sizing:border-box}
     .sticker-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(76px,1fr));grid-auto-rows:76px;gap:8px;overflow-y:auto;-webkit-overflow-scrolling:touch;padding:2px 2px 8px;flex:1 1 auto;min-height:0;align-content:start}
     /* 小正方形格子（约 1 厘米），固定高度保证任何浏览器都不叠在一起 */
     .sticker-item{position:relative;height:76px;padding:0;border-radius:10px;overflow:hidden;background:#fff;border:1px solid rgba(120,150,180,.18);display:block}
@@ -2382,6 +2392,10 @@ html.dream-ui .message-topbar-profile *{background-color:transparent !important;
         <div class="sticker-head-actions">
           <button type="button" id="stickerCloseBtn">关闭</button>
         </div>
+      </div>
+      <div class="sticker-tabs" id="stickerTabs">
+        <button type="button" class="sticker-tab on" data-sticker-tab="builtin">内置</button>
+        <button type="button" class="sticker-tab" data-sticker-tab="own">自制</button>
       </div>
       <div class="sticker-grid" id="stickerGrid"></div>
     </div>
@@ -13706,8 +13720,46 @@ backdrop-filter: none;
     const stickerGrid = document.getElementById("stickerGrid");
     const stickerFile = document.getElementById("stickerFile");
     let stickerDeleting = false;
+    /* 自带表情：走站内资源，不占本地存储，也删不掉 */
+    const BUILTIN_STICKERS = [
+      "s01","s02","s03","s04","s05","s06","s07","s08",
+      "s09","s10","s11","s12","s13","s14","s15","s16",
+      "s17","s18","s19","s20","s21","s22","s23","s24"
+    ].map(name => "assets/stickers/" + name + ".svg");
+    let stickerTab = "builtin";
+    function renderStickerTabs(){
+      const box = document.getElementById("stickerTabs");
+      if (!box) return;
+      box.querySelectorAll("[data-sticker-tab]").forEach(btn => {
+        btn.classList.toggle("on", btn.dataset.stickerTab === stickerTab);
+        btn.onclick = event => {
+          event.stopPropagation();
+          stickerTab = btn.dataset.stickerTab === "own" ? "own" : "builtin";
+          stickerDeleting = false;
+          renderStickerGrid();
+        };
+      });
+    }
+    function sendSticker(src){
+      if (!src) return;
+      stickerPanel.hidden = true;
+      addChatMessage({ role: "mine", type: "sticker", src });
+      renderChatMessages();
+      playSendSound();
+      scheduleReply();
+    }
     function renderStickerGrid(){
       if (!stickerGrid) return;
+      renderStickerTabs();
+      if (stickerTab === "builtin") {
+        stickerGrid.innerHTML = BUILTIN_STICKERS.map(src =>
+          '<div class="sticker-item builtin" data-builtin="' + src + '"><img src="' + src + '" alt="内置表情" loading="lazy" decoding="async" /></div>'
+        ).join("");
+        stickerGrid.querySelectorAll("[data-builtin]").forEach(node => {
+          node.addEventListener("click", () => sendSticker(node.dataset.builtin));
+        });
+        return;
+      }
       const items = stickerStore.map((src, index) => {
         const cls = stickerDeleting ? "sticker-item deleting" : "sticker-item";
         return `<div class="${cls}" data-sticker-index="${index}"><img src="${src}" alt="表情包" loading="lazy" decoding="async" /></div>`;
@@ -13727,11 +13779,7 @@ backdrop-filter: none;
             renderStickerGrid();
             return;
           }
-          stickerPanel.hidden = true;
-          addChatMessage({ role: "mine", type: "sticker", src });
-          renderChatMessages();
-          playSendSound();
-          scheduleReply();
+          sendSticker(src);
         });
       });
       const addBtn = stickerGrid.querySelector("[data-sticker-add]");
@@ -13748,9 +13796,15 @@ backdrop-filter: none;
       const willOpen = stickerPanel.hidden;
       stickerPanel.hidden = !willOpen;
       messagePlusMenu.hidden = true;
-      if (willOpen) renderStickerGrid();
+      if (willOpen) { stickerTab = "builtin"; stickerDeleting = false; renderStickerGrid(); }
     });
     document.getElementById("stickerCloseBtn").addEventListener("click", () => { stickerPanel.hidden = true; });
+    /* 面板一开就把桌宠收起来，关了再放回来 */
+    try {
+      const syncStickerBodyClass = () => document.body.classList.toggle("sticker-open", !stickerPanel.hidden);
+      new MutationObserver(syncStickerBodyClass).observe(stickerPanel, { attributes: true, attributeFilter: ["hidden"] });
+      syncStickerBodyClass();
+    } catch (e) {}
     const stickerAddBtnOld = document.getElementById("stickerAddBtn");
     if (stickerAddBtnOld) stickerAddBtnOld.addEventListener("click", () => stickerFile.click());
     stickerFile.addEventListener("change", async () => {
