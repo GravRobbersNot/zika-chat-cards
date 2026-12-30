@@ -33,7 +33,7 @@
 </script>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover" />
-  <meta name="app-version" content="20261230-135" />
+  <meta name="app-version" content="20261230-136" />
   <title>浅梦层 · 玻璃长廊传讯字卡 - 手机端陪伴聊天字卡网页</title>
   <meta name="description" content="浅梦层（玻璃长廊 · 传讯字卡）：手机端陪伴感聊天网页。导入字卡让梦角随机回话，支持字卡库分组、问卷、查岗报备、好友动态、表情包、图片、位置、网易云音乐卡片、语音通话与后台保活，所有数据只存本机，不联网上传。" />
   <meta name="keywords" content="浅梦层,玻璃长廊,传讯字卡,字卡聊天,陪伴网页,梦角,查岗,报备,好友动态,网易云音乐卡片,单文件网页,手机聊天网页" />
@@ -2155,6 +2155,18 @@ html.dream-ui .message-topbar-profile *{background-color:transparent !important;
             <button type="button" data-avatar-action="reset" data-avatar-target="contact">重置头像</button>
             <button type="button" data-name-action="reset" data-name-target="contact">重置名字</button>
           </div>
+        </div>
+      </div>
+      <div class="message-profile-row" id="messageGroupCard" hidden>
+        <div class="message-avatar" id="messageGroupAvatar"></div>
+        <div class="message-profile-info">
+          <div class="message-profile-label">群聊</div>
+          <input class="message-name-input" id="messageGroupName" type="text" placeholder="群聊名字" maxlength="20" />
+          <div class="message-profile-actions">
+            <button type="button" id="messageGroupAvatarChange">更换群头像</button>
+            <button type="button" id="messageGroupAvatarReset">重置群头像</button>
+          </div>
+          <p class="message-background-tip" id="messageGroupTip">群头像只显示在联系人列表和群聊顶栏；群里每个人说话还是用各自的头像。</p>
         </div>
       </div>
       <div class="message-profile-row">
@@ -5901,6 +5913,17 @@ backdrop-filter: none;
       const list = pool.length ? pool : members;
       return list[Math.floor(Math.random() * list.length)] || members[0];
     }
+    /* 群聊里「一件事」只由同一个人发起：挑一位固定的人，图/问卷/位置/电话都挂在他名下 */
+    function eventSenderFor(chatId){
+      try {
+        const chat = findContactById(chatId);
+        if (!chat || chat.type !== "group") return "";
+        const ms = groupMembersOf(chat);
+        if (!ms.length) return "";
+        const m = ms[Math.floor(Math.random() * ms.length)];
+        return m ? String(m.id) : "";
+      } catch (e) { return ""; }
+    }
     function chatSenderIdFor(chatId, role){
       if (role === "mine") return "";
       const chat = findContactById(chatId);
@@ -6012,7 +6035,7 @@ backdrop-filter: none;
         if (p.face) {
           // QQ 人：有文字才生成文字气泡，避免只留下一个白色空壳
           const txt = String(p.text || "").trim();
-          if (txt) appendChatMessage(item.chatId, { role: "contact", type: "text", text: p.text || "", spliced: p.spliced, quote: p.quote });
+          if (txt) appendChatMessage(item.chatId, { role: "contact", type: "text", text: p.text || "", spliced: p.spliced, quote: p.quote, sender: p.sender });
           try { qqPetSay(p.face, qqLineFor(p.face), 6000); } catch (e) {}
           return true;
         }
@@ -6023,13 +6046,13 @@ backdrop-filter: none;
             role: "contact", type: p.type, src: p.src || "", text: p.text || "",
             name: p.name, artist: p.artist, songId: p.songId, songName: p.songName,
             songArtist: p.songArtist, invite: p.invite, joined: p.joined, byName: p.byName,
-            place: p.place, note: p.note, options: p.options, dur: p.dur, face: p.face
+            place: p.place, note: p.note, options: p.options, dur: p.dur, face: p.face, sender: p.sender
           });
           return true;
         }
         const txt = String(p.text || "").trim();
         if (!txt) return true; // 纯空白内容不渲染气泡
-        appendChatMessage(item.chatId, { role: "contact", type: "text", text: p.text || "", spliced: p.spliced, quote: p.quote });
+        appendChatMessage(item.chatId, { role: "contact", type: "text", text: p.text || "", spliced: p.spliced, quote: p.quote, sender: p.sender });
         return true;
       } catch (e) {
         return false; // 真正异常：保留到下次补发，不直接丢弃
@@ -6141,8 +6164,31 @@ backdrop-filter: none;
       const pool = replyPool(chatIdNow);
       if (!pool.length) return;
       const chatId = chatIdNow;
-      const picked = pickReplyWords(pool, randomInt(replyPrefs.minCount, replyPrefs.maxCount), chatId);
+      let picked = pickReplyWords(pool, randomInt(replyPrefs.minCount, replyPrefs.maxCount), chatId);
       if (!picked.length) return;
+      /* 群聊：群里几个人就几个人搭话，每条由不同的人发（不会只剩一个人在回） */
+      let groupSenders = [];
+      try {
+        const chObj = findContactById(chatIdNow);
+        if (chObj && chObj.type === "group") {
+          const gmList = groupMembersOf(chObj);
+          if (gmList.length > 1) {
+            const want = Math.min(gmList.length, 3);
+            if (picked.length < want) {
+              const extra = pool.filter(w => !picked.some(pk => pk === w || (pk && w && pk.text === w.text && pk.type === w.type)));
+              while (picked.length < want && extra.length) {
+                picked = picked.concat([extra.splice(Math.floor(Math.random() * extra.length), 1)[0]]);
+              }
+            }
+            const ids = gmList.map(m => String(m.id));
+            for (let i = ids.length - 1; i > 0; i -= 1) {
+              const j = Math.floor(Math.random() * (i + 1));
+              const tmp = ids[i]; ids[i] = ids[j]; ids[j] = tmp;
+            }
+            groupSenders = ids.slice(0, Math.min(ids.length, picked.length));
+          }
+        }
+      } catch (e) {}
       let delay = randomInt(replyPrefs.minDelay, replyPrefs.maxDelay) * 1000;
       clearTypingTimer();
       const typingDelay = 260;
@@ -6153,17 +6199,18 @@ backdrop-filter: none;
         showTyping(chatId);
       }, typingDelay);
       let quotedThisRound = 0;
-      picked.forEach(word => {
+      picked.forEach((word, wi) => {
         const payload = word.type === "qqface"
           ? { text: word.text, face: word.face }
           : (word.type === "text" ? { text: word.text, spliced: word.spliced } : { type: word.type, src: word.src });
+        if (groupSenders.length) payload.sender = groupSenders[wi % groupSenders.length];
         /* 只有字卡文字会被引用；一轮只挂一处，不把好几条都变成引用 */
         if (word.type === "text" && quotedThisRound < 1 && quoteWanted()) {
           const q = pickQuoteForReply(chatId);
           if (q) { payload.quote = q; quotedThisRound += 1; }
         }
         enqueuePending(chatId, payload, Date.now() + delay);
-        delay += randomInt(700, 1600);
+        delay += groupSenders.length ? randomInt(1400, 2800) : randomInt(700, 1600);
       });
       // 队列每秒自查一次，页面在后台被冻结时，回到前台会一次性补齐
       flushPendingQueue();
@@ -6219,6 +6266,7 @@ backdrop-filter: none;
           artist: song.artist,
           songId: String(song.id),
           invite: invite,
+          sender: eventSenderFor(targetChat),
           text: invite ? "" : "听这首吧"
         });
         try { renderChatMessages(); } catch (e) {}
@@ -7084,7 +7132,7 @@ backdrop-filter: none;
         });
       } catch (e) {}
     }
-    try { window.__ghostGuardSweep = setInterval(function () { if (document.visibilityState !== "hidden") sweepGhostMasks(); }, 8000); } catch (e) {}
+    try { window.__ghostGuardSweep = setInterval(function () { if (document.visibilityState !== "hidden") sweepGhostMasks(); }, 40000); } catch (e) {}
     window.__ghostGuard = ghostGuard;
     ghostGuard();
     setInterval(ghostGuard, 2000);
@@ -10511,6 +10559,7 @@ backdrop-filter: none;
       try { syncChatNoteCard(); } catch (e) {}
       try { syncChatQuoteCard(); } catch (e) {}
       try { syncChatNight(); } catch (e) {}
+      try { renderGroupCard(); } catch (e) {}
       messageBlankPage.classList.remove("show");
       messageBlankPage.style.display = "none";
       messageMorePage.classList.add("show");
@@ -10885,6 +10934,26 @@ backdrop-filter: none;
     }
     window.applyBubbleSizeVar = applyBubbleSizeVar;
 
+    function currentGroupChat(){
+      const c = currentChat();
+      return c && c.type === "group" ? c : null;
+    }
+    function renderGroupCard(){
+      const card = document.getElementById("messageGroupCard");
+      if (!card) return;
+      let g = null;
+      try { g = currentGroupChat(); } catch (e) { g = null; }
+      card.hidden = !g;
+      if (!g) return;
+      const av = document.getElementById("messageGroupAvatar");
+      const nm = document.getElementById("messageGroupName");
+      if (av){
+        av.classList.toggle("has-photo", Boolean(g.avatar));
+        av.innerHTML = g.avatar ? `<img src="${g.avatar}" alt="" />` : "";
+      }
+      if (nm && document.activeElement !== nm) nm.value = g.name || "";
+    }
+    window.__glassRenderGroupCard = renderGroupCard;
     function renderMessageProfiles(){
       ["contact", "mine"].forEach(key => {
         const avatar = document.getElementById(key === "contact" ? "messageContactAvatar" : "messageMyAvatar");
@@ -11048,6 +11117,68 @@ backdrop-filter: none;
         try { renderChatMessages(); } catch (e) {}
       }
     });
+    /* 群聊：换群头像 / 重置群头像 / 改群名（只作用于当前这个群） */
+    (function groupProfile(){
+      const card = document.getElementById("messageGroupCard");
+      if (!card) return;
+      let file = document.getElementById("messageGroupAvatarFile");
+      if (!file){
+        file = document.createElement("input");
+        file.type = "file"; file.accept = "image/*"; file.id = "messageGroupAvatarFile"; file.hidden = true;
+        document.body.appendChild(file);
+      }
+      const changeBtn = document.getElementById("messageGroupAvatarChange");
+      const resetBtn = document.getElementById("messageGroupAvatarReset");
+      const nm = document.getElementById("messageGroupName");
+      function saveGroup(){
+        const g = currentGroupChat();
+        if (!g) return;
+        try { saveMessageContacts(); } catch (e) {}
+        try { renderMessageList(); } catch (e) {}
+        try { renderChatMessages(); } catch (e) {}
+        try { renderMessageProfiles(); } catch (e) {}
+        try { syncGroupTopbar(); } catch (e) {}
+        try { renderGroupCard(); } catch (e) {}
+      }
+      function syncGroupTopbar(){
+        const g = currentGroupChat();
+        if (!g) return;
+        const top = document.getElementById("messageTopName");
+        if (top) top.textContent = g.name || "群聊";
+      }
+      window.__glassSyncGroupTopbar = syncGroupTopbar;
+      if (changeBtn) changeBtn.addEventListener("click", () => { file.value = ""; file.click(); });
+      if (resetBtn) resetBtn.addEventListener("click", () => {
+        const g = currentGroupChat(); if (!g) return;
+        g.avatar = "";
+        saveGroup();
+        try { storageTip("群头像已重置"); } catch (e) {}
+      });
+      if (nm){
+        const settle = () => {
+          const g = currentGroupChat(); if (!g) return;
+          const v = String(nm.value || "").trim() || "群聊";
+          if (g.name !== v){ g.name = v; saveGroup(); }
+          if (nm.value !== v) nm.value = v;
+          syncGroupTopbar();
+        };
+        nm.addEventListener("blur", settle);
+        nm.addEventListener("change", settle);
+        nm.addEventListener("keydown", e => { if (e.key === "Enter"){ e.preventDefault(); nm.blur(); } });
+      }
+      file.addEventListener("change", async () => {
+        const f = file.files && file.files[0];
+        if (!f) return;
+        const url = await compressImageFile(f, 240, 0.85);
+        file.value = "";
+        const g = currentGroupChat();
+        if (!g || !url) return;
+        g.avatar = url;
+        saveGroup();
+        try { storageTip("群头像已更换"); } catch (e) {}
+      });
+    })();
+
     document.querySelectorAll("[data-name-action]").forEach(btn => {
       btn.addEventListener("click", () => {
         const target = btn.dataset.nameTarget;
@@ -11778,7 +11909,7 @@ backdrop-filter: none;
     }
     function requestPlaceFromContact(chatId, delay){
       const t = setTimeout(() => {
-        enqueuePending(chatId, { type: "placereq" }, Date.now());
+        enqueuePending(chatId, { type: "placereq", sender: eventSenderFor(chatId) }, Date.now());
       }, Math.max(800, delay || 0));
       if (Array.isArray(replyTimers)) replyTimers.push(t);
     }
@@ -13283,7 +13414,7 @@ backdrop-filter: none;
       if (opts.length < 2) return;
       try { localStorage.setItem("glassLastQuizAt", String(Date.now())); } catch (e) {}
       setTimeout(() => {
-        appendChatMessage(String(chatId || currentChatId || ""), { role: "contact", type: "quiz", text: pick.q, options: opts, multi: !!pick.multi });
+        appendChatMessage(String(chatId || currentChatId || ""), { role: "contact", type: "quiz", text: pick.q, options: opts, multi: !!pick.multi, sender: eventSenderFor(chatId) });
         try { renderChatMessages(); } catch (e) {}
       }, Math.max(600, delayMs));
     }
@@ -21022,6 +21153,9 @@ const makeQrMatrix = (function () {
   + '.fm-cminput .av img{width:100%;height:100%;object-fit:cover}'
   + '.fm-cminput input{flex:1;border:0;background:#f2f4f7;border-radius:16px;padding:9px 13px;font-size:13px;color:#2b3640;'
   + 'font-family:inherit;outline:none;min-width:0}'
+  + '.fm-cminput .fm-cmsend{flex:0 0 auto;border:1px solid rgba(122,168,208,.55);background:rgba(255,255,255,.94);color:#3c5a76;border-radius:15px;padding:7px 14px;font-size:12.5px;font-family:inherit;font-weight:600}'
+  + '.fm-cminput .fm-cmsend:active{transform:scale(.96)}'
+  + '.fm-cminput .av img{width:100%;height:100%;object-fit:cover;border-radius:50%}'
   + '.fm-plus{position:fixed;right:18px;bottom:calc(26px + env(safe-area-inset-bottom));width:52px;height:52px;border-radius:50%;'
   + 'background:linear-gradient(160deg,#4fb3f5,#1e8ce0);color:#fff;font-size:30px;line-height:1;display:flex;align-items:center;'
   + 'justify-content:center;box-shadow:0 10px 22px rgba(30,140,224,.34);border:0;z-index:99972}'
@@ -21132,6 +21266,13 @@ const makeQrMatrix = (function () {
   function avHtml(av, fallback){
     return av ? '<img src="'+esc(av)+'" alt="">' : String(fallback || '他').slice(0,1);
   }
+  /* 没有头像的人：按名字固定一个颜色，不同人不一样 */
+  function colorOfName(nm){
+    var cols = ['#8fb6d6','#a9c6a0','#d8b48f','#b8a6d4','#e0a9a9','#93c6c4','#c9bf8f','#a8b6cc'];
+    var h = 0, s2 = String(nm || '');
+    for (var i = 0; i < s2.length; i++) h = (h * 31 + s2.charCodeAt(i)) % 9973;
+    return cols[h % cols.length];
+  }
 
   function build(){
     var wrap = document.createElement('div');
@@ -21220,8 +21361,24 @@ const makeQrMatrix = (function () {
     var cms = (p.cms || []).map(function(c){
       var mine = c.who === 'me';
       var who = mine ? esc(myName()) : (c.who === 'other' ? esc(c.by || '有人') : esc(name));
-      var cav = mine ? avHtml(myAvatar(), myName()) : avHtml(av, name);
-      return '<div class="cm' + (mine ? ' mine' : '') + '"><div class="cm-av">' + cav + '</div>'
+      var cavHtml, cavColor = '';
+      if (mine){
+        cavHtml = avHtml(myAvatar(), myName());
+        cavColor = '#e7eef4';
+      } else if (c.who === 'other'){
+        /* 别的梦角/好友来留言：用它自己的头像，没头像就按名字生成一个固定颜色的小头像 */
+        var oav = c.av || '';
+        if (!oav){
+          var oc = contacts().filter(function(x){ return String(x.id) === String(c.ocid || ''); })[0] || {};
+          oav = oc.avatar || '';
+        }
+        cavHtml = avHtml(oav, c.by || '有');
+        if (!oav) cavColor = colorOfName(c.by || '有');
+      } else {
+        cavHtml = avHtml(av, name);
+      }
+      return '<div class="cm' + (mine ? ' mine' : '') + '"><div class="cm-av"'
+        + (cavColor ? ' style="background:' + cavColor + ';color:#fff"' : '') + '>' + cavHtml + '</div>'
         + '<div class="cm-tx"><b>' + who + '：</b>' + esc(c.text) + '</div></div>';
     }).join('');
     return '<div class="fm-post' + ((p.img || plain) ? '' : ' plain') + '" data-pid="'+p.id+'">'
@@ -21239,7 +21396,8 @@ const makeQrMatrix = (function () {
       + likeLine(p)
       + (cms ? '<div class="fm-cms">'+cms+'</div>' : '')
       + '<div class="fm-cminput"><div class="av">' + avHtml(myAvatar(), myName()) + '</div>'
-      +   '<input type="text" data-cin="'+p.id+'" placeholder="以「'+esc(myName())+'」回复…"></div>'
+      +   '<input type="text" data-cin="'+p.id+'" placeholder="以「'+esc(myName())+'」回复…">'
+      +   '<button type="button" class="fm-cmsend" data-csend="'+p.id+'">发送</button></div>'
       + '</div>';
   }
 
@@ -21484,7 +21642,7 @@ const makeQrMatrix = (function () {
     var target = cur.posts[Math.floor(Math.random() * Math.min(2, cur.posts.length))];
     target.cms = target.cms || [];
     if (target.cms.length > 6) return false;
-    target.cms.push({ who: 'other', by: String(who.name || '有人'), text: pick(OTHERS_CM) });
+    target.cms.push({ who: 'other', by: String(who.name || '有人'), av: String(who.avatar || ''), ocid: String(who.id || ''), text: pick(OTHERS_CM) });
     save();
     return true;
   }
@@ -21562,12 +21720,11 @@ const makeQrMatrix = (function () {
         return;
       }
     });
-    feedEl.addEventListener('keydown', function(e){
-      if (e.key !== 'Enter') return;
-      var inp = e.target, pid = inp && inp.getAttribute && inp.getAttribute('data-cin');
-      if (!pid) return;
+    /* 回复统一走这里：回车、键盘上的“发送”、右边按钮都行（中文输入法下回车常常不触发 keydown，所以按钮必须有） */
+    function sendCm(pid, inp){
+      if (!pid || !inp) return false;
       var p = findPost(pid), v = String(inp.value || '').trim();
-      if (!p || !v) return;
+      if (!p || !v) return false;
       inp.value = '';
       p.cms = p.cms || [];
       p.cms.push({ who: 'me', text: v });
@@ -21577,8 +21734,32 @@ const makeQrMatrix = (function () {
         var p3 = findPost(pid); if (!p3) return;
         p3.cms.push({ who: 'c', text: pick(p3.who === 'me' ? MY_CM : CM_POOL) });
         save();
-        if (tab === 'feed') renderFeed();
+        if (tab === 'feed') renderFeed(pid);
       }, secs * 1000);
+      return true;
+    }
+    feedEl.addEventListener('keydown', function(e){
+      if (e.key !== 'Enter' && e.keyCode !== 13) return;
+      if (e.isComposing || e.keyCode === 229) return;
+      var inp = e.target, pid = inp && inp.getAttribute && inp.getAttribute('data-cin');
+      if (!pid) return;
+      e.preventDefault();
+      sendCm(pid, inp);
+    });
+    /* 有些键盘（含中文输入法回车上屏）只发 keyup，这里再兜一次 */
+    feedEl.addEventListener('keyup', function(e){
+      if (e.key !== 'Enter' && e.keyCode !== 13) return;
+      var inp = e.target, pid = inp && inp.getAttribute && inp.getAttribute('data-cin');
+      if (!pid) return;
+      if (!String(inp.value || '').trim()) return;
+      sendCm(pid, inp);
+    });
+    feedEl.addEventListener('click', function(e){
+      var btn = e.target.closest && e.target.closest('[data-csend]');
+      if (!btn) return;
+      var pid = btn.getAttribute('data-csend');
+      var inp = feedEl.querySelector('[data-cin="'+pid+'"]');
+      if (inp) sendCm(pid, inp);
     });
     document.getElementById('fmSelDel').onclick = function(){
       var ids = Object.keys(selected);
@@ -23260,11 +23441,15 @@ const makeQrMatrix = (function () {
   function monitor(ts){
     if(last){ var d = ts - last; if(d > 33) jank++; }
     last = ts; freq++;
-    if(freq >= 120){
+    if(freq >= 60){
       var ratio = jank / freq;
       if(ratio > 0.18 && !low){ low = true; document.documentElement.classList.add("perf-low"); lightenGlass(); }
       else if(ratio < 0.05 && low){ low = false; document.documentElement.classList.remove("perf-low"); restoreGlass(); }
       freq = 0; jank = 0;
+      /* 只采样约 1 秒，然后歇 8 秒再采样：省掉一直 60fps 空转带来的发热 */
+      rafId = null;
+      setTimeout(function(){ if (rafId === null && !document.hidden){ last = 0; rafId = requestAnimationFrame(monitor); } }, 8000);
+      return;
     }
     rafId = requestAnimationFrame(monitor);
   }
