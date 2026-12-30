@@ -33,7 +33,7 @@
 </script>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover" />
-  <meta name="app-version" content="20261230-111" />
+  <meta name="app-version" content="20261230-112" />
   <title>浅梦层 · 玻璃长廊传讯字卡 - 手机端陪伴聊天字卡网页</title>
   <meta name="description" content="浅梦层（玻璃长廊 · 传讯字卡）：手机端陪伴感聊天网页。导入字卡让梦角随机回话，支持字卡库分组、问卷、查岗报备、好友动态、表情包、图片、位置、网易云音乐卡片、语音通话与后台保活，所有数据只存本机，不联网上传。" />
   <meta name="keywords" content="浅梦层,玻璃长廊,传讯字卡,字卡聊天,陪伴网页,梦角,查岗,报备,好友动态,网易云音乐卡片,单文件网页,手机聊天网页" />
@@ -21645,6 +21645,57 @@ const makeQrMatrix = (function () {
     document.body.classList.add("app-open");
     try{ if(typeof syncClockTheme==="function") syncClockTheme(); }catch(e){}
   };
+})();
+</script>
+<script>
+/* ===== 传讯页输入条去重：只保留一条真正的输入栏，去掉历史遗留/重复生成的旧款 ===== */
+(function(){
+  var canon = null;
+  function isBar(el){
+    if (!el || el.nodeType !== 1) return false;
+    var cls = String(el.className || "");
+    if (/message-input-bar/.test(cls)) return true;
+    if (el.querySelector && el.querySelector("#messageInput")) return true;
+    return false;
+  }
+  function dedupe(){
+    try{
+      var bar = document.getElementById("messageInput");
+      if (!bar) return;
+      canon = bar.closest(".message-input-bar") || bar.parentNode;
+      if (!canon) return;
+      var boxes = [];
+      document.querySelectorAll(".message-input-bar").forEach(function(el){ boxes.push(el); });
+      /* 也扫一遍同标签的旧款：带 #messageInput 的、或者带语音/表情图标的一套 */
+      document.querySelectorAll("#messageBlankPage > *").forEach(function(el){
+        if (isBar(el) && boxes.indexOf(el) === -1) boxes.push(el);
+      });
+      boxes.forEach(function(el){
+        if (el === canon) return;
+        /* 同一页里多出来的整条输入栏：直接摘掉 */
+        var samePage = el.parentNode && canon.parentNode && el.parentNode === canon.parentNode;
+        if (samePage) { try{ el.parentNode.removeChild(el); }catch(e){} return; }
+        /* 挂在 body 上飘着的重复条也清掉 */
+        if (el.parentNode === document.body) { try{ document.body.removeChild(el); }catch(e){} }
+      });
+      /* 表情按钮去重：同一容器里只留一个 */
+      var emojis = Array.from(document.querySelectorAll("#messageBlankPage .message-input-icon.emoji"));
+      emojis.forEach(function(e, i){ if (i > 0) { try{ e.remove(); }catch(_){} } });
+      /* 重复的 #messageInput 只留第一个 */
+      var inputs = document.querySelectorAll("#messageInput");
+      for (var i = 1; i < inputs.length; i++) { try{ inputs[i].remove(); }catch(e){} }
+    }catch(e){}
+  }
+  window.__fixChatBars = dedupe;
+  var t = null;
+  function run(){ if (t) return; t = setTimeout(function(){ t = null; dedupe(); }, 120); }
+  try{
+    var obs = new MutationObserver(run);
+    obs.observe(document.body, { childList: true, subtree: true });
+  }catch(e){}
+  document.addEventListener("click", function(){ setTimeout(dedupe, 200); }, true);
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", dedupe); else dedupe();
+  setTimeout(dedupe, 800); setTimeout(dedupe, 2500);
 })();
 </script>
 </body>
