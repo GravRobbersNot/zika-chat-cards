@@ -33,7 +33,7 @@
 </script>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover" />
-  <meta name="app-version" content="20261230-123" />
+  <meta name="app-version" content="20261230-124" />
   <title>浅梦层 · 玻璃长廊传讯字卡 - 手机端陪伴聊天字卡网页</title>
   <meta name="description" content="浅梦层（玻璃长廊 · 传讯字卡）：手机端陪伴感聊天网页。导入字卡让梦角随机回话，支持字卡库分组、问卷、查岗报备、好友动态、表情包、图片、位置、网易云音乐卡片、语音通话与后台保活，所有数据只存本机，不联网上传。" />
   <meta name="keywords" content="浅梦层,玻璃长廊,传讯字卡,字卡聊天,陪伴网页,梦角,查岗,报备,好友动态,网易云音乐卡片,单文件网页,手机聊天网页" />
@@ -1628,9 +1628,6 @@ html.heat-saver *, html.heat-saver *::before, html.heat-saver *::after{
   animation-play-state: paused !important;
 }
 html.heat-saver .disc, html.heat-saver .mm-disc{ animation-play-state: paused !important; }
-html.heat-hidden *, html.heat-hidden *::before, html.heat-hidden *::after{
-  animation-play-state: paused !important;
-}
 </style>
 <style id="pw-style">
 #photoWallPage{background:linear-gradient(180deg,rgba(247,250,252,.72),rgba(238,245,249,.8)),url("assets/dream-cards.jpg") center/cover}
@@ -22884,8 +22881,8 @@ const makeQrMatrix = (function () {
     });
   });
   if(document.readyState==="loading") document.addEventListener("DOMContentLoaded", function(){ paintUsage(); refreshEstimate(); }); else { paintUsage(); refreshEstimate(); }
-  setInterval(function(){ paintUsage(); }, 8000);
-  setInterval(refreshEstimate, 30000);
+  setInterval(function(){ paintUsage(); }, 20000);
+  setInterval(refreshEstimate, 60000);
   /* 每次打开都悄悄把还留在小空间里的图搬走，用户什么都不用点 */
   var __slimQuiet = function(){ try{ slimAll().catch(function(){}); }catch(e){} };
   setTimeout(__slimQuiet, 3000);
@@ -22911,9 +22908,9 @@ const makeQrMatrix = (function () {
   ["pointerdown","touchstart","touchmove","keydown","wheel","scroll"].forEach(function(ev){
     try{ document.addEventListener(ev, wake, {passive:true}); }catch(e){ document.addEventListener(ev, wake); }
   });
+  /* 切后台不暂停任何东西：消息、回复、计时照常跑，切回来一切都在 */
   document.addEventListener("visibilitychange", function(){
-    if(document.hidden){ root.classList.add("heat-hidden"); }
-    else { root.classList.remove("heat-hidden"); wake(); }
+    if(!document.hidden) wake();
   });
   /* 播放音乐的时候不进入省电（不然唱片和进度条会停着不动） */
   function musicOn(){
