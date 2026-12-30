@@ -33,7 +33,7 @@
 </script>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover" />
-  <meta name="app-version" content="20261230-127" />
+  <meta name="app-version" content="20261230-128" />
   <title>浅梦层 · 玻璃长廊传讯字卡 - 手机端陪伴聊天字卡网页</title>
   <meta name="description" content="浅梦层（玻璃长廊 · 传讯字卡）：手机端陪伴感聊天网页。导入字卡让梦角随机回话，支持字卡库分组、问卷、查岗报备、好友动态、表情包、图片、位置、网易云音乐卡片、语音通话与后台保活，所有数据只存本机，不联网上传。" />
   <meta name="keywords" content="浅梦层,玻璃长廊,传讯字卡,字卡聊天,陪伴网页,梦角,查岗,报备,好友动态,网易云音乐卡片,单文件网页,手机聊天网页" />
@@ -708,6 +708,8 @@ body{overscroll-behavior:none}
     .sticker-tab.on{background:linear-gradient(165deg,#eaf3fa,#cfe0ee);color:#2c4b66;border-color:rgba(150,178,204,.6);font-weight:600}
     .sticker-item.builtin{background:#f7fbff}
     .sticker-item.builtin img{background:transparent;padding:4px;box-sizing:border-box}
+    .sticker-group-title{grid-column:1/-1;display:flex;align-items:center;gap:8px;font-size:12px;letter-spacing:.12em;color:#6d8aa4;padding:6px 2px 0}
+    .sticker-group-title::after{content:"";flex:1;height:1px;background:linear-gradient(90deg,rgba(140,175,205,.45),rgba(140,175,205,0))}
     .sticker-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(76px,1fr));grid-auto-rows:76px;gap:8px;overflow-y:auto;-webkit-overflow-scrolling:touch;padding:2px 2px 8px;flex:1 1 auto;min-height:0;align-content:start}
     /* 小正方形格子（约 1 厘米），固定高度保证任何浏览器都不叠在一起 */
     .sticker-item{position:relative;height:76px;padding:0;border-radius:10px;overflow:hidden;background:#fff;border:1px solid rgba(120,150,180,.18);display:block}
@@ -3294,6 +3296,17 @@ html.dream-ui .message-topbar-profile *{background-color:transparent !important;
           <div class="beauty-bg-actions">
             <button type="button" class="beauty-mini primary" id="uiDreamBtn">梦核主页</button>
             <button type="button" class="beauty-mini" id="uiOldBtn">旧主页</button>
+          </div>
+        </div>
+        <h3 class="beauty-inline-title">表情包</h3>
+        <div class="beauty-bg-row vertical">
+          <div class="beauty-bg-info">
+            <strong>内置表情包</strong>
+            <span id="stickerBuiltinStatus">当前：开启 · 软萌羊 21 张 / 抽象情侣 13 张</span>
+          </div>
+          <div class="beauty-bg-actions">
+            <button type="button" class="beauty-mini primary" id="stickerBuiltinOn">开启</button>
+            <button type="button" class="beauty-mini" id="stickerBuiltinOff">关闭</button>
           </div>
         </div>
         <h3 class="beauty-inline-title">音乐账号</h3>
@@ -13720,16 +13733,44 @@ backdrop-filter: none;
     const stickerGrid = document.getElementById("stickerGrid");
     const stickerFile = document.getElementById("stickerFile");
     let stickerDeleting = false;
-    /* 自带表情：走站内资源，不占本地存储，也删不掉 */
-    const BUILTIN_STICKERS = [
-      "s01","s02","s03","s04","s05","s06","s07","s08",
-      "s09","s10","s11","s12","s13","s14","s15","s16",
-      "s17","s18","s19","s20","s21","s22","s23","s24"
-    ].map(name => "assets/stickers/" + name + ".svg");
+    /* 自带表情：走站内资源，不占本地存储，也删不掉。分两组，别混在一起 */
+    const BUILTIN_GROUPS = [
+      { title: "软萌羊",
+        items: ["c01","c02","c03","c04","c05","c06","c07","c08","c09","c10","c11","c12","c13","c14","c15","c16","c17","c18","c19","c20","c21"]
+          .map(n => "assets/stickers/cute/" + n + ".webp") },
+      { title: "抽象情侣",
+        items: ["l01","l02","l03","l04","l05","l06","l07","l08","l09","l10","l11","l12","l13"]
+          .map(n => "assets/stickers/love/" + n + ".webp") }
+    ];
+    /* 内置表情可以在 系统 → 表情包 里关掉；关掉就只留自制 */
+    const STICKER_BUILTIN_KEY = "glassStickerBuiltin";
+    function builtinStickersOn(){
+      try { return localStorage.getItem(STICKER_BUILTIN_KEY) !== "0"; } catch (e) { return true; }
+    }
+    function setBuiltinStickers(on){
+      try { localStorage.setItem(STICKER_BUILTIN_KEY, on ? "1" : "0"); } catch (e) {}
+      if (!on && stickerTab === "builtin") stickerTab = "own";
+      syncStickerBuiltinUI();
+      renderStickerGrid();
+    }
+    function syncStickerBuiltinUI(){
+      const on = builtinStickersOn();
+      const tab = document.querySelector('[data-sticker-tab="builtin"]');
+      if (tab) tab.hidden = !on;
+      const tabsBox = document.getElementById("stickerTabs");
+      if (tabsBox) tabsBox.hidden = !on;
+      const status = document.getElementById("stickerBuiltinStatus");
+      if (status) status.textContent = on ? "当前：开启 · 软萌羊 21 张 / 抽象情侣 13 张" : "当前：已关闭，表情面板只显示自制";
+      const onBtn = document.getElementById("stickerBuiltinOn");
+      const offBtn = document.getElementById("stickerBuiltinOff");
+      if (onBtn) onBtn.classList.toggle("primary", on);
+      if (offBtn) offBtn.classList.toggle("primary", !on);
+    }
     let stickerTab = "builtin";
     function renderStickerTabs(){
       const box = document.getElementById("stickerTabs");
       if (!box) return;
+      if (!builtinStickersOn() && stickerTab === "builtin") stickerTab = "own";
       box.querySelectorAll("[data-sticker-tab]").forEach(btn => {
         btn.classList.toggle("on", btn.dataset.stickerTab === stickerTab);
         btn.onclick = event => {
@@ -13752,8 +13793,11 @@ backdrop-filter: none;
       if (!stickerGrid) return;
       renderStickerTabs();
       if (stickerTab === "builtin") {
-        stickerGrid.innerHTML = BUILTIN_STICKERS.map(src =>
-          '<div class="sticker-item builtin" data-builtin="' + src + '"><img src="' + src + '" alt="内置表情" loading="lazy" decoding="async" /></div>'
+        stickerGrid.innerHTML = BUILTIN_GROUPS.map(group =>
+          '<div class="sticker-group-title">' + group.title + '</div>' +
+          group.items.map(src =>
+            '<div class="sticker-item builtin" data-builtin="' + src + '"><img src="' + src + '" alt="' + group.title + '" loading="lazy" decoding="async" /></div>'
+          ).join("")
         ).join("");
         stickerGrid.querySelectorAll("[data-builtin]").forEach(node => {
           node.addEventListener("click", () => sendSticker(node.dataset.builtin));
@@ -13791,12 +13835,19 @@ backdrop-filter: none;
         renderStickerGrid();
       });
     }
+    try {
+      const onBtn = document.getElementById("stickerBuiltinOn");
+      const offBtn = document.getElementById("stickerBuiltinOff");
+      if (onBtn) onBtn.addEventListener("click", event => { event.stopPropagation(); setBuiltinStickers(true); });
+      if (offBtn) offBtn.addEventListener("click", event => { event.stopPropagation(); setBuiltinStickers(false); });
+      syncStickerBuiltinUI();
+    } catch (e) {}
     document.getElementById("messageEmoji").addEventListener("click", event => {
       event.stopPropagation();
       const willOpen = stickerPanel.hidden;
       stickerPanel.hidden = !willOpen;
       messagePlusMenu.hidden = true;
-      if (willOpen) { stickerTab = "builtin"; stickerDeleting = false; renderStickerGrid(); }
+      if (willOpen) { stickerTab = builtinStickersOn() ? "builtin" : "own"; stickerDeleting = false; renderStickerGrid(); }
     });
     document.getElementById("stickerCloseBtn").addEventListener("click", () => { stickerPanel.hidden = true; });
     /* 面板一开就把桌宠收起来，关了再放回来 */
