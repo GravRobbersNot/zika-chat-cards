@@ -33,7 +33,7 @@
 </script>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover" />
-  <meta name="app-version" content="20261230-124" />
+  <meta name="app-version" content="20261230-125" />
   <title>浅梦层 · 玻璃长廊传讯字卡 - 手机端陪伴聊天字卡网页</title>
   <meta name="description" content="浅梦层（玻璃长廊 · 传讯字卡）：手机端陪伴感聊天网页。导入字卡让梦角随机回话，支持字卡库分组、问卷、查岗报备、好友动态、表情包、图片、位置、网易云音乐卡片、语音通话与后台保活，所有数据只存本机，不联网上传。" />
   <meta name="keywords" content="浅梦层,玻璃长廊,传讯字卡,字卡聊天,陪伴网页,梦角,查岗,报备,好友动态,网易云音乐卡片,单文件网页,手机聊天网页" />
@@ -1628,6 +1628,12 @@ html.heat-saver *, html.heat-saver *::before, html.heat-saver *::after{
   animation-play-state: paused !important;
 }
 html.heat-saver .disc, html.heat-saver .mm-disc{ animation-play-state: paused !important; }
+
+/* ===== 性能兜底：卡顿/发烫时先把最贵的那层毛玻璃关掉（参考这类壳子做法） ===== */
+html.perf-low *{ backdrop-filter:none !important; -webkit-backdrop-filter:none !important; }
+html.perf-low .dh-wg, html.perf-low .page-card, html.perf-low .message-preview-bubble{
+  box-shadow:0 6px 16px rgba(70,95,125,.10) !important;
+}
 </style>
 <style id="pw-style">
 #photoWallPage{background:linear-gradient(180deg,rgba(247,250,252,.72),rgba(238,245,249,.8)),url("assets/dream-cards.jpg") center/cover}
@@ -22922,6 +22928,48 @@ const makeQrMatrix = (function () {
     origGo();
   };
   wake();
+})();
+</script>
+<script>
+/* ===== 性能管家（参考长轻那款壳子的做法）：被动事件 + 掉帧检测 + 降级 ===== */
+(function(){
+  /* 1) 滚动/触摸默认走被动监听，别再让页面等 JS，滑动更省也更凉 */
+  try{
+    var orig = EventTarget.prototype.addEventListener;
+    var passiveEvts = { touchstart:1, touchmove:1, touchend:1, wheel:1, mousewheel:1, scroll:1 };
+    EventTarget.prototype.addEventListener = function(type, fn, opts){
+      try{
+        if(passiveEvts[type]){
+          if(opts === undefined) opts = { passive:true, capture:false };
+          else if(typeof opts === "boolean") opts = { passive:true, capture:opts };
+          else if(opts && typeof opts === "object" && opts.passive === undefined){
+            opts = Object.assign({}, opts); opts.passive = true;
+          }
+        }
+      }catch(e){}
+      return orig.call(this, type, fn, opts);
+    };
+  }catch(e){}
+
+  /* 2) 掉帧检测：连续掉帧就把毛玻璃关掉，画面顺了再恢复 */
+  var freq = 0, jank = 0, last = 0, rafId = null, low = false;
+  function monitor(ts){
+    if(last){ var d = ts - last; if(d > 33) jank++; }
+    last = ts; freq++;
+    if(freq >= 120){
+      var ratio = jank / freq;
+      if(ratio > 0.18 && !low){ low = true; document.documentElement.classList.add("perf-low"); }
+      else if(ratio < 0.05 && low){ low = false; document.documentElement.classList.remove("perf-low"); }
+      freq = 0; jank = 0;
+    }
+    rafId = requestAnimationFrame(monitor);
+  }
+  /* 省电：完全不看的时候不跑这个检测 */
+  document.addEventListener("visibilitychange", function(){
+    if(document.hidden){ if(rafId){ cancelAnimationFrame(rafId); rafId = null; } }
+    else if(!rafId){ last = 0; freq = 0; jank = 0; rafId = requestAnimationFrame(monitor); }
+  });
+  rafId = requestAnimationFrame(monitor);
 })();
 </script>
 </body>
