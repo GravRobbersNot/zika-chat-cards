@@ -33,7 +33,7 @@
 </script>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover" />
-  <meta name="app-version" content="20261230-114" />
+  <meta name="app-version" content="20261230-115" />
   <title>浅梦层 · 玻璃长廊传讯字卡 - 手机端陪伴聊天字卡网页</title>
   <meta name="description" content="浅梦层（玻璃长廊 · 传讯字卡）：手机端陪伴感聊天网页。导入字卡让梦角随机回话，支持字卡库分组、问卷、查岗报备、好友动态、表情包、图片、位置、网易云音乐卡片、语音通话与后台保活，所有数据只存本机，不联网上传。" />
   <meta name="keywords" content="浅梦层,玻璃长廊,传讯字卡,字卡聊天,陪伴网页,梦角,查岗,报备,好友动态,网易云音乐卡片,单文件网页,手机聊天网页" />
@@ -1640,6 +1640,16 @@ body{overscroll-behavior:none}
 </style>
 
 <style id="dc-extra-style">
+/* 传讯输入栏：去掉顶上那条刺眼的白线，改成和梦核一致的磨砂玻璃条 */
+html.dream-ui #messageBlankPage .message-input-bar{
+  background:rgba(247,251,254,.94)!important;
+  border-top:0!important;
+  box-shadow:0 -10px 24px rgba(70,100,130,.10)!important;
+  backdrop-filter:blur(8px);
+  -webkit-backdrop-filter:blur(8px);
+}
+html.dream-ui #messageBlankPage .message-input-bar::before{display:none!important;content:none!important}
+
 /* ===== 按钮统一成梦核深雾蓝（旧版浅蓝 #7ea9d5 那一套全换掉） ===== */
 html.dream-ui .reply-toggle.on,html.dream-ui .reply-save,
 html.dream-ui .role-chip.on,html.dream-ui .reply-scope.on,
