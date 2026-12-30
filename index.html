@@ -33,7 +33,7 @@
 </script>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover" />
-  <meta name="app-version" content="20261230-115" />
+  <meta name="app-version" content="20261230-116" />
   <title>浅梦层 · 玻璃长廊传讯字卡 - 手机端陪伴聊天字卡网页</title>
   <meta name="description" content="浅梦层（玻璃长廊 · 传讯字卡）：手机端陪伴感聊天网页。导入字卡让梦角随机回话，支持字卡库分组、问卷、查岗报备、好友动态、表情包、图片、位置、网易云音乐卡片、语音通话与后台保活，所有数据只存本机，不联网上传。" />
   <meta name="keywords" content="浅梦层,玻璃长廊,传讯字卡,字卡聊天,陪伴网页,梦角,查岗,报备,好友动态,网易云音乐卡片,单文件网页,手机聊天网页" />
@@ -1919,6 +1919,60 @@ html.dream-ui .message-topbar-name,
 html.dream-ui .message-topbar-profile *{background-color:transparent !important;box-shadow:none !important}
 </style>
 <script>try{if((localStorage.getItem("glassUI")||"dream")!=="old")document.documentElement.classList.add("dream-ui");}catch(e){document.documentElement.classList.add("dream-ui");}</script>
+
+<style id="cp-style">
+/* ===== 陪伴（一起做点什么） ===== */
+#companionPage{background:linear-gradient(180deg,rgba(247,251,254,.86),rgba(232,241,249,.92)),url("assets/dream-cover.jpg") center/cover}
+#companionPage .cp-top{position:absolute;left:0;right:0;top:0;display:flex;align-items:center;gap:10px;padding:calc(env(safe-area-inset-top) + 10px) 12px 10px;z-index:6}
+#companionPage .cp-title{flex:1;min-width:0;text-align:center;font-size:15px;letter-spacing:.06em;color:#22384c}
+#companionPage .cp-title b{font-weight:700}
+#companionPage .cp-title span{font-size:11.5px;color:#6d879e;letter-spacing:.14em}
+#companionPage .cp-min{width:38px;height:38px;flex:0 0 38px;border-radius:50%;border:1px solid rgba(150,178,204,.5);background:rgba(255,255,255,.92);color:#35526b;font-size:17px;line-height:1;display:grid;place-items:center;box-shadow:0 4px 12px rgba(60,90,120,.12)}
+#companionPage .cp-body{position:absolute;left:0;right:0;top:calc(env(safe-area-inset-top) + 58px);bottom:0;overflow-y:auto;padding:0 16px calc(env(safe-area-inset-bottom) + 92px)}
+.cp-card{background:rgba(255,255,255,.9);border:1px solid rgba(150,178,204,.35);border-radius:18px;padding:14px;box-shadow:0 8px 22px rgba(60,90,120,.10);margin-bottom:12px}
+.cp-label{font-size:12px;color:#6d879e;letter-spacing:.1em;margin:2px 0 9px}
+.cp-chips{display:flex;flex-wrap:wrap;gap:8px}
+.cp-chips button{border:1px solid rgba(150,178,204,.5);background:rgba(255,255,255,.94);color:#3c5a76;border-radius:999px;padding:8px 14px;font-size:13px;font-family:inherit}
+.cp-chips button.on{background:linear-gradient(170deg,#6f95b6,#41637f);color:#f4f9fd;border-color:transparent;box-shadow:0 6px 14px rgba(52,80,108,.22)}
+.cp-input{width:100%;box-sizing:border-box;margin-top:10px;font-family:inherit;font-size:14px;padding:10px 12px;border-radius:13px;border:1px solid rgba(150,178,204,.5);background:#fff;color:#22384c}
+.cp-input:focus{outline:none;border-color:#6f95b6;box-shadow:0 0 0 3px rgba(111,149,182,.16)}
+.cp-minutes{display:flex;align-items:center;gap:8px;margin-top:12px}
+.cp-minutes input{width:76px;text-align:center;font-family:inherit;font-size:15px;padding:9px 6px;border-radius:12px;border:1px solid rgba(150,178,204,.5);background:#fff;color:#22384c;-webkit-appearance:none;appearance:none}
+.cp-minutes s{font-size:12px;color:#7d94a8;text-decoration:none}
+.cp-minutes .cp-quick{display:flex;gap:6px;margin-left:auto}
+.cp-minutes .cp-quick button{border:1px solid rgba(150,178,204,.45);background:rgba(255,255,255,.9);color:#3c5a76;border-radius:999px;padding:6px 11px;font-size:12px;font-family:inherit}
+.cp-actions{display:flex;gap:8px;margin-top:14px;flex-wrap:wrap}
+.cp-btn{flex:1 1 auto;min-height:44px;border-radius:14px;border:1px solid rgba(150,178,204,.5);background:rgba(255,255,255,.95);color:#35526b;font-size:14px;font-family:inherit}
+.cp-btn.primary{background:linear-gradient(170deg,#6f95b6,#41637f);color:#f4f9fd;border-color:transparent;box-shadow:0 8px 18px rgba(52,80,108,.24)}
+.cp-stage{position:relative;border-radius:20px;overflow:hidden;background:#dce8f2;box-shadow:0 10px 26px rgba(50,80,110,.16);margin-bottom:10px}
+.cp-stage img{display:block;width:100%;height:230px;object-fit:cover}
+.cp-stage .cp-stage-empty{height:230px;display:grid;place-items:center;color:#7d94a8;font-size:13px;letter-spacing:.1em}
+.cp-stage .cp-pick{position:absolute;right:10px;bottom:10px;border:1px solid rgba(255,255,255,.6);background:rgba(16,28,38,.42);color:#eaf3f9;border-radius:999px;padding:7px 13px;font-size:12px;font-family:inherit;backdrop-filter:blur(4px)}
+.cp-timer{display:flex;align-items:baseline;justify-content:center;gap:6px;padding:10px 0 4px;color:#2c4560}
+.cp-timer b{font-size:22px;letter-spacing:.04em}
+.cp-timer s{font-size:11.5px;color:#6d879e;text-decoration:none}
+.cp-timer em{font-style:normal;font-size:11.5px;color:#6d879e}
+.cp-msgs{display:flex;flex-direction:column;gap:8px;padding:2px 0 6px}
+.cp-row{max-width:82%;padding:9px 12px;border-radius:15px;font-size:13.5px;line-height:1.6;word-break:break-word;background:rgba(255,255,255,.95);color:#26374a;border:1px solid rgba(150,178,204,.3)}
+.cp-row.me{align-self:flex-end;background:linear-gradient(170deg,#7ba0c0,#4a6c88);color:#f6fbff;border-color:transparent}
+.cp-row s{display:block;font-size:10.5px;opacity:.65;text-decoration:none;margin-top:3px}
+.cp-inputbar{position:fixed;left:0;right:0;bottom:0;z-index:7;display:flex;align-items:center;gap:9px;padding:10px 14px calc(env(safe-area-inset-bottom) + 10px);background:rgba(247,251,254,.95);box-shadow:0 -10px 24px rgba(70,100,130,.10);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px)}
+.cp-inputbar input{flex:1;min-width:0;font-family:inherit;font-size:14px;padding:11px 14px;border-radius:999px;border:1px solid rgba(150,178,204,.45);background:#fff;color:#22384c}
+.cp-inputbar input:focus{outline:none;border-color:#6f95b6}
+.cp-inputbar button{flex:0 0 auto;min-width:62px;min-height:40px;border-radius:999px;border:0;background:linear-gradient(170deg,#6f95b6,#41637f);color:#f4f9fd;font-size:13.5px;font-family:inherit}
+.cp-hint{font-size:11.5px;color:#7d94a8;line-height:1.7;margin:6px 2px 0}
+#cpRun[hidden],#cpSetup[hidden]{display:none!important}
+.cp-invite{margin:0 0 12px;padding:12px 13px;border-radius:16px;background:linear-gradient(165deg,rgba(126,158,190,.24),rgba(90,124,156,.16));border:1px solid rgba(140,172,200,.5);box-shadow:0 8px 18px rgba(80,110,140,.14)}
+.cp-invite-t{font-size:13px;color:#22384c;line-height:1.7}
+.cp-invite-actions{display:flex;gap:8px;margin-top:10px}
+.cp-invite-actions button{flex:1;min-height:38px;border-radius:999px;border:0;font-size:13px;font-family:inherit}
+#cpInviteAccept{background:linear-gradient(170deg,#6f95b6,#41637f);color:#f4f9fd}
+#cpInviteIgnore{background:rgba(255,255,255,.8);color:#41637f;border:1px solid rgba(140,172,200,.55)}
+/* 主页小卡里的陪伴条 */
+#dcHome .dh-wg .wcomp{position:absolute;left:0;right:0;bottom:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;padding:6px 4px 7px;background:linear-gradient(180deg,rgba(255,255,255,0),rgba(255,255,255,.86) 55%,rgba(255,255,255,.94));color:#2a4a66}
+#dcHome .dh-wg .wcomp b{font-size:9.5px;letter-spacing:.08em;font-weight:700}
+#dcHome .dh-wg .wcomp s{font-size:7.5px;letter-spacing:.06em;text-decoration:none;color:#5d7d97}
+</style>
 </head>
 <body>
 <div id="dcHome" aria-label="梦核主页"></div>
@@ -3050,6 +3104,14 @@ html.dream-ui .message-topbar-profile *{background-color:transparent !important;
           </div>
           <p class="reply-hint">把你摸鱼小记那张照片和地点，当成一条消息发到聊天里。</p>
         </div>
+        <div class="message-size-card" data-reply-card="companionchance">
+          <div class="reply-line">
+            <span>陪伴卡发到聊天概率</span>
+            <input class="reply-num" id="replyCompanionChanceInput" type="number" inputmode="numeric" min="0" max="100" step="5" value="6" aria-label="陪伴卡发到聊天概率" />
+            <span>%</span>
+          </div>
+          <p class="reply-hint">约每 30 分钟，他有这个概率发一句「要不要一起工作 / 睡觉 / 学习」，你点进来就能直接开始计时。填 0 就不发。</p>
+        </div>
         <div class="reply-actions">
           <button type="button" class="reply-save" id="replySave">✓ 保存</button>
           <button type="button" class="reply-reset" id="replyReset">× 恢复默认</button>
@@ -3190,6 +3252,12 @@ html.dream-ui .message-topbar-profile *{background-color:transparent !important;
             <button type="button" class="beauty-mini primary" id="guideOpenBtn">看指引</button>
             <button type="button" class="beauty-mini" id="tourOpenBtn">一步一步教</button>
             <button type="button" class="beauty-mini" id="aboutOpenBtn">网站说明</button>
+          </div>
+        </div>
+        <div class="beauty-bg-row vertical">
+          <div class="beauty-bg-info">
+            <strong>陪伴功能 · 非原创</strong>
+            <span>「一起工作 / 一起睡觉 / 一起学习」的陪伴玩法借鉴自一位老师的设计思路，不是原创；具体是哪位记不清，若需署名告诉我补上。</span>
           </div>
         </div>
         <h3 class="beauty-inline-title">桌面外观</h3>
@@ -3502,11 +3570,12 @@ html.dream-ui .message-topbar-profile *{background-color:transparent !important;
         <button type="button" class="guide-skip" id="aboutCloseTop">关闭</button>
       </div>
       <div class="about-logo" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128"><defs><linearGradient id="bg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#14222f"/><stop offset=".55" stop-color="#0a121b"/><stop offset="1" stop-color="#05080c"/></linearGradient><linearGradient id="glass" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f2fbff" stop-opacity=".95"/><stop offset="1" stop-color="#9dcdec" stop-opacity=".55"/></linearGradient><linearGradient id="floor" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#d9efff" stop-opacity=".55"/><stop offset="1" stop-color="#d9efff" stop-opacity=".05"/></linearGradient><radialGradient id="glow" cx=".5" cy=".38" r=".5"><stop offset="0" stop-color="#ffffff" stop-opacity=".55"/><stop offset="1" stop-color="#ffffff" stop-opacity="0"/></radialGradient></defs><rect width="128" height="128" rx="30" fill="url(#bg)"/><ellipse cx="64" cy="52" rx="42" ry="38" fill="url(#glow)"/><path d="M0 128 L33 112 L33 52 L0 34 Z" fill="url(#glass)" opacity=".16"/><path d="M128 128 L95 112 L95 52 L128 34 Z" fill="url(#glass)" opacity=".16"/><path d="M33 112 L95 112 L120 128 L8 128 Z" fill="url(#floor)"/><path d="M34 112 V58 a30 30 0 0 1 60 0 v54 z" fill="url(#glass)" opacity=".3"/><path d="M34 112 V58 a30 30 0 0 1 60 0 v54" fill="none" stroke="#eef9ff" stroke-width="3" stroke-opacity=".95"/><path d="M46 112 V61 a18 18 0 0 1 36 0 v51" fill="none" stroke="#ffffff" stroke-width="2" stroke-opacity=".72"/><path d="M56 112 V64 a8 8 0 0 1 16 0 v48" fill="none" stroke="#ffffff" stroke-width="1.4" stroke-opacity=".55"/><path d="M64 25 v87" stroke="#ffffff" stroke-width="1.3" stroke-opacity=".4"/><path d="M40 34 v78 M88 34 v78" stroke="#eaf7ff" stroke-width="1" stroke-opacity=".22"/><ellipse cx="64" cy="114" rx="26" ry="4" fill="#eaf7ff" opacity=".45"/></svg></div>
-      <h3 class="guide-title" id="aboutTitle">玻璃长廊 · 传讯字卡</h3>
+      <h3 class="guide-title" id="aboutTitle">浅梦层 · 传讯字卡</h3>
       <p class="guide-text">所有联系人、字卡、聊天记录、背景和表情包都存在你这台手机里，不会上传到任何服务器。换手机或换链接前，记得去「系统 → 全部数据备份」导出一份。</p>
       <div class="about-thanks">
         <h4>鸣谢</h4>
         <p>「勾选聊天记录生成图片」这个功能是 <b>Milk 老师</b> 的；「摸鱼小记」的玩法也借鉴自 <b>Milk 老师</b>。这次的「功能指导」（一个一个圈出按钮来讲）也是参考 <b>Milk 老师</b> 站里的做法做的。聊天里那一行浅灰小注（“这句只说了一半”那种）的灵感来自 <b>学英语老师</b>。感谢分享。</p>
+        <p style="margin-top:8px">「陪伴（一起工作 / 一起睡觉 / 一起学习，自己定做什么和时间）」这个玩法<b>不是原创</b>，是借鉴一位老师的设计思路做的；具体是哪位老师我记不清了，先在这里标注一下来源，如果看到觉得该署名，告诉我就补上。</p>
       </div>
       <ul class="about-list">
         <li><b>传讯</b> · 和联系人（或群聊）聊天，对方会从你的字卡里抽句子回你；有些句子下面带一行小灰字，说明这句只说了半句（灵感来自学英语老师）</li>
@@ -3517,6 +3586,7 @@ html.dream-ui .message-topbar-profile *{background-color:transparent !important;
         <li><b>摸鱼小记</b> · 一张此刻的照片 + 地点 + 正在干嘛，每 30 分钟自动换</li>
         <li><b>塔罗</b> · 写下任何问题，洗牌后按你设的秒数翻开 78 张牌里的正位或逆位（一次最多 3 张）</li>
         <li><b>QQ 人</b> · 一只会说话的小人，上传自己的形象会自动抠背景，可换发色瞳色，也能拖到其他页面</li>
+        <li><b>陪伴</b> · 一起工作 / 一起睡觉 / 一起学习，或自己写「一起做什么」，定好分钟数开始，中间可以换一张画；能发邀请到聊天，页面里也能像传讯一样说话，右上角收起后计时继续（玩法借鉴自一位老师，非原创）</li>
       </ul>
       <div class="guide-actions" style="margin-top:14px">
         <button type="button" id="aboutTour">一步一步看功能</button>
@@ -4899,7 +4969,7 @@ backdrop-filter: none;
     const replySearch = document.getElementById("replySearch");
     const replySearchResult = document.getElementById("replySearchResult");
     const replyContent = document.getElementById("replyContent");
-    const defaultReplyPrefs = { enabled: true, minDelay: 20, maxDelay: 40, minCount: 1, maxCount: 1, cardChance: 90, imageChance: 5, stickerChance: 5, phoneChance: 10, quizChance: 8, musicChance: 6, inviteChance: 45, locationChance: 12, hangupChance: 20, patChance: 15, activeMin: 30, activeMax: 90, activeChance: 40, activeScope: "one", activeTargets: [], slackChance: 10, qqChance: 8, spliceChance: 0, spliceMin: 2, spliceMax: 5, quoteOn: false, quoteChance: 20 };
+    const defaultReplyPrefs = { enabled: true, minDelay: 20, maxDelay: 40, minCount: 1, maxCount: 1, cardChance: 90, imageChance: 5, stickerChance: 5, phoneChance: 10, quizChance: 8, musicChance: 6, inviteChance: 45, locationChance: 12, hangupChance: 20, patChance: 15, activeMin: 30, activeMax: 90, activeChance: 40, activeScope: "one", activeTargets: [], slackChance: 10, companionChance: 6, qqChance: 8, spliceChance: 0, spliceMin: 2, spliceMax: 5, quoteOn: false, quoteChance: 20 };
     const replyPrefs = Object.assign({}, defaultReplyPrefs);
     try {
       const savedReply = JSON.parse(localStorage.getItem("glassReplyPrefs") || "null");
@@ -5034,6 +5104,8 @@ backdrop-filter: none;
       setReplyInput("replyActiveMinInput", replyPrefs.activeMin);
       setReplyInput("replyActiveMaxInput", replyPrefs.activeMax);
       setReplyInput("replyActiveChanceInput", replyPrefs.activeChance);
+      setReplyInput("replySlackChanceInput", replyPrefs.slackChance);
+      setReplyInput("replyCompanionChanceInput", replyPrefs.companionChance);
       syncActiveScopeUI();
       const toggle = document.getElementById("replyToggleBtn");
       toggle.textContent = replyPrefs.enabled ? "已开启" : "已关闭";
@@ -5045,8 +5117,11 @@ backdrop-filter: none;
       const slackText = replyPrefs.slackChance > 0
         ? "；约每 30 分钟有 " + replyPrefs.slackChance + "% 概率把摸鱼小记发到聊天"
         : "";
+      const companionText = replyPrefs.companionChance > 0
+        ? "；约每 30 分钟有 " + replyPrefs.companionChance + "% 概率发一句陪伴邀请"
+        : "";
       document.getElementById("replyStatus").textContent = replyPrefs.enabled
-        ? "对方会从你的字卡里抽取句子回复" + activeText + slackText
+        ? "对方会从你的字卡里抽取句子回复" + activeText + slackText + companionText
         : "已关闭，对方不会自动回复";
     }
     function openReplyPage(){
@@ -5125,7 +5200,8 @@ backdrop-filter: none;
       ["replyActiveMinInput", "activeMin", 30, 99999, 1],
       ["replyActiveMaxInput", "activeMax", 90, 99999, 1],
       ["replyActiveChanceInput", "activeChance", 40, 100, 0],
-      ["replySlackChanceInput", "slackChance", 10, 100, 0]
+      ["replySlackChanceInput", "slackChance", 10, 100, 0],
+      ["replyCompanionChanceInput", "companionChance", 6, 100, 0]
     ];
     replyInputMap.forEach(([id, key, fallback, max, min]) => {
       const input = document.getElementById(id);
@@ -5136,6 +5212,7 @@ backdrop-filter: none;
         saveReplyPrefs();
         scheduleProactive(true);
         scheduleSlackShare();
+        try { window.scheduleCompanionShare && window.scheduleCompanionShare(); } catch (e) {}
       };
       input.addEventListener("input", apply);
       input.addEventListener("change", apply);
@@ -5149,6 +5226,7 @@ backdrop-filter: none;
       setTimeout(() => { btn.textContent = "✓ 保存"; }, 1200);
       scheduleProactive(true);
       scheduleSlackShare();
+      try { window.scheduleCompanionShare && window.scheduleCompanionShare(); } catch (e) {}
     });
     document.getElementById("replyReset").addEventListener("click", () => {
       Object.assign(replyPrefs, defaultReplyPrefs);
@@ -5156,6 +5234,7 @@ backdrop-filter: none;
       syncReplyUI();
       scheduleProactive(true);
       scheduleSlackShare();
+      try { window.scheduleCompanionShare && window.scheduleCompanionShare(); } catch (e) {}
     });
 
     let proactiveTimer = null;
@@ -16110,6 +16189,75 @@ backdrop-filter: none;
       </div>
     </div>
   </div>
+
+  <section class="app-page" id="companionPage" aria-label="陪伴">
+    <div class="cp-top">
+      <button class="page-back" id="cpBack" aria-label="返回">‹</button>
+      <div class="cp-title"><b id="cpTitle">一起工作</b><br><span id="cpState">还没开始</span></div>
+      <button class="cp-min" id="cpMin" aria-label="收起，计时继续">⌄</button>
+    </div>
+    <div class="cp-body">
+      <div id="cpSetup">
+        <div class="cp-invite" id="cpInviteBanner" hidden>
+          <div class="cp-invite-t" id="cpInviteText"></div>
+          <div class="cp-invite-actions">
+            <button type="button" id="cpInviteAccept">开始吧</button>
+            <button type="button" id="cpInviteIgnore">先不了</button>
+          </div>
+        </div>
+        <div class="cp-card">
+          <div class="cp-label">一起做什么</div>
+          <div class="cp-chips" id="cpChips">
+            <button type="button" data-t="一起工作">一起工作</button>
+            <button type="button" data-t="一起睡觉">一起睡觉</button>
+            <button type="button" data-t="一起学习">一起学习</button>
+            <button type="button" data-t="自定义">自定义</button>
+          </div>
+          <input class="cp-input" id="cpCustom" placeholder="自定义：一起看电影 / 一起发呆…" maxlength="24" hidden />
+          <div class="cp-minutes">
+            <input id="cpDur" type="number" inputmode="numeric" min="1" max="600" value="25" aria-label="时长分钟" />
+            <s>分钟</s>
+            <div class="cp-quick">
+              <button type="button" data-d="25">25</button>
+              <button type="button" data-d="45">45</button>
+              <button type="button" data-d="60">60</button>
+            </div>
+          </div>
+        </div>
+        <div class="cp-card">
+          <div class="cp-label">中间的画（可以自己换）</div>
+          <div class="cp-stage" id="cpStagePick">
+            <img id="cpImgPick" alt="" hidden />
+            <div class="cp-stage-empty" id="cpStageEmpty">点下面「换一张」选张图</div>
+          </div>
+          <div class="cp-hint">这张图会出现在邀请界面中间，也会发到聊天里。</div>
+        </div>
+        <div class="cp-actions">
+          <button type="button" class="cp-btn" id="cpPickBtn">换一张</button>
+          <button type="button" class="cp-btn primary" id="cpStartBtn">开始 · 并邀请他到聊天</button>
+        </div>
+        <div class="cp-hint">开始后他可以在聊天里接受邀请；你也可以在聊天界面点这张陪伴卡直接进来。</div>
+      </div>
+      <div id="cpRun" hidden>
+        <div class="cp-stage">
+          <img id="cpImg" alt="" hidden />
+          <div class="cp-stage-empty" id="cpStageEmpty2">还没有画面，点下面换一张</div>
+          <button type="button" class="cp-pick" id="cpPickBtn2">换一张</button>
+        </div>
+        <div class="cp-timer"><b id="cpClock">00:00</b><s id="cpGoal">/ 目标 25 分钟</s></div>
+        <div class="cp-hint" id="cpTogether">计时一直在走，右上角收起去别的页面也不会停。</div>
+        <div class="cp-msgs" id="cpMsgs"></div>
+        <div class="cp-actions">
+          <button type="button" class="cp-btn" id="cpInviteBtn">再发一次邀请到聊天</button>
+          <button type="button" class="cp-btn" id="cpEndBtn">结束这段陪伴</button>
+        </div>
+      </div>
+    </div>
+    <div class="cp-inputbar" id="cpInputBar" hidden>
+      <input id="cpMsgInput" placeholder="说点什么…" maxlength="120" autocomplete="off" />
+      <button type="button" id="cpSendBtn">发送</button>
+    </div>
+  </section>
   <div class="gate-mask" id="gateMask" hidden>
     <div class="gate-card">
       <div class="gate-kicker">PRIVATE</div>
@@ -21383,6 +21531,7 @@ const makeQrMatrix = (function () {
     system:function(){ openSystemLanding(); },
     slack:function(){ window.__glassNav?window.__glassNav.slack():openSlackPage(); },
     qq:function(){ window.__glassNav?window.__glassNav.qq():openQQPage(); },
+    companion:function(){ try{ window.openCompanionPage&&window.openCompanionPage(); }catch(e){} },
     location:function(){ window.__glassNav?window.__glassNav.location():openSlackManagePage(); },
     home:function(){}
   };
@@ -21407,8 +21556,9 @@ const makeQrMatrix = (function () {
       {sub:"system", k:"system", x:59.5,y:29,w:40.5, h:21, bar:"系统"},
       {love:1, x:0, y:51.5, w:100, h:7, txt:"EVERY NIGHT I LIGHT ONE MORE STAR", sub:"SO YOU NEVER WALK HOME IN THE DARK"},
       {sub:"slackt", k:"slack",  x:0,  y:59.5, w:100, h:20, bar:"摸鱼小记"},
-      {sub:"qq",     k:"qq",     x:0,  y:81.5, w:32,  h:12.5, bar:"QQ 人"},
-      {love:1, x:34, y:81.5, w:66, h:12.5, txt:"QUIET HOURS LEARNED YOUR NAME", sub:"NONE OF THEM EVER FORGET IT"}
+      {sub:"qq",     k:"qq",     x:0,  y:81.5, w:30,  h:12.5, bar:"QQ 人"},
+      {sub:"companion", k:"companion", x:31.5, y:81.5, w:33, h:12.5, bar:"陪伴"},
+      {love:1, x:66, y:81.5, w:34, h:12.5, txt:"STAY A WHILE", sub:"WITH ME"}
     ]},
     {items:[
       {sub:"banner", bn:"a", x:0, y:0,  w:100, h:40, art:"DREAMCORE SPACE", suben:"LEAVE THE WINDOW OPEN"},
@@ -21446,6 +21596,13 @@ const makeQrMatrix = (function () {
     if(s==="system") return '<div class="dh-body"><div class="wtog on"><span>夜间模式</span><i></i></div><div class="wtog"><span>通知</span><i></i></div><div class="wtog on"><span>全屏</span><i></i></div></div>';
     if(s==="slackt") return '<div class="dh-body"><div class="wnote"><b>摸鱼小记</b><s>窗外的云挂了一整天。</s><s>今天先这样吧。</s></div></div>';
     if(s==="qq") return '<div class="dh-body"><div class="wqq"><div class="face"></div><s>跟它说句话</s></div></div>';
+    if(s==="companion"){
+      var cst=null; try{ cst=window.__companionState&&window.__companionState(); }catch(e){}
+      var ct=(cst&&cst.title)||"一起工作";
+      var cs=(cst&&cst.running)? ("已陪伴 "+cst.minutes+" 分钟") : "点一下开始";
+      if(cst&&!cst.running&&cst.pending){ ct="他发来邀请"; cs=String(cst.pending.title||"一起工作").replace(/^一起/,"")+" · "+(cst.pending.dur||25)+" 分钟"; }
+      return '<div class="dh-body"><div class="wcomp"><b>'+esc(ct)+'</b><s>'+esc(cs)+'</s></div></div>';
+    }
     if(s==="banner"){
       var custom=null;
       try{ custom=JSON.parse(localStorage.getItem("dcBanner_"+it.bn)||"null"); }catch(e){}
@@ -21818,6 +21975,335 @@ const makeQrMatrix = (function () {
   document.addEventListener("click",function(){ setTimeout(run,220); },true);
   if(document.readyState==="loading") document.addEventListener("DOMContentLoaded",run); else run();
   setTimeout(run,900); setTimeout(run,2600);
+})();
+</script>
+
+<script>
+/* ===================== 陪伴：一起做点什么 ===================== */
+(function(){
+  var KEY="glassCompanion";
+  var page=document.getElementById("companionPage");
+  if(!page) return;
+  var setupEl=document.getElementById("cpSetup"), runEl=document.getElementById("cpRun");
+  var titleEl=document.getElementById("cpTitle"), stateEl=document.getElementById("cpState");
+  var chips=document.getElementById("cpChips"), custom=document.getElementById("cpCustom");
+  var durEl=document.getElementById("cpDur");
+  var imgPick=document.getElementById("cpImgPick"), stageEmpty=document.getElementById("cpStageEmpty");
+  var imgRun=document.getElementById("cpImg"), stageEmpty2=document.getElementById("cpStageEmpty2");
+  var clockEl=document.getElementById("cpClock"), goalEl=document.getElementById("cpGoal"), togEl=document.getElementById("cpTogether");
+  var msgsEl=document.getElementById("cpMsgs"), inputBar=document.getElementById("cpInputBar"), msgInput=document.getElementById("cpMsgInput");
+  var tickTimer=null, replyTimer=null, idleTimer=null;
+
+  var PRESET=["一起工作","一起睡觉","一起学习"];
+  var HIS_LINES=["我在呢，慢慢来。","别急，我们还有时间。","抬头看看窗外，云在走。","我今天就陪你这一会儿。","手边有水吗，喝一口。","时间在走，我也在。"];
+  var MINE_LINES=["我在。","嗯，一起。","那我也不说话了，安静陪着。"];
+
+  function load(){
+    var d=null;
+    try{ d=JSON.parse(localStorage.getItem(KEY)||"null"); }catch(e){}
+    if(!d||typeof d!=="object") d={};
+    return {
+      title: String(d.title||"一起工作"),
+      img: String(d.img||""),
+      dur: Math.max(1, parseInt(d.dur,10)||25),
+      startTs: Number(d.startTs)||0,
+      running: !!d.running,
+      pending: (d.pending && typeof d.pending==="object")? { title:String(d.pending.title||"一起工作"), dur:Math.max(1,parseInt(d.pending.dur,10)||25), time:Number(d.pending.time)||Date.now() } : null,
+      msgs: Array.isArray(d.msgs)? d.msgs.slice(-80) : []
+    };
+  }
+  var S=load();
+  function save(){ try{ localStorage.setItem(KEY, JSON.stringify(S)); }catch(e){ try{ window.toast&&toast("本地空间不够，这张图没存住"); }catch(_){} } }
+  function pad(n){ return (n<10?"0":"")+n; }
+  function elapsedMin(){ return S.startTs? Math.max(0, Math.floor((Date.now()-S.startTs)/60000)) : 0; }
+  function clockText(){
+    if(!S.startTs) return "00:00";
+    var t=Math.max(0, Math.floor((Date.now()-S.startTs)/1000));
+    var h=Math.floor(t/3600), m=Math.floor(t%3600/60), s=t%60;
+    return h? (h+":"+pad(m)+":"+pad(s)) : (pad(m)+":"+pad(s));
+  }
+
+  function renderChips(){
+    Array.prototype.forEach.call(chips.querySelectorAll("button"), function(b){
+      var on = (b.dataset.t===S.title) || (b.dataset.t==="自定义" && PRESET.indexOf(S.title)<0);
+      b.classList.toggle("on",on);
+    });
+    var isCustom = PRESET.indexOf(S.title)<0;
+    custom.hidden=!isCustom;
+    if(isCustom) custom.value=S.title;
+  }
+  function renderImg(){
+    var has=!!S.img;
+    imgPick.hidden=!has; if(has) imgPick.src=S.img;
+    stageEmpty.hidden=has;
+    imgRun.hidden=!has; if(has) imgRun.src=S.img;
+    stageEmpty2.hidden=has;
+  }
+  function renderMsgs(){
+    msgsEl.innerHTML="";
+    if(!S.msgs.length) return;
+    S.msgs.forEach(function(m){
+      var d=document.createElement("div");
+      d.className="cp-row"+(m.role==="mine"?" me":"");
+      d.innerHTML=window.escSafety? window.escSafety(m.text) : String(m.text).replace(/[&<>]/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;"}[c];});
+      var t=document.createElement("s");
+      var dt=new Date(m.time||Date.now());
+      t.textContent=pad(dt.getHours())+":"+pad(dt.getMinutes());
+      d.appendChild(t);
+      msgsEl.appendChild(d);
+    });
+    msgsEl.lastChild && msgsEl.lastChild.scrollIntoView && (function(){ try{ msgsEl.parentNode.scrollTop=msgsEl.parentNode.scrollHeight; }catch(e){} })();
+  }
+  var inviteBanner=document.getElementById("cpInviteBanner"), inviteText=document.getElementById("cpInviteText");
+  function renderInvite(){
+    if(!inviteBanner) return;
+    var show=!!(S.pending && !S.running);
+    inviteBanner.hidden=!show;
+    if(show){
+      inviteText.textContent="他发来邀请：「要不要一起"+String(S.pending.title).replace(/^一起/,"")+"？我定了 "+S.pending.dur+" 分钟。」";
+    }
+  }
+  function render(){
+    titleEl.textContent=S.title;
+    durEl.value=S.dur;
+    renderInvite();
+    renderChips(); renderImg();
+    var running=S.running && S.startTs;
+    setupEl.hidden=!!running; runEl.hidden=!running;
+    inputBar.hidden=!running;
+    if(running){
+      stateEl.textContent="进行中 · 已陪伴 "+elapsedMin()+" 分钟";
+      clockEl.textContent=clockText();
+      goalEl.textContent="/ 目标 "+S.dur+" 分钟";
+      togEl.textContent="计时一直在走，右上角收起去别的页面也不会停。";
+      renderMsgs();
+      startTick();
+    }else{
+      stateEl.textContent="还没开始";
+      stopTick();
+    }
+  }
+  function startTick(){
+    stopTick();
+    tickTimer=setInterval(function(){
+      if(!S.running||!S.startTs) return;
+      clockEl.textContent=clockText();
+      stateEl.textContent="进行中 · 已陪伴 "+elapsedMin()+" 分钟";
+      try{ if(window.__dcHomeRebuild && document.documentElement.classList.contains("dream-ui") && !page.classList.contains("show")) window.__dcHomeRefreshCard && window.__dcHomeRefreshCard(); }catch(e){}
+    },1000);
+  }
+  function stopTick(){ if(tickTimer){ clearInterval(tickTimer); tickTimer=null; } }
+
+  function open(){
+    document.querySelectorAll(".app-page.show").forEach(function(pp){ pp.classList.remove("show"); });
+    page.classList.add("show");
+    document.body.classList.add("app-open");
+    render();
+  }
+  window.openCompanionPage=open;
+
+  function close(){
+    page.classList.remove("show");
+    document.body.classList.remove("app-open");
+    try{ if(window.__dcHomeRebuild) window.__dcHomeRebuild(); }catch(e){}
+  }
+  document.getElementById("cpBack").addEventListener("click", close);
+  document.getElementById("cpMin").addEventListener("click", close);
+
+  chips.addEventListener("click", function(e){
+    var b=e.target.closest("button[data-t]"); if(!b) return;
+    S.title=b.dataset.t==="自定义" ? (custom.value.trim()||"一起做点什么") : b.dataset.t;
+    renderChips();
+  });
+  custom.addEventListener("input", function(){
+    if(PRESET.indexOf(S.title)<0) S.title=custom.value.trim()||"一起做点什么";
+  });
+  durEl.addEventListener("input", function(){
+    durEl.value=String(durEl.value||"").replace(/[^0-9]/g,"").slice(0,3);
+  });
+  document.querySelectorAll(".cp-quick button").forEach(function(b){
+    b.addEventListener("click", function(){ durEl.value=b.dataset.d; });
+  });
+
+  function pickImage(){
+    var inp=document.createElement("input"); inp.type="file"; inp.accept="image/*";
+    inp.setAttribute("aria-hidden","true"); inp.style.cssText="position:fixed;left:-9999px;top:0;width:1px;height:1px;opacity:0";
+    document.body.appendChild(inp);
+    inp.onchange=function(){
+      var f=inp.files&&inp.files[0];
+      if(!f){ try{inp.remove();}catch(e){} return; }
+      var rd=new FileReader();
+      rd.onload=function(){
+        var im=new Image();
+        im.onload=function(){
+          var max=1000, w=im.width, h=im.height;
+          if(w>max||h>max){ var r=Math.min(max/w,max/h); w=Math.round(w*r); h=Math.round(h*r); }
+          var cv=document.createElement("canvas"); cv.width=w; cv.height=h;
+          cv.getContext("2d").drawImage(im,0,0,w,h);
+          S.img=cv.toDataURL("image/jpeg",0.82);
+          save(); renderImg();
+          try{ if(window.__dcHomeRebuild) window.__dcHomeRebuild(); }catch(e){}
+          try{ inp.remove(); }catch(e){}
+        };
+        im.onerror=function(){ try{ window.toast&&toast("这张图读不出来，换一张"); }catch(e){} };
+        im.src=rd.result;
+      };
+      rd.readAsDataURL(f);
+    };
+    inp.click();
+  }
+  document.getElementById("cpPickBtn").addEventListener("click", pickImage);
+  document.getElementById("cpPickBtn2").addEventListener("click", pickImage);
+
+  function inviteToChat(){
+    var chat=null, cid="";
+    try{ chat=window.currentChat&&window.currentChat(); }catch(e){}
+    try{ cid=chat&&chat.id; }catch(e){}
+    if(!chat||!cid){
+      try{ window.toast&&toast("先去传讯挑一个联系人，再发邀请"); }catch(e){}
+      return false;
+    }
+    var name=String(chat.name||"对方");
+    var txt="要不要一起"+String(S.title).replace(/^一起/,"")+"？我定了 "+S.dur+" 分钟。";
+    try{ window.appendChatMessage&&window.appendChatMessage(cid,{role:"mine",type:"text",text:txt}); }catch(e){}
+    setTimeout(function(){
+      try{ window.appendChatMessage&&window.appendChatMessage(cid,{role:"contact",type:"text",text:"好啊，那就现在开始吧。"}); }catch(e){}
+    },1600);
+    try{ window.toast&&toast("已经发到和 "+name+" 的聊天里"); }catch(e){}
+    return true;
+  }
+
+  function start(opts){
+    var fromInvite=!!(opts&&opts.fromInvite);
+    var t=String(S.title||"").trim()||"一起工作";
+    var d=Math.max(1, Math.min(600, parseInt(durEl.value,10)||25));
+    S.title=t; S.dur=d; S.startTs=Date.now(); S.running=true; S.pending=null;
+    if(!S.msgs.length){
+      S.msgs.push({role:"mine",text:"我发起了一段"+t+"，就 "+d+" 分钟。",time:new Date().toISOString()});
+      S.msgs.push({role:"contact",text:"好，我陪着你，开始吧。",time:new Date().toISOString()});
+    }
+    save(); render(); if(!fromInvite) inviteToChat(); startIdle();
+  }
+  document.getElementById("cpStartBtn").addEventListener("click", function(){ start(); });
+  var inviteAccept=document.getElementById("cpInviteAccept"), inviteIgnore=document.getElementById("cpInviteIgnore");
+  if(inviteAccept) inviteAccept.addEventListener("click", function(){
+    if(!S.pending) return;
+    S.title=S.pending.title; S.dur=S.pending.dur; S.pending=null;
+    renderChips();
+    start({ fromInvite:true });
+  });
+  if(inviteIgnore) inviteIgnore.addEventListener("click", function(){
+    S.pending=null; save(); renderInvite();
+  });
+
+  function addMsg(role,text){
+    S.msgs.push({role:role,text:text,time:new Date().toISOString()});
+    if(S.msgs.length>80) S.msgs=S.msgs.slice(-80);
+    save(); renderMsgs();
+  }
+  function send(){
+    var t=String(msgInput.value||"").trim();
+    if(!t) return;
+    msgInput.value="";
+    addMsg("mine",t);
+    setTimeout(function(){
+      var line=HIS_LINES[Math.floor(Math.random()*HIS_LINES.length)];
+      addMsg("contact",line);
+    }, 2500+Math.random()*3500);
+  }
+  document.getElementById("cpSendBtn").addEventListener("click", send);
+  msgInput.addEventListener("keydown", function(e){ if(e.key==="Enter"){ e.preventDefault(); send(); } });
+
+  document.getElementById("cpInviteBtn").addEventListener("click", function(){
+    if(inviteToChat()) addMsg("mine","我把这段邀请又发到聊天里了。");
+  });
+  document.getElementById("cpEndBtn").addEventListener("click", function(){
+    var mins=elapsedMin();
+    S.running=false; S.startTs=0; S.msgs=[];
+    save(); render();
+    try{ window.toast&&toast("这段陪伴结束了 · 一起 "+mins+" 分钟"); }catch(e){}
+    try{ if(window.__dcHomeRebuild) window.__dcHomeRebuild(); }catch(e){}
+  });
+
+  /* 梦角自己隔一会儿说一句（页面开着时） */
+  function startIdle(){
+    if(idleTimer) return;
+    idleTimer=setInterval(function(){
+      if(!S.running) return;
+      if(!page.classList.contains("show")) return;
+      if(Math.random()<0.55) addMsg("contact", HIS_LINES[Math.floor(Math.random()*HIS_LINES.length)]);
+    }, 35000);
+  }
+  startIdle();
+
+  /* 按「陪伴卡发到聊天概率」定期发一句邀请过来 */
+  var SHARE_MS=30*60*1000, shareTimer=null;
+  function companionChance(){
+    try{
+      var p=JSON.parse(localStorage.getItem("glassReplyPrefs")||"{}");
+      var n=Number(p.companionChance);
+      return Number.isFinite(n)? n : 6;
+    }catch(e){ return 6; }
+  }
+  function chatTarget(){
+    var chat=null, cid="";
+    try{ chat=window.currentChat&&window.currentChat(); }catch(e){}
+    try{ cid=chat&&chat.id; }catch(e){}
+    if(!cid){
+      try{
+        var list=(typeof messageContacts!=="undefined"&&Array.isArray(messageContacts))?messageContacts:[];
+        if(list.length){ cid=String(list[0].id||""); chat=list[0]; }
+      }catch(e){}
+    }
+    return { id:String(cid||""), name:String((chat&&chat.name)||"对方") };
+  }
+  function fireCompanionShare(){
+    var chance=companionChance();
+    if(chance<=0) return;
+    if(S.running) return;
+    if(Math.random()*100 >= chance) return;
+    var pool=PRESET.length?PRESET:["一起工作"];
+    var t=pool[Math.floor(Math.random()*pool.length)];
+    var d=[25,45,60][Math.floor(Math.random()*3)];
+    S.pending={ title:t, dur:d, time:Date.now() };
+    try{ save(); }catch(e){}
+    var target=chatTarget();
+    if(target.id){
+      try{
+        window.appendChatMessage&&window.appendChatMessage(target.id,{ role:"contact", type:"text", text:"要不要一起"+String(t).replace(/^一起/,"")+"？我定了 "+d+" 分钟。" });
+        if(window.renderChatMessages) window.renderChatMessages();
+        if(typeof playReceiveSound==="function"){ try{ playReceiveSound(); }catch(e){} }
+      }catch(e){}
+    }
+    try{ window.__dcHomeRebuild&&window.__dcHomeRebuild(); }catch(e){}
+    try{ if(page.classList.contains("show")) renderInvite(); }catch(e){}
+  }
+  window.fireCompanionShare=fireCompanionShare;
+  window.scheduleCompanionShare=function(keep){
+    if(shareTimer){ clearTimeout(shareTimer); shareTimer=null; }
+    var chance=companionChance();
+    if(chance<=0){ try{ localStorage.removeItem("glassCompanionShareNextAt"); }catch(e){} return; }
+    var nextAt=0;
+    if(keep){ try{ nextAt=Number(localStorage.getItem("glassCompanionShareNextAt")||0); }catch(e){} }
+    if(!nextAt||nextAt<=Date.now()) nextAt=Date.now()+SHARE_MS;
+    try{ localStorage.setItem("glassCompanionShareNextAt",String(nextAt)); }catch(e){}
+    shareTimer=setTimeout(function(){ shareTimer=null; fireCompanionShare(); window.scheduleCompanionShare(true); }, Math.max(8000, nextAt-Date.now()));
+  };
+  window.scheduleCompanionShare(true);
+  setTimeout(function(){ try{ window.scheduleCompanionShare(true); }catch(e){} }, 3000);
+  render();
+  if(S.running) startTick();
+
+  /* 主页小卡要用的状态 */
+  window.__companionState=function(){ return { title:S.title, running:!!S.running, minutes:elapsedMin(), img:S.img, pending:S.pending||null }; };
+  window.__dcHomeRefreshCard=function(){
+    var el=document.querySelector('#dcHome .dh-wg[data-k="companion"] .wcomp');
+    if(!el) return;
+    var st=window.__companionState();
+    var head=st.title, sub=st.running? ('已陪伴 '+st.minutes+' 分钟') : '点一下开始';
+    if(!st.running && st.pending){ head='他发来邀请'; sub=String(st.pending.title).replace(/^一起/,'')+' · '+st.pending.dur+' 分钟'; }
+    el.innerHTML='<b>'+head+'</b><s>'+sub+'</s>';
+  };
 })();
 </script>
 </body>
