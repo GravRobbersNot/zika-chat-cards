@@ -33,7 +33,7 @@
 </script>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover" />
-  <meta name="app-version" content="20261230-110" />
+  <meta name="app-version" content="20261230-111" />
   <title>浅梦层 · 玻璃长廊传讯字卡 - 手机端陪伴聊天字卡网页</title>
   <meta name="description" content="浅梦层（玻璃长廊 · 传讯字卡）：手机端陪伴感聊天网页。导入字卡让梦角随机回话，支持字卡库分组、问卷、查岗报备、好友动态、表情包、图片、位置、网易云音乐卡片、语音通话与后台保活，所有数据只存本机，不联网上传。" />
   <meta name="keywords" content="浅梦层,玻璃长廊,传讯字卡,字卡聊天,陪伴网页,梦角,查岗,报备,好友动态,网易云音乐卡片,单文件网页,手机聊天网页" />
@@ -14599,25 +14599,18 @@ backdrop-filter: none;
     function qqPetElRef(){ return qqPets[0] ? qqPetElFor(qqPets[0].id) : null; }
     /* 换到内容页（字卡/系统/音乐/设置等）时，把他的小人自动停到右下角，
        否则它默认那片位置会正好压在正文上；回到首页和聊天页再放回原处 */
+    /* 按用户要求：不再自动往右下角停，位置完全由他自己拖 */
     function qqPetAutoDockNow(){
       try {
-        const chatOn = !!document.querySelector("#messageBlankPage.show");
-        const otherOn = !!document.querySelector(".app-page.show");
-        const dockY = Math.max(52, window.innerHeight - 112 - 14);
         qqPets.forEach(p => {
           const el = qqPetElFor(p.id);
           if (!el) return;
-          if (!chatOn && otherOn) {
-            if (!p.docked) { p.dockMem = { x: p.x, y: p.y }; p.docked = true; }
-            p.x = Math.max(2, window.innerWidth - 100);
-            p.y = dockY;
-            el.classList.add("qq-dock");
-          } else if (p.docked) {
+          if (p.docked) {           // 之前被自动停过去的，先挪回他自己放的位置
             p.docked = false;
             if (p.dockMem) { p.x = p.dockMem.x; p.y = p.dockMem.y; }
             el.classList.remove("qq-dock");
+            qqPetPlace(el, p);
           }
-          qqPetPlace(el, p);
         });
         qqPetsSave();
       } catch (e) {}
