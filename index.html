@@ -33,7 +33,7 @@
 </script>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover" />
-  <meta name="app-version" content="20261230-128" />
+  <meta name="app-version" content="20261230-129" />
   <title>浅梦层 · 玻璃长廊传讯字卡 - 手机端陪伴聊天字卡网页</title>
   <meta name="description" content="浅梦层（玻璃长廊 · 传讯字卡）：手机端陪伴感聊天网页。导入字卡让梦角随机回话，支持字卡库分组、问卷、查岗报备、好友动态、表情包、图片、位置、网易云音乐卡片、语音通话与后台保活，所有数据只存本机，不联网上传。" />
   <meta name="keywords" content="浅梦层,玻璃长廊,传讯字卡,字卡聊天,陪伴网页,梦角,查岗,报备,好友动态,网易云音乐卡片,单文件网页,手机聊天网页" />
@@ -3302,7 +3302,7 @@ html.dream-ui .message-topbar-profile *{background-color:transparent !important;
         <div class="beauty-bg-row vertical">
           <div class="beauty-bg-info">
             <strong>内置表情包</strong>
-            <span id="stickerBuiltinStatus">当前：开启 · 软萌羊 21 张 / 抽象情侣 13 张</span>
+            <span id="stickerBuiltinStatus">当前：开启 · 软萌羊 21 张 / 抽象情侣 25 张</span>
           </div>
           <div class="beauty-bg-actions">
             <button type="button" class="beauty-mini primary" id="stickerBuiltinOn">开启</button>
@@ -13739,7 +13739,7 @@ backdrop-filter: none;
         items: ["c01","c02","c03","c04","c05","c06","c07","c08","c09","c10","c11","c12","c13","c14","c15","c16","c17","c18","c19","c20","c21"]
           .map(n => "assets/stickers/cute/" + n + ".webp") },
       { title: "抽象情侣",
-        items: ["l01","l02","l03","l04","l05","l06","l07","l08","l09","l10","l11","l12","l13"]
+        items: ["l01","l02","l03","l04","l05","l06","l07","l08","l09","l10","l11","l12","l13","l14","l15","l16","l17","l18","l19","l20","l21","l22","l23","l24","l25"]
           .map(n => "assets/stickers/love/" + n + ".webp") }
     ];
     /* 内置表情可以在 系统 → 表情包 里关掉；关掉就只留自制 */
@@ -13760,7 +13760,7 @@ backdrop-filter: none;
       const tabsBox = document.getElementById("stickerTabs");
       if (tabsBox) tabsBox.hidden = !on;
       const status = document.getElementById("stickerBuiltinStatus");
-      if (status) status.textContent = on ? "当前：开启 · 软萌羊 21 张 / 抽象情侣 13 张" : "当前：已关闭，表情面板只显示自制";
+      if (status) status.textContent = on ? "当前：开启 · 软萌羊 21 张 / 抽象情侣 25 张" : "当前：已关闭，表情面板只显示自制";
       const onBtn = document.getElementById("stickerBuiltinOn");
       const offBtn = document.getElementById("stickerBuiltinOff");
       if (onBtn) onBtn.classList.toggle("primary", on);
