@@ -33,7 +33,7 @@
 </script>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover" />
-  <meta name="app-version" content="20261230-132" />
+  <meta name="app-version" content="20261230-133" />
   <title>浅梦层 · 玻璃长廊传讯字卡 - 手机端陪伴聊天字卡网页</title>
   <meta name="description" content="浅梦层（玻璃长廊 · 传讯字卡）：手机端陪伴感聊天网页。导入字卡让梦角随机回话，支持字卡库分组、问卷、查岗报备、好友动态、表情包、图片、位置、网易云音乐卡片、语音通话与后台保活，所有数据只存本机，不联网上传。" />
   <meta name="keywords" content="浅梦层,玻璃长廊,传讯字卡,字卡聊天,陪伴网页,梦角,查岗,报备,好友动态,网易云音乐卡片,单文件网页,手机聊天网页" />
@@ -5637,9 +5637,28 @@ backdrop-filter: none;
       const page = document.getElementById("messageBlankPage");
       if (!page || !page.classList.contains("show") || page.style.display === "none") return false;
       if (appBackgrounded()) return false;
-      const el = document.elementFromPoint(window.innerWidth / 2, window.innerHeight / 2);
-      if (!el) return true;
-      return Boolean(el.closest("#messageBlankPage"));
+      const cx = window.innerWidth / 2, cy = window.innerHeight / 2;
+      /* 以前只看屏幕正中那一层是不是聊天页：桌宠/小窗/表情面板停在中间时就会误判
+         "聊天页没开"，表现是听得见提示音、消息和「正在输入」却要退出去再点进来才显示。
+         现在改成看整摞层：只要能摸到聊天页、中间也没有整屏弹层挡着，就算在看聊天。 */
+      const stack = (typeof document.elementsFromPoint === "function")
+        ? (document.elementsFromPoint(cx, cy) || [])
+        : (function(){ const el = document.elementFromPoint(cx, cy); return el ? [el] : []; })();
+      if (!stack.length) return true;
+      let idx = -1;
+      for (let i = 0; i < stack.length; i += 1){
+        const el = stack[i];
+        if (el && el.closest && el.closest("#messageBlankPage")) { idx = i; break; }
+      }
+      if (idx < 0) return false;
+      for (let i = 0; i < idx; i += 1){
+        const el = stack[i];
+        if (!el || !el.closest) continue;
+        if (el.closest(".qq-pet") || el.closest("#stickerPanel") || el.closest(".sticker-panel") || el.closest("#musicMini")) continue;
+        const r = el.getBoundingClientRect ? el.getBoundingClientRect() : null;
+        if (r && r.width >= window.innerWidth * 0.8 && r.height >= window.innerHeight * 0.5) return false;
+      }
+      return true;
     }
     function isViewingChat(chatId){
       return chatPageVisible() && String(currentChatId) === String(chatId);
@@ -21095,13 +21114,22 @@ const makeQrMatrix = (function () {
     return '<div class="fm-likes">' + ICON.like + txt + '</div>';
   }
 
-  function postHtml(p, plain){
+  /* 我在聊天里填的名字（系统 → 传讯资料），论坛回复也用它 */
+  function myName(){
+    try {
+      var o = JSON.parse(localStorage.getItem('glassMessageProfiles') || '{}');
+      var n = o && o.mine && o.mine.name;
+      return (n && String(n).trim()) || '我';
+    } catch(e){ return '我'; }
+  }
+  function postHtml(p, plain, owner){
     var isMe = p.who === 'me';
-    var av = isMe ? '' : (cur.avatar || '');
-    var name = isMe ? '我' : (cur.name || '他');
+    var own = owner || { name: (cur && cur.name) || '他', avatar: (cur && cur.avatar) || '' };
+    var av = isMe ? '' : (own.avatar || '');
+    var name = isMe ? myName() : (own.name || '他');
     var star = isMe ? '' : '<span class="star">★★★</span>';
     var cms = (p.cms || []).map(function(c){
-      var who = c.who === 'me' ? '我' : (c.who === 'other' ? esc(c.by || '有人') : esc(name));
+      var who = c.who === 'me' ? esc(myName()) : (c.who === 'other' ? esc(c.by || '有人') : esc(name));
       return '<div class="cm"><b>' + who + '：</b>' + esc(c.text) + '</div>';
     }).join('');
     return '<div class="fm-post' + ((p.img || plain) ? '' : ' plain') + '" data-pid="'+p.id+'">'
@@ -21119,13 +21147,34 @@ const makeQrMatrix = (function () {
       + likeLine(p)
       + (cms ? '<div class="fm-cms">'+cms+'</div>' : '')
       + '<div class="fm-cminput"><div class="av">' + (isMe ? '我' : avHtml(av, name)) + '</div>'
-      +   '<input type="text" data-cin="'+p.id+'" placeholder="说点什么吧…"></div>'
+      +   '<input type="text" data-cin="'+p.id+'" placeholder="以「'+esc(myName())+'」回复…"></div>'
       + '</div>';
   }
 
+  /* 论坛：所有梦角的说说合成一条时间线，不用来回切人 */
+  function feedEntries(){
+    var list = [];
+    var ids = Object.keys(DB.chats || {});
+    ids.forEach(function(cidv){
+      var st = DB.chats[cidv];
+      if (!st || !Array.isArray(st.posts)) return;
+      var c = contacts().filter(function(x){ return String(x.id) === String(cidv); })[0] || {};
+      var nm = String((c && c.name) || st.name || '他');
+      var avv = String((c && c.avatar) || st.avatar || '');
+      st.posts.forEach(function(p){
+        if (!p || !p.id) return;
+        try { Object.defineProperty(p, '__cid', { value: String(cidv), enumerable: false, configurable: true }); } catch(e){ p.__cid = String(cidv); }
+        list.push({ p: p, cid: String(cidv), name: nm, avatar: avv });
+      });
+    });
+    list.sort(function(a, b){ return (Number(b.p.ts) || 0) - (Number(a.p.ts) || 0); });
+    return list;
+  }
   function renderFeed(){
-    feedEl.innerHTML = cur.posts.map(function(p){ return postHtml(p); }).join('')
-      || '<div class="fm-album"><div class="none">还没有动态，点右下角的 + 发一条</div></div>';
+    var entries = feedEntries();
+    feedEl.innerHTML = entries.length
+      ? entries.map(function(e){ return postHtml(e.p, false, e); }).join('')
+      : '<div class="fm-album"><div class="none">还没有动态，点右下角的 + 发一条</div></div>';
   }
   function renderAlbum(){
     var imgs = cur.posts.filter(function(p){ return p.img; }).map(function(p){ return p.img; });
@@ -21336,7 +21385,24 @@ const makeQrMatrix = (function () {
     return true;
   }
 
-  function findPost(id){ return cur.posts.filter(function(p){ return p.id === id; })[0]; }
+  function findPost(id){
+    var keys = Object.keys(DB.chats || {});
+    for (var i = 0; i < keys.length; i++){
+      var st = DB.chats[keys[i]];
+      if (!st || !Array.isArray(st.posts)) continue;
+      var hit = st.posts.filter(function(p){ return p && String(p.id) === String(id); })[0];
+      if (hit){
+        try { Object.defineProperty(hit, '__cid', { value: String(keys[i]), enumerable: false, configurable: true }); } catch(e){ hit.__cid = String(keys[i]); }
+        return hit;
+      }
+    }
+    return null;
+  }
+  function ownerPostsOf(p){
+    var k = (p && p.__cid) || cid;
+    var st = DB.chats[k];
+    return st && Array.isArray(st.posts) ? st.posts : null;
+  }
 
   function toChat(role, text, src){
     var msg = { role: role, type: src ? 'image' : 'text', text: text };
@@ -21383,7 +21449,11 @@ const makeQrMatrix = (function () {
         var id = delEl.getAttribute('data-del');
         var p4 = findPost(id); if (!p4) return;
         if (!window.confirm('确定删掉这条说说？')) return;
-        cur.posts = cur.posts.filter(function(x){ return x.id !== id; });
+        var arrD = ownerPostsOf(p4);
+        if (arrD){
+          var keepD = arrD.filter(function(x){ return x.id !== id; });
+          DB.chats[p4.__cid || cid].posts = keepD;
+        }
         save(); renderFeed(); tip('删掉了');
         return;
       }
@@ -21722,10 +21792,13 @@ const makeQrMatrix = (function () {
       if (cur.posts.length > 60) cur.posts = cur.posts.slice(0, 60);
       s.lastPost = now; save();
       try {
-        if (window.__glassThreadSay){
-          var say = ['我刚在论坛发了条说说，有空来看看。','发了条新动态，你应该会喜欢。','论坛那边更新了，去瞄一眼？','刚拍了点东西发到动态里了，等等给你看一眼。','今天想说的都写在说说里了，去看看？'];
-          var line = say[Math.floor(Math.random()*say.length)];
-          window.__glassThreadSay(cid, line, 4000 + Math.floor(Math.random()*8000));
+        var say = ['我刚在论坛发了条说说，有空来看看。','发了条新动态，你应该会喜欢。','论坛那边更新了，去瞄一眼？','刚拍了点东西发到动态里了，等等给你看一眼。','今天想说的都写在说说里了，去看看？'];
+        var line = say[Math.floor(Math.random()*say.length)];
+        var told = false;
+        if (window.__glassThreadSay) told = window.__glassThreadSay(cid, line, 3000 + Math.floor(Math.random()*7000));
+        /* 队列接口没接上时，直接往这个梦角的聊天里塞一句，别静悄悄没提醒 */
+        if (!told && typeof window.appendChatMessage === 'function'){
+          window.appendChatMessage(cid, { role: 'contact', type: 'text', text: line });
         }
       } catch (e) {}
       if (pageOn() && tab === 'feed') renderFeed();
