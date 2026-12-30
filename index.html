@@ -33,7 +33,7 @@
 </script>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover" />
-  <meta name="app-version" content="20261230-138" />
+  <meta name="app-version" content="20261230-139" />
   <title>浅梦层 · 玻璃长廊传讯字卡 - 手机端陪伴聊天字卡网页</title>
   <meta name="description" content="浅梦层（玻璃长廊 · 传讯字卡）：手机端陪伴感聊天网页。导入字卡让梦角随机回话，支持字卡库分组、问卷、查岗报备、好友动态、表情包、图片、位置、网易云音乐卡片、语音通话与后台保活，所有数据只存本机，不联网上传。" />
   <meta name="keywords" content="浅梦层,玻璃长廊,传讯字卡,字卡聊天,陪伴网页,梦角,查岗,报备,好友动态,网易云音乐卡片,单文件网页,手机聊天网页" />
@@ -546,6 +546,7 @@ body{overscroll-behavior:none}
     .message-chat-media.sticker{width:auto!important;height:auto;max-width:min(152px,42vw);max-height:172px;object-fit:contain;background:transparent}
     .message-chat-row.contact .message-chat-media.sticker{max-width:min(132px,36vw);max-height:152px}
     .message-chat-row.sticker-only{align-items:flex-start}
+    .message-chat-avatar .avatar-initial{width:100%;height:100%;display:flex;align-items:center;justify-content:center;font-size:14px;font-weight:600;border-radius:inherit}
     .message-chat-row.sticker-only .message-chat-bubble{width:auto!important;max-width:none!important;min-width:0!important;background:transparent!important;border:0!important;box-shadow:none!important;padding:0!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important;min-width:0!important;border-radius:0!important}
     .message-chat-row.sticker-only .message-chat-bubble::before,.message-chat-row.sticker-only .message-chat-bubble::after{display:none!important}
     /* 微信式小三角：默认气泡也带，颜色跟随气泡本身 */
@@ -12032,7 +12033,14 @@ backdrop-filter: none;
       const avatar = msg.role === "mine"
         ? messageProfileStore.mine.avatar
         : (senderContact ? String(senderContact.avatar || "") : (chat.avatar || messageProfileStore.contact.avatar));
-      const avatarHtml = avatar ? `<img src="${avatar}" alt="">` : "";
+      let avatarHtml = avatar ? `<img src="${avatar}" alt="">` : "";
+      /* 群聊里每条按说话的人取头像；他没设头像就显示名字首字，别都退化成同一个群头像 */
+      if (!avatar && isGroupChat && senderContact){
+        const nm0 = String(senderContact.name || "他");
+        let hue = 0;
+        for (let i = 0; i < nm0.length; i += 1) hue = (hue * 31 + nm0.charCodeAt(i)) % 360;
+        avatarHtml = `<span class="avatar-initial" style="background:hsl(${hue} 42% 82%);color:#33506a">${nm0.slice(0,1)}</span>`;
+      }
       let media = "";
       if (msg.type === "image" || msg.type === "sticker") {
         media = `<img class="message-chat-media ${msg.type}" alt="${msg.type === "sticker" ? "表情包" : "图片"}" loading="lazy" decoding="async">`;
