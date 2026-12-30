@@ -33,7 +33,7 @@
 </script>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover" />
-  <meta name="app-version" content="20261230-136" />
+  <meta name="app-version" content="20261230-137" />
   <title>浅梦层 · 玻璃长廊传讯字卡 - 手机端陪伴聊天字卡网页</title>
   <meta name="description" content="浅梦层（玻璃长廊 · 传讯字卡）：手机端陪伴感聊天网页。导入字卡让梦角随机回话，支持字卡库分组、问卷、查岗报备、好友动态、表情包、图片、位置、网易云音乐卡片、语音通话与后台保活，所有数据只存本机，不联网上传。" />
   <meta name="keywords" content="浅梦层,玻璃长廊,传讯字卡,字卡聊天,陪伴网页,梦角,查岗,报备,好友动态,网易云音乐卡片,单文件网页,手机聊天网页" />
@@ -21153,6 +21153,16 @@ const makeQrMatrix = (function () {
   + '.fm-cminput .av img{width:100%;height:100%;object-fit:cover}'
   + '.fm-cminput input{flex:1;border:0;background:#f2f4f7;border-radius:16px;padding:9px 13px;font-size:13px;color:#2b3640;'
   + 'font-family:inherit;outline:none;min-width:0}'
+  + '.fm-share-mask{position:fixed;inset:0;z-index:100001;background:rgba(12,20,28,.42);display:flex;align-items:flex-end;justify-content:center}'
+  + '.fm-share-box{width:100%;background:#fff;border-radius:18px 18px 0 0;padding:16px 16px calc(14px + env(safe-area-inset-bottom));max-height:70vh;display:flex;flex-direction:column;gap:12px;font-family:inherit}'
+  + '.fm-share-title{font-weight:700;font-size:15px;color:#243a4d}'
+  + '.fm-share-list{overflow-y:auto;display:flex;flex-direction:column;gap:8px}'
+  + '.fm-share-item{display:flex;align-items:center;gap:11px;padding:9px 12px;border:1px solid rgba(120,160,200,.28);background:#f7fafd;border-radius:13px;font-family:inherit;font-size:14px;color:#2b4052;text-align:left}'
+  + '.fm-share-item .av{width:34px;height:34px;flex:0 0 34px;border-radius:50%;overflow:hidden;background:#e7eef4;display:flex;align-items:center;justify-content:center;font-size:12px;color:#6b8ba3}'
+  + '.fm-share-item .av img{width:100%;height:100%;object-fit:cover}'
+  + '.fm-share-item em{font-style:normal;font-size:11px;color:#7d94a8;margin-left:4px}'
+  + '.fm-share-foot{display:flex}'
+  + '.fm-share-cancel{flex:1;border:0;border-radius:13px;min-height:42px;background:#eef3f8;color:#3c5a76;font-family:inherit;font-size:14px}'
   + '.fm-cminput .fm-cmsend{flex:0 0 auto;border:1px solid rgba(122,168,208,.55);background:rgba(255,255,255,.94);color:#3c5a76;border-radius:15px;padding:7px 14px;font-size:12.5px;font-family:inherit;font-weight:600}'
   + '.fm-cminput .fm-cmsend:active{transform:scale(.96)}'
   + '.fm-cminput .av img{width:100%;height:100%;object-fit:cover;border-radius:50%}'
@@ -21666,6 +21676,70 @@ const makeQrMatrix = (function () {
     return st && Array.isArray(st.posts) ? st.posts : null;
   }
 
+  /* 从字卡库里抽一句（跟聊天回复同一套分组开关） */
+  function wordCardLine(chatId){
+    try {
+      var store = {};
+      try { store = JSON.parse(localStorage.getItem('glassWordGroups') || '{}') || {}; } catch(e){ store = {}; }
+      var onMap = {};
+      try { onMap = JSON.parse(localStorage.getItem('glassWordGroupsOn') || '{}') || {}; } catch(e){ onMap = {}; }
+      var pool = [];
+      Object.keys(store).forEach(function(g){
+        if (onMap && onMap[g] === false) return;
+        (store[g] || []).forEach(function(t){ if (t) pool.push(String(t)); });
+      });
+      if (!pool.length) return '';
+      return pool[Math.floor(Math.random() * pool.length)];
+    } catch(e){ return ''; }
+  }
+  /* 回复间隔跟着「字卡回复」的设置走，没设才用本页的秒数 */
+  function replyDelaySec(){
+    try {
+      var p = JSON.parse(localStorage.getItem('glassReplyPrefs') || '{}') || {};
+      var mn = Number(p.minDelay), mx = Number(p.maxDelay);
+      if (isFinite(mn) && isFinite(mx) && mx > 0) return mn + Math.random() * Math.max(0, mx - mn);
+    } catch(e){}
+    return Math.max(1, Number(cur.set.replySec) || 12);
+  }
+  /* 分享前先挑人：发给哪个梦角/群 */
+  function sharePick(p){
+    var oldBox = document.getElementById('fmSharePick');
+    if (oldBox && oldBox.parentNode) oldBox.parentNode.removeChild(oldBox);
+    var list = [];
+    try { list = JSON.parse(localStorage.getItem('glassMessageContacts') || '[]'); } catch(e) { list = []; }
+    list = list.filter(function(x){ return x && x.id; });
+    if (!list.length){ tip('还没有联系人，先去传讯里加一个'); return; }
+    var mask = document.createElement('div');
+    mask.className = 'fm-share-mask';
+    mask.id = 'fmSharePick';
+    mask.innerHTML = '<div class="fm-share-box"><div class="fm-share-title">分享给谁</div>'
+      + '<div class="fm-share-list">' + list.map(function(c){
+          var av = c.avatar ? '<img src="'+esc(c.avatar)+'" alt="">' : '<span class="tx">'+esc(String(c.name||'他').slice(0,1))+'</span>';
+          return '<button type="button" class="fm-share-item" data-share-to="'+esc(c.id)+'">'
+            + '<span class="av">'+av+'</span><span class="nm">'+esc(c.name || '他')
+            + (c.type === 'group' ? ' <em>群</em>' : '') + '</span></button>';
+        }).join('') + '</div>'
+      + '<div class="fm-share-foot"><button type="button" class="fm-share-cancel">取消</button></div></div>';
+    page.appendChild(mask);
+    mask.addEventListener('click', function(e){
+      if (e.target === mask){ mask.remove(); return; }
+      if (e.target.closest('.fm-share-cancel')){ mask.remove(); return; }
+      var b = e.target.closest('[data-share-to]');
+      if (!b) return;
+      var cid2 = b.getAttribute('data-share-to');
+      var txt = '［分享动态］' + String(p.text || '').slice(0, 60);
+      var ok = false;
+      try {
+        if (typeof window.appendChatMessage === 'function'){
+          window.appendChatMessage(cid2, { role: 'mine', type: p.img ? 'image' : 'text', text: txt, src: p.img || '' });
+          ok = true;
+        }
+      } catch(e2){ ok = false; }
+      mask.remove();
+      tip(ok ? '已经发到 TA 的聊天里了' : '没发出去，去传讯里点开那个人再试');
+    });
+  }
+
   function toChat(role, text, src){
     var msg = { role: role, type: src ? 'image' : 'text', text: text };
     if (src) msg.src = src;
@@ -21702,8 +21776,7 @@ const makeQrMatrix = (function () {
       var shEl = t.closest && t.closest('[data-share]');
       if (shEl){
         var p3 = findPost(shEl.getAttribute('data-share')); if (!p3) return;
-        var ok = toChat('mine', '［分享动态］' + String(p3.text || '').slice(0, 60), p3.img || '');
-        tip(ok ? '已经发到聊天里了' : '聊天还没打开，先去传讯里点开他');
+        sharePick(p3);
         return;
       }
       var delEl = t.closest && t.closest('[data-del]');
@@ -21729,10 +21802,11 @@ const makeQrMatrix = (function () {
       p.cms = p.cms || [];
       p.cms.push({ who: 'me', text: v });
       save(); renderFeed(pid);
-      var secs = Math.max(1, Number(cur.set.replySec) || 12);
+      var secs = replyDelaySec();
       setTimeout(function(){
         var p3 = findPost(pid); if (!p3) return;
-        p3.cms.push({ who: 'c', text: pick(p3.who === 'me' ? MY_CM : CM_POOL) });
+        var cardLine = wordCardLine(p3.__cid || cid);
+        p3.cms.push({ who: 'c', text: cardLine || pick(p3.who === 'me' ? MY_CM : CM_POOL) });
         save();
         if (tab === 'feed') renderFeed(pid);
       }, secs * 1000);
@@ -22002,13 +22076,13 @@ const makeQrMatrix = (function () {
       save(); closePub(); showTab('feed'); renderFeed();
       try { document.getElementById('fmPubText').blur(); } catch(e){}
       tip('发出去了');
-      var secs = Math.max(1, Number(cur.set.replySec) || 12);
+      var secs = replyDelaySec();
       setTimeout(function(){
         var p = findPost(pid); if (!p) return;
         p.byLike = true;
         p.likes = Math.max(1, Number(p.likes) || 0) + 1;
         p.cms = p.cms || [];
-        p.cms.push({ who: 'c', text: pick(KICK) });
+        p.cms.push({ who: 'c', text: wordCardLine(p.__cid || cid) || pick(KICK) });
         save();
         if (tab === 'feed') renderFeed();
         tip((cur.name || '他') + '看到了你的动态');
