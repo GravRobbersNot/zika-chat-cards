@@ -33,7 +33,7 @@
 </script>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover" />
-  <meta name="app-version" content="20261230-108" />
+  <meta name="app-version" content="20261230-109" />
   <title>浅梦层 · 玻璃长廊传讯字卡 - 手机端陪伴聊天字卡网页</title>
   <meta name="description" content="浅梦层（玻璃长廊 · 传讯字卡）：手机端陪伴感聊天网页。导入字卡让梦角随机回话，支持字卡库分组、问卷、查岗报备、好友动态、表情包、图片、位置、网易云音乐卡片、语音通话与后台保活，所有数据只存本机，不联网上传。" />
   <meta name="keywords" content="浅梦层,玻璃长廊,传讯字卡,字卡聊天,陪伴网页,梦角,查岗,报备,好友动态,网易云音乐卡片,单文件网页,手机聊天网页" />
@@ -1640,6 +1640,9 @@ body{overscroll-behavior:none}
 </style>
 
 <style id="dc-extra-style">
+.together-actions{flex-wrap:wrap;gap:8px;align-items:center}
+#togetherDateInput{font-family:inherit;font-size:13px;padding:8px 10px;border-radius:12px;border:1px solid rgba(120,150,180,.35);background:#fff;color:#22384c;letter-spacing:.02em}
+html.dream-ui #togetherDateInput{background:rgba(255,255,255,.94);border-color:rgba(150,178,204,.5);color:#22384c}
 /* 梦核模式：查岗页 / 论坛页 一并换成梦核配色（这两页是动态生成的，单独覆盖） */
 html.dream-ui .gc-page{background:linear-gradient(180deg,rgba(247,251,254,.92),rgba(233,241,249,.95)),url("assets/dream-cards.jpg") center/cover fixed !important;color:#26374a !important}
 html.dream-ui .gc-pg-head .bk,html.dream-ui .gc-pg-head .st{color:#41637f !important;border-color:rgba(160,186,210,.9) !important;background:rgba(255,255,255,.9) !important}
@@ -3098,6 +3101,18 @@ html.dream-ui .message-topbar-profile *{background-color:transparent !important;
           <div class="beauty-bg-actions">
             <button type="button" class="beauty-mini primary" id="sysCheckUpdateBtn">检查更新</button>
             <button type="button" class="beauty-mini" id="sysHardReloadBtn">强制刷新</button>
+          </div>
+        </div>
+        <h3 class="beauty-inline-title">在一起</h3>
+        <div class="beauty-bg-row vertical">
+          <div class="beauty-bg-info">
+            <strong>在一起的开始日期</strong>
+            <span id="togetherHint">填上那一天，主页和数卡上的天数会自动算</span>
+          </div>
+          <div class="beauty-bg-actions together-actions">
+            <input type="date" id="togetherDateInput" aria-label="在一起的开始日期" />
+            <button type="button" class="beauty-mini primary" id="togetherSaveBtn">保存</button>
+            <button type="button" class="beauty-mini" id="togetherClearBtn">恢复默认</button>
           </div>
         </div>
         <h3 class="beauty-inline-title">界面风格</h3>
@@ -8474,6 +8489,16 @@ backdrop-filter: none;
       try { alert("论坛还在装配，稍等一下再点"); } catch (e) {}
     }
     window.openForumPage = openForumPage;
+    window.openTogetherSettings = function(){
+      try { openSystemLanding(); } catch (e) {}
+      setTimeout(function(){
+        try{
+          var inp=document.getElementById("togetherDateInput");
+          if(inp){ try{ inp.scrollIntoView({block:"center",behavior:"smooth"}); }catch(e){} }
+          try{ window.__togetherPaint && window.__togetherPaint(); }catch(e){}
+        }catch(e){}
+      },420);
+    };
     try { window.__glassNav = { slack: () => { try { document.querySelectorAll('.app-page.show').forEach(p => p.classList.remove('show')); } catch (e) {} openSlackPage(); }, qq: () => { try { document.querySelectorAll('.app-page.show').forEach(p => p.classList.remove('show')); } catch (e) {} openQQPage(); }, tarot: () => { try { document.querySelectorAll('.app-page.show').forEach(p => p.classList.remove('show')); } catch (e) {} openTarotPage(); }, music: () => { try { document.querySelectorAll('.app-page.show').forEach(p => p.classList.remove('show')); } catch (e) {} openMusicPage(); }, home: () => { try { document.querySelectorAll('.app-page.show').forEach(p => p.classList.remove('show')); } catch (e) {} try { showHomeEnter(); } catch (e) {} }, word: () => openWordPage(), reply: () => { try { document.querySelectorAll('.app-page.show').forEach(p => p.classList.remove('show')); } catch (e) {} openReplyPage(); }, system: () => { try { document.querySelectorAll('.app-page.show').forEach(p => p.classList.remove('show')); } catch (e) {} openSystemLanding(); }, msg: () => showMessageList(), beauty: () => openBeautyPage(), checkin: () => { try { document.querySelectorAll('.app-page.show').forEach(p => p.classList.remove('show')); } catch (e) {} openCheckinPage(); }, forum: () => { try { document.querySelectorAll('.app-page.show').forEach(p => p.classList.remove('show')); } catch (e) {} openForumPage(); }, location: () => { try { document.querySelectorAll('.app-page.show').forEach(p => p.classList.remove('show')); } catch (e) {} openSlackManagePage(); } }; } catch (e) {}
     features.forEach((item, i) => {
       const card = document.createElement("article");
@@ -21209,6 +21234,42 @@ const makeQrMatrix = (function () {
 (function(){
   function cur(){ try{ return localStorage.getItem("glassUI")||"dream"; }catch(e){ return "dream"; } }
   function sync(){
+    /* —— 在一起：开始日期 —— */
+    (function(){
+      var inp=document.getElementById("togetherDateInput");
+      var hint=document.getElementById("togetherHint");
+      function paint(){
+        var v=""; try{ v=localStorage.getItem("glassTogetherDate")||""; }catch(e){}
+        if(inp && document.activeElement!==inp) inp.value=v;
+        if(hint){
+          if(v){
+            var t=new Date(v+"T00:00:00");
+            var n=isNaN(t.getTime())?0:Math.max(0,Math.floor((Date.now()-t.getTime())/86400000));
+            hint.textContent="从 "+v.replace(/-/g,".")+" 算起 · 在一起 "+n+" 天";
+          }else{
+            hint.textContent="填上那一天就会自动算，没填时先显示 218 天";
+          }
+        }
+      }
+      window.__togetherPaint=paint;
+      paint();
+      var save=document.getElementById("togetherSaveBtn");
+      if(save) save.addEventListener("click",function(){
+        var v=(inp&&inp.value||"").trim();
+        if(!/^\d{4}-\d{2}-\d{2}$/.test(v)){ try{ window.toast&&toast("先选一个日期"); }catch(e){} return; }
+        try{ localStorage.setItem("glassTogetherDate",v); }catch(e){}
+        paint();
+        try{ window.__dcHomeRebuild && window.__dcHomeRebuild(); }catch(e){}
+        try{ window.toast&&toast("已保存，主页天数已更新"); }catch(e){}
+      });
+      var clr=document.getElementById("togetherClearBtn");
+      if(clr) clr.addEventListener("click",function(){
+        try{ localStorage.removeItem("glassTogetherDate"); localStorage.removeItem("glassDays"); }catch(e){}
+        paint();
+        try{ window.__dcHomeRebuild && window.__dcHomeRebuild(); }catch(e){}
+      });
+    })();
+
     var st=document.getElementById("uiStyleStatus");
     var d=document.getElementById("uiDreamBtn"), o=document.getElementById("uiOldBtn");
     if(!st) return;
@@ -21240,7 +21301,14 @@ const makeQrMatrix = (function () {
   if(!root) return;
   var IMG={cover:"assets/dream-cover.jpg",msg:"assets/dream-msg.jpg",cards:"assets/dream-cards.jpg",music:"assets/dream-music.jpg"};
   function esc(t){ return String(t==null?"":t).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;"); }
-  function days(){ var n=0; try{ n=parseInt(localStorage.getItem("glassDays")||"",10)||0; }catch(e){ n=0; } return n||218; }
+  function days(){
+    try{
+      var d=localStorage.getItem("glassTogetherDate");
+      if(d){ var t=new Date(d+"T00:00:00"); if(!isNaN(t.getTime())){ return Math.max(0, Math.floor((Date.now()-t.getTime())/86400000)); } }
+      var n=parseInt(localStorage.getItem("glassDays")||"",10)||0; if(n) return n;
+    }catch(e){}
+    return 218;
+  }
 
   /* 首页每个组件点了去哪个功能页 */
   var NAV={
@@ -21250,7 +21318,7 @@ const makeQrMatrix = (function () {
     checkin:function(){ window.__glassNav?window.__glassNav.checkin():openCheckinPage(); },
     forum:function(){ window.__glassNav?window.__glassNav.forum():openForumPage(); },
     wall:function(){ openPhotoWall(); },
-    days:function(){ openSystemLanding(); },
+    days:function(){ openTogetherSettings(); },
     tarot:function(){ window.__glassNav?window.__glassNav.tarot():openTarotPage(); },
     beauty:function(){ openBeautyPage(); },
     reply:function(){ window.__glassNav?window.__glassNav.reply():openReplyPage(); },
@@ -21261,6 +21329,7 @@ const makeQrMatrix = (function () {
     home:function(){}
   };
 
+  var curPage=0;
   var PAGES=[
     {items:[
       {sub:"chat",   k:"msg",    x:0,  y:0,  w:56,   h:28, bar:"传讯", alt:"他：云停在窗边，一直没走。"},
@@ -21274,14 +21343,14 @@ const makeQrMatrix = (function () {
       {love:1, x:28, y:88.5, w:72, h:7, txt:"THE STARS KEPT YOUR SIDE OF THE ROOM", sub:""}
     ]},
     {items:[
-      {sub:"taro",   k:"tarot",  x:0,  y:0,  w:40,   h:28, circ:1, bar:"塔罗牌"},
-      {sub:"beauty", k:"beauty", x:42, y:0,  w:58,   h:28, bar:"字卡美化"},
-      {sub:"replyt", k:"reply",  x:0,  y:30, w:58,   h:22, bar:"字卡回复"},
-      {sub:"system", k:"system", x:59.5,y:30,w:40.5, h:22, bar:"系统"},
-      {love:1, x:0, y:54, w:100, h:7, txt:"EVERY NIGHT I LIGHT ONE MORE STAR", sub:"SO YOU NEVER WALK HOME IN THE DARK"},
-      {sub:"slackt", k:"slack",  x:0,  y:63, w:100,  h:21, bar:"摸鱼小记"},
-      {sub:"qq",     k:"qq",     x:0,  y:86, w:32,   h:14, bar:"QQ 人"},
-      {love:1, x:34, y:86, w:66, h:14, txt:"QUIET HOURS LEARNED YOUR NAME", sub:"NONE OF THEM EVER FORGET IT"}
+      {sub:"taro",   k:"tarot",  x:0,  y:0,  w:40,   h:27, circ:1, bar:"塔罗牌"},
+      {sub:"beauty", k:"beauty", x:42, y:0,  w:58,   h:27, bar:"字卡美化"},
+      {sub:"replyt", k:"reply",  x:0,  y:29, w:58,   h:21, bar:"字卡回复"},
+      {sub:"system", k:"system", x:59.5,y:29,w:40.5, h:21, bar:"系统"},
+      {love:1, x:0, y:51.5, w:100, h:7, txt:"EVERY NIGHT I LIGHT ONE MORE STAR", sub:"SO YOU NEVER WALK HOME IN THE DARK"},
+      {sub:"slackt", k:"slack",  x:0,  y:59.5, w:100, h:20, bar:"摸鱼小记"},
+      {sub:"qq",     k:"qq",     x:0,  y:81.5, w:32,  h:12.5, bar:"QQ 人"},
+      {love:1, x:34, y:81.5, w:66, h:12.5, txt:"QUIET HOURS LEARNED YOUR NAME", sub:"NONE OF THEM EVER FORGET IT"}
     ]},
     {items:[
       {sub:"banner", bn:"a", x:0, y:0,  w:100, h:40, art:"DREAMCORE SPACE", suben:"LEAVE THE WINDOW OPEN"},
@@ -21392,6 +21461,16 @@ const makeQrMatrix = (function () {
       track.appendChild(board);
     });
 
+    try{
+      wall.onscroll=null;
+      wall.addEventListener("scroll",function(){
+        var idx=Math.round(wall.scrollLeft/(W||1));
+        if(idx>=0 && idx<PAGES.length) curPage=idx;
+      },{passive:true});
+      wall.scrollLeft=curPage*W;
+      root.dataset.page=String(curPage+1);
+      wall.addEventListener("scroll",function(){ root.dataset.page=String(Math.round(wall.scrollLeft/(W||1))+1); },{passive:true});
+    }catch(e){}
     root.style.pointerEvents="auto";
     tick();
     root.dataset.built="1";
@@ -21400,8 +21479,11 @@ const makeQrMatrix = (function () {
   function goFrom(el){
     if(el.dataset.bn){
       var inp=document.createElement("input"); inp.type="file"; inp.accept="image/*";
+      inp.setAttribute("aria-hidden","true");
+      inp.style.cssText="position:fixed;left:-9999px;top:0;width:1px;height:1px;opacity:0";
+      document.body.appendChild(inp);
       inp.onchange=function(){
-        var f=inp.files&&inp.files[0]; if(!f) return;
+        var f=inp.files&&inp.files[0]; if(!f){ try{inp.remove();}catch(e){} return; }
         var r=new FileReader();
         r.onload=function(){
           var im=new Image();
@@ -21409,8 +21491,10 @@ const makeQrMatrix = (function () {
             var c=document.createElement("canvas"), mw=900, sc=Math.min(1,mw/im.width);
             c.width=Math.round(im.width*sc); c.height=Math.round(im.height*sc);
             c.getContext("2d").drawImage(im,0,0,c.width,c.height);
-            try{ localStorage.setItem("dcBanner_"+el.dataset.bn, JSON.stringify(c.toDataURL("image/jpeg",.78))); }catch(e){ return; }
+            try{ localStorage.setItem("dcBanner_"+el.dataset.bn, JSON.stringify(c.toDataURL("image/jpeg",.78))); }catch(e){ try{inp.remove();}catch(_){} return; }
+            try{ inp.remove(); }catch(e){}
             build();
+            try{ if(window.toast) toast("换好这张图了"); }catch(e){}
           };
           im.src=r.result;
         };
@@ -21492,8 +21576,11 @@ const makeQrMatrix = (function () {
     var pi=+slot.dataset.pi, si=+slot.dataset.si;
     var inp=document.createElement("input");
     inp.type="file"; inp.accept="image/*";
+    inp.setAttribute("aria-hidden","true");
+    inp.style.cssText="position:fixed;left:-9999px;top:0;width:1px;height:1px;opacity:0";
+    document.body.appendChild(inp);
     inp.onchange=function(){
-      var f=inp.files&&inp.files[0]; if(!f) return;
+      var f=inp.files&&inp.files[0]; if(!f){ try{inp.remove();}catch(e){} return; }
       var rd=new FileReader();
       rd.onload=function(){
         var img=new Image();
