@@ -33,7 +33,7 @@
 </script>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover" />
-  <meta name="app-version" content="20261230-133" />
+  <meta name="app-version" content="20261230-134" />
   <title>浅梦层 · 玻璃长廊传讯字卡 - 手机端陪伴聊天字卡网页</title>
   <meta name="description" content="浅梦层（玻璃长廊 · 传讯字卡）：手机端陪伴感聊天网页。导入字卡让梦角随机回话，支持字卡库分组、问卷、查岗报备、好友动态、表情包、图片、位置、网易云音乐卡片、语音通话与后台保活，所有数据只存本机，不联网上传。" />
   <meta name="keywords" content="浅梦层,玻璃长廊,传讯字卡,字卡聊天,陪伴网页,梦角,查岗,报备,好友动态,网易云音乐卡片,单文件网页,手机聊天网页" />
@@ -992,6 +992,17 @@ body{overscroll-behavior:none}
     .word-panel{position:fixed;left:12px;right:12px;bottom:calc(env(safe-area-inset-bottom) + 76px);z-index:45;border-radius:20px;background:rgba(255,255,255,.96);border:1px solid rgba(90,120,150,.18);box-shadow:0 18px 50px rgba(40,65,95,.25);padding:14px;display:none}
     .word-panel.show{display:block}
     .word-panel-title{font-size:13px;font-weight:700;color:#344255;margin-bottom:10px}
+    .word-export-actions{display:flex;gap:8px;margin-bottom:8px}
+    #wordExportPanel{background:#fff;z-index:520}
+    .word-export-list{max-height:44vh;overflow:auto;display:flex;flex-direction:column;gap:8px;padding:2px 0 4px}
+    .word-export-row{display:flex;align-items:center;justify-content:flex-start;gap:10px;height:auto;min-height:40px;padding:9px 12px;border-radius:14px;background:#f2f7fc;border:1px solid rgba(90,120,150,.14);color:#4a5c6f;font-size:13px;line-height:1.25;text-align:left;font-family:inherit}
+    .word-export-row.on{background:#e6f1fb;border-color:rgba(90,140,185,.45);color:#2f4559}
+    .word-export-row i{width:18px;height:18px;border-radius:6px;border:1.6px solid #9fb6c9;background:#fff;flex:0 0 auto;position:relative}
+    .word-export-row.on i{background:#6d9fc4;border-color:#6d9fc4}
+    .word-export-row.on i:after{content:"";position:absolute;left:5px;top:2px;width:5px;height:9px;border:2px solid #fff;border-top:0;border-left:0;transform:rotate(42deg)}
+    .word-export-row b{font-weight:600;flex:1 1 auto;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+    .word-export-row s{text-decoration:none;font-size:11.5px;color:#8fa3b5;flex:0 0 auto}
+    .word-export-row.quiz s{color:#c39b6a}
     .word-panel-tip{font-size:11.5px;line-height:1.7;color:#8b9dad;margin:2px 0 8px}
     .word-quiz-tabs{display:flex;gap:8px;margin:14px 14px 10px}
     .word-quiz-tab{flex:1 1 0;border:1px solid #e6eef5;background:#f7fafd;border-radius:12px;padding:9px 0;font-size:13px;color:#52708c}
@@ -2520,6 +2531,19 @@ html.dream-ui .message-topbar-profile *{background-color:transparent !important;
       </div>
       <div class="word-panel-actions">
         <button class="word-secondary" id="wordImportCancel">取消</button>
+      </div>
+    </div>
+    <div class="word-panel" id="wordExportPanel">
+      <div class="word-panel-title">选择要导出的分组</div>
+      <div class="word-panel-tip">勾上要导出的分组，导出的 TXT 里每个分组前会写「# 分组名」，再导入时按这个还原</div>
+      <div class="word-export-actions">
+        <button class="word-chip" type="button" data-export-all="1">全选</button>
+        <button class="word-chip" type="button" data-export-none="1">全不选</button>
+      </div>
+      <div class="word-export-list" id="wordExportList"></div>
+      <div class="word-panel-actions">
+        <button class="word-secondary" id="wordExportCancel">取消</button>
+        <button class="word-secondary" id="wordExportOk">导出所选</button>
       </div>
     </div>
     <div class="word-panel" id="wordImagePanel">
@@ -14081,9 +14105,11 @@ backdrop-filter: none;
       return result;
     }
     /* 导出成「# 分组名 + 每行一张」的 txt，导回来能按分组还原 */
-    function wordExportText(){
+    function wordExportText(onlyGroups){
       const lines = [];
+      const pick = Array.isArray(onlyGroups) && onlyGroups.length ? new Set(onlyGroups.map(String)) : null;
       Object.keys(wordStore || {}).forEach(group => {
+        if (pick && !pick.has(String(group))) return;
         const arr = (wordStore[group] || []).filter(v => typeof v === "string" && v.trim());
         if (!arr.length) return;
         if (lines.length) lines.push("");
@@ -14096,15 +14122,68 @@ backdrop-filter: none;
     (function bindWordExport(){
       const btn = document.getElementById("wordExport");
       if (!btn) return;
-      btn.addEventListener("click", function(){
+      const panel = document.getElementById("wordExportPanel");
+      const list = document.getElementById("wordExportList");
+      let picked = new Set();
+      function groupRows(){
+        const rows = [];
+        Object.keys(wordStore || {}).forEach(group => {
+          const arr = (wordStore[group] || []).filter(v => typeof v === "string" && String(v).trim());
+          if (arr.length) rows.push({ group: group, count: arr.length });
+        });
+        return rows;
+      }
+      function paint(){
+        if (!list) return;
+        const rows = groupRows();
+        list.innerHTML = rows.map(r =>
+          '<button type="button" class="word-export-row' + (picked.has(r.group) ? " on" : "") + '" data-eg="' + encodeURIComponent(r.group) + '">'
+          + '<i></i><b>' + (r.group || "未命名分组") + '</b><s>' + r.count + ' 张</s></button>'
+        ).join("") || '<div class="word-panel-tip">还没有可导出的分组</div>';
+      }
+      function openPanel(){
+        const rows = groupRows();
+        if (!rows.length){ alert("字卡库还是空的，先导入或添加一些字卡吧"); return; }
+        /* 默认全选，跟以前「一键导出全部」一样省事，想少导就点掉几个 */
+        picked = new Set(rows.map(r => r.group));
+        paint();
+        /* 主题那套会在运行期给按钮刷渐变底，面板本身也跟着被刷成半透明，这里压实一层白底 */
+        panel.style.setProperty("background", "#fff", "important");
+        panel.style.setProperty("border-radius", "20px", "important");
+        panel.style.zIndex = "520";
+        panel.classList.add("show");
+        document.body.classList.add("sticker-open");
+      }
+      function closePanel(){ panel.classList.remove("show"); document.body.classList.remove("sticker-open"); }
+      btn.addEventListener("click", function(event){ event.stopPropagation(); openPanel(); });
+      if (list){
+        list.addEventListener("click", function(e){
+          const row = e.target.closest && e.target.closest("[data-eg]");
+          if (!row) return;
+          const g = decodeURIComponent(row.getAttribute("data-eg"));
+          if (picked.has(g)) picked.delete(g); else picked.add(g);
+          paint();
+        });
+      }
+      const allBtn = panel && panel.querySelector("[data-export-all]");
+      const noneBtn = panel && panel.querySelector("[data-export-none]");
+      if (allBtn) allBtn.addEventListener("click", function(){ picked = new Set(groupRows().map(r => r.group)); paint(); });
+      if (noneBtn) noneBtn.addEventListener("click", function(){ picked = new Set(); paint(); });
+      const cancel = document.getElementById("wordExportCancel");
+      if (cancel) cancel.addEventListener("click", closePanel);
+      const okBtn = document.getElementById("wordExportOk");
+      if (okBtn) okBtn.addEventListener("click", function(){
         try {
-          const text = wordExportText();
-          if (!text.trim()) { alert("字卡库还是空的，先导入或添加一些字卡吧"); return; }
+          if (!picked.size){ alert("先勾上要导出的分组"); return; }
+          const text = wordExportText([...picked]);
+          if (!text.trim()){ alert("这些分组里还没有字卡"); return; }
           const d = new Date();
           const pad = n => String(n).padStart(2, "0");
-          const name = "字卡_" + d.getFullYear() + pad(d.getMonth() + 1) + pad(d.getDate()) + "_" + pad(d.getHours()) + pad(d.getMinutes()) + ".txt";
+          const stamp = d.getFullYear() + pad(d.getMonth() + 1) + pad(d.getDate()) + "_" + pad(d.getHours()) + pad(d.getMinutes());
+          const name = (picked.size === groupRows().length ? "字卡_" : "字卡部分_") + stamp + ".txt";
           const blob = new Blob([text], { type: "text/plain;charset=utf-8" });
           saveFileBlob(blob, name, msg => { try { alert(msg); } catch (e) {} });
+          closePanel();
         } catch (e) {
           try { alert("导出失败：" + (e && e.message ? e.message : e)); } catch (x) {}
         }
