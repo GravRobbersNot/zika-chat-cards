@@ -33,7 +33,7 @@
 </script>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover" />
-  <meta name="app-version" content="20261230-118" />
+  <meta name="app-version" content="20261230-119" />
   <title>浅梦层 · 玻璃长廊传讯字卡 - 手机端陪伴聊天字卡网页</title>
   <meta name="description" content="浅梦层（玻璃长廊 · 传讯字卡）：手机端陪伴感聊天网页。导入字卡让梦角随机回话，支持字卡库分组、问卷、查岗报备、好友动态、表情包、图片、位置、网易云音乐卡片、语音通话与后台保活，所有数据只存本机，不联网上传。" />
   <meta name="keywords" content="浅梦层,玻璃长廊,传讯字卡,字卡聊天,陪伴网页,梦角,查岗,报备,好友动态,网易云音乐卡片,单文件网页,手机聊天网页" />
@@ -1638,6 +1638,16 @@ body{overscroll-behavior:none}
 .pw-slot .pw-del{opacity:.92}
 #photoWallPage .pw-slot .pw-del{position:absolute!important;top:5px!important;right:5px!important;left:auto!important;bottom:auto!important;z-index:402}
 #photoWallPage .pw-cap{position:absolute!important;left:9px!important;right:9px!important;bottom:8px!important}
+#photoWallPage .pw-cap{cursor:text}
+#pwCapSheet{display:none;position:fixed;inset:0;z-index:1300}
+.pw-cap-mask{position:absolute;inset:0;background:rgba(22,32,42,.32)}
+.pw-cap-box{position:absolute;left:50%;bottom:calc(env(safe-area-inset-bottom) + 22px);transform:translateX(-50%);width:min(88vw,360px);padding:16px 16px 12px;border-radius:20px;background:rgba(250,253,255,.97);box-shadow:0 18px 40px rgba(24,40,56,.28);border:1px solid rgba(150,178,204,.5);display:flex;flex-direction:column;gap:10px}
+.pw-cap-box b{font-size:13px;color:#2c4b66;letter-spacing:.06em;font-weight:600}
+#pwCapInput{height:42px;border-radius:12px;border:1px solid rgba(150,178,204,.65);background:#fff;padding:0 12px;font-size:16px;color:#22384c;font-family:inherit}
+#pwCapInput:focus{outline:none;border-color:#6f95b6}
+.pw-cap-acts{display:flex;gap:10px}
+.pw-cap-acts button{flex:1;height:40px;border-radius:999px;font-size:13.5px;font-family:inherit;border:1px solid rgba(150,178,204,.6);background:#fff;color:#33556f}
+#pwCapSave{background:linear-gradient(165deg,#eaf3fa,#cfe0ee);color:#2c4b66}
 .pw-dots{position:absolute;left:0;right:0;bottom:8px;display:flex;justify-content:center;gap:5px;pointer-events:none}
 .pw-dots i{width:5px;height:5px;border-radius:50%;background:rgba(60,88,108,.28)}
 .pw-dots i.on{background:rgba(60,88,108,.75)}
@@ -5470,6 +5480,26 @@ backdrop-filter: none;
       const card = drawFromDeck("text", chatId);
       return card ? { type: "text", text: card.text } : null;
     }
+    /* 给「陪伴」页用：按字卡回复的节奏与字卡库抽句子 */
+    window.__glassReplyRhythm=function(){
+      var p=replyPrefs||{};
+      var minD=Number(p.minDelay)||20, maxD=Number(p.maxDelay)||40;
+      var minC=Math.max(1, Math.min(99, Number(p.minCount)||1));
+      var maxC=Math.max(minC, Math.min(99, Number(p.maxCount)||minC));
+      return { minDelay:Math.min(minD,maxD), maxDelay:Math.max(minD,maxD), minCount:minC, maxCount:maxC };
+    };
+    window.__glassDrawWords=function(chatId, count){
+      var out=[];
+      try{
+        var pool=replyPool(chatId);
+        ensureReplyDecks(pool, chatId);
+        for(var i=0;i<count;i++){
+          var card=drawTextWithSplice(chatId);
+          if(card&&card.text) out.push(String(card.text));
+        }
+      }catch(e){}
+      return out;
+    };
     function pickReplyWords(pool, count, chatId){
       ensureReplyDecks(pool, chatId);
       const picked = [];
@@ -21759,7 +21789,15 @@ const makeQrMatrix = (function () {
     var d=null;
     try{ d=JSON.parse(localStorage.getItem(KEY)||"null"); }catch(e){ d=null; }
     if(!d || !Array.isArray(d.pages) || !d.pages.length) d={pages:[[null,null,null,null]]};
-    d.pages=d.pages.map(function(p){ p=Array.isArray(p)?p:[]; return [0,1,2,3].map(function(k){ return p[k]||null; }); });
+    d.pages=d.pages.map(function(p){
+      p=Array.isArray(p)?p:[];
+      return [0,1,2,3].map(function(k){
+        var v=p[k];
+        if(!v) return null;
+        if(typeof v==="string") return {src:v, cap:""};
+        return {src:String(v.src||""), cap:String(v.cap||"")};
+      });
+    });
     return d;
   }
   function save(){ try{ localStorage.setItem(KEY, JSON.stringify(pages)); }catch(e){ toastPW("照片太大，换小一点试试"); } }
@@ -21777,13 +21815,17 @@ const makeQrMatrix = (function () {
     pages.pages.forEach(function(pg, pi){
       var div=document.createElement("div");
       div.className="pw-page";
-      pg.forEach(function(src, si){
+      pg.forEach(function(item, si){
         var slot=document.createElement("div");
         slot.className="pw-slot";
         slot.dataset.pi=pi; slot.dataset.si=si;
         var no=pi*4+si+1;
+        var src=item&&item.src? item.src : "";
+        var cap=item&&item.cap? item.cap : "";
+        var capText=src? (cap|| ('拍立得 '+String(no).padStart(2,"0"))) : '点一下 · 从相册导入';
         slot.innerHTML='<div class="pw-ph">'+(src? ('<img src="'+src+'" alt="">') : '<span class="pw-empty">＋</span>')+'</div>'
-          +'<div class="pw-cap">'+(src? ('拍立得 '+String(no).padStart(2,"0")) : '点一下 · 从相册导入')+'</div>';
+          +'<div class="pw-cap" role="button" aria-label="改这行字"></div>';
+        slot.querySelector(".pw-cap").textContent=capText;
         if(src) slot.insertAdjacentHTML("beforeend",'<button class="pw-del" aria-label="删掉这张">×</button>');
         div.appendChild(slot);
       });
@@ -21797,6 +21839,42 @@ const makeQrMatrix = (function () {
     track.style.transform="translateX("+(-i*100)+"%)";
     if(instant) setTimeout(function(){ track.style.transition="transform .32s cubic-bezier(.2,.8,.2,1)"; },30);
   }
+
+  function editCap(pi,si){
+    var item=pages.pages[pi]&&pages.pages[pi][si];
+    var cur=(item&&item.cap)||"";
+    var sheet=document.getElementById("pwCapSheet");
+    if(!sheet){
+      sheet=document.createElement("div");
+      sheet.id="pwCapSheet";
+      sheet.innerHTML='<div class="pw-cap-mask"></div><div class="pw-cap-box">'
+        +'<b>这行小字</b>'
+        +'<input id="pwCapInput" type="text" maxlength="18" placeholder="写一句日期 / 名字 / 一句话" />'
+        +'<div class="pw-cap-acts"><button type="button" id="pwCapClear">清空</button>'
+        +'<button type="button" id="pwCapSave">存下</button></div></div>';
+      document.body.appendChild(sheet);
+    }
+    sheet.style.display="block";
+    var inp=document.getElementById("pwCapInput");
+    inp.value=cur;
+    sheet.dataset.pi=pi; sheet.dataset.si=si;
+    setTimeout(function(){ try{ inp.focus(); }catch(e){} },60);
+  }
+  (function(){
+    document.addEventListener("click",function(e){
+      var sheet=document.getElementById("pwCapSheet");
+      if(!sheet||sheet.style.display==="none") return;
+      var pi=+sheet.dataset.pi, si=+sheet.dataset.si;
+      if(e.target.id==="pwCapSave"||e.target.id==="pwCapClear"){
+        var item=pages.pages[pi]&&pages.pages[pi][si];
+        if(!item) { sheet.style.display="none"; return; }
+        item.cap = e.target.id==="pwCapClear"? "" : String(document.getElementById("pwCapInput").value||"").trim();
+        save(); render(); sheet.style.display="none";
+        return;
+      }
+      if(e.target.classList&&e.target.classList.contains("pw-cap-mask")){ sheet.style.display="none"; }
+    },true);
+  })();
 
   function pick(slot){
     var pi=+slot.dataset.pi, si=+slot.dataset.si;
@@ -21816,7 +21894,9 @@ const makeQrMatrix = (function () {
           var cv=document.createElement("canvas"); cv.width=w; cv.height=h;
           cv.getContext("2d").drawImage(img,0,0,w,h);
           var out=cv.toDataURL("image/jpeg",0.75);
-          pages.pages[pi][si]=out; save(); render(); toastPW("放好啦");
+          var old=pages.pages[pi][si];
+          pages.pages[pi][si]={src:out, cap:(old&&old.cap)||""};
+          save(); render(); toastPW("放好啦");
         };
         img.onerror=function(){ toastPW("这张读不出来，换一张试试"); };
         img.src=rd.result;
@@ -21828,8 +21908,10 @@ const makeQrMatrix = (function () {
 
   page.addEventListener("click",function(e){
     var del=e.target.closest&&e.target.closest(".pw-del");
+    var capEl=e.target.closest&&e.target.closest(".pw-cap");
     var slot=e.target.closest&&e.target.closest(".pw-slot");
     if(del&&slot){ e.stopPropagation(); pages.pages[+slot.dataset.pi][+slot.dataset.si]=null; save(); render(); return; }
+    if(capEl&&slot){ e.stopPropagation(); editCap(+slot.dataset.pi, +slot.dataset.si); return; }
     if(slot) pick(slot);
   });
 
@@ -22217,10 +22299,24 @@ const makeQrMatrix = (function () {
     if(!t) return;
     msgInput.value="";
     addMsg("mine",t);
+    /* 他在这里回话，节奏与内容跟「字卡回复」走：等多久、一次回几条、从字卡库抽句子 */
+    var r=(window.__glassReplyRhythm&&window.__glassReplyRhythm())||{minDelay:20,maxDelay:40,minCount:1,maxCount:1};
+    var n=Math.max(1, r.minCount+Math.floor(Math.random()*(r.maxCount-r.minCount+1)));
+    var words=[];
+    try{ words=(window.__glassDrawWords&&window.__glassDrawWords(String((chatTarget()||{}).id||""),n))||[]; }catch(e){ words=[]; }
+    var wait=(r.minDelay+Math.random()*(r.maxDelay-r.minDelay))*1000;
     setTimeout(function(){
-      var line=HIS_LINES[Math.floor(Math.random()*HIS_LINES.length)];
-      addMsg("contact",line);
-    }, 2500+Math.random()*3500);
+      if(!S.running) return;
+      for(var k=0;k<n;k++){
+        (function(k){
+          setTimeout(function(){
+            if(!S.running) return;
+            var line=words[k]||HIS_LINES[Math.floor(Math.random()*HIS_LINES.length)];
+            addMsg("contact",line);
+          }, k*900);
+        })(k);
+      }
+    }, Math.max(500, wait));
   }
   document.getElementById("cpSendBtn").addEventListener("click", send);
   msgInput.addEventListener("keydown", function(e){ if(e.key==="Enter"){ e.preventDefault(); send(); } });
