@@ -33,7 +33,7 @@
 </script>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover" />
-  <meta name="app-version" content="20261230-122" />
+  <meta name="app-version" content="20261230-123" />
   <title>浅梦层 · 玻璃长廊传讯字卡 - 手机端陪伴聊天字卡网页</title>
   <meta name="description" content="浅梦层（玻璃长廊 · 传讯字卡）：手机端陪伴感聊天网页。导入字卡让梦角随机回话，支持字卡库分组、问卷、查岗报备、好友动态、表情包、图片、位置、网易云音乐卡片、语音通话与后台保活，所有数据只存本机，不联网上传。" />
   <meta name="keywords" content="浅梦层,玻璃长廊,传讯字卡,字卡聊天,陪伴网页,梦角,查岗,报备,好友动态,网易云音乐卡片,单文件网页,手机聊天网页" />
@@ -1622,6 +1622,15 @@ body{overscroll-behavior:none}
     .chat-music-info em{font-style:normal;font-size:11px;color:#8199ad}
     .chat-music-invite{border:none;border-radius:999px;padding:6px 12px;font-size:12px;color:#33506a;background:#dcecf9}
     .chat-music-invite[disabled]{opacity:.55}
+
+/* ===== 省电 / 降温：没人动的时候把动画、特效停下来，长时间挂着也不烫 ===== */
+html.heat-saver *, html.heat-saver *::before, html.heat-saver *::after{
+  animation-play-state: paused !important;
+}
+html.heat-saver .disc, html.heat-saver .mm-disc{ animation-play-state: paused !important; }
+html.heat-hidden *, html.heat-hidden *::before, html.heat-hidden *::after{
+  animation-play-state: paused !important;
+}
 </style>
 <style id="pw-style">
 #photoWallPage{background:linear-gradient(180deg,rgba(247,250,252,.72),rgba(238,245,249,.8)),url("assets/dream-cards.jpg") center/cover}
@@ -3221,7 +3230,7 @@ html.dream-ui .message-topbar-profile *{background-color:transparent !important;
         <div class="beauty-bg-row vertical">
           <div class="beauty-bg-info">
             <strong>本机已用 <span id="sysStoreUsed">—</span></strong>
-            <span id="sysStoreHint">表情包、照片默认存在小容量空间里，加几张就满；搬一次到大容量空间之后还能继续加</span>
+            <span id="sysStoreHint">小空间只放文字和引用；表情包、照片、背景图都在大容量空间里，能放很多</span>
           </div>
           <div class="beauty-bg-actions">
             <button type="button" class="beauty-mini primary" id="sysSlimBtn">图片搬家 · 省空间</button>
@@ -4117,7 +4126,7 @@ html.dream-ui .message-topbar-profile *{background-color:transparent !important;
         });
         pageBackgrounds = Object.assign({}, defaultPageBackgrounds, keepCards);
         localStorage.setItem("glassPageBgUnified", "2");
-        try { localStorage.setItem("glassPageBackgrounds", JSON.stringify(pageBackgrounds)); } catch (_) {}
+        try { savePageBackgrounds(); } catch (_) {}
       }
     } catch (_) {}
     /* 以前本地存下来的页面背景，上面盖的是 90% 白纱，看着就是一片灰。
@@ -4134,13 +4143,31 @@ html.dream-ui .message-topbar-profile *{background-color:transparent !important;
         });
         localStorage.setItem("glassBgVeil", "2");
         if (touched) {
-          localStorage.setItem("glassPageBackgrounds", JSON.stringify(pageBackgrounds));
+          try { savePageBackgrounds(); } catch (_) {}
           try { applyPageBackgrounds(); } catch (e) {}
         }
       } catch (e) {}
     })();
 
     function savePageBackgrounds(){
+      /* 图先搬进大容量存储，本地只留短引用 */
+      try {
+        if (window.__glassToIdb) {
+          const pending = Object.keys(pageBackgrounds).filter(k => typeof pageBackgrounds[k] === "string" && pageBackgrounds[k].indexOf("data:") === 0);
+          if (pending.length) {
+            (async () => {
+              for (const k of pending) {
+                try {
+                  const ref = await window.__glassToIdb(pageBackgrounds[k], "pagebg");
+                  if (ref) pageBackgrounds[k] = ref;
+                } catch (e) {}
+              }
+              try { localStorage.setItem("glassPageBackgrounds", JSON.stringify(pageBackgrounds)); } catch (e) {}
+            })();
+            return true;
+          }
+        }
+      } catch (e) {}
       try {
         localStorage.setItem("glassPageBackgrounds", JSON.stringify(pageBackgrounds));
         return true;
@@ -4149,12 +4176,14 @@ html.dream-ui .message-topbar-profile *{background-color:transparent !important;
         return false;
       }
     }
+    /* 开机就把留着的内嵌图搬进大容量存储，之后所有写回都是短引用 */
+    setTimeout(function(){ try { savePageBackgrounds(); } catch (_) {} }, 900);
     try {
       if (localStorage.getItem("glassMusicBgStamp") !== "music-bg-3") {
         const curMusicBg = String(pageBackgrounds.music || "");
         if (!curMusicBg || curMusicBg.indexOf("bg-system.webp") >= 0 || curMusicBg.indexOf(UNIFIED_BG) >= 0 || curMusicBg.indexOf("card-music.webp") >= 0 || curMusicBg.indexOf("music-bg.webp") >= 0) {
           pageBackgrounds.music = defaultPageBackgrounds.music;
-          try { localStorage.setItem("glassPageBackgrounds", JSON.stringify(pageBackgrounds)); } catch (_) {}
+          try { savePageBackgrounds(); } catch (_) {}
         }
         localStorage.setItem("glassMusicBgStamp", "music-bg-3");
       }
@@ -4994,10 +5023,34 @@ backdrop-filter: none;
       }, 3600);
     }
     function saveStickers(){
+      /* 有还留在小空间里的图：先搬进大容量存储再写，省地方 */
+      try {
+        if (window.__glassToIdb && stickerStore.some(v => typeof v === "string" && v.indexOf("data:") === 0)) {
+          (async () => {
+            for (let i = 0; i < stickerStore.length; i += 1) {
+              const v = stickerStore[i];
+              if (typeof v !== "string" || v.indexOf("data:") !== 0) continue;
+              try { const ref = await window.__glassToIdb(v, "sticker"); if (ref) stickerStore[i] = ref; } catch (e) {}
+            }
+            try { localStorage.setItem("glassStickers", JSON.stringify(stickerStore)); renderStickerGrid(); } catch (e) {}
+          })();
+          return true;
+        }
+      } catch (e) {}
       try {
         localStorage.setItem("glassStickers", JSON.stringify(stickerStore));
         return true;
       } catch (error) {
+        /* 空间紧：先把图片搬进大容量存储腾地方，再存一次 */
+        try {
+          if (window.__glassSlimStorage) {
+            window.__glassSlimStorage().then(function(){
+              try { localStorage.setItem("glassStickers", JSON.stringify(stickerStore)); renderStickerGrid(); }
+              catch (e2) { storageTip("本地空间不够了，删掉几张图再试。"); }
+            });
+            return true;
+          }
+        } catch (e) {}
         storageTip("本地空间不够了，表情包太多，请先删掉几个。");
         return false;
       }
@@ -10146,15 +10199,18 @@ backdrop-filter: none;
       try {
         for (let i = 0; i < wordImages.length; i++) {
           const src = wordImages[i];
-          if (typeof src !== "string" || !src.startsWith("data:") || src.length < 90000) continue;
-          const out = await compressDataUrl(src, 300, 0.78);
-          if (out && out.length < src.length) { wordImages[i] = out; wordChanged = true; }
+          if (typeof src !== "string" || !src.startsWith("data:")) continue;
+          /* 直接搬进大容量存储，别再往小空间里塞 */
+          let ref = "";
+          try { ref = window.__glassToIdb ? await window.__glassToIdb(src, "wordimg") : ""; } catch (e) { ref = ""; }
+          if (ref) { wordImages[i] = ref; wordChanged = true; }
         }
         for (let i = 0; i < stickerStore.length; i++) {
           const src = stickerStore[i];
-          if (typeof src !== "string" || !src.startsWith("data:") || src.length < 900000) continue;
-          const out = await compressStickerKeepAlpha(src, 900, 0.9);
-          if (out && out.length < src.length) { stickerStore[i] = out; stickerChanged = true; }
+          if (typeof src !== "string" || !src.startsWith("data:")) continue;
+          let ref = "";
+          try { ref = window.__glassToIdb ? await window.__glassToIdb(src, "sticker") : ""; } catch (e) { ref = ""; }
+          if (ref) { stickerStore[i] = ref; stickerChanged = true; }
         }
         const avatars = [messageProfileStore.contact, messageProfileStore.mine];
         for (const item of avatars) {
@@ -11042,6 +11098,67 @@ backdrop-filter: none;
       const savedHistory = JSON.parse(localStorage.getItem("glassMessageHistory") || "{}");
       if (savedHistory && typeof savedHistory === "object") Object.assign(messageHistoryStore, savedHistory);
     } catch (_) {}
+    /* ===== 聊天记录存到大容量存储：本地只留最近一小段，不再动不动就说满 ===== */
+    const CHAT_HISTORY_LOCAL_LIMIT = 300000; /* 本地留多少字符以内就不动它 */
+    const CHAT_HISTORY_TAIL = 40;            /* 超出后本地只留每段对话最后 40 条 */
+    function chatHistoryDB(){
+      if (window.__glassChatDB) return window.__glassChatDB;
+      window.__glassChatDB = new Promise(resolve => {
+        try {
+          const req = indexedDB.open("glassChatDB", 1);
+          req.onupgradeneeded = () => { const db = req.result; if (!db.objectStoreNames.contains("kv")) db.createObjectStore("kv"); };
+          req.onsuccess = () => resolve(req.result);
+          req.onerror = () => resolve(null);
+        } catch (e) { resolve(null); }
+      });
+      return window.__glassChatDB;
+    }
+    function chatHistoryPut(key, value){
+      return chatHistoryDB().then(db => new Promise(resolve => {
+        if (!db) { resolve(false); return; }
+        try {
+          const tx = db.transaction("kv", "readwrite");
+          tx.objectStore("kv").put(value, key);
+          tx.oncomplete = () => resolve(true);
+          tx.onerror = () => resolve(false);
+        } catch (e) { resolve(false); }
+      })).catch(() => false);
+    }
+    function chatHistoryGet(key){
+      return chatHistoryDB().then(db => new Promise(resolve => {
+        if (!db) { resolve(""); return; }
+        try {
+          const tx = db.transaction("kv", "readonly");
+          const q = tx.objectStore("kv").get(key);
+          q.onsuccess = () => resolve(typeof q.result === "string" ? q.result : "");
+          q.onerror = () => resolve("");
+        } catch (e) { resolve(""); }
+      })).catch(() => "");
+    }
+    function trimHistoryForLocal(store, tail){
+      const out = {};
+      Object.keys(store).forEach(chatId => {
+        const list = store[chatId];
+        if (!Array.isArray(list)) { out[chatId] = list; return; }
+        out[chatId] = tail > 0 ? list.slice(-tail) : [];
+      });
+      return out;
+    }
+    function mergeHistoryById(fullList, localList){
+      const seen = new Set();
+      const merged = [];
+      (Array.isArray(fullList) ? fullList : []).forEach(m => {
+        const id = m && (m.id || (m.role + "|" + m.text + "|" + (m.ts || m.time || "")));
+        if (seen.has(id)) return;
+        seen.add(id); merged.push(m);
+      });
+      (Array.isArray(localList) ? localList : []).forEach(m => {
+        const id = m && (m.id || (m.role + "|" + m.text + "|" + (m.ts || m.time || "")));
+        if (seen.has(id)) return;
+        seen.add(id); merged.push(m);
+      });
+      return merged;
+    }
     function safeSave(key, value){
       try { localStorage.setItem(key, value); return true; }
       catch (error) { storageTip("本地空间不够了，请先删掉一些图片、视频或表情包。"); return false; }
@@ -11050,11 +11167,18 @@ backdrop-filter: none;
     function saveMessageHistory(immediate){
       const write = () => {
         messageHistorySaveTimer = null;
-        try {
-          localStorage.setItem("glassMessageHistory", JSON.stringify(messageHistoryStore));
-        } catch (error) {
-          storageTip("本地空间不够了，图片或视频记录太多，请先删除一些聊天记录。");
-        }
+        let full = "";
+        try { full = JSON.stringify(messageHistoryStore); } catch (e) { full = ""; }
+        if (!full) return;
+        /* 全量进大容量存储；本地只留最近一小段，写不下时自动再缩 */
+        try { chatHistoryPut("history", full); } catch (e) {}
+        const writeLocal = text => {
+          try { localStorage.setItem("glassMessageHistory", text); return true; } catch (e) { return false; }
+        };
+        if (full.length <= CHAT_HISTORY_LOCAL_LIMIT) { writeLocal(full); return; }
+        if (writeLocal(JSON.stringify(trimHistoryForLocal(messageHistoryStore, CHAT_HISTORY_TAIL)))) return;
+        if (writeLocal(JSON.stringify(trimHistoryForLocal(messageHistoryStore, 10)))) return;
+        try { localStorage.removeItem("glassMessageHistory"); } catch (e) {}
       };
       if (immediate || document.hidden) {
         if (messageHistorySaveTimer) clearTimeout(messageHistorySaveTimer);
@@ -11067,6 +11191,25 @@ backdrop-filter: none;
     window.addEventListener("beforeunload", () => { if (messageHistorySaveTimer) saveMessageHistory(true); });
     window.addEventListener("pagehide", () => { if (messageHistorySaveTimer) saveMessageHistory(true); });
     document.addEventListener("visibilitychange", () => { if (document.hidden && messageHistorySaveTimer) saveMessageHistory(true); });
+    /* 开机时把大容量存储里的完整聊天记录并回来（本地那份可能只留了最后几十条） */
+    setTimeout(async () => {
+      try {
+        const raw = await chatHistoryGet("history");
+        if (!raw) return;
+        const full = JSON.parse(raw);
+        if (!full || typeof full !== "object") return;
+        let changed = false;
+        Object.keys(full).forEach(chatId => {
+          const localList = messageHistoryStore[chatId];
+          const merged = mergeHistoryById(full[chatId], Array.isArray(localList) ? localList : []);
+          if (!Array.isArray(localList) || merged.length > localList.length) { messageHistoryStore[chatId] = merged; changed = true; }
+        });
+        if (changed) {
+          try { if (typeof renderChatMessages === "function") renderChatMessages(); } catch (e) {}
+          try { if (typeof renderMessageList === "function") renderMessageList(); } catch (e) {}
+        }
+      } catch (e) {}
+    }, 300);
     function getChatMessages(chatId){
       const key = String(chatId || "contact");
       if (!Array.isArray(messageHistoryStore[key])) messageHistoryStore[key] = [];
@@ -22584,10 +22727,30 @@ const makeQrMatrix = (function () {
   function fmtKB(kb){
     return kb>=1024? (kb/1024).toFixed(2)+" MB" : kb+" KB";
   }
+  var lastEst={usage:0,quota:0};
+  function fmtBytes(b){
+    if(!b) return "—";
+    if(b>=1073741824) return (b/1073741824).toFixed(2)+" GB";
+    if(b>=1048576) return (b/1048576).toFixed(1)+" MB";
+    return Math.round(b/1024)+" KB";
+  }
   function paintUsage(){
     var el=document.getElementById("sysStoreUsed");
-    if(el) el.textContent=fmtKB(usageKB());
+    if(el){
+      var txt=fmtKB(usageKB());
+      if(lastEst.usage) txt+="（整站 "+fmtBytes(lastEst.usage)+" / 可用 "+fmtBytes(lastEst.quota)+"）";
+      el.textContent=txt;
+    }
   }
+  function refreshEstimate(){
+    try{
+      if(navigator.storage && navigator.storage.estimate){
+        navigator.storage.estimate().then(function(e){ lastEst={usage:e.usage||0,quota:e.quota||0}; paintUsage(); }).catch(function(){});
+      }
+    }catch(e){}
+  }
+  /* 申请常驻：批下来之后浏览器不会因为空间紧就把图库里的图清掉 */
+  try{ if(navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(function(){}); }catch(e){}
   window.__glassPaintStoreUsage=paintUsage;
 
   /* 把某个 key 里所有 data: 图片换成 idb: 短引用 */
@@ -22663,6 +22826,23 @@ const makeQrMatrix = (function () {
         try{ localStorage.setItem("glassPhotoWall", JSON.stringify(d)); }catch(e){}
       });
     })());
+    /* 各个页面的自定义背景 + 首页卡片图（值可能是图，也可能是渐变，只搬图） */
+    jobs.push((function(){
+      var d=null;
+      try{ d=JSON.parse(localStorage.getItem("glassPageBackgrounds")||"null"); }catch(e){ d=null; }
+      if(!d || typeof d!=="object") return Promise.resolve();
+      var keys=Object.keys(d), chain=Promise.resolve(), touched=false;
+      keys.forEach(function(k){
+        var v=d[k];
+        if(typeof v!=="string" || v.indexOf("data:")!==0) return;
+        touched=true;
+        chain=chain.then(function(){ return toIdb(v,"pagebg").then(function(ref){ if(ref) d[k]=ref; }); });
+      });
+      if(!touched) return Promise.resolve();
+      return chain.then(function(){
+        try{ localStorage.setItem("glassPageBackgrounds", JSON.stringify(d)); }catch(e){}
+      });
+    })());
     /* 首页两张横幅 */
     jobs.push(migrateKeyString("dcBanner_a","banner"));
     jobs.push(migrateKeyString("dcBanner_b","banner"));
@@ -22680,6 +22860,7 @@ const makeQrMatrix = (function () {
     return Promise.all(jobs).then(function(){
       var after=usageKB();
       paintUsage();
+      refreshEstimate();
       return { before:before, after:after };
     });
   }
@@ -22702,8 +22883,48 @@ const makeQrMatrix = (function () {
       try{ if(window.toast) toast("有几张图没搬成功，再点一次试试"); }catch(e){}
     });
   });
-  if(document.readyState==="loading") document.addEventListener("DOMContentLoaded", paintUsage); else paintUsage();
-  setInterval(paintUsage, 8000);
+  if(document.readyState==="loading") document.addEventListener("DOMContentLoaded", function(){ paintUsage(); refreshEstimate(); }); else { paintUsage(); refreshEstimate(); }
+  setInterval(function(){ paintUsage(); }, 8000);
+  setInterval(refreshEstimate, 30000);
+  /* 每次打开都悄悄把还留在小空间里的图搬走，用户什么都不用点 */
+  var __slimQuiet = function(){ try{ slimAll().catch(function(){}); }catch(e){} };
+  setTimeout(__slimQuiet, 3000);
+  setTimeout(__slimQuiet, 7000);
+  document.addEventListener("visibilitychange", function(){ if(!document.hidden) setTimeout(__slimQuiet, 1200); });
+})();
+</script>
+<script>
+/* ===== 降温管家：空闲 / 切后台时停掉动画与特效，摸一下立刻恢复 ===== */
+(function(){
+  var timer=null, idle=false;
+  var IDLE_MS=20000;
+  var root=document.documentElement;
+  function goIdle(){
+    idle=true;
+    root.classList.add("heat-saver");
+  }
+  function wake(){
+    if(timer){clearTimeout(timer);}
+    if(idle){ idle=false; root.classList.remove("heat-saver"); }
+    timer=setTimeout(goIdle, IDLE_MS);
+  }
+  ["pointerdown","touchstart","touchmove","keydown","wheel","scroll"].forEach(function(ev){
+    try{ document.addEventListener(ev, wake, {passive:true}); }catch(e){ document.addEventListener(ev, wake); }
+  });
+  document.addEventListener("visibilitychange", function(){
+    if(document.hidden){ root.classList.add("heat-hidden"); }
+    else { root.classList.remove("heat-hidden"); wake(); }
+  });
+  /* 播放音乐的时候不进入省电（不然唱片和进度条会停着不动） */
+  function musicOn(){
+    try{ return !!(window.__glassMusic && window.__glassMusic.nowPlaying && window.__glassMusic.nowPlaying().playing); }catch(e){ return false; }
+  }
+  var origGo=goIdle;
+  goIdle=function(){
+    try{ if(musicOn()) { timer=setTimeout(goIdle, IDLE_MS); return; } }catch(e){}
+    origGo();
+  };
+  wake();
 })();
 </script>
 </body>
