@@ -33,7 +33,7 @@
 </script>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover" />
-  <meta name="app-version" content="20261230-134" />
+  <meta name="app-version" content="20261230-135" />
   <title>浅梦层 · 玻璃长廊传讯字卡 - 手机端陪伴聊天字卡网页</title>
   <meta name="description" content="浅梦层（玻璃长廊 · 传讯字卡）：手机端陪伴感聊天网页。导入字卡让梦角随机回话，支持字卡库分组、问卷、查岗报备、好友动态、表情包、图片、位置、网易云音乐卡片、语音通话与后台保活，所有数据只存本机，不联网上传。" />
   <meta name="keywords" content="浅梦层,玻璃长廊,传讯字卡,字卡聊天,陪伴网页,梦角,查岗,报备,好友动态,网易云音乐卡片,单文件网页,手机聊天网页" />
@@ -21011,7 +21011,11 @@ const makeQrMatrix = (function () {
   + '.fm-likes{margin-top:9px;font-size:12.5px;color:#3f6b8c;line-height:1.6;display:flex;align-items:center;gap:5px}'
   + '.fm-likes .fm-svg{width:14px;height:14px;flex:0 0 14px;color:#5b8db4}'
   + '.fm-cms{margin-top:7px;background:#f7f9fb;border-radius:6px;padding:9px 11px;font-size:13px;line-height:1.8}'
-  + '.fm-cms .cm{color:#2b3640;word-break:break-word}'
+  + '.fm-cms .cm{color:#2b3640;word-break:break-word;display:flex;gap:7px;align-items:flex-start}'
+  + '.fm-cms .cm+.cm{margin-top:7px}'
+  + '.fm-cms .cm-av{width:22px;height:22px;flex:0 0 22px;border-radius:50%;background:#e7eef4;overflow:hidden;display:flex;align-items:center;justify-content:center;font-size:10px;color:#6b8ba3}'
+  + '.fm-cms .cm-av img{width:100%;height:100%;object-fit:cover}'
+  + '.fm-cms .cm-tx{flex:1;min-width:0}'
   + '.fm-cms .cm b{font-weight:400;color:#3f6b8c}'
   + '.fm-cminput{display:flex;align-items:center;gap:9px;margin-top:9px}'
   + '.fm-cminput .av{width:28px;height:28px;flex:0 0 28px;border-radius:50%;background:#e7eef4;display:flex;align-items:center;justify-content:center;font-size:11px;color:#6b8ba3;overflow:hidden}'
@@ -21201,6 +21205,12 @@ const makeQrMatrix = (function () {
       return (n && String(n).trim()) || '我';
     } catch(e){ return '我'; }
   }
+  function myAvatar(){
+    try {
+      var o = JSON.parse(localStorage.getItem('glassMessageProfiles') || '{}');
+      return (o && o.mine && o.mine.avatar) || '';
+    } catch(e){ return ''; }
+  }
   function postHtml(p, plain, owner){
     var isMe = p.who === 'me';
     var own = owner || { name: (cur && cur.name) || '他', avatar: (cur && cur.avatar) || '' };
@@ -21208,8 +21218,11 @@ const makeQrMatrix = (function () {
     var name = isMe ? myName() : (own.name || '他');
     var star = isMe ? '' : '<span class="star">★★★</span>';
     var cms = (p.cms || []).map(function(c){
-      var who = c.who === 'me' ? esc(myName()) : (c.who === 'other' ? esc(c.by || '有人') : esc(name));
-      return '<div class="cm"><b>' + who + '：</b>' + esc(c.text) + '</div>';
+      var mine = c.who === 'me';
+      var who = mine ? esc(myName()) : (c.who === 'other' ? esc(c.by || '有人') : esc(name));
+      var cav = mine ? avHtml(myAvatar(), myName()) : avHtml(av, name);
+      return '<div class="cm' + (mine ? ' mine' : '') + '"><div class="cm-av">' + cav + '</div>'
+        + '<div class="cm-tx"><b>' + who + '：</b>' + esc(c.text) + '</div></div>';
     }).join('');
     return '<div class="fm-post' + ((p.img || plain) ? '' : ' plain') + '" data-pid="'+p.id+'">'
       + '<div class="fm-ptop"><div class="fm-pav">' + avHtml(av, name) + '</div>'
@@ -21225,7 +21238,7 @@ const makeQrMatrix = (function () {
       +     '<span class="fm-act del" data-del="'+p.id+'">'+ICON.del+'</span></div></div>'
       + likeLine(p)
       + (cms ? '<div class="fm-cms">'+cms+'</div>' : '')
-      + '<div class="fm-cminput"><div class="av">' + (isMe ? '我' : avHtml(av, name)) + '</div>'
+      + '<div class="fm-cminput"><div class="av">' + avHtml(myAvatar(), myName()) + '</div>'
       +   '<input type="text" data-cin="'+p.id+'" placeholder="以「'+esc(myName())+'」回复…"></div>'
       + '</div>';
   }
@@ -21249,11 +21262,23 @@ const makeQrMatrix = (function () {
     list.sort(function(a, b){ return (Number(b.p.ts) || 0) - (Number(a.p.ts) || 0); });
     return list;
   }
-  function renderFeed(){
+  function renderFeed(focusPid){
+    var sc = document.getElementById('fmScroll');
+    var st = sc ? sc.scrollTop : 0;
+    var rel = 0;
+    if (focusPid){
+      var before = feedEl.querySelector('[data-pid="'+focusPid+'"]');
+      if (before) rel = before.getBoundingClientRect().top;
+    }
     var entries = feedEntries();
     feedEl.innerHTML = entries.length
       ? entries.map(function(e){ return postHtml(e.p, false, e); }).join('')
       : '<div class="fm-album"><div class="none">还没有动态，点右下角的 + 发一条</div></div>';
+    /* 重排后把滚动位置还原，别让刚回复的那条被甩出屏幕 */
+    if (sc){
+      var after = focusPid ? feedEl.querySelector('[data-pid="'+focusPid+'"]') : null;
+      sc.scrollTop = after ? Math.max(0, st + (after.getBoundingClientRect().top - rel)) : st;
+    }
   }
   function renderAlbum(){
     var imgs = cur.posts.filter(function(p){ return p.img; }).map(function(p){ return p.img; });
@@ -21546,7 +21571,7 @@ const makeQrMatrix = (function () {
       inp.value = '';
       p.cms = p.cms || [];
       p.cms.push({ who: 'me', text: v });
-      save(); renderFeed();
+      save(); renderFeed(pid);
       var secs = Math.max(1, Number(cur.set.replySec) || 12);
       setTimeout(function(){
         var p3 = findPost(pid); if (!p3) return;
