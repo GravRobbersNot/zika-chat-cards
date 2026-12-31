@@ -33,7 +33,7 @@
 </script>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover" />
-  <meta name="app-version" content="20261230-142" />
+  <meta name="app-version" content="20261230-143" />
   <title>浅梦层 · 玻璃长廊传讯字卡 - 手机端陪伴聊天字卡网页</title>
   <meta name="description" content="浅梦层（玻璃长廊 · 传讯字卡）：手机端陪伴感聊天网页。导入字卡让梦角随机回话，支持字卡库分组、问卷、查岗报备、好友动态、表情包、图片、位置、网易云音乐卡片、语音通话与后台保活，所有数据只存本机，不联网上传。" />
   <meta name="keywords" content="浅梦层,玻璃长廊,传讯字卡,字卡聊天,陪伴网页,梦角,查岗,报备,好友动态,网易云音乐卡片,单文件网页,手机聊天网页" />
@@ -21074,6 +21074,8 @@ const makeQrMatrix = (function () {
     var groups = {}, map = {};
     try { groups = JSON.parse(localStorage.getItem('glassWordGroups') || '{}') || {}; } catch(e){ groups = {}; }
     try { map = JSON.parse(localStorage.getItem('glassRoleGroups') || '{}') || {}; } catch(e){ map = {}; }
+    var onMap = {};
+    try { onMap = JSON.parse(localStorage.getItem('glassWordGroupsOn') || '{}') || {}; } catch(e){ onMap = {}; }
     var allow = null;
     try {
       var cidNow = cid || chatIdNow();
@@ -21081,6 +21083,7 @@ const makeQrMatrix = (function () {
     } catch(e){}
     var out = [];
     Object.keys(groups || {}).forEach(function(g){
+      if (onMap && onMap[g] === false) return;
       if (allow && allow.indexOf(String(g)) < 0) return;
       var arr = groups[g];
       if (!Array.isArray(arr)) return;
@@ -21121,9 +21124,16 @@ const makeQrMatrix = (function () {
     if (!DB.chats[cid]){
       var c = contactNow(), now = Date.now();
       var seed = [];
+      /* 群聊不是梦角：群里没有他自己的说说，只有我发的 */
+      var isG = false;
+      try {
+        var cl = JSON.parse(localStorage.getItem('glassMessageContacts') || '[]') || [];
+        var t0 = cl.filter(function(x){ return x && String(x.id) === String(cid); })[0];
+        isG = !!(t0 && t0.type === 'group');
+      } catch(e){}
       var base = cardPool();
       if (!base.length) base = POOL.slice();
-      var picks = base.slice().sort(function(){ return Math.random()-0.5; }).slice(0, 4);
+      var picks = isG ? [] : base.slice().sort(function(){ return Math.random()-0.5; }).slice(0, 4);
       for (var i = 0; i < picks.length; i++){
         seed.push({
           id: 'p' + (now - i*1000), who: 'c', text: picks[i], img: '',
@@ -21702,20 +21712,6 @@ const makeQrMatrix = (function () {
     if (scrollEl) scrollEl.scrollTop = 0;
   }
 
-  /* 别的梦角来留言（开关关掉就不来） */
-  function otherComment(){
-    if (cur.set && cur.set.crossCm === false) return false;
-    var others = contacts().filter(function(c){ return String(c.id) !== String(cid) && c.type !== 'group'; });
-    if (!others.length || !cur.posts.length) return false;
-    var who = pick(others);
-    var target = cur.posts[Math.floor(Math.random() * Math.min(2, cur.posts.length))];
-    target.cms = target.cms || [];
-    if (target.cms.length > 6) return false;
-    target.cms.push({ who: 'other', by: String(who.name || '有人'), av: String(who.avatar || ''), ocid: String(who.id || ''), text: pick(OTHERS_CM) });
-    save();
-    return true;
-  }
-
   function findPost(id){
     var keys = Object.keys(DB.chats || {});
     for (var i = 0; i < keys.length; i++){
@@ -21738,18 +21734,33 @@ const makeQrMatrix = (function () {
   /* 从字卡库里抽一句（跟聊天回复同一套分组开关） */
   function wordCardLine(chatId){
     try {
+      chatId = chatId || cid || chatIdNow();
       var store = {};
       try { store = JSON.parse(localStorage.getItem('glassWordGroups') || '{}') || {}; } catch(e){ store = {}; }
       var onMap = {};
       try { onMap = JSON.parse(localStorage.getItem('glassWordGroupsOn') || '{}') || {}; } catch(e){ onMap = {}; }
+      var roleMap = {};
+      try { roleMap = JSON.parse(localStorage.getItem('glassRoleGroups') || '{}') || {}; } catch(e){ roleMap = {}; }
+      /* 只抽这个角色绑定了的分组：绑了分组就严格用绑的那几组，没绑才用全部 */
+      var allow = null;
+      if (roleMap && Array.isArray(roleMap[String(chatId)]) && roleMap[String(chatId)].length) {
+        allow = roleMap[String(chatId)].map(String);
+      }
       var pool = [];
       Object.keys(store).forEach(function(g){
         if (onMap && onMap[g] === false) return;
+        if (allow && allow.indexOf(String(g)) < 0) return;
         (store[g] || []).forEach(function(t){ if (t) pool.push(String(t)); });
       });
       if (!pool.length) return '';
       return pool[Math.floor(Math.random() * pool.length)];
     } catch(e){ return ''; }
+  }
+  /* 回合制：他上一条说完、我还没回，就不许再说下一句 */
+  function canHimReply(p){
+    if (!p || !p.cms || !p.cms.length) return false;
+    var last = p.cms[p.cms.length - 1];
+    return !!(last && last.who === 'me');
   }
   /* 回复间隔跟着「字卡回复」的设置走，没设才用本页的秒数 */
   function replyDelaySec(){
@@ -21861,11 +21872,13 @@ const makeQrMatrix = (function () {
       p.cms = p.cms || [];
       p.cms.push({ who: 'me', text: v });
       save(); renderFeed(pid);
+      if (isGroupNow()) return true;
       var secs = replyDelaySec();
       setTimeout(function(){
         var p3 = findPost(pid); if (!p3) return;
-        var cardLine = wordCardLine(p3.__cid || cid);
-        p3.cms.push({ who: 'c', text: cardLine || pick(p3.who === 'me' ? MY_CM : CM_POOL) });
+        if (!canHimReply(p3)) return;
+        var line3 = wordCardLine(p3.__cid || cid);
+        if (line3) p3.cms.push({ who: 'c', text: line3 });
         save();
         if (tab === 'feed') renderFeed(pid);
       }, secs * 1000);
@@ -22135,13 +22148,15 @@ const makeQrMatrix = (function () {
       save(); closePub(); showTab('feed'); renderFeed();
       try { document.getElementById('fmPubText').blur(); } catch(e){}
       tip('发出去了');
+      if (isGroupNow()) return;
       var secs = replyDelaySec();
       setTimeout(function(){
         var p = findPost(pid); if (!p) return;
         p.byLike = true;
         p.likes = Math.max(1, Number(p.likes) || 0) + 1;
         p.cms = p.cms || [];
-        p.cms.push({ who: 'c', text: wordCardLine(p.__cid || cid) || pick(KICK) });
+        var ln = wordCardLine(p.__cid || cid);
+        if (ln) p.cms.push({ who: 'c', text: ln });
         save();
         if (tab === 'feed') renderFeed();
         tip((cur.name || '他') + '看到了你的动态');
@@ -22177,11 +22192,19 @@ const makeQrMatrix = (function () {
     p.likes = Math.max(1, Number(p.likes) || 0) + 1;
     return true;
   }
+  function isGroupNow(){
+    try {
+      var list = JSON.parse(localStorage.getItem('glassMessageContacts') || '[]') || [];
+      var t = list.filter(function(x){ return x && String(x.id) === String(cid); })[0];
+      return !!(t && t.type === 'group');
+    } catch(e){ return false; }
+  }
   function tick(){
     if (document.hidden) return;
     if (!ensureCur()) return;
+    /* 群聊不是梦角：群里不发说说、不自动回评 */
+    if (isGroupNow()) return;
     if (Math.random() < .5){ bumpStats(true); save(); if (pageOn() && tab === 'feed') paintHead(); }
-    if (Math.random() < .35 && otherComment() && pageOn() && tab === 'feed') renderFeed();
     var s = cur.set || {};
     var unitMs = s.gapUnit === 's' ? 1000 : 60000;
     var gapMs = Math.max(1, Number(s.gap) || 25) * unitMs;
