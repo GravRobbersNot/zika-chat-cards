@@ -33,7 +33,7 @@
 </script>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover" />
-  <meta name="app-version" content="20261230-144" />
+  <meta name="app-version" content="20261230-145" />
   <title>浅梦层 · 玻璃长廊传讯字卡 - 手机端陪伴聊天字卡网页</title>
   <meta name="description" content="浅梦层（玻璃长廊 · 传讯字卡）：手机端陪伴感聊天网页。导入字卡让梦角随机回话，支持字卡库分组、问卷、查岗报备、好友动态、表情包、图片、位置、网易云音乐卡片、语音通话与后台保活，所有数据只存本机，不联网上传。" />
   <meta name="keywords" content="浅梦层,玻璃长廊,传讯字卡,字卡聊天,陪伴网页,梦角,查岗,报备,好友动态,网易云音乐卡片,单文件网页,手机聊天网页" />
@@ -20069,6 +20069,8 @@ const makeQrMatrix = (function () {
   if (typeof S.replyPct !== 'number') S.replyPct = 70;
   if (!Array.isArray(S.placeList) || !S.placeList.length) S.placeList = ['家 2.5','公司 3.2','地铁上 1.4','楼下咖啡店 0.3'];
   if (typeof S.lockPct !== 'number') S.lockPct = 20;
+  if (typeof S.coolMin !== 'number') S.coolMin = 30;
+  if (typeof S.lastAsk !== 'number') S.lastAsk = 0;
   save(S);
 
   /* ---- 话术池（多句打乱抽，避免连着重复）---- */
@@ -20117,6 +20119,11 @@ const makeQrMatrix = (function () {
   + '.gc-l2{font-size:12.5px;color:#8fa7bb;line-height:1.7;margin-bottom:14px}'
   + '.gc-btns{display:flex;gap:10px;flex-wrap:wrap}'
   + '.gc-btns b{flex:1 1 45%;text-align:center;font-weight:400;font-size:15px;padding:13px 0;border-radius:14px;cursor:pointer}'
+  + '.gc-cam{position:fixed;inset:0;z-index:99995;background:#0d1620;display:flex;flex-direction:column}'
+  + '.gc-cam video{flex:1;width:100%;object-fit:cover;background:#000}'
+  + '.gc-cambtns{display:flex;gap:10px;padding:14px 16px 22px}'
+  + '.gc-cambtns b{flex:1;text-align:center;font-weight:400;font-size:15px;padding:13px 0;border-radius:14px;background:rgba(255,255,255,.92);color:#2f6f9e}'
+  + '.gc-cambtns b#gcCamOk{background:linear-gradient(160deg,#7fc4f2,#3f96d8);color:#fff}'
   + '.gc-gh{background:rgba(255,255,255,.9);border:1px dashed rgba(150,185,215,.95);color:#3f6b8c}'
   + '.gc-pr{background:linear-gradient(160deg,#78b6e6,#4f8fc4);color:#fff;box-shadow:0 6px 14px rgba(79,143,196,.28)}'
   + '.gc-list{max-height:44vh;overflow-y:auto;-webkit-overflow-scrolling:touch;display:flex;flex-direction:column;gap:8px;padding-right:2px}'+ '.gc-list b{display:block;text-align:left;font-weight:400;font-size:14.5px;padding:12px 14px;border-radius:13px;background:rgba(255,255,255,.92);border:1px dashed rgba(150,185,215,.95);color:#3f6b8c;line-height:1.5}'+ '.gc-list b:active{background:#eaf5ff}'+ '.gc-sheet{position:fixed;left:0;right:0;bottom:0;top:0;z-index:99992;background:linear-gradient(175deg,#f7fbff,#e6f1fa 60%,#dcebf7);'
@@ -20376,12 +20383,44 @@ const makeQrMatrix = (function () {
       };
       inp.click();
     }
+    /* 直接取摄像头画面拍一张；设备不支持（老 WebView / 没授权）就退回系统拍照 */
+    function liveShot(){
+      var md = navigator.mediaDevices;
+      if (!md || !md.getUserMedia || location.protocol === 'file:'){ bindPhoto(true); return; }
+      md.getUserMedia({ video: { facingMode: 'environment' }, audio: false }).then(function(stream){
+        var wrap = document.createElement('div');
+        wrap.className = 'gc-cam';
+        wrap.innerHTML = '<video id="gcVid" autoplay playsinline muted></video>'
+          + '<div class="gc-cambtns"><b id="gcCamCancel">不用了</b><b id="gcCamOk">拍这张</b></div>';
+        document.body.appendChild(wrap);
+        var v = wrap.querySelector('video');
+        try { v.srcObject = stream; } catch(e){ v.src = URL.createObjectURL(stream); }
+        v.play && v.play();
+        function stop(){
+          try { stream.getTracks().forEach(function(t){ t.stop(); }); } catch(e){}
+          if (wrap.parentNode) wrap.parentNode.removeChild(wrap);
+        }
+        wrap.querySelector('#gcCamCancel').onclick = stop;
+        wrap.querySelector('#gcCamOk').onclick = function(){
+          try {
+            var w = v.videoWidth || 720, h = v.videoHeight || 960;
+            var cv = document.createElement('canvas');
+            cv.width = w; cv.height = h;
+            cv.getContext('2d').drawImage(v, 0, 0, w, h);
+            sentPhoto = cv.toDataURL('image/jpeg', 0.85);
+            var img = document.getElementById('gcPhImg');
+            if (img){ img.src = sentPhoto; img.style.display = 'block'; }
+          } catch (e) {}
+          stop();
+        };
+      }).catch(function(){ bindPhoto(true); });
+    }
     var shotBtn = document.getElementById('gcPhShot');
-    if (shotBtn) shotBtn.onclick = function(){ bindPhoto(true); };
+    if (shotBtn) shotBtn.onclick = function(){ liveShot(); };
     var pickBtn = document.getElementById('gcPhPick');
     if (pickBtn) pickBtn.onclick = function(){ bindPhoto(false); };
     var ph = document.getElementById('gcPh');
-    if (ph) ph.onclick = function(){ bindPhoto(true); };
+    if (ph) ph.onclick = function(){ liveShot(); };
     function done(kind){
       var ownEl = document.getElementById('gcOwn');
       var own = ownEl ? ownEl.value.trim() : '';
@@ -20621,12 +20660,18 @@ const makeQrMatrix = (function () {
       + '<div class="hint">他每隔一会儿会按这个区间的概率主动来查你。每次从区间里随机取一个数，比如 5% 到 15%，就表示有时很少、有时多一点。</div>'
       + '<div class="row"><span>从</span><input id="gcMin" type="number" inputmode="numeric" min="0" max="100" value="'+lo+'" /><span>%</span><span>到</span><input id="gcMax" type="number" inputmode="numeric" min="0" max="100" value="'+hi+'" /><span>%</span></div>'
       + '<div class="hint">填 0 到 0 就是不来查你。</div>'
+      + '<h4>冷却时间</h4>'
+      + '<div class="hint">查过一次之后要隔多久才会再来查你，默认 30 分钟，填 0 就是不管。</div>'
+      + '<div class="row"><input id="gcCool" type="number" inputmode="numeric" min="0" max="1440" value="'+(S.coolMin==null?30:S.coolMin)+'" /><span>分钟</span></div>'
       + '<div class="sv"><b class="gc-gh" id="gcSetCancel">取消</b><b class="gc-pr" id="gcSetSave">保存</b></div>';
     document.getElementById('gcSetCancel').onclick = closeSet;
     document.getElementById('gcSetSave').onclick = function(){
       var a = Math.max(0, Math.min(100, Math.round(Number(document.getElementById('gcMin').value)||0)));
       var b = Math.max(0, Math.min(100, Math.round(Number(document.getElementById('gcMax').value)||0)));
-      S.pctMin = Math.min(a,b); S.pctMax = Math.max(a,b); save(S);
+      S.pctMin = Math.min(a,b); S.pctMax = Math.max(a,b);
+      var cEl = document.getElementById('gcCool');
+      if (cEl){ S.coolMin = Math.max(0, Math.min(1440, Math.round(Number(cEl.value) || 0))); }
+      save(S);
       closeSet();
       try{ if (typeof storageTip === 'function') storageTip('概率改成 '+S.pctMin+'% 到 '+S.pctMax+'%'); }catch(e){}
     };
@@ -20683,6 +20728,10 @@ const makeQrMatrix = (function () {
     if (!chatIdNow()) return;
     if (Math.random()*100 >= p) return;
     if (document.getElementById('gcPop').classList.contains('on')) return;
+    /* 冷却：刚查过岗，这段时间内不再来问 */
+    var coolMs2 = Math.max(0, Number(S.coolMin == null ? 30 : S.coolMin) || 0) * 60000;
+    if (coolMs2 > 0 && Date.now() - (Number(S.lastAsk) || 0) < coolMs2) return;
+    S.lastAsk = Date.now(); save(S);
     popAsk();
   }
 
@@ -21606,6 +21655,8 @@ const makeQrMatrix = (function () {
       +   '<span class="unit fm-unitpick"><b data-unit="s" class="'+(s.gapUnit==='s'?'on':'')+'">秒</b><b data-unit="m" class="'+(s.gapUnit!=='s'?'on':'')+'">分</b></span></div>'
       + '<div class="row"><div class="k">一次最多补发几条<small>关掉页面、隔了很久再回来时，最多补上几条他本该发的说说</small></div>'
       +   '<input id="fmSetCap" type="number" min="0" max="50" value="'+(s.cap == null ? 3 : s.cap)+'"><span class="unit">条</span></div>'
+      + '<div class="row"><div class="k">发完之后冷却多久<small>他发完一条说说，这段时间里不会再发，填 0 就是不管</small></div>'
+      +   '<input id="fmSetCool" type="number" min="0" max="1440" value="'+(s.cool == null ? 10 : s.cool)+'"><span class="unit">分</span></div>'
       + '<div class="row"><div class="k">他回我的说说要多久<small>我发了动态，他隔多少秒来点赞或评论</small></div>'
       +   '<input id="fmSetReply" type="number" min="1" max="600" value="'+s.replySec+'"><span class="unit">秒</span></div>'
       + '<div class="row"><div class="k">允许梦角之间互相评论<small>开着的时候，别的梦角也会来他的说说下面留言</small></div>'
@@ -21640,6 +21691,7 @@ const makeQrMatrix = (function () {
       var gu = (setEl.querySelector('.fm-unitpick b.on') || {}).dataset;
       s.gapUnit = (gu && gu.unit === 's') ? 's' : 'm';
       s.gap = g('fmSetGap', 25, 1, 99999);
+      s.cool = g('fmSetCool', 10, 0, 1440);
       s.replySec = g('fmSetReply', 12, 1, 600);
       s.cap = g('fmSetCap', 3, 0, 50);
       s.sharePct = g('fmSetShare', 30, 0, 100);
@@ -22217,6 +22269,9 @@ const makeQrMatrix = (function () {
     var made = 0;
     /* 一次最多补 1 批；两次真发帖之间至少隔 20 秒，设置再小也不连着刷 */
     if (now - (Number(s.lastReal) || 0) < 20000) return 0;
+    /* 冷却：发完要歇一段时间，设置里能调，填 0 就是不管 */
+    var coolMs = Math.max(0, Number(s.cool == null ? 10 : s.cool) || 0) * 60000;
+    if (coolMs > 0 && now - (Number(s.lastReal) || 0) < coolMs) return 0;
     if (now - last < gapMs) return 0;
     if (Math.random() * 100 >= (Number(s.pct) || 0)) { s.lastPost = now; return 0; }
     var n = Math.max(1, Math.min(3, Number(s.count) || 1));
