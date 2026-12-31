@@ -5545,6 +5545,14 @@ backdrop-filter: none;
       const ownImages = (typeof wordImagesByChat !== "undefined" && wordImagesByChat[target]) || [];
       (Array.isArray(ownImages) ? ownImages : []).forEach(src => { if (src) pool.push({ type: "sticker", src }); });
       stickerStore.forEach(src => { if (src) pool.push({ type: "sticker", src }); });
+      /* 系统默认那批也进池子（被小叉删掉的不算），一起打乱后随机抽 */
+      try {
+        const hiddenDefs = stickerHiddenList();
+        DEFAULT_STICKERS.forEach(item => {
+          if (hiddenDefs.indexOf(item.id) >= 0) return;
+          pool.push({ type: "sticker", src: item.src });
+        });
+      } catch (e) {}
       return pool;
     }
     function chooseReplyType(){
@@ -5574,7 +5582,10 @@ backdrop-filter: none;
       const enabledGroups = Object.keys(wordStore).filter(isGroupEnabled).join("+");
       const roleSig = Object.keys(wordStore).map(name => `${name}>${((typeof groupRolesOf === "function" ? groupRolesOf(name) : null) || []).join("/")}`).join(",");
       const roleGroupSig = Object.keys((typeof roleGroups !== "undefined" && roleGroups) ? roleGroups : {}).map(id => `${id}>${(roleGroups[id] || []).join("/")}`).join(",");
-      return `${groups}|img:${wordImages.length}|st:${stickerStore.length}|on:${enabledGroups}|chat:${chatId || ""}|role:${roleSig}|rg:${roleGroupSig}`;
+      const defSig = (function () {
+        try { return DEFAULT_STICKERS.length + "-" + stickerHiddenList().length; } catch (e) { return "0"; }
+      })();
+      return `${groups}|img:${wordImages.length}|st:${stickerStore.length}|def:${defSig}|on:${enabledGroups}|chat:${chatId || ""}|role:${roleSig}|rg:${roleGroupSig}`;
     }
     function ensureReplyDecks(pool, chatId){
       const key = replyPoolKey(chatId);
@@ -6249,7 +6260,8 @@ backdrop-filter: none;
         room--;
       }
       const musicChanceNow = Number(replyPrefs.musicChance) || 0;
-      if (musicChanceNow > 0 && Math.random() * 100 < musicChanceNow) {
+      if (room > 0 && musicChanceNow > 0 && Math.random() * 100 < musicChanceNow) {
+        room--;
         const musicDelay = delay + randomInt(900, 2600);
         const mt = setTimeout(() => {
           pushMusicFromContact(chatId);
@@ -6261,7 +6273,7 @@ backdrop-filter: none;
       let lastCallAt = 0;
       try { lastCallAt = Number(localStorage.getItem("glassLastCallAt") || 0); } catch (e) {}
       const callCooldown = Math.min(180, 6 * 100 / Math.max(phoneChance, 1)) * 60000;
-      if (phoneChance > 0 && Date.now() - lastCallAt > callCooldown && Math.random() * 100 < phoneChance) {
+      if (room > 0 && phoneChance > 0 && Date.now() - lastCallAt > callCooldown && Math.random() * 100 < phoneChance) {
         const ringDelay = delay + randomInt(800, 2200);
         const callTimerId = setTimeout(() => {
           if (currentChatId !== chatId) return;
