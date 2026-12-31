@@ -33,7 +33,7 @@
 </script>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover" />
-  <meta name="app-version" content="20261230-146" />
+  <meta name="app-version" content="20261230-147" />
   <title>浅梦层 · 玻璃长廊传讯字卡 - 手机端陪伴聊天字卡网页</title>
   <meta name="description" content="浅梦层（玻璃长廊 · 传讯字卡）：手机端陪伴感聊天网页。导入字卡让梦角随机回话，支持字卡库分组、问卷、查岗报备、好友动态、表情包、图片、位置、网易云音乐卡片、语音通话与后台保活，所有数据只存本机，不联网上传。" />
   <meta name="keywords" content="浅梦层,玻璃长廊,传讯字卡,字卡聊天,陪伴网页,梦角,查岗,报备,好友动态,网易云音乐卡片,单文件网页,手机聊天网页" />
@@ -3095,14 +3095,6 @@ html.dream-ui .message-topbar-profile *{background-color:transparent !important;
           </div>
           <p class="reply-hint">发一个你上传的表情包，不配文字。</p>
         </div>
-        <div class="message-size-card" data-reply-card="qqface">
-          <div class="reply-line">
-            <span>出现 QQ 人概率</span>
-            <input class="reply-num" id="replyQQChanceInput" type="number" inputmode="numeric" min="0" max="100" step="5" value="8" aria-label="出现QQ人概率" />
-            <span>%</span>
-          </div>
-          <p class="reply-hint">他会给你一个 QQ 人的表情和颜文字。</p>
-        </div>
 
         <div class="reply-section-title">他会主动找你</div>
         <div class="message-size-card" data-reply-card="proactive">
@@ -3138,10 +3130,15 @@ html.dream-ui .message-topbar-profile *{background-color:transparent !important;
         <div class="message-size-card" data-reply-card="patchance">
           <div class="reply-line">
             <span>拍一拍概率</span>
-            <input class="reply-num" id="replyPatInput" type="number" inputmode="numeric" min="0" max="100" step="5" value="15" aria-label="拍一拍概率" />
+            <input class="reply-num" id="replyPatInput" type="number" inputmode="numeric" min="0" max="100" step="5" value="6" aria-label="拍一拍概率" />
             <span>%</span>
           </div>
-          <p class="reply-hint">他会戳一下你的头像，聊天里出现一行「拍了拍你」。</p>
+          <div class="reply-line">
+            <span>拍完冷却</span>
+            <input class="reply-num" id="replyPatCoolInput" type="number" inputmode="numeric" min="0" max="1440" step="5" value="30" aria-label="拍一拍冷却分钟" />
+            <span>分</span>
+          </div>
+          <p class="reply-hint">他会戳一下你的头像，聊天里出现一行「拍了拍你」；拍完要隔这么久才会再拍，填 0 就是不管。</p>
         </div>
         <div class="message-size-card" data-reply-card="phone">
           <div class="reply-line">
@@ -5117,7 +5114,7 @@ backdrop-filter: none;
     const replySearch = document.getElementById("replySearch");
     const replySearchResult = document.getElementById("replySearchResult");
     const replyContent = document.getElementById("replyContent");
-    const defaultReplyPrefs = { enabled: true, minDelay: 20, maxDelay: 40, minCount: 1, maxCount: 1, cardChance: 90, imageChance: 5, stickerChance: 5, phoneChance: 10, quizChance: 8, musicChance: 6, inviteChance: 45, locationChance: 12, hangupChance: 20, patChance: 15, activeMin: 30, activeMax: 90, activeChance: 40, activeScope: "one", activeTargets: [], slackChance: 10, companionChance: 6, qqChance: 8, spliceChance: 0, spliceMin: 2, spliceMax: 5, quoteOn: false, quoteChance: 20 };
+    const defaultReplyPrefs = { enabled: true, minDelay: 20, maxDelay: 40, minCount: 1, maxCount: 1, cardChance: 90, imageChance: 5, stickerChance: 5, phoneChance: 10, quizChance: 8, musicChance: 6, inviteChance: 45, locationChance: 12, hangupChance: 20, patChance: 6, activeMin: 30, activeMax: 90, activeChance: 40, activeScope: "one", activeTargets: [], slackChance: 10, companionChance: 6, qqChance: 8, spliceChance: 0, spliceMin: 2, spliceMax: 5, quoteOn: false, quoteChance: 20 };
     const replyPrefs = Object.assign({}, defaultReplyPrefs);
     try {
       const savedReply = JSON.parse(localStorage.getItem("glassReplyPrefs") || "null");
@@ -5217,7 +5214,8 @@ backdrop-filter: none;
       replyPrefs.qqChance = replyInt(replyPrefs.qqChance, 8, 0, 100);
       replyPrefs.phoneChance = replyInt(replyPrefs.phoneChance, 10, 0, 100);
       replyPrefs.hangupChance = replyInt(replyPrefs.hangupChance, 20, 0, 100);
-      replyPrefs.patChance = replyInt(replyPrefs.patChance, 15, 0, 100);
+      replyPrefs.patChance = replyInt(replyPrefs.patChance, 6, 0, 100);
+      replyPrefs.patCool = replyInt(replyPrefs.patCool, 30, 0, 1440);
       replyPrefs.locationChance = replyInt(replyPrefs.locationChance, 12, 0, 100);
       if (["one", "all", "pick"].indexOf(String(replyPrefs.activeScope || "")) < 0) replyPrefs.activeScope = "one";
       if (!Array.isArray(replyPrefs.activeTargets)) replyPrefs.activeTargets = [];
@@ -5246,6 +5244,7 @@ backdrop-filter: none;
       setReplyInput("replyLocationChanceInput", replyPrefs.locationChance);
       setReplyInput("replyHangupInput", replyPrefs.hangupChance);
       setReplyInput("replyPatInput", replyPrefs.patChance);
+      setReplyInput("replyPatCoolInput", replyPrefs.patCool);
       setReplyInput("replySpliceChanceInput", replyPrefs.spliceChance);
       setReplyInput("replySpliceMinInput", replyPrefs.spliceMin);
       setReplyInput("replySpliceMaxInput", replyPrefs.spliceMax);
@@ -5341,7 +5340,8 @@ backdrop-filter: none;
       ["replyInviteChanceInput", "inviteChance", 45, 100, 0],
       ["replyLocationChanceInput", "locationChance", 12, 100, 0],
       ["replyHangupInput", "hangupChance", 20, 100, 0],
-      ["replyPatInput", "patChance", 15, 100, 0],
+      ["replyPatInput", "patChance", 6, 100, 0],
+      ["replyPatCoolInput", "patCool", 30, 1440, 0],
       ["replySpliceChanceInput", "spliceChance", 0, 100, 0],
       ["replySpliceMinInput", "spliceMin", 2, 5, 2],
       ["replySpliceMaxInput", "spliceMax", 5, 5, 2],
@@ -5542,8 +5542,6 @@ backdrop-filter: none;
       return pool;
     }
     function chooseReplyType(){
-      const qqRoll = Number(replyPrefs.qqChance) || 0;
-      if (qqRoll > 0 && Math.random() * 100 < qqRoll) return "qqface";
       const cardP = Number(replyPrefs.cardChance) || 0;
       const imageP = Number(replyPrefs.imageChance) || 0;
       const stickerP = Number(replyPrefs.stickerChance) || 0;
@@ -5640,7 +5638,6 @@ backdrop-filter: none;
       const picked = [];
       for (let i = 0; i < count; i += 1) {
         let want = chooseReplyType();
-        if (want === "qqface") { picked.push(qqRandomFaceMessage()); continue; }
         if (want !== "text") {
           const picture = drawFromDeck("image", chatId);
           if (picture) { picked.push({ type: want, src: picture.src }); continue; }
@@ -5956,7 +5953,7 @@ backdrop-filter: none;
       replyTimers.push(t);
       const t2 = setTimeout(() => {
         if (String(currentChatId) === String(chatId) && typingChatId === String(chatId)) hideTyping(chatId);
-        schedulePat(chatId, 78);
+        schedulePat(chatId, 45);
         scheduleReply(chatId);
       }, Math.max(900, wait));
       replyTimers.push(t2);
@@ -5976,9 +5973,26 @@ backdrop-filter: none;
         });
       });
     }
+    function patCoolLeft(chatId){
+      try {
+        const map = JSON.parse(localStorage.getItem("glassPatCool") || "{}") || {};
+        const last = Number(map[String(chatId)] || 0);
+        const coolMs = Math.max(0, Number(replyPrefs.patCool == null ? 30 : replyPrefs.patCool) || 0) * 60000;
+        if (coolMs <= 0) return 0;
+        return Math.max(0, last + coolMs - Date.now());
+      } catch (e) { return 0; }
+    }
+    function markPat(chatId){
+      try {
+        const map = JSON.parse(localStorage.getItem("glassPatCool") || "{}") || {};
+        map[String(chatId)] = Date.now();
+        localStorage.setItem("glassPatCool", JSON.stringify(map));
+      } catch (e) {}
+    }
     function schedulePat(chatId, forceChance){
       const chance = Number(forceChance != null ? forceChance : replyPrefs.patChance) || 0;
       if (chance <= 0) return;
+      if (patCoolLeft(chatId) > 0) return;
       if (Math.random() * 100 >= chance) return;
       const wait = randomInt(replyPrefs.minDelay, replyPrefs.maxDelay) * 1000 + randomInt(600, 2000);
       const timer = setTimeout(() => {
@@ -5987,6 +6001,8 @@ backdrop-filter: none;
         const suffix = patStore.length
           ? patStore[Math.floor(Math.random() * patStore.length)].replace(/你/g, myChatName())
           : `拍了拍 ${myChatName()}`;
+        if (patCoolLeft(chatId) > 0) return;
+        markPat(chatId);
         appendChatMessage(chatId, { role: "contact", type: "pat", text: `${name} ${suffix}` });
       }, wait);
       replyTimers.push(timer);
@@ -10031,7 +10047,8 @@ backdrop-filter: none;
     }
     /* 切角色：把当前这份存回去，再读这个角色自己的一份 */
     function switchSlackChat(id){
-      const next = String(id || "");
+      let next = String(id || "");
+      if (!next) { try { const l = slackChatList(); next = l.length ? String(l[0].id) : ""; } catch (e) {} }
       if (next === slackChatId) return;
       try { saveSlack(true); saveSlackPool("place"); saveSlackPool("doing"); } catch (e) {}
       slackChatId = next;
@@ -10060,31 +10077,26 @@ backdrop-filter: none;
     }
     function renderSlackRoleStrip(){
       const contacts = slackChatList();
-      const html = '<button type="button" class="role-chip' + (slackChatId ? "" : " on") + '" data-slack-role="">共用</button>'
-        + contacts.map(c => '<button type="button" class="role-chip' + (String(c.id) === slackChatId ? " on" : "") + '" data-slack-role="' + c.id + '">' + String(c.name || "角色").replace(/</g, "&lt;") + '</button>').join("");
+      /* 摸鱼小记只有每个角色自己的一份，不再有「共用」那栏 */
+      const html = contacts.map(c => '<button type="button" class="role-chip' + (String(c.id) === slackChatId ? " on" : "") + '" data-slack-role="' + c.id + '">' + String(c.name || "角色").replace(/</g, "&lt;") + '</button>').join("");
       document.querySelectorAll("[data-slack-roles]").forEach(box => { box.innerHTML = html; });
     }
     document.addEventListener("click", e => {
       const b = e.target.closest ? e.target.closest("[data-slack-role]") : null;
       if (!b) return;
       e.preventDefault();
-      switchSlackChat(b.dataset.slackRole || "");
+      var _sid = b.dataset.slackRole || "";
+      if (!_sid) { var _l = slackChatList(); _sid = _l.length ? String(_l[0].id) : ""; }
+      switchSlackChat(_sid);
     });
-    /* 发到聊天时用这个角色自己的那份，没有就退回共用那份 */
+    /* 发到聊天时只认这个角色自己那份，没有就发空（不再拿共用那份顶上去） */
     function slackStateOfChat(chatId){
       const key = String(chatId || "");
       const mine = { image: slackState.image, place: slackState.place, doing: slackState.doing };
       const mineHas = !!(mine.image || mine.place || mine.doing);
-      // 正在编辑的就是这个角色（或没选角色＝共用那份）：直接用页面上最新改的
-      if (mineHas && (!slackChatId || slackChatId === key)) return mine;
+      if (mineHas && String(slackChatId) === key) return mine;
       const own = slackByChat[key];
-      if (mineHas && slackChatId === key) return mine;
       if (own && (own.image || own.place || own.doing)) return own;
-      if (mineHas) return mine;
-      try {
-        const base = JSON.parse(localStorage.getItem(SLACK_KEY) || "null");
-        if (base && (base.image || base.place || base.doing)) return base;
-      } catch (e) {}
       return { image: "", place: "", doing: "" };
     }
     function slackPool(kind){ return kind === "place" ? slackPlaces : slackDoings; }
@@ -13002,9 +13014,14 @@ backdrop-filter: none;
       const list = [...(files || [])].filter(f => f && f.type.startsWith("image/"));
       if (!list.length) return;
       list.forEach(async file => {
-        const src = await compressImageFile(file);
+        /* 以前压到 820/0.76，放到手机上看就是一片糊；现在保留更多细节，
+           再把整张图放进 IndexedDB，本地只存一个短引用，不占地方 */
+        let src = await compressImageFile(file, 1600, 0.9);
+        if (!src) src = await compressImageFile(file, 1400, 0.88);
         if (!src) return;
-        addChatMessage({ role: "mine", type: "image", src });
+        let ref = "";
+        try { if (typeof storeImageDataUrl === "function") ref = await storeImageDataUrl(src, "chat"); } catch (e) { ref = ""; }
+        addChatMessage({ role: "mine", type: "image", src: ref || src });
         renderChatMessages();
       });
       setTimeout(scheduleReply, 400);
@@ -13983,8 +14000,8 @@ backdrop-filter: none;
             fr.readAsDataURL(file);
           } catch (e) { res(""); }
         });
-        let src = raw ? await compressStickerKeepAlpha(raw, 520, 0.8) : "";
-        if (!src) src = await compressImageFile(file, 520, 0.8);
+        let src = raw ? await compressStickerKeepAlpha(raw, 1100, 0.9) : "";
+        if (!src) src = await compressImageFile(file, 1100, 0.9);
         if (src) {
           /* 表情包优先放进大容量存储（IndexedDB），localStorage 只留一个短引用，这样能多加几十张 */
           let ref = "";
