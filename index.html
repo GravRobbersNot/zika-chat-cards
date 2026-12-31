@@ -33,7 +33,7 @@
 </script>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover" />
-  <meta name="app-version" content="20261230-150" />
+  <meta name="app-version" content="20261230-151" />
   <title>浅梦层 · 玻璃长廊传讯字卡 - 手机端陪伴聊天字卡网页</title>
   <meta name="description" content="浅梦层（玻璃长廊 · 传讯字卡）：手机端陪伴感聊天网页。导入字卡让梦角随机回话，支持字卡库分组、问卷、查岗报备、好友动态、表情包、图片、位置、网易云音乐卡片、语音通话与后台保活，所有数据只存本机，不联网上传。" />
   <meta name="keywords" content="浅梦层,玻璃长廊,传讯字卡,字卡聊天,陪伴网页,梦角,查岗,报备,好友动态,网易云音乐卡片,单文件网页,手机聊天网页" />
@@ -716,6 +716,7 @@ body{overscroll-behavior:none}
     .sticker-item{position:relative;height:76px;padding:0;border-radius:10px;overflow:hidden;background:#fff;border:1px solid rgba(120,150,180,.18);display:block}
     .sticker-x{position:absolute;right:2px;top:2px;width:17px;height:17px;border:0;border-radius:50%;background:rgba(240,246,250,.92);color:#5b7484;font-size:11px;line-height:1;display:grid;place-items:center;padding:0;box-shadow:0 1px 4px rgba(20,40,60,.18);z-index:2}
     .sticker-item.builtin img{width:100%;height:100%;object-fit:contain}
+    .sticker-restore{background:rgba(255,255,255,.9)!important;color:#41637f!important;border:1px solid rgba(150,178,204,.55)!important;box-shadow:none!important}
     .sticker-lp-tip{position:fixed;left:50%;bottom:120px;transform:translateX(-50%) translateY(6px);background:rgba(36,52,68,.86);color:#fff;font-size:12.5px;padding:7px 14px;border-radius:999px;opacity:0;pointer-events:none;transition:opacity .18s,transform .18s;z-index:99999}
     .sticker-lp-tip.on{opacity:1;transform:translateX(-50%) translateY(0)}
     .sticker-item img{position:absolute;left:0;top:0;width:100%;height:100%;object-fit:contain;background:#fff}
@@ -1775,7 +1776,7 @@ html.dream-ui .fm-tabs .on,html.dream-ui .fm-tabs .fm-tab.on{color:#33536f !impo
 /* ============ 梦核主页（左右滑多页小组件墙）============ */
 html.dream-ui #dcHome{display:flex}
 #dcHome{display:none;position:fixed;inset:0;z-index:6;flex-direction:column;pointer-events:auto!important;
-  background:linear-gradient(180deg,rgba(10,17,24,.34),rgba(5,9,14,.62)),url("assets/dream-cover.jpg") center/cover;
+  background:linear-gradient(180deg,rgba(10,17,24,.34),rgba(5,9,14,.62)),url("assets/dream-home.jpg") center/cover;
   color:#e9f1f7;font-family:system-ui,-apple-system,"PingFang SC",sans-serif;
   padding:calc(env(safe-area-inset-top) + 10px) 0 calc(env(safe-area-inset-bottom) + 6px)}
 body.app-open #dcHome{visibility:hidden!important;pointer-events:none!important}
@@ -1919,7 +1920,7 @@ html.dream-ui #homeEnter,html.dream-ui .top-info,html.dream-ui .bottom-info{disp
 <style id="dream-ui-style">
 /* ================= 梦核界面（旧界面可在 系统 → 界面风格 切回） ================= */
 html.dream-ui .cinema{
-  background:linear-gradient(180deg,rgba(10,17,24,.5),rgba(5,9,14,.78)),url("assets/dream-cover.jpg") center/cover !important;
+  background:linear-gradient(180deg,rgba(10,17,24,.5),rgba(5,9,14,.78)),url("assets/dream-home.jpg") center/cover !important;
   filter:none !important;
 }
 html.dream-ui .status-clock{display:none!important;background:rgba(12,20,28,.5) !important;border:1px solid rgba(255,255,255,.16) !important;backdrop-filter:blur(12px) !important;color:#e6f0f6 !important}
@@ -2425,6 +2426,7 @@ html.dream-ui .message-topbar-profile *{background-color:transparent !important;
       <div class="sticker-head">
         <span>表情包</span>
         <div class="sticker-head-actions">
+          <button type="button" id="stickerRestoreBtn" class="sticker-restore">恢复</button>
           <button type="button" id="stickerCloseBtn">关闭</button>
         </div>
       </div>
@@ -4088,7 +4090,7 @@ html.dream-ui .message-topbar-profile *{background-color:transparent !important;
 
     /* 梦核界面：默认背景换成梦核那张雾图（用户自己换过的图不受影响） */
     const DREAM_BACKGROUNDS = {
-      home:`linear-gradient(180deg,rgba(10,17,24,.46),rgba(5,9,14,.74)),url("assets/dream-cover.jpg") center/cover`,
+      home:`linear-gradient(180deg,rgba(10,17,24,.40),rgba(5,9,14,.70)),url("assets/dream-home.jpg") center/cover`,
       sheet:`linear-gradient(rgba(250,252,254,.58),rgba(242,247,251,.68)),url("assets/dream-msg.jpg") center/cover`,
       word:`linear-gradient(rgba(250,252,254,.58),rgba(242,247,251,.68)),url("assets/dream-cards.jpg") center/cover`,
       beauty:`linear-gradient(rgba(250,252,254,.60),rgba(242,247,251,.70)),url("assets/dream-cards.jpg") center/cover`,
@@ -14104,6 +14106,17 @@ backdrop-filter: none;
       if (willOpen) { stickerDeleting = false; renderStickerGrid(); }
     });
     document.getElementById("stickerCloseBtn").addEventListener("click", () => { stickerPanel.hidden = true; });
+    /* 恢复：把被小叉删掉的系统表情全部放回来（顺序也复原） */
+    const stickerRestoreBtn = document.getElementById("stickerRestoreBtn");
+    if (stickerRestoreBtn) stickerRestoreBtn.addEventListener("click", () => {
+      const had = stickerHiddenList().length;
+      try {
+        localStorage.removeItem("glassStickerHidden");
+        localStorage.removeItem("glassStickerOrder");
+      } catch (e) {}
+      renderStickerGrid();
+      stickerTipText(had ? "已恢复 " + had + " 张默认表情" : "默认表情都在，已经复原顺序");
+    });
     /* 面板一开就把桌宠收起来，关了再放回来 */
     try {
       const syncStickerBodyClass = () => document.body.classList.toggle("sticker-open", !stickerPanel.hidden);
