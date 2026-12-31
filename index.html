@@ -33,7 +33,7 @@
 </script>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover" />
-  <meta name="app-version" content="20261230-157" />
+  <meta name="app-version" content="20261230-158" />
   <title>浅梦层 · 玻璃长廊传讯字卡 - 手机端陪伴聊天字卡网页</title>
   <meta name="description" content="浅梦层（玻璃长廊 · 传讯字卡）：手机端陪伴感聊天网页。导入字卡让梦角随机回话，支持字卡库分组、问卷、查岗报备、好友动态、表情包、图片、位置、网易云音乐卡片、语音通话与后台保活，所有数据只存本机，不联网上传。" />
   <meta name="keywords" content="浅梦层,玻璃长廊,传讯字卡,字卡聊天,陪伴网页,梦角,查岗,报备,好友动态,网易云音乐卡片,单文件网页,手机聊天网页" />
@@ -5466,6 +5466,10 @@ backdrop-filter: none;
       const baseAt = Date.now() + randomInt(300, 1200);
       let sentAny = false;
       targets.forEach(chat => {
+        try {
+          const since = Date.now() - Number(((window.__glassRoundAt || {})[String(chat.id)]) || 0);
+          if (since < 180000) return; // 刚聊过，不主动插一句
+        } catch (e) {}
         const pool = replyPool(chat.id);
         if (!pool.length) return;
         const picked = pickReplyWords(pool, randomInt(replyPrefs.minCount, replyPrefs.maxCount), chat.id);
@@ -6199,7 +6203,6 @@ backdrop-filter: none;
           if (pendingQueue.length !== before) savePendingQueue();
         }
       } catch (e) {}
-      schedulePat(chatIdNow);
       const pool = replyPool(chatIdNow);
       if (!pool.length) return;
       const chatId = chatIdNow;
@@ -6212,8 +6215,8 @@ backdrop-filter: none;
         if (chObj && chObj.type === "group") {
           const gmList = groupMembersOf(chObj);
           if (gmList.length > 1) {
-            /* 群里所有人一人一句：有几个人就几条，最多 6 个 */
-            const want = Math.min(gmList.length, 6);
+            /* 群里所有人一人一句：有几个人就几条，最多 6 个；但她把回复条数设成一句时，就只回一句 */
+            const want = Math.max(1, Math.min(gmList.length, 6, Math.max(1, Number(replyPrefs.maxCount) || 1)));
             if (picked.length < want) {
               const extra = pool.filter(w => !picked.some(pk => pk === w || (pk && w && pk.text === w.text && pk.type === w.type)));
               while (picked.length < want && extra.length) {
@@ -6252,10 +6255,14 @@ backdrop-filter: none;
         enqueuePending(chatId, payload, Date.now() + delay);
         delay += groupSenders.length ? randomInt(1400, 2800) : randomInt(700, 1600);
       });
+      // 记下这次回复的时间：主动消息、陪伴邀请别在她刚说完话时又插一句
+      try { window.__glassRoundAt = window.__glassRoundAt || {}; window.__glassRoundAt[String(chatIdNow)] = Date.now(); } catch (e) {}
       // 队列每秒自查一次，页面在后台被冻结时，回到前台会一次性补齐
       flushPendingQueue();
       // 剩下的名额：本次回复已经占了 picked.length 条，不许多发
       let room = Math.max(0, (Number(replyPrefs.maxCount) || picked.length) - picked.length);
+      // 拍一拍算是同一轮里的一条，只在她设置的条数还有余量时才拍
+      if (room > 0) { schedulePat(chatIdNow); room--; }
       const quizChanceNow = Number(replyPrefs.quizChance) || 0;
       if (room > 0 && quizChanceNow > 0 && quizCooldownOk() && Math.random() * 100 < quizChanceNow) {
         quizPushFromContact(chatId, delay + randomInt(600, 1800));
@@ -23452,7 +23459,9 @@ const makeQrMatrix = (function () {
     S.pending={ title:t, dur:d, time:Date.now() };
     try{ save(); }catch(e){}
     var target=chatTarget();
-    if(target.id){
+    var justTalked=false;
+    try{ justTalked = (Date.now()-Number(((window.__glassRoundAt||{})[String(target.id)])||0)) < 300000; }catch(e){}
+    if(target.id && !justTalked){
       try{
         window.appendChatMessage&&window.appendChatMessage(target.id,{ role:"contact", type:"text", text:"要不要一起"+String(t).replace(/^一起/,"")+"？我定了 "+d+" 分钟。" });
         if(window.renderChatMessages) window.renderChatMessages();
