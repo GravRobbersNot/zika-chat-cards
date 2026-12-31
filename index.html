@@ -33,7 +33,7 @@
 </script>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover" />
-  <meta name="app-version" content="20261230-143" />
+  <meta name="app-version" content="20261230-144" />
   <title>浅梦层 · 玻璃长廊传讯字卡 - 手机端陪伴聊天字卡网页</title>
   <meta name="description" content="浅梦层（玻璃长廊 · 传讯字卡）：手机端陪伴感聊天网页。导入字卡让梦角随机回话，支持字卡库分组、问卷、查岗报备、好友动态、表情包、图片、位置、网易云音乐卡片、语音通话与后台保活，所有数据只存本机，不联网上传。" />
   <meta name="keywords" content="浅梦层,玻璃长廊,传讯字卡,字卡聊天,陪伴网页,梦角,查岗,报备,好友动态,网易云音乐卡片,单文件网页,手机聊天网页" />
@@ -21070,7 +21070,7 @@ const makeQrMatrix = (function () {
 
 
   /* ---- 说说内容取字卡库的字卡（按角色分组过滤） ---- */
-  function cardPool(){
+  function cardPool(chatIdArg){
     var groups = {}, map = {};
     try { groups = JSON.parse(localStorage.getItem('glassWordGroups') || '{}') || {}; } catch(e){ groups = {}; }
     try { map = JSON.parse(localStorage.getItem('glassRoleGroups') || '{}') || {}; } catch(e){ map = {}; }
@@ -21078,7 +21078,7 @@ const makeQrMatrix = (function () {
     try { onMap = JSON.parse(localStorage.getItem('glassWordGroupsOn') || '{}') || {}; } catch(e){ onMap = {}; }
     var allow = null;
     try {
-      var cidNow = cid || chatIdNow();
+      var cidNow = chatIdArg || cid || chatIdNow();
       if (map && Array.isArray(map[cidNow]) && map[cidNow].length) allow = map[cidNow].map(String);
     } catch(e){}
     var out = [];
@@ -21092,8 +21092,8 @@ const makeQrMatrix = (function () {
     return out;
   }
   var lastCards = [];
-  function cardLine(){
-    var pool = cardPool();
+  function cardLine(chatIdArg){
+    var pool = cardPool(chatIdArg);
     if (!pool.length) return pick(POOL);
     if (!lastCards.length || lastCards.length % 4000 === 0){
       lastCards = pool.slice();
@@ -22199,51 +22199,72 @@ const makeQrMatrix = (function () {
       return !!(t && t.type === 'group');
     } catch(e){ return false; }
   }
-  function tick(){
-    if (document.hidden) return;
-    if (!ensureCur()) return;
-    /* 群聊不是梦角：群里不发说说、不自动回评 */
-    if (isGroupNow()) return;
-    if (Math.random() < .5){ bumpStats(true); save(); if (pageOn() && tab === 'feed') paintHead(); }
-    var s = cur.set || {};
+  /* 论坛是一个混在一起的时间线：所有梦角各自按自己的节奏发，我在一页里全看得到 */
+  function dreamContacts(){
+    var list = [];
+    try { list = contacts() || []; } catch(e){ list = []; }
+    return list.filter(function(c){ return c && c.id && c.type !== 'group'; });
+  }
+  function tickOne(chatIdv){
+    var st = null;
+    try { st = stateFor(chatIdv); } catch(e){ return 0; }
+    if (!st) return 0;
+    var s = st.set || {};
     var unitMs = s.gapUnit === 's' ? 1000 : 60000;
     var gapMs = Math.max(1, Number(s.gap) || 25) * unitMs;
     var now = Date.now();
     var last = Number(s.lastPost) || 0;
-    var made = 0, tries = 0;
-    /* 不管论坛页开没开，只要 App 在前台就按间隔补：错过的间隔最多补 3 次 */
-    var capN = Number(s.cap == null ? 3 : s.cap);
-    if (!isFinite(capN)) capN = 3;
-    capN = Math.max(0, Math.min(50, Math.round(capN)));
-    var maxTries = capN <= 0 ? 1 : capN;
-    while (now - last >= gapMs && tries < maxTries){
-      last += gapMs; tries++;
-      if (Math.random() * 100 >= (Number(s.pct) || 0)) continue;
-      var n = Math.max(1, Math.min(5, Number(s.count) || 1));
-      for (var i = 0; i < n; i++){
-        var pics = null;
-        if (Math.random() * 100 < (Number(s.imgPct == null ? 30 : s.imgPct) || 0)) pics = wordPics();
-        var pic = pics && pics.length ? pics[Math.floor(Math.random() * pics.length)] : '';
-        cur.posts.unshift({ id: 'p' + (last - i), who: 'c', text: cardLine(), img: pic, ts: last - i * 1000,
-          views: randViews(), device: randDevice(), likes: Math.floor(Math.random()*3), liked: false, cms: [] });
+    var made = 0;
+    /* 一次最多补 1 批；两次真发帖之间至少隔 20 秒，设置再小也不连着刷 */
+    if (now - (Number(s.lastReal) || 0) < 20000) return 0;
+    if (now - last < gapMs) return 0;
+    if (Math.random() * 100 >= (Number(s.pct) || 0)) { s.lastPost = now; return 0; }
+    var n = Math.max(1, Math.min(3, Number(s.count) || 1));
+    for (var i = 0; i < n; i++){
+      var pics = null;
+      if (Math.random() * 100 < (Number(s.imgPct == null ? 30 : s.imgPct) || 0)) pics = wordPics();
+      var pic = pics && pics.length ? pics[Math.floor(Math.random() * pics.length)] : '';
+      st.posts.unshift({ id: 'p' + chatIdv + '-' + (now - i), who: 'c', text: cardLine(chatIdv), img: pic,
+        ts: now - i * 1000, views: randViews(), device: randDevice(),
+        likes: Math.floor(Math.random()*3), liked: false, cms: [] });
+    }
+    if (st.posts.length > 60) st.posts = st.posts.slice(0, 60);
+    s.lastPost = now; s.lastReal = now;
+    made = n;
+    return made;
+  }
+  function tick(){
+    if (document.hidden) return;
+    if (!ensureCur()) return;
+    var list = dreamContacts();
+    /* 每次最多放两个人发声，挑最久没发的，看起来就是几个人轮着说话 */
+    var order = [];
+    for (var k = 0; k < list.length; k++){
+      var st0 = null;
+      try { st0 = stateFor(list[k].id); } catch(e){ st0 = null; }
+      if (!st0 || !st0.set) continue;
+      order.push({ id: list[k].id, last: Number(st0.set.lastPost) || 0 });
+    }
+    order.sort(function(a,b){ return a.last - b.last; });
+    var tryList = order.slice(0, 2);
+    for (var q = 0; q < tryList.length; q++){
+      var pickOne = tryList[q].id;
+      var madeOne = tickOne(pickOne);
+      if (madeOne){
+        save();
+        try {
+          var say = ['我刚在论坛发了条说说，有空来看看。','发了条新动态，你应该会喜欢。','论坛那边更新了，去瞄一眼？','刚拍了点东西发到动态里了，等等给你看一眼。','今天想说的都写在说说里了，去看看？'];
+          var line = say[Math.floor(Math.random()*say.length)];
+          var told = false;
+          if (window.__glassThreadSay) told = window.__glassThreadSay(pickOne, line, 3000 + Math.floor(Math.random()*7000));
+          if (!told && typeof window.appendChatMessage === 'function'){
+            window.appendChatMessage(pickOne, { role: 'contact', type: 'text', text: line });
+          }
+        } catch (e) {}
+        if (pageOn() && tab === 'feed') renderFeed();
       }
-      made++;
     }
-    if (made){
-      if (cur.posts.length > 60) cur.posts = cur.posts.slice(0, 60);
-      s.lastPost = now; save();
-      try {
-        var say = ['我刚在论坛发了条说说，有空来看看。','发了条新动态，你应该会喜欢。','论坛那边更新了，去瞄一眼？','刚拍了点东西发到动态里了，等等给你看一眼。','今天想说的都写在说说里了，去看看？'];
-        var line = say[Math.floor(Math.random()*say.length)];
-        var told = false;
-        if (window.__glassThreadSay) told = window.__glassThreadSay(cid, line, 3000 + Math.floor(Math.random()*7000));
-        /* 队列接口没接上时，直接往这个梦角的聊天里塞一句，别静悄悄没提醒 */
-        if (!told && typeof window.appendChatMessage === 'function'){
-          window.appendChatMessage(cid, { role: 'contact', type: 'text', text: line });
-        }
-      } catch (e) {}
-      if (pageOn() && tab === 'feed') renderFeed();
-    }
+    if (Math.random() < .5){ bumpStats(true); save(); if (pageOn() && tab === 'feed') paintHead(); }
     if (Math.random() < .5 && likeMineByHim()){
       save();
       if (pageOn() && tab === 'feed') renderFeed();
@@ -22251,7 +22272,7 @@ const makeQrMatrix = (function () {
   }
   function startTimer(){
     if (timer) return;
-    timer = setInterval(function(){ try { tick(); } catch (e) {} }, 15000);
+    timer = setInterval(function(){ try { tick(); } catch (e) {} }, 10000);
   }
 
   function openPage(){
