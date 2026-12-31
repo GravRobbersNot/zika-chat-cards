@@ -33,7 +33,7 @@
 </script>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover" />
-  <meta name="app-version" content="20261230-145" />
+  <meta name="app-version" content="20261230-146" />
   <title>浅梦层 · 玻璃长廊传讯字卡 - 手机端陪伴聊天字卡网页</title>
   <meta name="description" content="浅梦层（玻璃长廊 · 传讯字卡）：手机端陪伴感聊天网页。导入字卡让梦角随机回话，支持字卡库分组、问卷、查岗报备、好友动态、表情包、图片、位置、网易云音乐卡片、语音通话与后台保活，所有数据只存本机，不联网上传。" />
   <meta name="keywords" content="浅梦层,玻璃长廊,传讯字卡,字卡聊天,陪伴网页,梦角,查岗,报备,好友动态,网易云音乐卡片,单文件网页,手机聊天网页" />
@@ -1706,6 +1706,11 @@ html.dream-ui #messageBlankPage .message-input-bar{
   -webkit-backdrop-filter:blur(8px);
 }
 html.dream-ui #messageBlankPage .message-input-bar::before{display:none!important;content:none!important}
+/* 传讯聊天页保持白底：梦核主题原本把整页刷成透明、露出外面的背景图，
+   聊天记录一片灰，读书也费劲；这里只把 chat 页恢复成白底（自设聊天背景的除外） */
+html.dream-ui #messageBlankPage:not(.chat-bg){background:#fff!important}
+html.dream-ui #messageBlankPage:not(.chat-bg) .message-blank-body{background:#fff!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
+html.dream-ui #messageBlankPage:not(.chat-bg) .message-blank-topbar{background:#fff!important}
 
 /* ===== 深色实心按钮也换成浅雾玻璃（塔罗抽牌、QQ 发送等） ===== */
 html.dream-ui .tarot-draw,html.dream-ui .tarot-sheet-save,html.dream-ui .qq-send{
@@ -2418,10 +2423,6 @@ html.dream-ui .message-topbar-profile *{background-color:transparent !important;
         <div class="sticker-head-actions">
           <button type="button" id="stickerCloseBtn">关闭</button>
         </div>
-      </div>
-      <div class="sticker-tabs" id="stickerTabs">
-        <button type="button" class="sticker-tab on" data-sticker-tab="builtin">内置</button>
-        <button type="button" class="sticker-tab" data-sticker-tab="own">自制</button>
       </div>
       <div class="sticker-grid" id="stickerGrid"></div>
     </div>
@@ -3333,17 +3334,6 @@ html.dream-ui .message-topbar-profile *{background-color:transparent !important;
           <div class="beauty-bg-actions">
             <button type="button" class="beauty-mini primary" id="uiDreamBtn">梦核主页</button>
             <button type="button" class="beauty-mini" id="uiOldBtn">旧主页</button>
-          </div>
-        </div>
-        <h3 class="beauty-inline-title">表情包</h3>
-        <div class="beauty-bg-row vertical">
-          <div class="beauty-bg-info">
-            <strong>内置表情包</strong>
-            <span id="stickerBuiltinStatus">当前：开启 · 软萌羊 20 张 / 抽象情侣 26 张</span>
-          </div>
-          <div class="beauty-bg-actions">
-            <button type="button" class="beauty-mini primary" id="stickerBuiltinOn">开启</button>
-            <button type="button" class="beauty-mini" id="stickerBuiltinOff">关闭</button>
           </div>
         </div>
         <h3 class="beauty-inline-title">音乐账号</h3>
@@ -13924,54 +13914,6 @@ backdrop-filter: none;
     const stickerGrid = document.getElementById("stickerGrid");
     const stickerFile = document.getElementById("stickerFile");
     let stickerDeleting = false;
-    /* 自带表情：走站内资源，不占本地存储，也删不掉。分两组，别混在一起 */
-    const BUILTIN_GROUPS = [
-      { title: "软萌羊",
-        items: ["c01","c02","c03","c04","c05","c06","c07","c08","c09","c10","c11","c12","c13","c14","c15","c16","c17","c18","c19","c20"]
-          .map(n => "assets/stickers/cute/" + n + ".webp") },
-      { title: "抽象情侣",
-        items: ["l01","l02","l03","l04","l05","l06","l07","l08","l09","l10","l11","l12","l13","l14","l15","l16","l17","l18","l19","l20","l21","l22","l23","l24","l25","l26"]
-          .map(n => "assets/stickers/love/" + n + ".webp") }
-    ];
-    /* 内置表情可以在 系统 → 表情包 里关掉；关掉就只留自制 */
-    const STICKER_BUILTIN_KEY = "glassStickerBuiltin";
-    function builtinStickersOn(){
-      try { return localStorage.getItem(STICKER_BUILTIN_KEY) !== "0"; } catch (e) { return true; }
-    }
-    function setBuiltinStickers(on){
-      try { localStorage.setItem(STICKER_BUILTIN_KEY, on ? "1" : "0"); } catch (e) {}
-      if (!on && stickerTab === "builtin") stickerTab = "own";
-      syncStickerBuiltinUI();
-      renderStickerGrid();
-    }
-    function syncStickerBuiltinUI(){
-      const on = builtinStickersOn();
-      const tab = document.querySelector('[data-sticker-tab="builtin"]');
-      if (tab) tab.hidden = !on;
-      const tabsBox = document.getElementById("stickerTabs");
-      if (tabsBox) tabsBox.hidden = !on;
-      const status = document.getElementById("stickerBuiltinStatus");
-      if (status) status.textContent = on ? "当前：开启 · 软萌羊 20 张 / 抽象情侣 26 张" : "当前：已关闭，表情面板只显示自制";
-      const onBtn = document.getElementById("stickerBuiltinOn");
-      const offBtn = document.getElementById("stickerBuiltinOff");
-      if (onBtn) onBtn.classList.toggle("primary", on);
-      if (offBtn) offBtn.classList.toggle("primary", !on);
-    }
-    let stickerTab = "builtin";
-    function renderStickerTabs(){
-      const box = document.getElementById("stickerTabs");
-      if (!box) return;
-      if (!builtinStickersOn() && stickerTab === "builtin") stickerTab = "own";
-      box.querySelectorAll("[data-sticker-tab]").forEach(btn => {
-        btn.classList.toggle("on", btn.dataset.stickerTab === stickerTab);
-        btn.onclick = event => {
-          event.stopPropagation();
-          stickerTab = btn.dataset.stickerTab === "own" ? "own" : "builtin";
-          stickerDeleting = false;
-          renderStickerGrid();
-        };
-      });
-    }
     function sendSticker(src){
       if (!src) return;
       stickerPanel.hidden = true;
@@ -13982,19 +13924,6 @@ backdrop-filter: none;
     }
     function renderStickerGrid(){
       if (!stickerGrid) return;
-      renderStickerTabs();
-      if (stickerTab === "builtin") {
-        stickerGrid.innerHTML = BUILTIN_GROUPS.map(group =>
-          '<div class="sticker-group-title">' + group.title + '</div>' +
-          group.items.map(src =>
-            '<div class="sticker-item builtin" data-builtin="' + src + '"><img src="' + src + '" alt="' + group.title + '" loading="lazy" decoding="async" /></div>'
-          ).join("")
-        ).join("");
-        stickerGrid.querySelectorAll("[data-builtin]").forEach(node => {
-          node.addEventListener("click", () => sendSticker(node.dataset.builtin));
-        });
-        return;
-      }
       const items = stickerStore.map((src, index) => {
         const cls = stickerDeleting ? "sticker-item deleting" : "sticker-item";
         return `<div class="${cls}" data-sticker-index="${index}"><img src="${src}" alt="表情包" loading="lazy" decoding="async" /></div>`;
@@ -14026,19 +13955,12 @@ backdrop-filter: none;
         renderStickerGrid();
       });
     }
-    try {
-      const onBtn = document.getElementById("stickerBuiltinOn");
-      const offBtn = document.getElementById("stickerBuiltinOff");
-      if (onBtn) onBtn.addEventListener("click", event => { event.stopPropagation(); setBuiltinStickers(true); });
-      if (offBtn) offBtn.addEventListener("click", event => { event.stopPropagation(); setBuiltinStickers(false); });
-      syncStickerBuiltinUI();
-    } catch (e) {}
     document.getElementById("messageEmoji").addEventListener("click", event => {
       event.stopPropagation();
       const willOpen = stickerPanel.hidden;
       stickerPanel.hidden = !willOpen;
       messagePlusMenu.hidden = true;
-      if (willOpen) { stickerTab = builtinStickersOn() ? "builtin" : "own"; stickerDeleting = false; renderStickerGrid(); }
+      if (willOpen) { stickerDeleting = false; renderStickerGrid(); }
     });
     document.getElementById("stickerCloseBtn").addEventListener("click", () => { stickerPanel.hidden = true; });
     /* 面板一开就把桌宠收起来，关了再放回来 */
@@ -20124,6 +20046,11 @@ const makeQrMatrix = (function () {
   + '.gc-cambtns{display:flex;gap:10px;padding:14px 16px 22px}'
   + '.gc-cambtns b{flex:1;text-align:center;font-weight:400;font-size:15px;padding:13px 0;border-radius:14px;background:rgba(255,255,255,.92);color:#2f6f9e}'
   + '.gc-cambtns b#gcCamOk{background:linear-gradient(160deg,#7fc4f2,#3f96d8);color:#fff}'
+  + '.gc-pickmask{position:fixed;inset:0;z-index:99994;background:rgba(18,34,48,.38);display:flex;align-items:flex-end}'
+  + '.gc-pickbox{width:100%;background:#fbfdff;border-radius:20px 20px 0 0;padding:10px 14px 22px;font-family:"AR PL UKai CN","Noto Serif CJK SC",serif;color:#1f3c56}'
+  + '.gc-pickbox h5{margin:8px 4px 10px;font-weight:400;font-size:13px;color:#7d96ab;text-align:center}'
+  + '.gc-pickbox b{display:block;text-align:center;font-weight:400;font-size:15.5px;padding:14px 0;border-radius:14px;margin-top:8px;background:#eef6fd;color:#2b5d84}'
+  + '.gc-pickbox b.gc-pickcancel{background:#fff;border:1px solid #e2ecf4;color:#8fa7bb}'
   + '.gc-gh{background:rgba(255,255,255,.9);border:1px dashed rgba(150,185,215,.95);color:#3f6b8c}'
   + '.gc-pr{background:linear-gradient(160deg,#78b6e6,#4f8fc4);color:#fff;box-shadow:0 6px 14px rgba(79,143,196,.28)}'
   + '.gc-list{max-height:44vh;overflow-y:auto;-webkit-overflow-scrolling:touch;display:flex;flex-direction:column;gap:8px;padding-right:2px}'+ '.gc-list b{display:block;text-align:left;font-weight:400;font-size:14.5px;padding:12px 14px;border-radius:13px;background:rgba(255,255,255,.92);border:1px dashed rgba(150,185,215,.95);color:#3f6b8c;line-height:1.5}'+ '.gc-list b:active{background:#eaf5ff}'+ '.gc-sheet{position:fixed;left:0;right:0;bottom:0;top:0;z-index:99992;background:linear-gradient(175deg,#f7fbff,#e6f1fa 60%,#dcebf7);'
@@ -20420,7 +20347,24 @@ const makeQrMatrix = (function () {
     var pickBtn = document.getElementById('gcPhPick');
     if (pickBtn) pickBtn.onclick = function(){ bindPhoto(false); };
     var ph = document.getElementById('gcPh');
-    if (ph) ph.onclick = function(){ liveShot(); };
+    /* 点照片框先问一句：用相册还是用摄像头 */
+    function askPhotoWay(){
+      var oldM = document.querySelector('.gc-pickmask');
+      if (oldM && oldM.parentNode) oldM.parentNode.removeChild(oldM);
+      var mask = document.createElement('div');
+      mask.className = 'gc-pickmask';
+      mask.innerHTML = '<div class="gc-pickbox"><h5>照片从哪里来</h5>'
+        + '<b id="gcWayCam">用摄像头拍一张</b>'
+        + '<b id="gcWayLib">从相册里选</b>'
+        + '<b class="gc-pickcancel" id="gcWayCancel">不用了</b></div>';
+      document.body.appendChild(mask);
+      function close(){ if (mask.parentNode) mask.parentNode.removeChild(mask); }
+      mask.onclick = function(e){ if (e.target === mask) close(); };
+      mask.querySelector('#gcWayCancel').onclick = close;
+      mask.querySelector('#gcWayCam').onclick = function(){ close(); liveShot(); };
+      mask.querySelector('#gcWayLib').onclick = function(){ close(); bindPhoto(false); };
+    }
+    if (ph) ph.onclick = function(){ askPhotoWay(); };
     function done(kind){
       var ownEl = document.getElementById('gcOwn');
       var own = ownEl ? ownEl.value.trim() : '';
@@ -21052,9 +20996,6 @@ const makeQrMatrix = (function () {
     '外面起风了，有点凉，你那边呢。',
     '我今天也算认真活过了吧。'
   ];
-  var CM_POOL = ['嗯，看到了。','我也这么觉得。','你说得对。(｡･ω･｡)','哈哈，真的假的。','那下次一起去。','我在。','这样啊。','嗯，我记着了。'];
-  var MY_CM = ['这个我看到了。','你怎么突然发这个。','嗯，我这边也差不多。','说得挺好的。','看见啦。','我懂。'];
-  var KICK = ['见过。','路过。','留个脚印。','嗯？','在呢。','看到了。'];
   var SHARE_LINE = ['你发的那个我看到了。','刚刷到你写的那条。','你那条动态我看了两遍。','嗯，你说的那个我也想过。'];
 
 
@@ -21076,7 +21017,6 @@ const makeQrMatrix = (function () {
     search: ic('<circle cx="11" cy="11" r="7"/><path d="M16 16l4.5 4.5"/>')
   };
   var LIKERS = ['树深时见鹿','小音气泡水。','鲜血旋流.','阿绿','一只猫的下午','软糖不开心','午夜鲶鱼','蓝色小药丸','半颗橘子','一颗溏心蛋','南墙不撞','摸鱼选手','冬天的风','十七岁的雨','奶盖不加糖','懒觉冠军','两个月亮','雾里看花','屿与','柠檬不酸','今天也想睡','小满','离线状态','随便看看','在海边','云上旅人','三分钟热度','加冰不加糖','吴下阿蒙','西柚气泡','凌晨三点','半杯凉掉的茶','西窗烛','在等一场雨','咸鱼翻身中'];
-  var OTHERS_CM = ['这个我也看到了。','说得挺好的。','路过点个赞。','同意。','你们两个聊得挺热闹。','我也想去。','嗯，是这样的。','怎么突然说这个。','我也这么觉得。','下次叫上我。'];
   function hashSeed(str){
     var h = 0;
     str = String(str || '');
