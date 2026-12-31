@@ -33,7 +33,7 @@
 </script>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover" />
-  <meta name="app-version" content="20261230-148" />
+  <meta name="app-version" content="20261230-149" />
   <title>浅梦层 · 玻璃长廊传讯字卡 - 手机端陪伴聊天字卡网页</title>
   <meta name="description" content="浅梦层（玻璃长廊 · 传讯字卡）：手机端陪伴感聊天网页。导入字卡让梦角随机回话，支持字卡库分组、问卷、查岗报备、好友动态、表情包、图片、位置、网易云音乐卡片、语音通话与后台保活，所有数据只存本机，不联网上传。" />
   <meta name="keywords" content="浅梦层,玻璃长廊,传讯字卡,字卡聊天,陪伴网页,梦角,查岗,报备,好友动态,网易云音乐卡片,单文件网页,手机聊天网页" />
@@ -716,6 +716,8 @@ body{overscroll-behavior:none}
     .sticker-item{position:relative;height:76px;padding:0;border-radius:10px;overflow:hidden;background:#fff;border:1px solid rgba(120,150,180,.18);display:block}
     .sticker-x{position:absolute;right:2px;top:2px;width:17px;height:17px;border:0;border-radius:50%;background:rgba(240,246,250,.92);color:#5b7484;font-size:11px;line-height:1;display:grid;place-items:center;padding:0;box-shadow:0 1px 4px rgba(20,40,60,.18);z-index:2}
     .sticker-item.builtin img{width:100%;height:100%;object-fit:contain}
+    .sticker-lp-tip{position:fixed;left:50%;bottom:120px;transform:translateX(-50%) translateY(6px);background:rgba(36,52,68,.86);color:#fff;font-size:12.5px;padding:7px 14px;border-radius:999px;opacity:0;pointer-events:none;transition:opacity .18s,transform .18s;z-index:99999}
+    .sticker-lp-tip.on{opacity:1;transform:translateX(-50%) translateY(0)}
     .sticker-item img{position:absolute;left:0;top:0;width:100%;height:100%;object-fit:contain;background:#fff}
     .sticker-tool{position:relative;height:76px;padding:0;border-radius:10px;border:1px dashed rgba(120,160,200,.55);background:#f4faff;color:#3f6f96;font-size:30px;line-height:1;display:grid;place-items:center}
     .sticker-tool:active{background:#e8f4ff}
@@ -13958,35 +13960,98 @@ backdrop-filter: none;
       renderStickerGrid();
       try { if (typeof storageTip === "function") storageTip("删掉了，这个表情以后不再显示"); } catch (e) {}
     }
+    function stickerOrderList(){
+      try {
+        const raw = JSON.parse(localStorage.getItem("glassStickerOrder") || "[]");
+        return Array.isArray(raw) ? raw.map(String) : [];
+      } catch (e) { return []; }
+    }
+    function raiseDefaultSticker(id){
+      const list = stickerOrderList();
+      const key = String(id);
+      const i = list.indexOf(key);
+      if (i >= 0) list.splice(i, 1);
+      list.unshift(key);
+      try { localStorage.setItem("glassStickerOrder", JSON.stringify(list.slice(0, 80))); } catch (e) {}
+      renderStickerGrid();
+      stickerTipText("已置顶");
+    }
+    function raiseOwnSticker(index){
+      if (index <= 0) { stickerTipText("已经在最前面了"); return; }
+      const src = stickerStore.splice(index, 1)[0];
+      stickerStore.unshift(src);
+      saveStickers();
+      renderStickerGrid();
+      stickerTipText("已置顶");
+    }
+    function stickerTipText(txt){
+      try {
+        if (typeof storageTip === "function") { storageTip(txt); return; }
+      } catch (e) {}
+      try {
+        let tip = document.getElementById("stickerLpTip");
+        if (!tip) {
+          tip = document.createElement("div");
+          tip.id = "stickerLpTip";
+          tip.className = "sticker-lp-tip";
+          document.body.appendChild(tip);
+        }
+        tip.textContent = txt;
+        tip.classList.add("on");
+        clearTimeout(window.__stickerLpTipT);
+        window.__stickerLpTipT = setTimeout(() => tip.classList.remove("on"), 1200);
+      } catch (e) {}
+    }
+    function stickerLongPress(node, fn){
+      let timer = 0;
+      const clear = () => { if (timer) { clearTimeout(timer); timer = 0; } };
+      node.addEventListener("pointerdown", () => {
+        node.__skipClick = false;
+        clear();
+        timer = setTimeout(() => {
+          timer = 0;
+          node.__skipClick = true;
+          try { if (navigator.vibrate) navigator.vibrate(12); } catch (e) {}
+          fn();
+        }, 520);
+      });
+      ["pointerup", "pointercancel", "pointermove", "pointerleave"].forEach(ev => node.addEventListener(ev, clear));
+    }
     function renderStickerGrid(){
       if (!stickerGrid) return;
-      /* 系统默认那批：按组排在前面，右上角小叉随时能删掉 */
-      const hidden = stickerHiddenList();
-      const defGroups = [];
-      DEFAULT_STICKERS.forEach(item => {
-        if (hidden.indexOf(item.id) >= 0) return;
-        let g = defGroups.filter(x => x.title === item.g)[0];
-        if (!g) { g = { title: item.g, list: [] }; defGroups.push(g); }
-        g.list.push(item);
-      });
-      const defHtml = defGroups.map(g =>
-        '<div class="sticker-group-title">' + g.title + '</div>' +
-        g.list.map(item =>
-          '<div class="sticker-item builtin" data-default="' + item.id + '"><img src="' + item.src + '" alt="' + g.title + '" loading="lazy" decoding="async" />'
-          + '<button type="button" class="sticker-x" data-default-del="' + item.id + '" aria-label="删除">×</button></div>'
-        ).join("")
-      ).join("");
-      const ownTitle = (defGroups.length || DEFAULT_STICKERS.length) ? '<div class="sticker-group-title">我的表情</div>' : "";
+      /* 上面：自己存的表情包；下面：系统默认那批（按组排，右上角小叉能删） */
       const items = stickerStore.map((src, index) => {
         const cls = stickerDeleting ? "sticker-item deleting" : "sticker-item";
         return `<div class="${cls}" data-sticker-index="${index}"><img src="${src}" alt="表情包" loading="lazy" decoding="async" /></div>`;
       }).join("");
       const empty = stickerStore.length ? "" : '<div class="sticker-empty">点下面的「＋」可以从本地上传自己的表情</div>';
-      stickerGrid.innerHTML = defHtml + ownTitle + empty + items +
+      const ownHtml = '<div class="sticker-group-title">我的表情</div>' + empty + items +
         '<button type="button" class="sticker-tool" data-sticker-add="1" aria-label="添加表情包">＋</button>' +
         '<button type="button" class="sticker-tool' + (stickerDeleting ? " on" : "") + '" data-sticker-del="1" aria-label="删除表情包">－</button>';
+
+      const hidden = stickerHiddenList();
+      const order = stickerOrderList();
+      const defGroups = [];
+      DEFAULT_STICKERS.forEach((item, idx) => {
+        if (hidden.indexOf(item.id) >= 0) return;
+        let g = defGroups.filter(x => x.title === item.g)[0];
+        if (!g) { g = { title: item.g, list: [] }; defGroups.push(g); }
+        const oi = order.indexOf(item.id);
+        g.list.push({ item: item, rank: oi >= 0 ? oi : 999 + idx });
+      });
+      const defHtml = defGroups.map(g =>
+        '<div class="sticker-group-title">' + g.title + '</div>' +
+        g.list.sort((a, b) => a.rank - b.rank).map(one =>
+          '<div class="sticker-item builtin" data-default="' + one.item.id + '"><img src="' + one.item.src + '" alt="' + g.title + '" loading="lazy" decoding="async" />'
+          + '<button type="button" class="sticker-x" data-default-del="' + one.item.id + '" aria-label="删除">×</button></div>'
+        ).join("")
+      ).join("");
+
+      stickerGrid.innerHTML = ownHtml + defHtml;
+
       stickerGrid.querySelectorAll("[data-sticker-index]").forEach(node => {
         node.addEventListener("click", () => {
+          if (node.__skipClick) { node.__skipClick = false; return; }
           const index = Number(node.dataset.stickerIndex);
           const src = stickerStore[index];
           if (!src) return;
@@ -13998,6 +14063,7 @@ backdrop-filter: none;
           }
           sendSticker(src);
         });
+        stickerLongPress(node, () => raiseOwnSticker(Number(node.dataset.stickerIndex)));
       });
       stickerGrid.querySelectorAll("[data-default-del]").forEach(btn => {
         btn.addEventListener("click", event => {
@@ -14007,12 +14073,14 @@ backdrop-filter: none;
       });
       stickerGrid.querySelectorAll("[data-default]").forEach(node => {
         node.addEventListener("click", event => {
+          if (node.__skipClick) { node.__skipClick = false; return; }
           if (event.target.closest("[data-default-del]")) return;
           const item = DEFAULT_STICKERS.filter(x => x.id === node.dataset.default)[0];
           if (!item) return;
           if (stickerDeleting) { hideDefaultSticker(item.id); return; }
           sendSticker(item.src);
         });
+        stickerLongPress(node, () => raiseDefaultSticker(node.dataset.default));
       });
       const addBtn = stickerGrid.querySelector("[data-sticker-add]");
       if (addBtn) addBtn.addEventListener("click", event => { event.stopPropagation(); stickerFile.click(); });
