@@ -33,7 +33,7 @@
 </script>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover" />
-  <meta name="app-version" content="20261230-151" />
+  <meta name="app-version" content="20261230-152" />
   <title>浅梦层 · 玻璃长廊传讯字卡 - 手机端陪伴聊天字卡网页</title>
   <meta name="description" content="浅梦层（玻璃长廊 · 传讯字卡）：手机端陪伴感聊天网页。导入字卡让梦角随机回话，支持字卡库分组、问卷、查岗报备、好友动态、表情包、图片、位置、网易云音乐卡片、语音通话与后台保活，所有数据只存本机，不联网上传。" />
   <meta name="keywords" content="浅梦层,玻璃长廊,传讯字卡,字卡聊天,陪伴网页,梦角,查岗,报备,好友动态,网易云音乐卡片,单文件网页,手机聊天网页" />
@@ -2222,9 +2222,9 @@ html.dream-ui .message-topbar-profile *{background-color:transparent !important;
       <div class="message-size-card night-card" id="chatNoteCard">
         <div class="night-head">
           <div class="message-size-title">聊天小注</div>
-          <button type="button" id="chatNoteToggle" class="night-switch" role="switch" aria-checked="true" aria-label="聊天小注"><i></i></button>
+          <button type="button" id="chatNoteToggle" class="night-switch" role="switch" aria-checked="false" aria-label="聊天小注"><i></i></button>
         </div>
-        <p class="night-tip">偶尔有几句他发的句子下面会多一行浅灰小字，给这句补一句旁注（这句只说了一半、不是他的原话这种），我发的不加。灵感来自学英语老师。</p>
+        <p class="night-tip">默认是<b>关着</b>的。打开后，偶尔有几句他发的句子下面会多一行浅灰小字，给这句补一句旁注（这句只说了一半这种），我发的不加。不想看就把它关掉。</p>
         <label class="message-background-tip" style="display:block;margin:12px 0 6px;">出现在句子下面的概率（0 就是不出现，默认 12）</label>
         <div style="display:flex;align-items:center;gap:10px;">
           <input class="message-name-input" id="chatNotePct" type="number" min="0" max="100" step="5" inputmode="numeric" style="margin-bottom:0;width:96px;text-align:center;" />
@@ -10634,7 +10634,8 @@ backdrop-filter: none;
     const NOTE_OFF_KEY = "glassChatNoteOff";
     const NOTE_PCT_KEY = "glassChatNotePct";
     function chatNoteEnabled(){
-      try { return localStorage.getItem(NOTE_OFF_KEY) !== "1"; } catch (e) { return true; }
+      /* 默认关：只有在这个卡片里手动打开才会出现小注，免得句子里忽然多一行看不懂的字 */
+      try { return localStorage.getItem(NOTE_OFF_KEY) === "0"; } catch (e) { return false; }
     }
     function chatNotePct(){
       try {
@@ -10702,7 +10703,7 @@ backdrop-filter: none;
       noteResetEl.addEventListener("click", () => {
         try {
           localStorage.setItem(NOTE_PCT_KEY, "12");
-          localStorage.setItem(NOTE_OFF_KEY, "0");
+          localStorage.setItem(NOTE_OFF_KEY, "1");
         } catch (e) {}
         syncChatNoteCard();
         refreshChatNotes();
@@ -11994,8 +11995,8 @@ backdrop-filter: none;
     function attachChatNote(row, msg){
       if (!msg || msg.type !== "text") return;
       try {
-        if (localStorage.getItem("glassChatNoteOff") === "1") return;
-        var pct = 12;
+        if (typeof chatNoteEnabled === "function" ? !chatNoteEnabled() : localStorage.getItem("glassChatNoteOff") === "1") return;
+        var pct = (typeof chatNotePct === "function") ? chatNotePct() : 12;
         try { var pr = localStorage.getItem("glassChatNotePct"); if (pr !== null && pr !== "") { var pv = Number(pr); if (isFinite(pv)) pct = Math.max(0, Math.min(100, Math.round(pv))); } } catch (e2) {}
         if (pct <= 0) return;
         var seed = chatNoteSeed(msg.id);
