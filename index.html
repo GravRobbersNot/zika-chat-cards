@@ -33,7 +33,7 @@
 </script>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover" />
-  <meta name="app-version" content="20261230-141" />
+  <meta name="app-version" content="20261230-142" />
   <title>浅梦层 · 玻璃长廊传讯字卡 - 手机端陪伴聊天字卡网页</title>
   <meta name="description" content="浅梦层（玻璃长廊 · 传讯字卡）：手机端陪伴感聊天网页。导入字卡让梦角随机回话，支持字卡库分组、问卷、查岗报备、好友动态、表情包、图片、位置、网易云音乐卡片、语音通话与后台保活，所有数据只存本机，不联网上传。" />
   <meta name="keywords" content="浅梦层,玻璃长廊,传讯字卡,字卡聊天,陪伴网页,梦角,查岗,报备,好友动态,网易云音乐卡片,单文件网页,手机聊天网页" />
@@ -17190,12 +17190,49 @@ backdrop-filter: none;
         if (t && /正在验证|还在验证/.test(t.textContent)) { btn.disabled = false; msg("没有响应，请再点一次进入", false); }
       }
     }, 4000);
+    /* 输密钥前先确认页面是不是最新：对方手机上常是旧缓存，
+       旧代码里没有新密钥，输对了也会被判定「不对/用过」 */
+    function checkFresh(cb){
+      var mine = "";
+      try { mine = (document.querySelector('meta[name="app-version"]') || {}).content || ""; } catch (e) {}
+      if (!mine) { cb(); return; }
+      var done = false;
+      function fin(){ if (done) return; done = true; cb(); }
+      var timer = setTimeout(fin, 2200);
+      fetch("version.json?gate=" + Date.now(), { cache: "no-store" })
+        .then(function(r){ return r.json(); })
+        .then(function(d){
+          var far = String((d && d.v) || "");
+          if (far && far > mine && sessionStorage.getItem("glassGateReloaded") !== "1") {
+            sessionStorage.setItem("glassGateReloaded", "1");
+            msg("页面是旧版（" + mine + " → " + far + "），正在更新…", true);
+            setTimeout(function(){
+              try {
+                var u = new URL(location.href);
+                u.searchParams.set("_u", far);
+                location.replace(u.toString());
+              } catch (e) { location.reload(); }
+            }, 800);
+            return;
+          }
+          sessionStorage.setItem("glassGateFreshChecked", "1");
+          clearTimeout(timer); fin();
+        })
+        .catch(function(){ clearTimeout(timer); fin(); });
+    }
     var rawSubmit = submit;
     submit = function(){
-      try { rawSubmit(); }
-      catch(err) {
-        try { btn.disabled = false; msg("出错了：" + err.message + "（可截图发我）", false); } catch(e) {}
-      }
+      if (btn && btn.disabled) return;
+      btn.disabled = true;
+      msg("正在核对版本…");
+      checkFresh(function(){
+        try {
+          btn.disabled = false;
+          rawSubmit();
+        } catch(err) {
+          try { btn.disabled = false; msg("出错了：" + err.message + "（可截图发我）", false); } catch(e) {}
+        }
+      });
     };
     if (input) {
       try {
