@@ -33,7 +33,7 @@
 </script>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover" />
-  <meta name="app-version" content="20270101-161" />
+  <meta name="app-version" content="20270101-162" />
   <title>浅梦层 · 玻璃长廊传讯字卡 - 手机端陪伴聊天字卡网页</title>
   <meta name="description" content="浅梦层（玻璃长廊 · 传讯字卡）：手机端陪伴感聊天网页。导入字卡让梦角随机回话，支持字卡库分组、问卷、查岗报备、好友动态、表情包、图片、位置、网易云音乐卡片、语音通话与后台保活，所有数据只存本机，不联网上传。" />
   <meta name="keywords" content="浅梦层,玻璃长廊,传讯字卡,字卡聊天,陪伴网页,梦角,查岗,报备,好友动态,网易云音乐卡片,单文件网页,手机聊天网页" />
@@ -610,6 +610,19 @@ body{overscroll-behavior:none}
     body[data-bubble-preset="wechat"] .message-chat-row.voice-row.mine .message-chat-bubble::after{background:#95EC69!important}
     body[data-bubble-preset="wechat"] .message-chat-row.voice-row.mine .chat-voice-note{color:#3f5b25}
     body[data-bubble-preset="wechat"] .message-chat-row.voice-row .message-chat-bubble{border-radius:6px!important}
+    /* 聊天里的塔罗牌：一面牌背、点一下翻开显示牌义 */
+    .chat-tarot{width:186px;border-radius:12px;padding:14px 14px 13px;background:linear-gradient(160deg,#3b3358,#221d33);color:#f3ecff;box-shadow:0 10px 26px rgba(30,24,50,.34);cursor:pointer;-webkit-user-select:none;user-select:none;text-align:center}
+    .chat-tarot .ct-back{display:flex;flex-direction:column;align-items:center;gap:6px}
+    .chat-tarot .ct-back i{font-size:20px;color:#d9c8ff;font-style:normal;letter-spacing:.2em}
+    .chat-tarot .ct-back b{font-size:13px;letter-spacing:.24em;font-weight:600}
+    .chat-tarot .ct-back em{font-size:11px;font-style:normal;color:#b9aad6;letter-spacing:.08em}
+    .chat-tarot .ct-front{display:none}
+    .chat-tarot.on{background:linear-gradient(160deg,#fffdf6,#f4e9cf);color:#40331f}
+    .chat-tarot.on .ct-back{display:none}
+    .chat-tarot.on .ct-front{display:flex;flex-direction:column;gap:5px}
+    .chat-tarot .ct-name{font-size:14px;font-weight:700;letter-spacing:.06em}
+    .chat-tarot .ct-orient{font-size:11px;color:#a1703b;letter-spacing:.14em}
+    .chat-tarot .ct-word{font-size:12.5px;font-style:normal;line-height:1.6;color:#5c4a2e}
     /* 语音气泡也要有微信那个小尾巴 */
     body[data-bubble-preset="wechat"] .message-chat-row.voice-row .message-chat-bubble::after{content:"";display:block;position:absolute;top:15px;left:-7px;width:8px;height:11px;margin-top:0;background:#FFFFFF;z-index:1;display:block!important;-webkit-clip-path:polygon(100% 0,100% 100%,0% 50%);clip-path:polygon(100% 0,100% 100%,0% 50%)}
     body[data-bubble-preset="wechat"] .message-chat-row.voice-row.mine .message-chat-bubble::after{left:auto;right:-7px;transform:scaleX(-1);background:#95EC69;-webkit-clip-path:polygon(100% 0,100% 100%,0% 50%);clip-path:polygon(100% 0,100% 100%,0% 50%)}
@@ -3224,6 +3237,14 @@ html.dream-ui .message-topbar-profile *{background-color:transparent !important;
           </div>
           <p class="reply-hint">约每 30 分钟，他有这个概率发一句「要不要一起工作 / 睡觉 / 学习」，你点进来就能直接开始计时。填 0 就不发。</p>
         </div>
+        <div class="message-size-card" data-reply-card="tarot">
+          <div class="reply-line">
+            <span>发塔罗牌概率</span>
+            <input class="reply-num" id="replyTarotChanceInput" type="number" inputmode="numeric" min="0" max="100" step="5" value="8" aria-label="发塔罗牌概率" />
+            <span>%</span>
+          </div>
+          <p class="reply-hint">命中他会随手抽一张塔罗牌发过来（78 张里任意一张，正位逆位都可能）。点一下牌就翻开，只看这张牌的主要意思，不做解答。填 0 就是不发。</p>
+        </div>
         <div class="reply-actions">
           <button type="button" class="reply-save" id="replySave">✓ 保存</button>
           <button type="button" class="reply-reset" id="replyReset">× 恢复默认</button>
@@ -5135,7 +5156,7 @@ backdrop-filter: none;
     const replySearch = document.getElementById("replySearch");
     const replySearchResult = document.getElementById("replySearchResult");
     const replyContent = document.getElementById("replyContent");
-    const defaultReplyPrefs = { enabled: true, minDelay: 20, maxDelay: 40, minCount: 1, maxCount: 1, cardChance: 90, imageChance: 5, stickerChance: 5, phoneChance: 10, quizChance: 8, musicChance: 6, inviteChance: 45, locationChance: 12, hangupChance: 20, patChance: 6, activeMin: 30, activeMax: 90, activeChance: 40, activeScope: "one", activeTargets: [], slackChance: 10, companionChance: 6, qqChance: 8, spliceChance: 0, spliceMin: 2, spliceMax: 5, quoteOn: false, quoteChance: 20 };
+    const defaultReplyPrefs = { enabled: true, minDelay: 20, maxDelay: 40, minCount: 1, maxCount: 1, cardChance: 90, imageChance: 5, stickerChance: 5, phoneChance: 10, quizChance: 8, musicChance: 6, inviteChance: 45, locationChance: 12, hangupChance: 20, patChance: 6, activeMin: 30, activeMax: 90, activeChance: 40, activeScope: "one", activeTargets: [], slackChance: 10, companionChance: 6, qqChance: 8, spliceChance: 0, spliceMin: 2, spliceMax: 5, quoteOn: false, quoteChance: 20, tarotChance: 8 };
     const replyPrefs = Object.assign({}, defaultReplyPrefs);
     try {
       const savedReply = JSON.parse(localStorage.getItem("glassReplyPrefs") || "null");
@@ -5273,6 +5294,7 @@ backdrop-filter: none;
       setReplyInput("replyActiveMaxInput", replyPrefs.activeMax);
       setReplyInput("replyActiveChanceInput", replyPrefs.activeChance);
       setReplyInput("replySlackChanceInput", replyPrefs.slackChance);
+      setReplyInput("replyTarotChanceInput", replyPrefs.tarotChance);
       setReplyInput("replyCompanionChanceInput", replyPrefs.companionChance);
       syncActiveScopeUI();
       const toggle = document.getElementById("replyToggleBtn");
@@ -5370,7 +5392,8 @@ backdrop-filter: none;
       ["replyActiveMaxInput", "activeMax", 90, 99999, 1],
       ["replyActiveChanceInput", "activeChance", 40, 100, 0],
       ["replySlackChanceInput", "slackChance", 10, 100, 0],
-      ["replyCompanionChanceInput", "companionChance", 6, 100, 0]
+      ["replyCompanionChanceInput", "companionChance", 6, 100, 0],
+      ["replyTarotChanceInput", "tarotChance", 8, 100, 0]
     ];
     replyInputMap.forEach(([id, key, fallback, max, min]) => {
       const input = document.getElementById(id);
@@ -5735,6 +5758,17 @@ backdrop-filter: none;
     let unreadSuppressId = "";
     function bumpUnread(chatId){
       if (!chatId) return;
+      const key0 = String(chatId);
+      /* 聊天页正开着、而且就是当前这个聊天：消息直接铺在我眼前，那就等于我已经看过了，
+         不许再加红点（以前这里要看「屏幕正中有没有整屏弹层」，表情面板/小人/通话一开就误判成没看，
+         于是退出去还挂着一个红点，非得再点进来才消）。 */
+      try {
+        const p = document.getElementById("messageBlankPage");
+        if (p && p.classList.contains("show") && String(currentChatId) === key0 && !appBackgrounded()) {
+          if (unreadStore[key0]) { delete unreadStore[key0]; saveUnread(); refreshUnreadUI(); }
+          return;
+        }
+      } catch (e) {}
       if (String(chatId) === unreadSuppressId) return;
       if (isViewingChat(chatId)) return;
       const key = String(chatId);
@@ -5832,7 +5866,7 @@ backdrop-filter: none;
       list.push({
         id: "m_" + Date.now() + "_" + Math.random().toString(36).slice(2, 8),
         role: message.role === "mine" ? "mine" : "contact",
-        type: ["image", "sticker", "video", "pat", "slack", "place", "placereq", "qqface", "quiz", "voice", "music"].indexOf(message.type) >= 0 ? message.type : "text",
+        type: ["image", "sticker", "video", "pat", "slack", "place", "placereq", "qqface", "quiz", "voice", "music", "tarot"].indexOf(message.type) >= 0 ? message.type : "text",
         text: String(message.text || ""),
         src: String(message.src || ""),
         place: String(message.place || ""),
@@ -5848,6 +5882,11 @@ backdrop-filter: none;
         invite: message.invite ? true : undefined,
         joined: message.joined ? true : undefined,
         byName: message.byName ? String(message.byName).slice(0, 30) : undefined,
+        cardName: message.cardName ? String(message.cardName).slice(0, 30) : undefined,
+        sym: message.sym ? String(message.sym).slice(0, 4) : undefined,
+        word: message.word ? String(message.word).slice(0, 40) : undefined,
+        orient: message.orient === "rev" ? "rev" : (message.orient ? "up" : undefined),
+        revealed: message.revealed ? true : undefined,
         sender: senderId || undefined,
         time: new Date().toISOString(),
         spliced: message.spliced ? 1 : 0,
@@ -6297,6 +6336,12 @@ backdrop-filter: none;
         }, musicDelay);
         if (Array.isArray(replyTimers)) replyTimers.push(mt);
       }
+      const tarotChanceNow = Number(replyPrefs.tarotChance) || 0;
+      if (room > 0 && tarotChanceNow > 0 && Math.random() * 100 < tarotChanceNow) {
+        room--;
+        const tarotTimerId = setTimeout(() => { pushTarotFromContact(chatId); }, delay + randomInt(900, 2600));
+        if (Array.isArray(replyTimers)) replyTimers.push(tarotTimerId);
+      }
       const phoneChance = Number(replyPrefs.phoneChance) || 0;
       // 电话是低频事件：按「概率越低，冷却越长」限制，避免连发几条就一通
       let lastCallAt = 0;
@@ -6337,6 +6382,28 @@ backdrop-filter: none;
       } catch (e) {}
     }
     window.pushMusicFromContact = pushMusicFromContact;
+
+    /** 他随手抽一张塔罗牌发到聊天：只带牌名、正逆位和这张牌的主要意思，不做解答 */
+    function pushTarotFromContact(chatIdArg){
+      try {
+        const pick = window.__glassTarotRandom ? window.__glassTarotRandom() : null;
+        if (!pick) return;
+        const targetChat = String(chatIdArg || currentChatId || "");
+        appendChatMessage(targetChat, {
+          role: "contact",
+          type: "tarot",
+          cardName: pick.name,
+          sym: pick.sym,
+          word: pick.word,
+          orient: pick.orient,
+          sender: eventSenderFor(targetChat),
+          text: ""
+        });
+        try { renderChatMessages(); } catch (e) {}
+        if (typeof playReceiveSound === "function") { try { playReceiveSound(); } catch (e) {} }
+      } catch (e) {}
+    }
+    window.pushTarotFromContact = pushTarotFromContact;
 
     /** 我从音乐页把一首歌推给当前聊天（歌单里的、每日推荐里的都走这里） */
     window.__glassPushMusic = function (payload) {
@@ -8195,6 +8262,7 @@ backdrop-filter: none;
       if (message.type === "video") return "[视频]";
       if (message.type === "pat") return message.text || "拍了拍你";
       if (message.type === "slack") return "[摸鱼小记]" + (message.place ? " · " + message.place : "");
+      if (message.type === "tarot") return "[塔罗牌] " + (message.cardName || "") + (message.orient === "rev" ? " 逆位" : " 正位");
       if (message.type === "qqface") return "[QQ 人] " + String(message.text || "").slice(0, 40);
       return String(message.text || "收到一条新消息").slice(0, 80);
     }
@@ -12142,6 +12210,11 @@ backdrop-filter: none;
           + '<div class="chat-music-info"><b></b><em></em></div></div>'
           + (msg.invite ? '<button class="chat-music-invite" type="button">一起听</button>' : '')
           + '</div>';
+      } else if (msg.type === "tarot") {
+        media = '<div class="chat-tarot" data-tarot="1">'
+          + '<div class="ct-back"><i>✦</i><b>塔罗牌</b><em>点一下翻开</em></div>'
+          + '<div class="ct-front"><b class="ct-name"></b><span class="ct-orient"></span><em class="ct-word"></em></div>'
+          + '</div>';
       } else if (msg.type === "qqface") {
         media = '<div class="chat-qqface">' + qqAvatarMarkup(msg.face || "smile", 92) + '</div>';
       } else if (msg.type === "video") {
@@ -12224,6 +12297,23 @@ backdrop-filter: none;
           ib.dataset.songName = msg.songName || "";
           ib.dataset.songArtist = msg.songArtist || "";
           if (msg.joined) { ib.textContent = "点一下，一起听"; ib.disabled = false; if (msg.byName) ib.dataset.withName = msg.byName; }
+        }
+      }
+      if (msg.type === "tarot") {
+        const box = row.querySelector(".chat-tarot");
+        if (box) {
+          const nm = box.querySelector(".ct-name");
+          if (nm) nm.textContent = String(msg.sym || "✦") + " " + String(msg.cardName || "塔罗牌");
+          const or = box.querySelector(".ct-orient");
+          if (or) or.textContent = msg.orient === "rev" ? "逆位" : "正位";
+          const wd = box.querySelector(".ct-word");
+          if (wd) wd.textContent = String(msg.word || "");
+          if (msg.revealed) box.classList.add("on");
+          box.addEventListener("click", () => {
+            box.classList.toggle("on");
+            msg.revealed = box.classList.contains("on");
+            try { saveMessageHistory(true); } catch (e) {}
+          });
         }
       }
       if (msg.type === "quiz") {
@@ -14338,7 +14428,8 @@ backdrop-filter: none;
       const files = [...(wordImageFile.files || [])];
       for (const file of files) {
         if (!file.type.startsWith("image/")) continue;
-        const dataUrl = await compressImageFile(file, 620, 0.8);
+        /* 以前最长边只压到 620，手机上铺满整行会被放大，看着特别糊；现在留到 1280 */
+        const dataUrl = await compressImageFile(file, 1280, 0.86);
         const list = wordImageList();
         if (dataUrl && !list.includes(dataUrl)) list.push(dataUrl);
       }
@@ -14859,6 +14950,14 @@ backdrop-filter: none;
       });
     });
     const TAROT_DECK = TAROT_MAJOR.concat(TAROT_MINOR);
+    /* 聊天里随手抽一张：只要牌名、正逆位和这张牌的主要意思，不做解答 */
+    window.__glassTarotRandom = function(){
+      try {
+        const card = TAROT_DECK[Math.floor(Math.random() * TAROT_DECK.length)] || TAROT_DECK[0];
+        const rev = Math.random() < 0.5;
+        return { name: card.name, sym: card.sym, word: card.word, orient: rev ? "rev" : "up" };
+      } catch (e) { return null; }
+    };
 
     function tarotLoadSettings(){
       try {
@@ -17524,10 +17623,21 @@ backdrop-filter: none;
   (function keyboardGuard(){
     const vv = window.visualViewport;
     const root = document.documentElement;
+    /* 只有在真的有个输入框聚焦、而且可视高度确实矮下去一大截时，才算键盘弹起来了。
+       以前光看高度差：浏览器地址栏一收一放就被误判成键盘常开，body.kb-open 挂着，
+       页面高度被 --app-h 压短，换到下一个页面底部就会露出上一个页面的内容。 */
+    const editableFocused = () => {
+      try {
+        const el = document.activeElement;
+        if (!el) return false;
+        const tag = String(el.tagName || "").toUpperCase();
+        return tag === "INPUT" || tag === "TEXTAREA" || el.isContentEditable === true;
+      } catch (e) { return false; }
+    };
     const apply = () => {
       const h = vv ? Math.round(vv.height) : window.innerHeight;
       root.style.setProperty("--app-h", h + "px");
-      const open = vv ? (window.innerHeight - vv.height > 120) : false;
+      const open = (vv && editableFocused()) ? (window.innerHeight - vv.height > 120) : false;
       document.body.classList.toggle("kb-open", open);
       if (open && vv) {
         root.style.setProperty("--app-top", Math.round(vv.offsetTop) + "px");
@@ -17542,7 +17652,7 @@ backdrop-filter: none;
       clearTimeout(settleTimer);
       settleTimer = setTimeout(function(){
         const h = vv ? Math.round(vv.height) : window.innerHeight;
-        const open = vv ? (window.innerHeight - vv.height > 120) : false;
+        const open = (vv && editableFocused()) ? (window.innerHeight - vv.height > 120) : false;
         if (!open && lastApplied && Math.abs(h - lastApplied) < 12) return; // 小幅抖动不动
         lastApplied = h;
         apply();
@@ -17553,6 +17663,18 @@ backdrop-filter: none;
       vv.addEventListener("scroll", settleApply);
     }
     window.addEventListener("resize", settleApply);
+    /* 手指点到别处、输入框失焦：立刻把键盘态撤掉，页面恢复整屏 */
+    document.addEventListener("focusout", () => setTimeout(apply, 120), true);
+    /* 兜底：键盘态挂着、可又没有任何输入框在聚焦 —— 每秒查一次，直接撤掉，页面恢复整屏 */
+    setInterval(function(){
+      try { if (document.body.classList.contains("kb-open") && !editableFocused()) apply(); } catch (e) {}
+    }, 1200);
+    document.addEventListener("touchstart", function(e){
+      if (!document.body.classList.contains("kb-open")) return;
+      const t = e.target;
+      if (t && t.closest && t.closest("input,textarea,[contenteditable=true]")) return;
+      setTimeout(apply, 60);
+    }, true);
     window.addEventListener("orientationchange", () => setTimeout(apply, 260));
   })();
   (function bootSplashControl(){
@@ -21430,7 +21552,7 @@ const makeQrMatrix = (function () {
   + '.fm-pname b{display:block;font-weight:400;font-size:13.5px;color:#2f3b45;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}'
   + '.fm-pname span{font-size:11px;color:#9aa7b2}'
   + '.fm-text{font-size:14.5px;line-height:1.75;color:#2b3640;margin:10px 0 0;word-break:break-word;white-space:pre-wrap}'
-  + '.fm-img{width:100%;border-radius:4px;margin-top:10px;display:block;max-height:62vh;object-fit:cover}'
+  + '.fm-img{width:100%;border-radius:12px;margin-top:10px;display:block;max-height:70vh;object-fit:cover;background:#eef1f5}'
   + '.fm-meta{display:flex;align-items:center;justify-content:space-between;margin-top:11px;font-size:11.5px;color:#93a1ad;gap:8px}'
   + '.fm-meta .l{display:flex;align-items:center;gap:9px;min-width:0;overflow:hidden}'
   + '.fm-meta .r{display:flex;align-items:center;gap:13px;font-size:12.5px;color:#5f6e7b;flex:0 0 auto}'
