@@ -33,7 +33,7 @@
 </script>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover" />
-  <meta name="app-version" content="20270101-170" />
+  <meta name="app-version" content="20270101-171" />
   <title>浅梦层 · 玻璃长廊传讯字卡 - 手机端陪伴聊天字卡网页</title>
   <meta name="description" content="浅梦层（玻璃长廊 · 传讯字卡）：手机端陪伴感聊天网页。导入字卡让梦角随机回话，支持字卡库分组、问卷、查岗报备、好友动态、表情包、图片、位置、网易云音乐卡片、语音通话与后台保活，所有数据只存本机，不联网上传。" />
   <meta name="keywords" content="浅梦层,玻璃长廊,传讯字卡,字卡聊天,陪伴网页,梦角,查岗,报备,好友动态,网易云音乐卡片,单文件网页,手机聊天网页" />
@@ -12540,6 +12540,21 @@ backdrop-filter: none;
               return;
             }
             audio = new Audio(url);
+            audio.volume = 1;
+            try { audio.setAttribute("playsinline", ""); } catch (e) {}
+            /* 这段语音再抬一档：手机外放小，原始录音听不清 */
+            try {
+              const ctx = getAudioCtx();
+              if (ctx && !audio.__lifted) {
+                try { if (ctx.state === "suspended") ctx.resume(); } catch (e) {}
+                const srcNode = ctx.createMediaElementSource(audio);
+                const gainNode = ctx.createGain();
+                gainNode.gain.value = 1.9;
+                srcNode.connect(gainNode);
+                gainNode.connect(ctx.destination);
+                audio.__lifted = true;
+              }
+            } catch (e) {}
             vBtn.classList.add("playing");
             audio.onended = () => vBtn.classList.remove("playing");
             audio.onerror = () => vBtn.classList.remove("playing");
@@ -12810,6 +12825,7 @@ backdrop-filter: none;
     function stopVoiceStream(){
       try { if (voiceStream) voiceStream.getTracks().forEach(t => t.stop()); } catch (e) {}
       voiceStream = null;
+      try { releaseVoiceLift(); } catch (e) {}
     }
     function setVoiceMode(on){
       voiceModeOn = !!on;
@@ -12857,6 +12873,7 @@ backdrop-filter: none;
       }
       voiceChunks = [];
       voiceCancelled = false;
+      voiceRec_stream = null;
       voiceStartedAt = Date.now();
       voiceRec.ondataavailable = ev => { if (ev.data && ev.data.size) voiceChunks.push(ev.data); };
       voiceRec.onstop = () => { finishVoiceRecord(); };
@@ -12901,6 +12918,43 @@ backdrop-filter: none;
         if (voiceRec && !pressActiveVoice) releaseMic();
       } catch (e) {}
     }, 2000);
+    let voiceRec_stream = null;
+    let voiceLiftNodes = null;
+    /* 手机外放听自己刚录的语音总是很小，这里先给麦克风那一路加一档增益再录 */
+    function liftVoiceStream(stream){
+      try {
+        const ctx = getAudioCtx();
+        if (!ctx || !stream) return stream;
+        const src = ctx.createMediaStreamSource(stream);
+        const gain = ctx.createGain();
+        gain.gain.value = 2.6;
+        const dest = ctx.createMediaStreamDestination();
+        let tail = gain;
+        try {
+          const comp = ctx.createDynamicsCompressor();
+          comp.threshold.value = -18;
+          comp.knee.value = 12;
+          comp.ratio.value = 4;
+          comp.attack.value = 0.006;
+          comp.release.value = 0.22;
+          gain.connect(comp);
+          tail = comp;
+        } catch (e) {}
+        src.connect(gain);
+        tail.connect(dest);
+        voiceLiftNodes = { src, gain, dest };
+        return dest.stream;
+      } catch (e) { return stream; }
+    }
+    function releaseVoiceLift(){
+      try {
+        if (voiceLiftNodes) {
+          ["src","gain","dest"].forEach(k => { try { voiceLiftNodes[k].disconnect(); } catch (e) {} });
+        }
+      } catch (e) {}
+      voiceLiftNodes = null;
+      voiceRec_stream = null;
+    }
     function endVoiceRecord(cancel){
       if (!voiceRec) return;
       voiceCancelled = !!cancel;
