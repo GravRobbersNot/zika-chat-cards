@@ -33,7 +33,7 @@
 </script>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover" />
-  <meta name="app-version" content="20270101-166" />
+  <meta name="app-version" content="20270101-167" />
   <title>浅梦层 · 玻璃长廊传讯字卡 - 手机端陪伴聊天字卡网页</title>
   <meta name="description" content="浅梦层（玻璃长廊 · 传讯字卡）：手机端陪伴感聊天网页。导入字卡让梦角随机回话，支持字卡库分组、问卷、查岗报备、好友动态、表情包、图片、位置、网易云音乐卡片、语音通话与后台保活，所有数据只存本机，不联网上传。" />
   <meta name="keywords" content="浅梦层,玻璃长廊,传讯字卡,字卡聊天,陪伴网页,梦角,查岗,报备,好友动态,网易云音乐卡片,单文件网页,手机聊天网页" />
@@ -3238,14 +3238,6 @@ html.dream-ui .message-topbar-profile *{background-color:transparent !important;
           </div>
           <p class="reply-hint">约每 30 分钟，他有这个概率发一句「要不要一起工作 / 睡觉 / 学习」，你点进来就能直接开始计时。填 0 就不发。</p>
         </div>
-        <div class="message-size-card" data-reply-card="tarot">
-          <div class="reply-line">
-            <span>发塔罗牌概率</span>
-            <input class="reply-num" id="replyTarotChanceInput" type="number" inputmode="numeric" min="0" max="100" step="5" value="8" aria-label="发塔罗牌概率" />
-            <span>%</span>
-          </div>
-          <p class="reply-hint">跟发字卡一样，命中就在这条回复里直接混一张塔罗牌发过来（78 张里任意一张，正位逆位都可能），牌上只写这张牌的主要意思，不做解答。填 0 就是不发。字卡库最上面那一排也有一个「塔罗牌」开关，就是这一项的开关。</p>
-        </div>
         <div class="reply-actions">
           <button type="button" class="reply-save" id="replySave">✓ 保存</button>
           <button type="button" class="reply-reset" id="replyReset">× 恢复默认</button>
@@ -5157,25 +5149,14 @@ backdrop-filter: none;
     const replySearch = document.getElementById("replySearch");
     const replySearchResult = document.getElementById("replySearchResult");
     const replyContent = document.getElementById("replyContent");
-    const defaultReplyPrefs = { enabled: true, minDelay: 20, maxDelay: 40, minCount: 1, maxCount: 1, cardChance: 90, imageChance: 5, stickerChance: 5, phoneChance: 10, quizChance: 8, musicChance: 6, inviteChance: 45, locationChance: 12, hangupChance: 20, patChance: 6, activeMin: 30, activeMax: 90, activeChance: 40, activeScope: "one", activeTargets: [], slackChance: 10, companionChance: 6, qqChance: 8, spliceChance: 0, spliceMin: 2, spliceMax: 5, quoteOn: false, quoteChance: 20, tarotChance: 8 };
+    const defaultReplyPrefs = { enabled: true, minDelay: 20, maxDelay: 40, minCount: 1, maxCount: 1, cardChance: 90, imageChance: 5, stickerChance: 5, phoneChance: 10, quizChance: 8, musicChance: 6, inviteChance: 45, locationChance: 12, hangupChance: 20, patChance: 6, activeMin: 30, activeMax: 90, activeChance: 40, activeScope: "one", activeTargets: [], slackChance: 10, companionChance: 6, qqChance: 8, spliceChance: 0, spliceMin: 2, spliceMax: 5, quoteOn: false, quoteChance: 20 };
     const replyPrefs = Object.assign({}, defaultReplyPrefs);
     try {
       const savedReply = JSON.parse(localStorage.getItem("glassReplyPrefs") || "null");
       if (savedReply && typeof savedReply === "object") Object.assign(replyPrefs, savedReply);
     } catch (_) {}
     function saveReplyPrefs(){ localStorage.setItem("glassReplyPrefs", JSON.stringify(replyPrefs)); }
-    /* 字卡库最上面那个「塔罗牌」开关就是往聊天发塔罗牌的总开关：开着＝按下面的概率随机抽一张混进回复 */
-    function replyTarotOn(){ try { return (Number(replyPrefs.tarotChance) || 0) > 0; } catch (e) { return false; } }
-    function setReplyTarotOn(onFlag){
-      replyPrefs.tarotChance = onFlag ? (Number(replyPrefs.tarotChance) || 8) : 0;
-      try { saveReplyPrefs(); } catch (e) {}
-      const inp = document.getElementById("replyTarotChanceInput");
-      if (inp) inp.value = String(replyPrefs.tarotChance);
-      if (typeof renderGroupStrip === "function") { try { renderGroupStrip(); } catch (e) {} }
-      if (typeof storageTip === "function") storageTip(onFlag ? "塔罗牌打开了：他会随手抽一张发到聊天" : "塔罗牌关掉了，不会再发");
-    }
-    window.__glassTarotOn = replyTarotOn;
-    window.__glassSetTarotOn = setReplyTarotOn;
+    /* 塔罗牌现在就是字卡库里的一个分组：开关用分组自己的那个开关，不再另设概率 */
     function replyInt(value, fallback, min, max){
       const n = Number(value);
       if (!Number.isFinite(n)) return fallback;
@@ -5307,7 +5288,6 @@ backdrop-filter: none;
       setReplyInput("replyActiveMaxInput", replyPrefs.activeMax);
       setReplyInput("replyActiveChanceInput", replyPrefs.activeChance);
       setReplyInput("replySlackChanceInput", replyPrefs.slackChance);
-      setReplyInput("replyTarotChanceInput", replyPrefs.tarotChance);
       setReplyInput("replyCompanionChanceInput", replyPrefs.companionChance);
       syncActiveScopeUI();
       const toggle = document.getElementById("replyToggleBtn");
@@ -5406,7 +5386,6 @@ backdrop-filter: none;
       ["replyActiveChanceInput", "activeChance", 40, 100, 0],
       ["replySlackChanceInput", "slackChance", 10, 100, 0],
       ["replyCompanionChanceInput", "companionChance", 6, 100, 0],
-      ["replyTarotChanceInput", "tarotChance", 8, 100, 0]
     ];
     replyInputMap.forEach(([id, key, fallback, max, min]) => {
       const input = document.getElementById(id);
@@ -5590,11 +5569,11 @@ backdrop-filter: none;
       Object.entries(wordStore).forEach(([group, list]) => {
         if (!isGroupEnabled(group)) return;
         /* 群聊不是某个梦角：不套「这个梦角用哪些分组」的限制，用所有开着的分组 */
-        if (!targetIsGroup) {
+        if (!targetIsGroup && group !== "塔罗牌") {
           if (typeof groupAllowedForChat === "function" && !groupAllowedForChat(group, target)) return;
           if (typeof roleGroupAllowed === "function" && !roleGroupAllowed(target, group)) return;
         }
-        (list || []).forEach(text => { if (text) pool.push({ type: "text", text: String(text) }); });
+        (list || []).forEach(text => { if (text) pool.push({ type: "text", text: String(text), group }); });
       });
       wordImages.forEach(src => { if (src) pool.push({ type: "sticker", src }); });
       const ownImages = (typeof wordImagesByChat !== "undefined" && wordImagesByChat[target]) || [];
@@ -5634,7 +5613,7 @@ backdrop-filter: none;
       return arr;
     }
     function replyPoolKey(chatId){
-      const groups = Object.keys(wordStore).map(name => `${name}:${(wordStore[name] || []).length}`).join(",");
+      const groups = Object.keys(wordStore).map(name => `${name}:${(wordStore[name] || []).length}`).join(",") + "|tarot:" + ((wordStore["塔罗牌"] || []).length);
       const enabledGroups = Object.keys(wordStore).filter(isGroupEnabled).join("+");
       const roleSig = Object.keys(wordStore).map(name => `${name}>${((typeof groupRolesOf === "function" ? groupRolesOf(name) : null) || []).join("/")}`).join(",");
       const roleGroupSig = Object.keys((typeof roleGroups !== "undefined" && roleGroups) ? roleGroups : {}).map(id => `${id}>${(roleGroups[id] || []).join("/")}`).join(",");
@@ -5673,18 +5652,31 @@ backdrop-filter: none;
         for (let i = 0; i < want; i += 1) {
           let card = drawFromDeck("text", chatId);
           let guard = 0;
-          while (card && seen.has(card.text) && guard < 8) { card = drawFromDeck("text", chatId); guard += 1; }
+          /* 塔罗牌不参与拼句子：它是整张牌发过来的，拼进去就变成一串怪字 */
+          while (card && (seen.has(card.text) || card.group === "塔罗牌") && guard < 8) { card = drawFromDeck("text", chatId); guard += 1; }
           if (!card) break;
+          if (card.group === "塔罗牌") break;
           seen.add(card.text);
           const clean = String(card.text).replace(/[，,。.、；;！!？?…\s]+$/g, "").trim();
           if (clean) parts.push(clean);
         }
-        if (parts.length >= 2) return { type: "text", text: parts.join("，"), spliced: true };
+        if (parts.length >= 2) return { type: "text", text: parts.join("，"), spliced: true, group: "" };
         if (parts.length === 1) return { type: "text", text: parts[0] };
         return null;
       }
       const card = drawFromDeck("text", chatId);
-      return card ? { type: "text", text: card.text } : null;
+      return card ? { type: "text", text: card.text, group: card.group } : null;
+    }
+    /* 字卡库里「塔罗牌」那一组的条目：抽到就当成一张牌发出去，正逆位各一半 */
+    function tarotFromWordText(text){
+      const raw = String(text || "").trim();
+      const cut = raw.lastIndexOf(" · ");
+      const word = cut >= 0 ? raw.slice(cut + 3).trim() : "";
+      const head = cut >= 0 ? raw.slice(0, cut).trim() : raw;
+      const parts = head.split(/\s+/);
+      const sym = parts.length > 1 ? parts[0] : "";
+      const name = parts.length > 1 ? parts.slice(1).join(" ") : head;
+      return { type: "tarot", cardName: name || "塔罗牌", sym: sym, word: word, orient: Math.random() < 0.5 ? "rev" : "up" };
     }
     /* 给「陪伴」页用：按字卡回复的节奏与字卡库抽句子 */
     window.__glassReplyRhythm=function(){
@@ -5717,6 +5709,7 @@ backdrop-filter: none;
           want = "text";
         }
         const card = drawTextWithSplice(chatId);
+        if (card && card.group === "塔罗牌") { picked.push(tarotFromWordText(card.text)); continue; }
         if (card) { picked.push(card); continue; }
         const fallback = drawFromDeck("image", chatId);
         if (fallback) picked.push({ type: "sticker", src: fallback.src });
@@ -6150,7 +6143,8 @@ backdrop-filter: none;
             role: "contact", type: p.type, src: p.src || "", text: p.text || "",
             name: p.name, artist: p.artist, songId: p.songId, songName: p.songName,
             songArtist: p.songArtist, invite: p.invite, joined: p.joined, byName: p.byName,
-            place: p.place, note: p.note, options: p.options, dur: p.dur, face: p.face, sender: p.sender
+            place: p.place, note: p.note, options: p.options, dur: p.dur, face: p.face, sender: p.sender,
+            cardName: p.cardName, sym: p.sym, word: p.word, orient: p.orient
           });
           return true;
         }
@@ -6312,7 +6306,10 @@ backdrop-filter: none;
       picked.forEach((word, wi) => {
         const payload = word.type === "qqface"
           ? { text: word.text, face: word.face }
-          : (word.type === "text" ? { text: word.text, spliced: word.spliced } : { type: word.type, src: word.src });
+          : (word.type === "text" ? { text: word.text, spliced: word.spliced }
+            : (word.type === "tarot"
+              ? { type: "tarot", cardName: word.cardName, sym: word.sym, word: word.word, orient: word.orient, text: "" }
+              : { type: word.type, src: word.src }));
         if (groupSenders.length) payload.sender = groupSenders[wi % groupSenders.length];
         /* 只有字卡文字会被引用；一轮只挂一处，不把好几条都变成引用 */
         if (word.type === "text" && quotedThisRound < 1 && quoteWanted()) {
@@ -6348,12 +6345,6 @@ backdrop-filter: none;
           pushMusicFromContact(chatId);
         }, musicDelay);
         if (Array.isArray(replyTimers)) replyTimers.push(mt);
-      }
-      const tarotChanceNow = Number(replyPrefs.tarotChance) || 0;
-      if (room > 0 && tarotChanceNow > 0 && Math.random() * 100 < tarotChanceNow) {
-        room--;
-        const tarotTimerId = setTimeout(() => { pushTarotFromContact(chatId); }, delay + randomInt(900, 2600));
-        if (Array.isArray(replyTimers)) replyTimers.push(tarotTimerId);
       }
       const phoneChance = Number(replyPrefs.phoneChance) || 0;
       // 电话是低频事件：按「概率越低，冷却越长」限制，避免连发几条就一通
@@ -9326,6 +9317,38 @@ backdrop-filter: none;
     } catch (_) {
       groupEnabled = {};
     }
+    /* 塔罗牌那一组：78 张牌原样放进字卡库，抽到哪张发哪张，正逆位随机 */
+    function ensureTarotDeckGroup(){
+      try {
+        const list = window.__glassTarotDeckList ? window.__glassTarotDeckList() : null;
+        if (!list || !list.length) return false;
+        const texts = list.map(c => `${c.sym} ${c.name} · ${c.word}`);
+        const now = wordStore["塔罗牌"];
+        if (localStorage.getItem("glassTarotDeckVer") === "2" && Array.isArray(now) && now.length === texts.length) return true;
+        wordStore["塔罗牌"] = texts;
+        if (groupEnabled["塔罗牌"] === undefined) groupEnabled["塔罗牌"] = false;
+        localStorage.setItem("glassTarotDeckVer", "2");
+        saveWords();
+        return true;
+      } catch (e) { return false; }
+    }
+    window.__glassEnsureTarotDeckGroup = ensureTarotDeckGroup;
+    (function bootTarotDeckGroup(){
+      let tries = 0;
+      function go(){
+        tries += 1;
+        try {
+          if (ensureTarotDeckGroup()) {
+            try { renderGroupStrip(); } catch (e) {}
+            try { if (typeof renderWordManage === "function") renderWordManage(); } catch (e) {}
+            return;
+          }
+        } catch (e) {}
+        if (tries < 40) setTimeout(go, 400);
+      }
+      if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", go);
+      else go();
+    })();
     try {
       groupRoles = JSON.parse(localStorage.getItem("glassGroupRoles") || "{}") || {};
     } catch (_) {
@@ -9639,11 +9662,11 @@ backdrop-filter: none;
     }
     function renderGroupStrip(){
       const names = Object.keys(wordStore);
+      const tarotIdx = names.indexOf("塔罗牌");
+      if (tarotIdx > 0) { names.splice(tarotIdx, 1); names.unshift("塔罗牌"); }
       wordGroupStrip.hidden = !names.length;
       const totalCount = Object.keys(wordStore).reduce((sum, key) => sum + (wordStore[key] || []).length, 0);
-      const tarotOnNow = replyTarotOn();
-      const tarotChip = `<div class="word-group-chip word-group-tarot ${tarotOnNow ? "" : "disabled"}" data-tarot-chip="1"><span><strong>塔罗牌</strong><span>${tarotOnNow ? "开着" : "关着"}</span></span><button type="button" class="group-switch ${tarotOnNow ? "on" : ""}" data-toggle-tarot="1" aria-label="塔罗牌开关"><i></i></button></div>`;
-      wordGroupStrip.innerHTML = names.length ? `<div class="word-group-chip word-group-all" data-open-group=""><span><strong>全部</strong><span>${totalCount} 张</span></span></div>` + tarotChip + names.map(name => {
+      wordGroupStrip.innerHTML = names.length ? `<div class="word-group-chip word-group-all" data-open-group=""><span><strong>全部</strong><span>${totalCount} 张</span></span></div>` + names.map(name => {
         const count = (wordStore[name] || []).length;
         const enabled = isGroupEnabled(name);
         return `<div class="word-group-chip ${enabled ? "" : "disabled"}" data-open-group="${name}"><span><strong>${name}</strong><span>${count} 张</span></span><button type="button" class="group-switch ${enabled ? "on" : ""}" data-toggle-group="${name}" aria-label="启停分组"><i></i></button><button type="button" class="word-group-del" data-delete-group="${name}" aria-label="删除分组">×</button></div>`;
@@ -9685,20 +9708,8 @@ backdrop-filter: none;
           renderGroupStrip();
         });
       });
-      wordGroupStrip.querySelectorAll("[data-toggle-tarot]").forEach(btn => {
-        btn.addEventListener("click", e => {
-          e.stopPropagation();
-          setReplyTarotOn(!replyTarotOn());
-          renderGroupStrip();
-        });
-      });
-      const tarotChipEl = wordGroupStrip.querySelector("[data-tarot-chip]");
-      if (tarotChipEl) {
-        tarotChipEl.addEventListener("click", e => {
-          if (e.target.closest("[data-toggle-tarot]")) return;
-          try { if (window.__glassNav && window.__glassNav.tarot) window.__glassNav.tarot(); } catch (err) {}
-        });
-      }
+      const tarotChipEl = wordGroupStrip.querySelector('[data-open-group="塔罗牌"]');
+      if (tarotChipEl) tarotChipEl.title = "点开这一组可以看 78 张牌，关掉开关他就不发牌了";
     }
     let editWordKey = null;
     let editWordGroup = null;
@@ -14975,6 +14986,11 @@ backdrop-filter: none;
     });
     const TAROT_DECK = TAROT_MAJOR.concat(TAROT_MINOR);
     /* 聊天里随手抽一张：只要牌名、正逆位和这张牌的主要意思，不做解答 */
+    /* 整副牌交给字卡库：78 张都当字卡放进去，抽到哪张就发哪张（正逆位随机） */
+    window.__glassTarotDeckList = function(){
+      try { return TAROT_DECK.map(function(c){ return { name: c.name, sym: c.sym, word: c.word }; }); }
+      catch (e) { return []; }
+    };
     window.__glassTarotRandom = function(){
       try {
         const card = TAROT_DECK[Math.floor(Math.random() * TAROT_DECK.length)] || TAROT_DECK[0];
