@@ -33,7 +33,7 @@
 </script>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover" />
-  <meta name="app-version" content="20270101-163" />
+  <meta name="app-version" content="20270101-164" />
   <title>浅梦层 · 玻璃长廊传讯字卡 - 手机端陪伴聊天字卡网页</title>
   <meta name="description" content="浅梦层（玻璃长廊 · 传讯字卡）：手机端陪伴感聊天网页。导入字卡让梦角随机回话，支持字卡库分组、问卷、查岗报备、好友动态、表情包、图片、位置、网易云音乐卡片、语音通话与后台保活，所有数据只存本机，不联网上传。" />
   <meta name="keywords" content="浅梦层,玻璃长廊,传讯字卡,字卡聊天,陪伴网页,梦角,查岗,报备,好友动态,网易云音乐卡片,单文件网页,手机聊天网页" />
@@ -20443,11 +20443,11 @@ const makeQrMatrix = (function () {
   + '.gc-edit .sv b{flex:1;text-align:center;font-weight:400;font-size:15px;padding:14px 0;border-radius:14px}'
   + '.gc-lock{position:fixed;inset:0;z-index:99993;background:rgba(20,38,56,.55);display:none;align-items:center;justify-content:center;padding:0 24px;font-family:"AR PL UKai CN","Noto Serif CJK SC",serif}'
   + '.gc-lock.on{display:flex}'
-  + '.gc-lock .card{width:100%;max-width:320px;background:linear-gradient(170deg,#fbfdff,#edf5fc);border-radius:22px;padding:24px 20px 18px;text-align:center;color:#1f3c56}'
+  + '.gc-lock .lk-card{position:relative!important;visibility:visible!important;opacity:1!important;pointer-events:auto!important;width:100%;max-width:320px;background:linear-gradient(170deg,#fbfdff,#edf5fc);border-radius:22px;padding:24px 20px 18px;text-align:center;color:#1f3c56;box-shadow:0 20px 48px rgba(18,34,48,.32)}'
   + '.gc-lock .lk{font-size:26px;margin-bottom:10px}'
   + '.gc-lock .q{font-size:16px;line-height:1.6}'
   + '.gc-lock .s{font-size:12.5px;color:#8fa7bb;margin-top:8px;line-height:1.7}'
-  + '.gc-lock .inp{margin-top:14px;border:1px solid rgba(180,205,225,.95);border-radius:14px;padding:12px 14px;font-size:14px;color:#9db2c6;text-align:left;background:#fff}'
+  + '.gc-lock .inp{display:block;width:100%;box-sizing:border-box;margin-top:14px;border:1px solid rgba(180,205,225,.95);border-radius:14px;padding:12px 14px;font-size:14px;color:#23455f;text-align:left;background:#fff;outline:none;-webkit-appearance:none;appearance:none}'
   + '.gc-lock .go{margin-top:12px;padding:13px 0;border-radius:14px;background:linear-gradient(160deg,#78b6e6,#4f8fc4);color:#fff;font-size:15px}'
   + '.gc-lock .esc{margin-top:12px;font-size:12px;color:#7d97ac;border-bottom:1px dashed rgba(150,185,215,.9);display:inline-block;padding-bottom:2px}';
 
@@ -20616,7 +20616,22 @@ const makeQrMatrix = (function () {
     off(pop); off(dim);
     push('mine','不想说');
     var lockChance = Number(S.lockPct)||0;
-    if (Math.random()*100 < lockChance){ setTimeout(function(){ openLock(); }, 420); return; }
+    if (Math.random()*100 < lockChance){
+      setTimeout(function(){
+        try { openLock(); } catch (e) {}
+        /* 兜底：1.2 秒后锁屏还没挂出来，就当没锁，正常回一句，别让页面干卡着 */
+        setTimeout(function(){
+          if (!lock || !lock.classList.contains('on')) {
+            var lx = pick('soft', POOL.soft);
+            push('contact', lx);
+            tip.innerHTML = '<div class="one">'+lx+'</div><div class="tm">'+clock()+'</div><div class="ok" id="gcTipOk2">嗯</div>';
+            on(tip);
+            document.getElementById('gcTipOk2').onclick = function(){ off(tip); off(dim); };
+          }
+        }, 1200);
+      }, 420);
+      return;
+    }
     var l1 = pick('soft',POOL.soft);
     push('contact', l1);
     tip.innerHTML = '<div class="one">'+l1+'</div><div class="tm">'+clock()+'</div><div class="ok" id="gcTipOk">嗯</div>';
@@ -20748,27 +20763,25 @@ const makeQrMatrix = (function () {
   var lockTries = 0;
   function openLock(){
     lockTries = 0;
-    lock.innerHTML = '<div class="card"><div class="lk">🔒</div>'
+    lock.innerHTML = '<div class="lk-card"><div class="lk">🔒</div>'
       + '<div class="q" id="gcLockQ">'+pick('lockS',POOL.lockS)+'</div>'
       + '<div class="s">他不生气，就是想听你说一句。<br>有概率一次就开，也可能要多说一句。</div>'
-      + '<div class="inp" id="gcLockInp">想对他说的话…</div>'
+      + '<input class="inp" id="gcLockInp" type="text" placeholder="想对他说的话…" />'
       + '<div class="go" id="gcLockGo">发出去</div>'
       + '<div class="esc" id="gcLockEsc">不想玩就点这里 · 直接开锁</div></div>';
     on(lock);
-    document.getElementById('gcLockInp').onclick = function(){
-      var v = prompt('想对他说的话'); if (v == null) return;
-      var t = String(v).trim();
-      if (!t) return;
-      this.textContent = t;
-      this.style.color = '#23455f';
-      this.dataset.text = t;
-    };
     document.getElementById('gcLockGo').onclick = function(){
       lockTries += 1;
-      var t = document.getElementById('gcLockInp').dataset.text || '';
+      var inp2 = document.getElementById('gcLockInp');
+      var t = String(inp2.value || '').trim();
       if (t) push('mine', t);
       var good = lockTries >= 2 || Math.random() < 0.7;
-      if (good){ off(lock); push('contact','开了，进来吧。(｡･ω･｡)'); return; }
+      if (good){
+        off(lock); inp2.value = '';
+        push('contact','开了，进来吧。(｡･ω･｡)');
+        return;
+      }
+      inp2.value = '';
       document.getElementById('gcLockQ').textContent = pick('lockNo',POOL.lockNo);
     };
     document.getElementById('gcLockEsc').onclick = function(){ off(lock); };
