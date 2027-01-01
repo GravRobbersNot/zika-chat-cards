@@ -33,7 +33,7 @@
 </script>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover" />
-  <meta name="app-version" content="20270101-178" />
+  <meta name="app-version" content="20270101-179" />
   <title>浅梦层 · 玻璃长廊传讯字卡 - 手机端陪伴聊天字卡网页</title>
   <meta name="description" content="浅梦层（玻璃长廊 · 传讯字卡）：手机端陪伴感聊天网页。导入字卡让梦角随机回话，支持字卡库分组、问卷、查岗报备、好友动态、表情包、图片、位置、网易云音乐卡片、语音通话与后台保活，所有数据只存本机，不联网上传。" />
   <meta name="keywords" content="浅梦层,玻璃长廊,传讯字卡,字卡聊天,陪伴网页,梦角,查岗,报备,好友动态,网易云音乐卡片,单文件网页,手机聊天网页" />
@@ -583,7 +583,13 @@ body{overscroll-behavior:none}
     body[data-bubble-preset="wechat"] .message-chat-row:not(.mine) .message-chat-bubble::before{display:none!important}
     body[data-bubble-preset="wechat"] .message-chat-row.sticker-only .message-chat-bubble::before{display:none!important}
     body[data-bubble-preset="wechat"] .message-chat-row.sticker-only .message-chat-bubble::after{display:none!important}
-    html.chat-night body[data-bubble-preset="wechat"] .message-chat-bubble::after{background:#262626}
+    /* 夜间模式：对方那个黑气泡的小尖角也要跟着变黑（原来文字气泡的白尾巴是 !important，压过了这条，
+       结果黑气泡配一块白三角）；我方绿尾巴照旧 */
+    html.chat-night body[data-bubble-preset="wechat"] .message-chat-row.contact[data-mtype="text"] .message-chat-bubble::after{background:#262626!important}
+    html.chat-night body[data-bubble-preset="wechat"] .message-chat-row.mine[data-mtype="text"] .message-chat-bubble::after{background:#95EC69!important}
+    html.chat-night body[data-bubble-preset="wechat"] .message-chat-row.voice-row:not(.mine) .message-chat-bubble::after{background:#262626!important}
+    html.chat-night body[data-bubble-preset="wechat"] .message-chat-row.voice-row.mine .message-chat-bubble::after{background:#95EC69!important}
+    html.chat-night body[data-bubble-preset="wechat"] .message-chat-bubble::after{background:#262626!important}
     .message-chat-media.sticker{border:0!important;box-shadow:none!important;border-radius:10px;background:transparent!important}
 .message-input-bar{position:absolute;left:0;right:0;bottom:0;z-index:6;display:flex;align-items:center;gap:10px;padding:10px 14px calc(env(safe-area-inset-bottom) + 10px);background:#fff;border-top:1px solid #f0f0f0}
     .message-input-icon{flex:0 0 38px;width:38px;height:38px;border:0;border-radius:50%;background:#f5f5f5;color:#222;font-size:24px;line-height:1;display:grid;place-items:center;padding:0}
