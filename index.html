@@ -33,7 +33,7 @@
 </script>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover" />
-  <meta name="app-version" content="20270101-171" />
+  <meta name="app-version" content="20270101-172" />
   <title>浅梦层 · 玻璃长廊传讯字卡 - 手机端陪伴聊天字卡网页</title>
   <meta name="description" content="浅梦层（玻璃长廊 · 传讯字卡）：手机端陪伴感聊天网页。导入字卡让梦角随机回话，支持字卡库分组、问卷、查岗报备、好友动态、表情包、图片、位置、网易云音乐卡片、语音通话与后台保活，所有数据只存本机，不联网上传。" />
   <meta name="keywords" content="浅梦层,玻璃长廊,传讯字卡,字卡聊天,陪伴网页,梦角,查岗,报备,好友动态,网易云音乐卡片,单文件网页,手机聊天网页" />
@@ -530,7 +530,7 @@ body{overscroll-behavior:none}
     .message-chat-row.mine .chat-note::before{left:auto;right:0}
     html.chat-night .chat-note{color:rgba(200,214,226,.42)}
     html.chat-night .chat-note::before{background:rgba(190,206,220,.4)}
-    .message-chat-bubble{width:-webkit-fit-content;width:fit-content;max-width:min(var(--bubble-w,70%),15.2em);min-width:0;
+    .message-chat-bubble{width:-webkit-fit-content;width:fit-content;max-width:min(var(--bubble-w,97%),23.5em);min-width:0;
       width:fit-content;box-sizing:border-box;padding:var(--bubble-pad-y,6px) var(--bubble-pad-x,11px);border-radius:15px;background:rgba(255,255,255,.72);border:1px solid rgba(255,255,255,.8);box-shadow:0 8px 24px rgba(70,95,125,.12);word-break:break-word}
     .message-chat-row.mine .message-chat-bubble{background:rgba(198,224,244,.72)}
     .message-chat-text{white-space:pre-wrap;line-height:1.45;letter-spacing:0;margin:0}
@@ -4598,7 +4598,7 @@ border-image-slice: 377 297 213 378 fill;
 border-image-width: 23px 19px 13px 23px;
 padding: 13px 10px 8px 13px;
 color: #1b1b1b;`,
-      rowCss: `.message-chat-bubble{overflow:visible!important;max-width:min(var(--bubble-w,70%),15.2em)!important}
+      rowCss: `.message-chat-bubble{overflow:visible!important;max-width:min(var(--bubble-w,97%),23.5em)!important}
 .message-chat-bubble::before,.message-chat-bubble::after{display:none!important}
 .message-chat-bubble,.message-chat-text{color:#1b1b1b!important}
 html.chat-night .message-chat-bubble,html.chat-night .message-chat-text{color:#1b1b1b!important}`
@@ -4739,7 +4739,7 @@ backdrop-filter: none;
       const imgMode = bubble.preset === "image";
       const pasteMode = bubble.preset === "custom";
       const compactCss = ` .message-chat-bubble, .message-chat-row .message-chat-bubble {`
-        + ` max-width:min(var(--bubble-w,70%),15.2em) !important; width:fit-content; box-sizing:border-box;`
+        + ` max-width:min(var(--bubble-w,97%),23.5em) !important; width:fit-content; box-sizing:border-box;`
         + (pasteMode
           ? ` }`
           : ` font-size:calc(1em + var(--bubble-delta,0px)) !important;`
