@@ -33,7 +33,7 @@
 </script>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover" />
-  <meta name="app-version" content="20270101-168" />
+  <meta name="app-version" content="20270101-169" />
   <title>浅梦层 · 玻璃长廊传讯字卡 - 手机端陪伴聊天字卡网页</title>
   <meta name="description" content="浅梦层（玻璃长廊 · 传讯字卡）：手机端陪伴感聊天网页。导入字卡让梦角随机回话，支持字卡库分组、问卷、查岗报备、好友动态、表情包、图片、位置、网易云音乐卡片、语音通话与后台保活，所有数据只存本机，不联网上传。" />
   <meta name="keywords" content="浅梦层,玻璃长廊,传讯字卡,字卡聊天,陪伴网页,梦角,查岗,报备,好友动态,网易云音乐卡片,单文件网页,手机聊天网页" />
@@ -12383,9 +12383,9 @@ backdrop-filter: none;
           const wd = box.querySelector(".ct-word");
           if (wd) wd.textContent = String(msg.word || "");
           const lv = box.querySelector(".ct-love");
-          if (lv) lv.textContent = msg.love ? ("爱情：" + msg.love) : "";
+          if (lv) lv.textContent = msg.love ? ("爱情 · " + msg.love) : "";
           const th = box.querySelector(".ct-thing");
-          if (th) th.textContent = msg.thing ? ("事情：" + msg.thing) : "";
+          if (th) th.textContent = msg.thing ? ("事情 · " + msg.thing) : "";
         }
       }
       if (msg.type === "quiz") {
@@ -15027,44 +15027,44 @@ backdrop-filter: none;
 
     /* 牌面上只写三行短句：主要意思、爱情里的一句话、事情上的一句话（都是几个字，不做解读） */
     const TAROT_EXTRA = {
-      "愚人": { loveUp:"先迈一步", loveRev:"别一直犹豫", thingUp:"先做再说", thingRev:"想了很久没动" },
-      "魔术师": { loveUp:"说出口就行", loveRev:"别只说不做", thingUp:"手里的够了", thingRev:"差动手那一下" },
-      "女祭司": { loveUp:"先听自己", loveRev:"别被担心带走", thingUp:"答案在心里", thingRev:"想得太多" },
-      "皇后": { loveUp:"被照顾着", loveRev:"给得太多了", thingUp:"慢慢养会长", thingRev:"先顾自己" },
-      "皇帝": { loveUp:"把规矩说清", loveRev:"别抓太紧", thingUp:"定好边界", thingRev:"管得太死" },
-      "教皇": { loveUp:"说清楚就算数", loveRev:"别只听承诺", thingUp:"按规矩来", thingRev:"形式大于内容" },
-      "恋人": { loveUp:"心已经偏了", loveRev:"都在等对方", thingUp:"选一个方向", thingRev:"拖着不定" },
-      "战车": { loveUp:"主动一点", loveRev:"力气用反了", thingUp:"往前推", thingRev:"先停下看看" },
-      "力量": { loveUp:"温柔地坚持", loveRev:"别用力过猛", thingUp:"稳住就行", thingRev:"太使劲了" },
-      "隐士": { loveUp:"一个人待会儿", loveRev:"躲太久了", thingUp:"安静里想清楚", thingRev:"一直不出门" },
-      "命运之轮": { loveUp:"局面在松动", loveRev:"老是同一步", thingUp:"转起来了", thingRev:"换个反应" },
-      "正义": { loveUp:"把话说清", loveRev:"在回避", thingUp:"按事实来", thingRev:"心里清楚不说" },
-      "倒吊人": { loveUp:"换个角度", loveRev:"别白等", thingUp:"先放一放", thingRev:"拖着不动" },
-      "死神": { loveUp:"该收尾了", loveRev:"舍不得", thingUp:"结束才腾手", thingRev:"知道却不肯认" },
-      "节制": { loveUp:"慢慢来", loveRev:"太急或太冷", thingUp:"节奏放慢", thingRev:"过了头" },
-      "恶魔": { loveUp:"看清拉着你的", loveRev:"锁在松", thingUp:"别被习惯带着", thingRev:"不那么在意了" },
-      "塔": { loveUp:"该塌就塌", loveRev:"在硬撑", thingUp:"断一次更清爽", thingRev:"装作没事" },
-      "星星": { loveUp:"还有希望在", loveRev:"别先想最坏", thingUp:"没那么糟", thingRev:"留点余地" },
-      "月亮": { loveUp:"现在看不清", loveRev:"雾在散", thingUp:"别凭猜决定", thingRev:"比前几天清楚" },
-      "太阳": { loveUp:"说真话会被接住", loveRev:"你先开口就好", thingUp:"放开做会成", thingRev:"还在犹豫" },
-      "审判": { loveUp:"值得回应一次", loveRev:"还没准备好", thingUp:"旧事该了结", thingRev:"不愿回头" },
-      "世界": { loveUp:"这一程圆满了", loveRev:"差最后一步", thingUp:"可以收尾了", thingRev:"别在终点松手" }
+      "愚人": { loveUp:"新鲜", loveRev:"迟疑", thingUp:"起步", thingRev:"拖延" },
+      "魔术师": { loveUp:"主动", loveRev:"空话", thingUp:"够用", thingRev:"卡在动手" },
+      "女祭司": { loveUp:"直觉", loveRev:"顾虑", thingUp:"内省", thingRev:"多虑" },
+      "皇后": { loveUp:"滋养", loveRev:"失衡", thingUp:"生长", thingRev:"自耗" },
+      "皇帝": { loveUp:"规矩", loveRev:"控制", thingUp:"边界", thingRev:"压制" },
+      "教皇": { loveUp:"承诺", loveRev:"空口", thingUp:"按章", thingRev:"形式" },
+      "恋人": { loveUp:"心动", loveRev:"摇摆", thingUp:"选择", thingRev:"拖延" },
+      "战车": { loveUp:"主动", loveRev:"乱冲", thingUp:"推进", thingRev:"反方向" },
+      "力量": { loveUp:"温柔", loveRev:"过猛", thingUp:"稳住", thingRev:"硬撑" },
+      "隐士": { loveUp:"独处", loveRev:"躲避", thingUp:"沉静", thingRev:"闭塞" },
+      "命运之轮": { loveUp:"转机", loveRev:"原地", thingUp:"松动", thingRev:"重复" },
+      "正义": { loveUp:"坦白", loveRev:"回避", thingUp:"公平", thingRev:"心照" },
+      "倒吊人": { loveUp:"换位", loveRev:"白等", thingUp:"暂停", thingRev:"耗着" },
+      "死神": { loveUp:"收尾", loveRev:"不舍", thingUp:"清理", thingRev:"拖住" },
+      "节制": { loveUp:"慢热", loveRev:"过头", thingUp:"调和", thingRev:"失衡" },
+      "恶魔": { loveUp:"沉迷", loveRev:"松绑", thingUp:"惯性", thingRev:"脱钩" },
+      "塔": { loveUp:"突变", loveRev:"硬撑", thingUp:"崩塌", thingRev:"裂痕" },
+      "星星": { loveUp:"希望", loveRev:"不安", thingUp:"微光", thingRev:"留白" },
+      "月亮": { loveUp:"迷糊", loveRev:"散雾", thingUp:"不明", thingRev:"渐清" },
+      "太阳": { loveUp:"坦率", loveRev:"迟疑", thingUp:"明亮", thingRev:"犹豫" },
+      "审判": { loveUp:"回望", loveRev:"未决", thingUp:"了结", thingRev:"回避" },
+      "世界": { loveUp:"圆满", loveRev:"未竟", thingUp:"收尾", thingRev:"松手" }
     };
     const TAROT_RANK_EXTRA = {
-      "Ace": { loveUp:"刚好开始", loveRev:"想动没动", thingUp:"刚开始别定性", thingRev:"起头被压住" },
-      "2": { loveUp:"两边都想要", loveRev:"摇摆不定", thingUp:"该选了", thingRev:"谁都不放" },
-      "3": { loveUp:"有点意思了", loveRev:"刚有苗头就断", thingUp:"开始有回响", thingRev:"别急着定论" },
-      "4": { loveUp:"先稳住", loveRev:"抓太紧", thingUp:"守住眼下", thingRev:"困住自己" },
-      "5": { loveUp:"有点疼但在过", loveRev:"快撑不住", thingUp:"过关中", thingRev:"先停一下" },
-      "6": { loveUp:"人情往你来", loveRev:"被拖着走", thingUp:"顺起来了", thingRev:"界限拿回来" },
-      "7": { loveUp:"再守一会儿", loveRev:"守得累了", thingUp:"别松手", thingRev:"看看值不值" },
-      "8": { loveUp:"比想的快", loveRev:"原地打转", thingUp:"跟上节奏", thingRev:"换个方法" },
-      "9": { loveUp:"快到头了", loveRev:"提不起劲", thingUp:"最后一口气", thingRev:"先歇再收" },
-      "10": { loveUp:"一个段落完了", loveRev:"心里没落地", thingUp:"可以收下", thingRev:"形式上完了" },
-      "侍从": { loveUp:"有消息在路上", loveRev:"别靠猜", thingUp:"先开口也行", thingRev:"等不到准话" },
-      "骑士": { loveUp:"有人在靠近", loveRev:"冲得太快", thingUp:"很快会推进", thingRev:"细节被撞掉" },
-      "王后": { loveUp:"先照顾自己", loveRev:"照顾过头", thingUp:"稳稳地做", thingRev:"把自己忘了" },
-      "国王": { loveUp:"局面在你手里", loveRev:"抓太紧会散", thingUp:"担得起就上", thingRev:"控制欲冒头" }
+      "Ace": { loveUp:"心动", loveRev:"憋着", thingUp:"开头", thingRev:"卡住" },
+      "2": { loveUp:"两难", loveRev:"摇摆", thingUp:"取舍", thingRev:"拖着" },
+      "3": { loveUp:"萌芽", loveRev:"刚断", thingUp:"成形", thingRev:"未定" },
+      "4": { loveUp:"安稳", loveRev:"紧绷", thingUp:"守住", thingRev:"困住" },
+      "5": { loveUp:"别扭", loveRev:"快崩", thingUp:"过关", thingRev:"撑不住" },
+      "6": { loveUp:"来往", loveRev:"拖累", thingUp:"顺", thingRev:"界限" },
+      "7": { loveUp:"守着", loveRev:"累了", thingUp:"咬牙", thingRev:"掂量" },
+      "8": { loveUp:"变快", loveRev:"打转", thingUp:"提速", thingRev:"换法" },
+      "9": { loveUp:"临近", loveRev:"没劲", thingUp:"收尾", thingRev:"缓一缓" },
+      "10": { loveUp:"落地", loveRev:"悬着", thingUp:"完成", thingRev:"形式" },
+      "侍从": { loveUp:"试探", loveRev:"靠猜", thingUp:"消息", thingRev:"无讯" },
+      "骑士": { loveUp:"追", loveRev:"冒进", thingUp:"快进", thingRev:"粗糙" },
+      "王后": { loveUp:"被疼", loveRev:"过付", thingUp:"经营", thingRev:"忘己" },
+      "国王": { loveUp:"掌控", loveRev:"控制欲", thingUp:"担当", thingRev:"专断" }
     };
     function tarotExtraFor(card){
       try {
