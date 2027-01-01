@@ -33,7 +33,7 @@
 </script>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover" />
-  <meta name="app-version" content="20270101-169" />
+  <meta name="app-version" content="20270101-170" />
   <title>浅梦层 · 玻璃长廊传讯字卡 - 手机端陪伴聊天字卡网页</title>
   <meta name="description" content="浅梦层（玻璃长廊 · 传讯字卡）：手机端陪伴感聊天网页。导入字卡让梦角随机回话，支持字卡库分组、问卷、查岗报备、好友动态、表情包、图片、位置、网易云音乐卡片、语音通话与后台保活，所有数据只存本机，不联网上传。" />
   <meta name="keywords" content="浅梦层,玻璃长廊,传讯字卡,字卡聊天,陪伴网页,梦角,查岗,报备,好友动态,网易云音乐卡片,单文件网页,手机聊天网页" />
@@ -618,14 +618,17 @@ body{overscroll-behavior:none}
     body[data-bubble-preset="wechat"] .message-chat-row.voice-row.mine .chat-voice-note{color:#3f5b25}
     body[data-bubble-preset="wechat"] .message-chat-row.voice-row .message-chat-bubble{border-radius:6px!important}
     /* 聊天里的塔罗牌：跟字卡一样直接发出来就是正面，不用点开 */
-    .chat-tarot{width:192px;border-radius:14px;padding:13px 14px 14px;background:linear-gradient(165deg,#fffdf7,#f6ecd3);color:#40331f;box-shadow:0 8px 22px rgba(72,54,28,.16);border:1px solid rgba(161,112,59,.22);text-align:center;position:relative}
+    .chat-tarot{width:212px;border-radius:14px;padding:13px 14px 14px;background:linear-gradient(165deg,#fffdf7,#f6ecd3);color:#40331f;box-shadow:0 8px 22px rgba(72,54,28,.16);border:1px solid rgba(161,112,59,.22);text-align:center;position:relative}
     .chat-tarot:before{content:"";position:absolute;inset:5px;border-radius:10px;border:1px solid rgba(161,112,59,.18);pointer-events:none}
     .chat-tarot .ct-tag{display:block;font-size:10px;font-style:normal;letter-spacing:.3em;color:#b08b52;margin-bottom:7px}
     .chat-tarot .ct-name{display:block;font-size:15px;font-weight:700;letter-spacing:.04em;line-height:1.35}
     .chat-tarot .ct-orient{display:inline-block;margin-top:6px;font-size:10.5px;color:#a1703b;letter-spacing:.2em;border:1px solid rgba(161,112,59,.35);border-radius:20px;padding:1px 8px}
     .chat-tarot .ct-word{display:block;margin-top:9px;font-size:13px;font-style:normal;line-height:1.65;color:#5c4a2e}
-    .chat-tarot .ct-love,.chat-tarot .ct-thing{display:block;margin-top:5px;font-size:11.5px;font-style:normal;line-height:1.5;color:#8a6f47;text-align:left}
-    .chat-tarot .ct-love:empty,.chat-tarot .ct-thing:empty{display:none}
+    .chat-tarot .ct-fork{display:flex;align-items:center;gap:3px;margin-top:7px;font-size:10.5px;font-style:normal;line-height:1.6;color:#a08a6a;text-align:left;white-space:nowrap}
+    .chat-tarot .ct-fork b{font-weight:600;color:#8a6f47;letter-spacing:.02em;margin-right:2px;flex:none}
+    .chat-tarot .ct-fork i{font-style:normal;padding:0 4px;border-radius:6px;color:#a89a83;flex:none}
+    .chat-tarot .ct-fork i.cur{background:rgba(161,112,59,.16);color:#5c4326;font-weight:600}
+    .chat-tarot .ct-fork i.ct-one{color:#5c4a2e}
     /* 语音气泡也要有微信那个小尾巴 */
     body[data-bubble-preset="wechat"] .message-chat-row.voice-row .message-chat-bubble::after{content:"";display:block;position:absolute;top:15px;left:-7px;width:8px;height:11px;margin-top:0;background:#FFFFFF;z-index:1;display:block!important;-webkit-clip-path:polygon(100% 0,100% 100%,0% 50%);clip-path:polygon(100% 0,100% 100%,0% 50%)}
     body[data-bubble-preset="wechat"] .message-chat-row.voice-row.mine .message-chat-bubble::after{left:auto;right:-7px;transform:scaleX(-1);background:#95EC69;-webkit-clip-path:polygon(100% 0,100% 100%,0% 50%);clip-path:polygon(100% 0,100% 100%,0% 50%)}
@@ -5681,7 +5684,9 @@ backdrop-filter: none;
       const orient = Math.random() < 0.5 ? "rev" : "up";
       let brief = { love: "", thing: "" };
       try { if (window.__glassTarotBrief) brief = window.__glassTarotBrief(name, orient) || brief; } catch (e) {}
-      return { type: "tarot", cardName: name || "塔罗牌", sym: sym, word: word, orient: orient, love: brief.love, thing: brief.thing };
+      return { type: "tarot", cardName: name || "塔罗牌", sym: sym, word: word, orient: orient,
+        love: brief.love, thing: brief.thing,
+        loveUp: brief.loveUp, loveRev: brief.loveRev, thingUp: brief.thingUp, thingRev: brief.thingRev };
     }
     /* 给「陪伴」页用：按字卡回复的节奏与字卡库抽句子 */
     window.__glassReplyRhythm=function(){
@@ -5898,6 +5903,10 @@ backdrop-filter: none;
         word: message.word ? String(message.word).slice(0, 40) : undefined,
         love: message.love ? String(message.love).slice(0, 30) : undefined,
         thing: message.thing ? String(message.thing).slice(0, 30) : undefined,
+        loveUp: message.loveUp ? String(message.loveUp).slice(0, 20) : undefined,
+        loveRev: message.loveRev ? String(message.loveRev).slice(0, 20) : undefined,
+        thingUp: message.thingUp ? String(message.thingUp).slice(0, 20) : undefined,
+        thingRev: message.thingRev ? String(message.thingRev).slice(0, 20) : undefined,
         orient: message.orient === "rev" ? "rev" : (message.orient ? "up" : undefined),
         revealed: message.revealed ? true : undefined,
         sender: senderId || undefined,
@@ -6162,7 +6171,8 @@ backdrop-filter: none;
             name: p.name, artist: p.artist, songId: p.songId, songName: p.songName,
             songArtist: p.songArtist, invite: p.invite, joined: p.joined, byName: p.byName,
             place: p.place, note: p.note, options: p.options, dur: p.dur, face: p.face, sender: p.sender,
-            cardName: p.cardName, sym: p.sym, word: p.word, orient: p.orient, love: p.love, thing: p.thing
+            cardName: p.cardName, sym: p.sym, word: p.word, orient: p.orient, love: p.love, thing: p.thing,
+            loveUp: p.loveUp, loveRev: p.loveRev, thingUp: p.thingUp, thingRev: p.thingRev
           });
           return true;
         }
@@ -6338,7 +6348,8 @@ backdrop-filter: none;
           ? { text: word.text, face: word.face }
           : (word.type === "text" ? { text: word.text, spliced: word.spliced }
             : (word.type === "tarot"
-              ? { type: "tarot", cardName: word.cardName, sym: word.sym, word: word.word, orient: word.orient, love: word.love, thing: word.thing, text: "" }
+              ? { type: "tarot", cardName: word.cardName, sym: word.sym, word: word.word, orient: word.orient, love: word.love, thing: word.thing,
+                  loveUp: word.loveUp, loveRev: word.loveRev, thingUp: word.thingUp, thingRev: word.thingRev, text: "" }
               : { type: word.type, src: word.src }));
         if (groupSenders.length) payload.sender = groupSenders[wi % groupSenders.length];
         /* 只有字卡文字会被引用；一轮只挂一处，不把好几条都变成引用 */
@@ -6432,6 +6443,10 @@ backdrop-filter: none;
           orient: pick.orient,
           love: pick.love,
           thing: pick.thing,
+          loveUp: pick.loveUp,
+          loveRev: pick.loveRev,
+          thingUp: pick.thingUp,
+          thingRev: pick.thingRev,
           sender: eventSenderFor(targetChat),
           text: ""
         });
@@ -12287,7 +12302,8 @@ backdrop-filter: none;
         media = '<div class="chat-tarot">'
           + '<em class="ct-tag">塔 罗 牌</em>'
           + '<b class="ct-name"></b><span class="ct-orient"></span><em class="ct-word"></em>'
-          + '<i class="ct-love"></i><i class="ct-thing"></i>'
+          + '<div class="ct-fork ct-love"><b>爱情</b><i class="ct-up"></i><i class="ct-rev"></i></div>'
+          + '<div class="ct-fork ct-thing"><b>事情</b><i class="ct-up"></i><i class="ct-rev"></i></div>'
           + '</div>';
       } else if (msg.type === "qqface") {
         media = '<div class="chat-qqface">' + qqAvatarMarkup(msg.face || "smile", 92) + '</div>';
@@ -12382,10 +12398,20 @@ backdrop-filter: none;
           if (or) or.textContent = msg.orient === "rev" ? "逆位" : "正位";
           const wd = box.querySelector(".ct-word");
           if (wd) wd.textContent = String(msg.word || "");
-          const lv = box.querySelector(".ct-love");
-          if (lv) lv.textContent = msg.love ? ("爱情 · " + msg.love) : "";
-          const th = box.querySelector(".ct-thing");
-          if (th) th.textContent = msg.thing ? ("事情 · " + msg.thing) : "";
+          const isRev = msg.orient === "rev";
+          [["love", ".ct-love", msg.loveUp, msg.loveRev, msg.love], ["thing", ".ct-thing", msg.thingUp, msg.thingRev, msg.thing]].forEach(([key, sel, up, rev, single]) => {
+            const row = box.querySelector(sel);
+            if (!row) return;
+            if (!up && !rev) {
+              /* 旧消息只存了一个词，按当前方向显示 */
+              if (single) row.innerHTML = '<b>' + (key === "love" ? "爱情" : "事情") + '</b><i class="ct-one">' + single + '</i>';
+              else row.style.display = "none";
+              return;
+            }
+            row.innerHTML = '<b>' + (key === "love" ? "爱情" : "事情") + '</b>'
+              + '<i class="ct-up' + (isRev ? "" : " cur") + '">正 · ' + (up || "—") + '</i>'
+              + '<i class="ct-rev' + (isRev ? " cur" : "") + '">逆 · ' + (rev || "—") + '</i>';
+          });
         }
       }
       if (msg.type === "quiz") {
@@ -15079,7 +15105,12 @@ backdrop-filter: none;
     function tarotBrief(card, orient){
       var e = tarotExtraFor(card) || {};
       var rev = orient === "rev";
-      return { love: String(rev ? (e.loveRev || "") : (e.loveUp || "")), thing: String(rev ? (e.thingRev || "") : (e.thingUp || "")) };
+      return {
+        loveUp: String(e.loveUp || ""), loveRev: String(e.loveRev || ""),
+        thingUp: String(e.thingUp || ""), thingRev: String(e.thingRev || ""),
+        love: String(rev ? (e.loveRev || "") : (e.loveUp || "")),
+        thing: String(rev ? (e.thingRev || "") : (e.thingUp || ""))
+      };
     }
     window.__glassTarotCardByName = function(name){
       try {
@@ -15099,7 +15130,9 @@ backdrop-filter: none;
         const card = TAROT_DECK[Math.floor(Math.random() * TAROT_DECK.length)] || TAROT_DECK[0];
         const rev = Math.random() < 0.5;
         const brief = tarotBrief(card, rev ? "rev" : "up");
-        return { name: card.name, sym: card.sym, word: card.word, orient: rev ? "rev" : "up", love: brief.love, thing: brief.thing };
+        return { name: card.name, sym: card.sym, word: card.word, orient: rev ? "rev" : "up",
+          love: brief.love, thing: brief.thing,
+          loveUp: brief.loveUp, loveRev: brief.loveRev, thingUp: brief.thingUp, thingRev: brief.thingRev };
       } catch (e) { return null; }
     };
 
