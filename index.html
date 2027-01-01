@@ -33,7 +33,7 @@
 </script>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover" />
-  <meta name="app-version" content="20270101-177" />
+  <meta name="app-version" content="20270101-178" />
   <title>浅梦层 · 玻璃长廊传讯字卡 - 手机端陪伴聊天字卡网页</title>
   <meta name="description" content="浅梦层（玻璃长廊 · 传讯字卡）：手机端陪伴感聊天网页。导入字卡让梦角随机回话，支持字卡库分组、问卷、查岗报备、好友动态、表情包、图片、位置、网易云音乐卡片、语音通话与后台保活，所有数据只存本机，不联网上传。" />
   <meta name="keywords" content="浅梦层,玻璃长廊,传讯字卡,字卡聊天,陪伴网页,梦角,查岗,报备,好友动态,网易云音乐卡片,单文件网页,手机聊天网页" />
@@ -911,8 +911,14 @@ body{overscroll-behavior:none}
     .app-page.bg-custom > .slack-body,
     .app-page.bg-custom > .system-blank-body,
     .app-page.bg-custom::after{background:transparent!important}
+    .app-page.bg-custom .page-body,
+    .app-page.bg-custom .word-list,
+    .app-page.bg-custom .beauty-inline-section,
+    .app-page.bg-custom .message-contact-list{background:transparent!important}
     .app-page.bg-custom > .word-topbar,
     .app-page.bg-custom > .message-blank-topbar{background:rgba(255,255,255,.82)!important}
+    /* 聊天页必须是白底（她定的规矩）：只给通讯录列表页换背景，进到某个聊天里也不许透出来 */
+    html:not(.chat-night) #messageBlankPage:not(.chat-bg) .message-blank-body{background:#fff!important}
     #messageBlankPage.chat-bg .message-blank-body{background:transparent!important}
     #messageBlankPage.chat-bg .message-blank-topbar{background:rgba(255,255,255,.86)!important}
     .chat-slack-card{display:flex;flex-direction:column;gap:0;width:min(208px,56vw);border-radius:14px;overflow:hidden;background:#fff;box-shadow:0 6px 18px rgba(60,85,115,.14)}
@@ -2017,6 +2023,13 @@ html.dream-ui .app-page .message-contact-list,
 html.dream-ui .app-page .word-list,
 html.dream-ui .app-page .beauty-inline-section{background-color:rgba(255,255,255,.42) !important;backdrop-filter:blur(6px) !important}
 html.dream-ui .app-page > [class*="topbar"]{background-color:rgba(246,250,253,.86) !important;border-bottom:1px solid rgba(150,178,204,.2) !important}
+/* 用户自己换了这一页的背景时，把上面那层白纱调薄，背景才看得见（聊天页除外，它一直是白底） */
+html.dream-ui .app-page.bg-custom .page-body,
+html.dream-ui .app-page.bg-custom .message-contact-list,
+html.dream-ui .app-page.bg-custom .word-list,
+html.dream-ui .app-page.bg-custom .beauty-inline-section{background-color:rgba(255,255,255,.10) !important;backdrop-filter:blur(3px) !important}
+html.dream-ui #messageMorePage.bg-custom .message-blank-body,
+html.dream-ui #messageMorePage.bg-custom.bg-custom .message-blank-body{background:transparent !important}
 html.dream-ui .word-tab.active{background:linear-gradient(165deg,#eaf3fa,#cfe0ee) !important;color:#2c4b66 !important;border-color:rgba(150,178,204,.55) !important}
 html.dream-ui .word-tab{color:#5d7186 !important}
 html.dream-ui .music-btn.main{background:linear-gradient(165deg,#eaf3fa,#cfe0ee) !important;color:#2c4b66 !important;border-color:rgba(150,178,204,.55) !important;box-shadow:0 8px 18px rgba(90,124,158,.16) !important}
@@ -4302,8 +4315,12 @@ html.dream-ui .message-topbar-profile *{background-color:transparent !important;
       if (!val) { try { el.style.removeProperty("background"); } catch (e) { el.style.background = ""; } return; }
       try { el.style.setProperty("background", val, "important"); } catch (e) { el.style.background = val; }
     }
+    function markBgCustom(el, value, fallback){
+      try { if (el && el.classList) el.classList.toggle("bg-custom", Boolean(value) && value !== fallback); } catch (e) {}
+    }
     function applyBgTo(el, value, fallback){
       if (!el) return;
+      markBgCustom(el, value, fallback);
       if (!value) { setPageBg(el, fallback ? backgroundValue(fallback) : ""); return; }
       if (value.startsWith("idb:")) {
         setPageBg(el, fallback ? backgroundValue(fallback) : "");
