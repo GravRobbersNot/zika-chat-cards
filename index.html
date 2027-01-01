@@ -33,7 +33,7 @@
 </script>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover" />
-  <meta name="app-version" content="20270101-176" />
+  <meta name="app-version" content="20270101-177" />
   <title>浅梦层 · 玻璃长廊传讯字卡 - 手机端陪伴聊天字卡网页</title>
   <meta name="description" content="浅梦层（玻璃长廊 · 传讯字卡）：手机端陪伴感聊天网页。导入字卡让梦角随机回话，支持字卡库分组、问卷、查岗报备、好友动态、表情包、图片、位置、网易云音乐卡片、语音通话与后台保活，所有数据只存本机，不联网上传。" />
   <meta name="keywords" content="浅梦层,玻璃长廊,传讯字卡,字卡聊天,陪伴网页,梦角,查岗,报备,好友动态,网易云音乐卡片,单文件网页,手机聊天网页" />
@@ -4294,17 +4294,25 @@ html.dream-ui .message-topbar-profile *{background-color:transparent !important;
     const videoUrlCache = new Map();
     const mediaUrlCache = new Map();
     let mediaDBPromise = null;
+    /* 梦核界面的主题样式里给这些页面写了带 !important 的背景（.cinema 等），
+       内联的普通 background 会被它压住，看起来就是"换了图没反应"。
+       所以这里统一用 important 写内联，换的图才真的盖上去 */
+    function setPageBg(el, val){
+      if (!el) return;
+      if (!val) { try { el.style.removeProperty("background"); } catch (e) { el.style.background = ""; } return; }
+      try { el.style.setProperty("background", val, "important"); } catch (e) { el.style.background = val; }
+    }
     function applyBgTo(el, value, fallback){
       if (!el) return;
-      if (!value) { el.style.background = fallback ? backgroundValue(fallback) : ""; return; }
+      if (!value) { setPageBg(el, fallback ? backgroundValue(fallback) : ""); return; }
       if (value.startsWith("idb:")) {
-        el.style.background = fallback ? backgroundValue(fallback) : "";
+        setPageBg(el, fallback ? backgroundValue(fallback) : "");
         Promise.race([getMediaUrl(value.slice(4)), new Promise(r => setTimeout(() => r(""), 4000))]).then(url => {
-          el.style.background = url ? `url("${url}") center/cover` : (fallback ? backgroundValue(fallback) : "");
+          setPageBg(el, url ? `url("${url}") center/cover` : (fallback ? backgroundValue(fallback) : ""));
         });
         return;
       }
-      el.style.background = backgroundValue(value);
+      setPageBg(el, backgroundValue(value));
     }
     /* 探一下统一背景图：取不到就给页面挂 bg-missing，改铺渐变 */
     (function bgProbe(){
@@ -4317,8 +4325,32 @@ html.dream-ui .message-topbar-profile *{background-color:transparent !important;
       } catch (e) {}
     })();
 
+    /* 梦核界面的首页不是 .cinema 在撑，而是固定铺满的 #dcHome 墙；
+       所以换首页背景时必须单独给它上一张，否则换了也看不见 */
+    function applyHomeWallBg(){
+      try {
+        const wall = document.getElementById("dcHome");
+        if (!wall) return;
+        const value = pageBackgrounds.home;
+        const isCustom = Boolean(value) && value !== defaultPageBackgrounds.home;
+        if (!isCustom) { try { wall.style.removeProperty("background"); } catch (e) { wall.style.background = ""; } return; }
+        const veil = "linear-gradient(180deg,rgba(10,17,24,.34),rgba(5,9,14,.62))";
+        const paint = (url) => {
+          try { wall.style.setProperty("background", veil + ',url("' + url + '") center/cover', "important"); }
+          catch (e) { wall.style.background = veil + ',url("' + url + '") center/cover'; }
+        };
+        if (value.indexOf("idb:") === 0) {
+          Promise.race([getMediaUrl(value.slice(4)), new Promise(r => setTimeout(() => r(""), 4000))]).then(url => { if (url) paint(url); });
+        } else if (value.indexOf("data:") === 0 || value.indexOf("http") === 0 || value.indexOf("assets/") === 0) {
+          paint(value);
+        } else {
+          try { wall.style.setProperty("background", value, "important"); } catch (e) { wall.style.background = value; }
+        }
+      } catch (e) {}
+    }
     function applyPageBackgrounds(){
       applyBgTo(document.querySelector(".cinema"), pageBackgrounds.home, defaultPageBackgrounds.home);
+      applyHomeWallBg();
       applyBgTo(document.getElementById("sheet"), pageBackgrounds.sheet, defaultPageBackgrounds.sheet);
       applyBgTo(document.getElementById("wordPage"), pageBackgrounds.word, defaultPageBackgrounds.word);
       applyBgTo(document.getElementById("beautyPage"), pageBackgrounds.beauty, defaultPageBackgrounds.beauty);
