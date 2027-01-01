@@ -33,7 +33,7 @@
 </script>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover" />
-  <meta name="app-version" content="20261230-158" />
+  <meta name="app-version" content="20270101-160" />
   <title>浅梦层 · 玻璃长廊传讯字卡 - 手机端陪伴聊天字卡网页</title>
   <meta name="description" content="浅梦层（玻璃长廊 · 传讯字卡）：手机端陪伴感聊天网页。导入字卡让梦角随机回话，支持字卡库分组、问卷、查岗报备、好友动态、表情包、图片、位置、网易云音乐卡片、语音通话与后台保活，所有数据只存本机，不联网上传。" />
   <meta name="keywords" content="浅梦层,玻璃长廊,传讯字卡,字卡聊天,陪伴网页,梦角,查岗,报备,好友动态,网易云音乐卡片,单文件网页,手机聊天网页" />
@@ -605,6 +605,15 @@ body{overscroll-behavior:none}
     .voice-card.cancel .voice-waves i{background:#f0a5a5;animation-play-state:paused;height:6px}
     @keyframes voiceBar{0%,100%{transform:scaleY(.45)}50%{transform:scaleY(1)}}
     .message-chat-row.voice-row .message-chat-bubble{padding:9px 14px!important;background:rgba(255,255,255,.94)!important;border:1px solid rgba(120,150,180,.2)!important;border-radius:14px!important;min-width:74px!important}
+    /* 微信气泡预设下，我方语音也该是微信绿，不能还是白底 */
+    body[data-bubble-preset="wechat"] .message-chat-row.voice-row.mine .message-chat-bubble{background:#95EC69!important;border-color:#95EC69!important;color:#191919!important;box-shadow:0 1px 2px rgba(0,0,0,.07)!important}
+    body[data-bubble-preset="wechat"] .message-chat-row.voice-row.mine .message-chat-bubble::after{background:#95EC69!important}
+    body[data-bubble-preset="wechat"] .message-chat-row.voice-row.mine .chat-voice-note{color:#3f5b25}
+    body[data-bubble-preset="wechat"] .message-chat-row.voice-row .message-chat-bubble{border-radius:6px!important}
+    /* 语音气泡也要有微信那个小尾巴 */
+    body[data-bubble-preset="wechat"] .message-chat-row.voice-row .message-chat-bubble::after{content:"";display:block;position:absolute;top:50%;left:-7px;width:8px;height:11px;margin-top:-5.5px;background:#FFFFFF;z-index:1;display:block!important;-webkit-clip-path:polygon(100% 0,100% 100%,0% 50%);clip-path:polygon(100% 0,100% 100%,0% 50%)}
+    body[data-bubble-preset="wechat"] .message-chat-row.voice-row.mine .message-chat-bubble::after{left:auto;right:-7px;transform:scaleX(-1);background:#95EC69;-webkit-clip-path:polygon(100% 0,100% 100%,0% 50%);clip-path:polygon(100% 0,100% 100%,0% 50%)}
+    html.chat-night body[data-bubble-preset="wechat"] #messageBlankPage .message-chat-row.voice-row .message-chat-bubble::after{background:#262626}
     .chat-voice{display:inline-flex;align-items:center;gap:7px;border:0;background:transparent;padding:0;color:inherit;font:inherit;min-width:56px;max-width:196px}
     .chat-voice svg{width:15px;height:15px;flex:0 0 15px;opacity:.85}
     .chat-voice.playing svg{animation:voicePulse .9s ease-in-out infinite}
@@ -6193,15 +6202,16 @@ backdrop-filter: none;
       // 同一条消息可能被多个入口触发（表情包、图片、问卷等），1 秒内只排一次，
       // 并且先把上一次还没发出去的回复清掉，保证回复条数就是设置里的那条数
       const nowMs = Date.now();
-      if (String(chatIdNow) === String(lastReplyChatId) && nowMs - lastReplyScheduleAt < 3000) return;
+      if (String(chatIdNow) === String(lastReplyChatId) && nowMs - lastReplyScheduleAt < 900) return;
       lastReplyChatId = String(chatIdNow);
       lastReplyScheduleAt = nowMs;
+      /* 上一轮还没发完的那几条不删、也不许插队：
+         这一轮的回复全部排在它们后面，先把她刚发的那句的上一批说完，再接着说新的 */
+      let pendingTail = 0;
       try {
-        if (pendingQueue && pendingQueue.length) {
-          const before = pendingQueue.length;
-          pendingQueue = pendingQueue.filter(it => String(it.chatId) !== String(chatIdNow) || (it.payload && it.payload.keep));
-          if (pendingQueue.length !== before) savePendingQueue();
-        }
+        (pendingQueue || []).forEach(it => {
+          if (String(it.chatId) === String(chatIdNow)) pendingTail = Math.max(pendingTail, Number(it.dueAt) || 0);
+        });
       } catch (e) {}
       const pool = replyPool(chatIdNow);
       if (!pool.length) return;
@@ -6233,6 +6243,11 @@ backdrop-filter: none;
         }
       } catch (e) {}
       let delay = randomInt(replyPrefs.minDelay, replyPrefs.maxDelay) * 1000;
+      /* 队列尾部还没发出去的，等它先说完（至少留 0.8 秒间隔） */
+      if (pendingTail) {
+        const afterTail = Math.max(0, pendingTail - Date.now()) + 800;
+        if (afterTail > delay) delay = afterTail;
+      }
       clearTypingTimer();
       const typingDelay = 260;
       typingTimer = setTimeout(() => {
@@ -10060,10 +10075,41 @@ backdrop-filter: none;
     try { const r = JSON.parse(localStorage.getItem(SLACK_DOINGS_BY_CHAT_KEY) || "null"); if (r && typeof r === "object") slackDoingsByChat = r; } catch (_) {}
     let slackPlaces = loadSlackPool(SLACK_PLACES_KEY, DEFAULT_SLACK_PLACES);
     let slackDoings = loadSlackPool(SLACK_DOINGS_KEY, DEFAULT_SLACK_DOINGS);
+    /* 地址和状态是「我自己设的」那一份：所有角色共用，谁也不再退回系统自带 */
+    function samePool(a, b){
+      if (!Array.isArray(a) || !Array.isArray(b) || a.length !== b.length) return false;
+      for (let i = 0; i < a.length; i += 1) if (String(a[i]) !== String(b[i])) return false;
+      return true;
+    }
+    function isDefaultPool(kind){
+      const list = kind === "place" ? slackPlaces : slackDoings;
+      const def = kind === "place" ? DEFAULT_SLACK_PLACES : DEFAULT_SLACK_DOINGS;
+      return samePool(list, def);
+    }
+    (function absorbPerChatPools(){
+      /* 旧版按角色分开存过，把我自己写过的那些词收回共用这份里 */
+      try {
+        let places = slackPlaces.slice(), doings = slackDoings.slice();
+        Object.keys(slackPlacesByChat || {}).forEach(id => {
+          const l = slackPlacesByChat[id];
+          if (!Array.isArray(l) || samePool(l, DEFAULT_SLACK_PLACES)) return;
+          l.forEach(w => { const t = String(w || "").trim(); if (t && places.indexOf(t) < 0) places.push(t); });
+        });
+        Object.keys(slackDoingsByChat || {}).forEach(id => {
+          const l = slackDoingsByChat[id];
+          if (!Array.isArray(l) || samePool(l, DEFAULT_SLACK_DOINGS)) return;
+          l.forEach(w => { const t = String(w || "").trim(); if (t && doings.indexOf(t) < 0) doings.push(t); });
+        });
+        if (!samePool(places, slackPlaces)) { slackPlaces = places; localStorage.setItem(SLACK_PLACES_KEY, JSON.stringify(places)); }
+        if (!samePool(doings, slackDoings)) { slackDoings = doings; localStorage.setItem(SLACK_DOINGS_KEY, JSON.stringify(doings)); }
+      } catch (e) {}
+    })();
     if (!localStorage.getItem(SLACK_PLACES_KEY)) localStorage.setItem(SLACK_PLACES_KEY, JSON.stringify(slackPlaces));
     if (!localStorage.getItem(SLACK_DOINGS_KEY)) localStorage.setItem(SLACK_DOINGS_KEY, JSON.stringify(slackDoings));
     function saveSlackPool(kind){
       try {
+        /* 写进共用那份：改一次，所有角色就都用我自己写的地址和状态 */
+        localStorage.setItem(kind === "place" ? SLACK_PLACES_KEY : SLACK_DOINGS_KEY, JSON.stringify(kind === "place" ? slackPlaces : slackDoings));
         if (slackChatId) {
           if (kind === "place") {
             slackPlacesByChat[slackChatId] = slackPlaces.slice();
@@ -10072,8 +10118,6 @@ backdrop-filter: none;
             slackDoingsByChat[slackChatId] = slackDoings.slice();
             localStorage.setItem(SLACK_DOINGS_BY_CHAT_KEY, JSON.stringify(slackDoingsByChat));
           }
-        } else {
-          localStorage.setItem(kind === "place" ? SLACK_PLACES_KEY : SLACK_DOINGS_KEY, JSON.stringify(kind === "place" ? slackPlaces : slackDoings));
         }
       } catch (error) { storageTip("本地空间不够了，没保存上"); }
     }
@@ -10091,9 +10135,9 @@ backdrop-filter: none;
       slackState.place = String((saved && saved.place) || "");
       slackState.doing = String((saved && saved.doing) || "");
       if (slackChatId) {
-        slackPlaces = (slackPlacesByChat[slackChatId] || DEFAULT_SLACK_PLACES).slice();
-        slackDoings = (slackDoingsByChat[slackChatId] || DEFAULT_SLACK_DOINGS).slice();
-        saveSlackPool("place"); saveSlackPool("doing");
+        /* 地址/状态只有共用这一份，切角色不换词，只换这个角色自己的照片和记录 */
+        slackPlaces = loadSlackPool(SLACK_PLACES_KEY, DEFAULT_SLACK_PLACES);
+        slackDoings = loadSlackPool(SLACK_DOINGS_KEY, DEFAULT_SLACK_DOINGS);
       } else {
         slackPlaces = loadSlackPool(SLACK_PLACES_KEY, DEFAULT_SLACK_PLACES);
         slackDoings = loadSlackPool(SLACK_DOINGS_KEY, DEFAULT_SLACK_DOINGS);
@@ -10167,10 +10211,11 @@ backdrop-filter: none;
     function swapSlackStatus(notify){
       const hour = new Date().getHours();
       const deepNight = hour < 7 || hour >= 22;
-      const place = deepNight
+      /* 深夜只用系统那几句短词的前提是：我自己还没改过。改过就用我自己写的 */
+      const place = (deepNight && isDefaultPool("place"))
         ? randomSlackValue(SLACK_NIGHT_PLACES, slackState.place)
         : randomSlackValue(slackPlaces, slackState.place);
-      let doing = deepNight
+      let doing = (deepNight && isDefaultPool("doing"))
         ? randomSlackValue(SLACK_NIGHT_DOINGS, slackState.doing)
         : randomSlackValue(slackDoings, slackState.doing);
       if (slackDoings.length > 1 && doing === slackState.doing) {
@@ -21502,7 +21547,37 @@ const makeQrMatrix = (function () {
   + '.fm-sbar .s2{background:linear-gradient(160deg,#4fb3f5,#1e8ce0);color:#fff}'
   + '.fm-tip{position:fixed;left:50%;bottom:calc(96px + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:99990;'
   + 'background:rgba(28,42,56,.9);color:#fff;font-size:12.5px;padding:9px 15px;border-radius:999px;opacity:0;transition:.24s;pointer-events:none;max-width:80vw;text-align:center}'
-  + '.fm-tip.on{opacity:1}';
+  + '.fm-tip.on{opacity:1}'
+  /* —— 真实感打磨：灰底上浮的白卡、细阴影、评论区独立气泡 —— */
+  + '.fm-page,.fm-scroll{background:#f2f4f7}'
+  + '#fmFeed{padding:8px 10px 92px}'
+  + '.fm-post{padding:13px 14px 11px;background:#fff;border:0;border-bottom:0;border-radius:16px;margin:10px 0;'
+  + 'box-shadow:0 1px 2px rgba(24,44,64,.05),0 6px 16px rgba(24,44,64,.045)}'
+  + '.fm-post.plain{border-bottom:0}'
+  + '.fm-post:active{box-shadow:0 1px 2px rgba(24,44,64,.06)}'
+  + '.fm-pav{width:40px;height:40px;flex:0 0 40px;box-shadow:0 1px 3px rgba(30,60,90,.10)}'
+  + '.fm-pname b{font-size:14px;font-weight:500;color:#26313a}'
+  + '.fm-pname span{font-size:11px;color:#a6b2bd;margin-top:2px;display:block}'
+  + '.fm-text{font-size:15px;line-height:1.86;color:#26303a;margin:9px 0 0;letter-spacing:.01em}'
+  + '.fm-img{border-radius:12px;margin-top:9px;border:1px solid rgba(20,40,60,.05)}'
+  + '.fm-meta{margin-top:11px;padding-top:9px;border-top:1px solid #f2f4f7;font-size:11px;color:#9aa7b2}'
+  + '.fm-meta .r{gap:12px;font-size:12.5px;color:#5b6b78}'
+  + '.fm-likes{margin-top:9px;font-size:12.5px;color:#4c7293;background:#f5f9fc;border-radius:10px;padding:7px 10px;line-height:1.6}'
+  + '.fm-cms{margin-top:9px;background:#f6f8fa;border-radius:12px;padding:10px 12px;font-size:13px}'
+  + '.fm-cms .cm{gap:8px}'
+  + '.fm-cms .cm+.cm{margin-top:9px}'
+  + '.fm-cms .cm-av{width:24px;height:24px;flex:0 0 24px;box-shadow:0 0 0 1px rgba(20,40,60,.06)}'
+  + '.fm-cms .cm-tx{font-size:13px;line-height:1.78;color:#2a323a}'
+  + '.fm-cms .cm-tx b{font-weight:600;color:#4a6f8e;margin-right:2px}'
+  + '.fm-cms .cm.mine .cm-tx b{color:#8a7150}'
+  + '.fm-cminput{margin-top:10px}'
+  + '.fm-cminput .av{width:26px;height:26px;flex:0 0 26px}'
+  + '.fm-cminput input{background:#f3f5f8;border-radius:999px;padding:9px 14px;font-size:13px}'
+  + '.fm-cminput .fm-cmsend{border-radius:999px;padding:8px 15px;font-size:12.5px;background:#fff;'
+  + 'border:1px solid rgba(120,160,200,.45);color:#3c5a76;box-shadow:0 1px 2px rgba(30,60,90,.05)}'
+  + '.fm-tabs{position:sticky;top:0;z-index:5;background:#f2f4f7;border-bottom:1px solid #e7ebf0}'
+  + '.fm-tabs button{color:#61707d}'
+  + '.fm-tabs button.on{color:#1c2a35;font-weight:500}';
 
   function tip(text){
     var el = document.getElementById('fmTip');
@@ -21646,8 +21721,9 @@ const makeQrMatrix = (function () {
         + (cavColor ? ' style="background:' + cavColor + ';color:#fff"' : '') + '>' + cavHtml + '</div>'
         + '<div class="cm-tx"><b>' + who + '：</b>' + esc(c.text) + '</div></div>';
     }).join('');
+    var pavStyle = av ? '' : ' style="background:linear-gradient(150deg,#eef4f9,' + colorOfName(name) + ');color:#3b5566"';
     return '<div class="fm-post' + ((p.img || plain) ? '' : ' plain') + '" data-pid="'+p.id+'">'
-      + '<div class="fm-ptop"><div class="fm-pav">' + avHtml(av, name) + '</div>'
+      + '<div class="fm-ptop"><div class="fm-pav"' + pavStyle + '>' + avHtml(av, name) + '</div>'
       +   '<div class="fm-pname"><b>'+esc(name)+'</b><span>'+timeLabel(p.ts)+'</span></div>'
       + '</div>'
       + (p.text ? '<div class="fm-text">'+esc(p.text)+'</div>' : '')
@@ -22428,7 +22504,7 @@ const makeQrMatrix = (function () {
     return made;
   }
   function tick(){
-    if (document.hidden) return;
+    /* 不看她有没有打开论坛页：他照自己的节奏发，回去就能看到这段时间攒下的说说 */
     if (!ensureCur()) return;
     var list = dreamContacts();
     /* 每次最多放两个人发声，挑最久没发的，看起来就是几个人轮着说话 */
@@ -22464,6 +22540,55 @@ const makeQrMatrix = (function () {
       if (pageOn() && tab === 'feed') renderFeed();
     }
   }
+  /* 离开的这段时间里他本该发几条：按「隔多久发一次」和「一次最多补发几条」补上，
+     时间戳落在过去，看起来就是他不紧不慢一直在发，而不是回来时才一口气冒出来 */
+  function backfillOne(chatIdv){
+    var st = null;
+    try { st = stateFor(chatIdv); } catch(e){ return 0; }
+    if (!st) return 0;
+    var s2 = st.set || {};
+    if (isGroupId(chatIdv)) return 0;
+    var cap = Math.max(0, Math.min(20, Number(s2.cap == null ? 3 : s2.cap) || 0));
+    if (!cap) return 0;
+    var unitMs = s2.gapUnit === 's' ? 1000 : 60000;
+    var gapMs = Math.max(1, Number(s2.gap) || 25) * unitMs;
+    var now = Date.now();
+    var last = Number(s2.lastPost) || 0;
+    if (!last) { s2.lastPost = now; return 0; }
+    var due = Math.floor((now - last) / gapMs);
+    if (due <= 0) return 0;
+    var n = Math.min(due, cap);
+    var made = 0;
+    for (var i = 0; i < n; i++){
+      if (Math.random() * 100 >= (Number(s2.pct) || 0)) continue;
+      var pics = null;
+      if (Math.random() * 100 < (Number(s2.imgPct == null ? 30 : s2.imgPct) || 0)) pics = wordPics();
+      var pic = pics && pics.length ? pics[Math.floor(Math.random() * pics.length)] : '';
+      var at = last + gapMs * (i + 1) + Math.floor(Math.random() * gapMs * 0.4);
+      if (at > now) at = now - 1000 * (n - i);
+      st.posts.unshift({ id: 'p' + chatIdv + '-' + at + '-' + i, who: 'c', text: cardLine(chatIdv), img: pic,
+        ts: at, views: randViews(), device: randDevice(),
+        likes: Math.floor(Math.random() * 3), liked: false, cms: [], backfill: true });
+      made += 1;
+    }
+    if (made){
+      if (st.posts.length > 60) st.posts = st.posts.slice(0, 60);
+      s2.lastPost = now; s2.lastReal = Number(s2.lastReal) || 0;
+    } else {
+      s2.lastPost = now;
+    }
+    return made;
+  }
+  function catchUp(){
+    var list = dreamContacts(), made = 0;
+    for (var k = 0; k < list.length; k++){
+      try { made += backfillOne(list[k].id); } catch(e) {}
+    }
+    if (made){ save(); if (pageOn() && tab === 'feed'){ try{ renderFeed(); }catch(e){} } }
+    return made;
+  }
+  window.__glassForumCatchUp = catchUp;
+
   function startTimer(){
     if (timer) return;
     timer = setInterval(function(){ try { tick(); } catch (e) {} }, 10000);
@@ -22492,12 +22617,37 @@ const makeQrMatrix = (function () {
 
   window.GlassForum = { openPage: openPage, closePage: closePage };
 
+  function isGroupId(id){
+    try {
+      var list = JSON.parse(localStorage.getItem('glassMessageContacts') || '[]') || [];
+      var t = list.filter(function(x){ return x && String(x.id) === String(id); })[0];
+      return !!(t && t.type === 'group');
+    } catch(e){ return false; }
+  }
+  /* 所有人先建好数据，不打开论坛也照样按节奏发 */
+  function primeAll(){
+    var list = dreamContacts();
+    for (var i = 0; i < list.length; i++){ try { stateFor(list[i].id); } catch(e) {} }
+    if (list.length) { try { save(); } catch(e) {} }
+  }
   function init(){
     if (!page) build();
+    try { primeAll(); } catch(e) {}
+    try { catchUp(); } catch(e) {}
+    startTimer();
   }
+  document.addEventListener('visibilitychange', function(){
+    if (document.hidden) return;
+    try { catchUp(); } catch(e) {}
+    startTimer();
+  });
+  /* 从后台被系统收掉再回来：启动时按离开的时长补上 */
+  window.addEventListener('pageshow', function(){ try { catchUp(); startTimer(); } catch(e) {} });
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);
   else setTimeout(init, 900);
-  setTimeout(function(){ try { init(); } catch(e){} }, 2600);
+  setTimeout(function(){ try{ init(); } catch(e){} }, 2600);
+  /* 兜底：不管 init 有没有跑到，10 秒后都把定时器挂上 */
+  setTimeout(function(){ try { primeAll(); catchUp(); startTimer(); } catch(e) {} }, 6000);
 })();
 
 </script>
