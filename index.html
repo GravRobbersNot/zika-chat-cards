@@ -33,7 +33,7 @@
 </script>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover" />
-  <meta name="app-version" content="20270101-160" />
+  <meta name="app-version" content="20270101-161" />
   <title>浅梦层 · 玻璃长廊传讯字卡 - 手机端陪伴聊天字卡网页</title>
   <meta name="description" content="浅梦层（玻璃长廊 · 传讯字卡）：手机端陪伴感聊天网页。导入字卡让梦角随机回话，支持字卡库分组、问卷、查岗报备、好友动态、表情包、图片、位置、网易云音乐卡片、语音通话与后台保活，所有数据只存本机，不联网上传。" />
   <meta name="keywords" content="浅梦层,玻璃长廊,传讯字卡,字卡聊天,陪伴网页,梦角,查岗,报备,好友动态,网易云音乐卡片,单文件网页,手机聊天网页" />
@@ -570,7 +570,7 @@ body{overscroll-behavior:none}
     body[data-bubble-preset="default"] .message-chat-row.mine .message-chat-bubble::after{left:auto;right:-5px;border-right:0;border-left:5px solid rgba(198,224,244,.95)}
     /* 微信预设：新聊天页也要有那个小三角，之前只在老页面里注入了，所以看着像“三角没了” */
     body[data-bubble-preset="wechat"] .message-chat-bubble{position:relative;overflow:visible!important}
-    body[data-bubble-preset="wechat"] .message-chat-bubble::after{content:"";position:absolute;top:50%;left:-7px;width:8px;height:11px;background:#FFFFFF;border:0;margin-top:-5.5px;pointer-events:none;z-index:-1;-webkit-clip-path:polygon(100% 0,100% 100%,0% 50%);clip-path:polygon(100% 0,100% 100%,0% 50%)}
+    body[data-bubble-preset="wechat"] .message-chat-bubble::after{content:"";position:absolute;top:15px;left:-7px;width:8px;height:11px;background:#FFFFFF;border:0;margin-top:0;pointer-events:none;z-index:-1;-webkit-clip-path:polygon(100% 0,100% 100%,0% 50%);clip-path:polygon(100% 0,100% 100%,0% 50%)}
     body[data-bubble-preset="wechat"] .message-chat-row.mine .message-chat-bubble::after{left:auto;right:-7px;transform:scaleX(-1);background:#95EC69}
     /* 尾巴现在是一整块和气泡同色的形状，贴着气泡长出来；原来垫的那层浅灰描边就是拼接痕的来源 */
     body[data-bubble-preset="wechat"] .message-chat-row:not(.mine) .message-chat-bubble::before{display:none!important}
@@ -611,7 +611,7 @@ body{overscroll-behavior:none}
     body[data-bubble-preset="wechat"] .message-chat-row.voice-row.mine .chat-voice-note{color:#3f5b25}
     body[data-bubble-preset="wechat"] .message-chat-row.voice-row .message-chat-bubble{border-radius:6px!important}
     /* 语音气泡也要有微信那个小尾巴 */
-    body[data-bubble-preset="wechat"] .message-chat-row.voice-row .message-chat-bubble::after{content:"";display:block;position:absolute;top:50%;left:-7px;width:8px;height:11px;margin-top:-5.5px;background:#FFFFFF;z-index:1;display:block!important;-webkit-clip-path:polygon(100% 0,100% 100%,0% 50%);clip-path:polygon(100% 0,100% 100%,0% 50%)}
+    body[data-bubble-preset="wechat"] .message-chat-row.voice-row .message-chat-bubble::after{content:"";display:block;position:absolute;top:15px;left:-7px;width:8px;height:11px;margin-top:0;background:#FFFFFF;z-index:1;display:block!important;-webkit-clip-path:polygon(100% 0,100% 100%,0% 50%);clip-path:polygon(100% 0,100% 100%,0% 50%)}
     body[data-bubble-preset="wechat"] .message-chat-row.voice-row.mine .message-chat-bubble::after{left:auto;right:-7px;transform:scaleX(-1);background:#95EC69;-webkit-clip-path:polygon(100% 0,100% 100%,0% 50%);clip-path:polygon(100% 0,100% 100%,0% 50%)}
     html.chat-night body[data-bubble-preset="wechat"] #messageBlankPage .message-chat-row.voice-row .message-chat-bubble::after{background:#262626}
     .chat-voice{display:inline-flex;align-items:center;gap:7px;border:0;background:transparent;padding:0;color:inherit;font:inherit;min-width:56px;max-width:196px}
@@ -4513,7 +4513,7 @@ backdrop-filter: none;
 position: relative;`,
       mineCss: `background: #95EC69; color: #191919;`,
       rowCss: `.message-chat-bubble{overflow:visible!important}
-.message-chat-bubble::after{content:"";position:absolute;top:50%;left:-7px;width:8px;height:11px;background:#FFFFFF;border:0;margin-top:-5.5px;pointer-events:none;z-index:-1;-webkit-clip-path:polygon(100% 0,100% 100%,0% 50%);clip-path:polygon(100% 0,100% 100%,0% 50%)}
+.message-chat-bubble::after{content:"";position:absolute;top:15px;left:-7px;width:8px;height:11px;background:#FFFFFF;border:0;margin-top:0;pointer-events:none;z-index:-1;-webkit-clip-path:polygon(100% 0,100% 100%,0% 50%);clip-path:polygon(100% 0,100% 100%,0% 50%)}
 .message-chat-row.mine .message-chat-bubble::after{left:auto;right:-7px;transform:scaleX(-1);background:#95EC69}`
     };
     // 纯文字：无背景、无边框、无阴影、无小三角，文字直接显示，靠左右对齐和头像区分双方
