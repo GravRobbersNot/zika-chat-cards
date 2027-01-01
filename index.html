@@ -33,7 +33,7 @@
 </script>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover" />
-  <meta name="app-version" content="20270101-162" />
+  <meta name="app-version" content="20270101-163" />
   <title>浅梦层 · 玻璃长廊传讯字卡 - 手机端陪伴聊天字卡网页</title>
   <meta name="description" content="浅梦层（玻璃长廊 · 传讯字卡）：手机端陪伴感聊天网页。导入字卡让梦角随机回话，支持字卡库分组、问卷、查岗报备、好友动态、表情包、图片、位置、网易云音乐卡片、语音通话与后台保活，所有数据只存本机，不联网上传。" />
   <meta name="keywords" content="浅梦层,玻璃长廊,传讯字卡,字卡聊天,陪伴网页,梦角,查岗,报备,好友动态,网易云音乐卡片,单文件网页,手机聊天网页" />
@@ -610,19 +610,13 @@ body{overscroll-behavior:none}
     body[data-bubble-preset="wechat"] .message-chat-row.voice-row.mine .message-chat-bubble::after{background:#95EC69!important}
     body[data-bubble-preset="wechat"] .message-chat-row.voice-row.mine .chat-voice-note{color:#3f5b25}
     body[data-bubble-preset="wechat"] .message-chat-row.voice-row .message-chat-bubble{border-radius:6px!important}
-    /* 聊天里的塔罗牌：一面牌背、点一下翻开显示牌义 */
-    .chat-tarot{width:186px;border-radius:12px;padding:14px 14px 13px;background:linear-gradient(160deg,#3b3358,#221d33);color:#f3ecff;box-shadow:0 10px 26px rgba(30,24,50,.34);cursor:pointer;-webkit-user-select:none;user-select:none;text-align:center}
-    .chat-tarot .ct-back{display:flex;flex-direction:column;align-items:center;gap:6px}
-    .chat-tarot .ct-back i{font-size:20px;color:#d9c8ff;font-style:normal;letter-spacing:.2em}
-    .chat-tarot .ct-back b{font-size:13px;letter-spacing:.24em;font-weight:600}
-    .chat-tarot .ct-back em{font-size:11px;font-style:normal;color:#b9aad6;letter-spacing:.08em}
-    .chat-tarot .ct-front{display:none}
-    .chat-tarot.on{background:linear-gradient(160deg,#fffdf6,#f4e9cf);color:#40331f}
-    .chat-tarot.on .ct-back{display:none}
-    .chat-tarot.on .ct-front{display:flex;flex-direction:column;gap:5px}
-    .chat-tarot .ct-name{font-size:14px;font-weight:700;letter-spacing:.06em}
-    .chat-tarot .ct-orient{font-size:11px;color:#a1703b;letter-spacing:.14em}
-    .chat-tarot .ct-word{font-size:12.5px;font-style:normal;line-height:1.6;color:#5c4a2e}
+    /* 聊天里的塔罗牌：跟字卡一样直接发出来就是正面，不用点开 */
+    .chat-tarot{width:192px;border-radius:14px;padding:13px 14px 14px;background:linear-gradient(165deg,#fffdf7,#f6ecd3);color:#40331f;box-shadow:0 8px 22px rgba(72,54,28,.16);border:1px solid rgba(161,112,59,.22);text-align:center;position:relative}
+    .chat-tarot:before{content:"";position:absolute;inset:5px;border-radius:10px;border:1px solid rgba(161,112,59,.18);pointer-events:none}
+    .chat-tarot .ct-tag{display:block;font-size:10px;font-style:normal;letter-spacing:.3em;color:#b08b52;margin-bottom:7px}
+    .chat-tarot .ct-name{display:block;font-size:15px;font-weight:700;letter-spacing:.04em;line-height:1.35}
+    .chat-tarot .ct-orient{display:inline-block;margin-top:6px;font-size:10.5px;color:#a1703b;letter-spacing:.2em;border:1px solid rgba(161,112,59,.35);border-radius:20px;padding:1px 8px}
+    .chat-tarot .ct-word{display:block;margin-top:9px;font-size:13px;font-style:normal;line-height:1.65;color:#5c4a2e}
     /* 语音气泡也要有微信那个小尾巴 */
     body[data-bubble-preset="wechat"] .message-chat-row.voice-row .message-chat-bubble::after{content:"";display:block;position:absolute;top:15px;left:-7px;width:8px;height:11px;margin-top:0;background:#FFFFFF;z-index:1;display:block!important;-webkit-clip-path:polygon(100% 0,100% 100%,0% 50%);clip-path:polygon(100% 0,100% 100%,0% 50%)}
     body[data-bubble-preset="wechat"] .message-chat-row.voice-row.mine .message-chat-bubble::after{left:auto;right:-7px;transform:scaleX(-1);background:#95EC69;-webkit-clip-path:polygon(100% 0,100% 100%,0% 50%);clip-path:polygon(100% 0,100% 100%,0% 50%)}
@@ -3243,7 +3237,7 @@ html.dream-ui .message-topbar-profile *{background-color:transparent !important;
             <input class="reply-num" id="replyTarotChanceInput" type="number" inputmode="numeric" min="0" max="100" step="5" value="8" aria-label="发塔罗牌概率" />
             <span>%</span>
           </div>
-          <p class="reply-hint">命中他会随手抽一张塔罗牌发过来（78 张里任意一张，正位逆位都可能）。点一下牌就翻开，只看这张牌的主要意思，不做解答。填 0 就是不发。</p>
+          <p class="reply-hint">跟发字卡一样，命中就在这条回复里直接混一张塔罗牌发过来（78 张里任意一张，正位逆位都可能），牌上只写这张牌的主要意思，不做解答。填 0 就是不发。</p>
         </div>
         <div class="reply-actions">
           <button type="button" class="reply-save" id="replySave">✓ 保存</button>
@@ -6383,7 +6377,7 @@ backdrop-filter: none;
     }
     window.pushMusicFromContact = pushMusicFromContact;
 
-    /** 他随手抽一张塔罗牌发到聊天：只带牌名、正逆位和这张牌的主要意思，不做解答 */
+    /** 像字卡一样，直接把一张塔罗牌发到聊天：只带牌名、正逆位和这张牌的主要意思，不做解答 */
     function pushTarotFromContact(chatIdArg){
       try {
         const pick = window.__glassTarotRandom ? window.__glassTarotRandom() : null;
@@ -12211,9 +12205,9 @@ backdrop-filter: none;
           + (msg.invite ? '<button class="chat-music-invite" type="button">一起听</button>' : '')
           + '</div>';
       } else if (msg.type === "tarot") {
-        media = '<div class="chat-tarot" data-tarot="1">'
-          + '<div class="ct-back"><i>✦</i><b>塔罗牌</b><em>点一下翻开</em></div>'
-          + '<div class="ct-front"><b class="ct-name"></b><span class="ct-orient"></span><em class="ct-word"></em></div>'
+        media = '<div class="chat-tarot">'
+          + '<em class="ct-tag">塔 罗 牌</em>'
+          + '<b class="ct-name"></b><span class="ct-orient"></span><em class="ct-word"></em>'
           + '</div>';
       } else if (msg.type === "qqface") {
         media = '<div class="chat-qqface">' + qqAvatarMarkup(msg.face || "smile", 92) + '</div>';
@@ -12308,12 +12302,6 @@ backdrop-filter: none;
           if (or) or.textContent = msg.orient === "rev" ? "逆位" : "正位";
           const wd = box.querySelector(".ct-word");
           if (wd) wd.textContent = String(msg.word || "");
-          if (msg.revealed) box.classList.add("on");
-          box.addEventListener("click", () => {
-            box.classList.toggle("on");
-            msg.revealed = box.classList.contains("on");
-            try { saveMessageHistory(true); } catch (e) {}
-          });
         }
       }
       if (msg.type === "quiz") {
