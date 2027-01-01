@@ -33,7 +33,7 @@
 </script>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover" />
-  <meta name="app-version" content="20270101-167" />
+  <meta name="app-version" content="20270101-168" />
   <title>浅梦层 · 玻璃长廊传讯字卡 - 手机端陪伴聊天字卡网页</title>
   <meta name="description" content="浅梦层（玻璃长廊 · 传讯字卡）：手机端陪伴感聊天网页。导入字卡让梦角随机回话，支持字卡库分组、问卷、查岗报备、好友动态、表情包、图片、位置、网易云音乐卡片、语音通话与后台保活，所有数据只存本机，不联网上传。" />
   <meta name="keywords" content="浅梦层,玻璃长廊,传讯字卡,字卡聊天,陪伴网页,梦角,查岗,报备,好友动态,网易云音乐卡片,单文件网页,手机聊天网页" />
@@ -624,6 +624,8 @@ body{overscroll-behavior:none}
     .chat-tarot .ct-name{display:block;font-size:15px;font-weight:700;letter-spacing:.04em;line-height:1.35}
     .chat-tarot .ct-orient{display:inline-block;margin-top:6px;font-size:10.5px;color:#a1703b;letter-spacing:.2em;border:1px solid rgba(161,112,59,.35);border-radius:20px;padding:1px 8px}
     .chat-tarot .ct-word{display:block;margin-top:9px;font-size:13px;font-style:normal;line-height:1.65;color:#5c4a2e}
+    .chat-tarot .ct-love,.chat-tarot .ct-thing{display:block;margin-top:5px;font-size:11.5px;font-style:normal;line-height:1.5;color:#8a6f47;text-align:left}
+    .chat-tarot .ct-love:empty,.chat-tarot .ct-thing:empty{display:none}
     /* 语音气泡也要有微信那个小尾巴 */
     body[data-bubble-preset="wechat"] .message-chat-row.voice-row .message-chat-bubble::after{content:"";display:block;position:absolute;top:15px;left:-7px;width:8px;height:11px;margin-top:0;background:#FFFFFF;z-index:1;display:block!important;-webkit-clip-path:polygon(100% 0,100% 100%,0% 50%);clip-path:polygon(100% 0,100% 100%,0% 50%)}
     body[data-bubble-preset="wechat"] .message-chat-row.voice-row.mine .message-chat-bubble::after{left:auto;right:-7px;transform:scaleX(-1);background:#95EC69;-webkit-clip-path:polygon(100% 0,100% 100%,0% 50%);clip-path:polygon(100% 0,100% 100%,0% 50%)}
@@ -5676,7 +5678,10 @@ backdrop-filter: none;
       const parts = head.split(/\s+/);
       const sym = parts.length > 1 ? parts[0] : "";
       const name = parts.length > 1 ? parts.slice(1).join(" ") : head;
-      return { type: "tarot", cardName: name || "塔罗牌", sym: sym, word: word, orient: Math.random() < 0.5 ? "rev" : "up" };
+      const orient = Math.random() < 0.5 ? "rev" : "up";
+      let brief = { love: "", thing: "" };
+      try { if (window.__glassTarotBrief) brief = window.__glassTarotBrief(name, orient) || brief; } catch (e) {}
+      return { type: "tarot", cardName: name || "塔罗牌", sym: sym, word: word, orient: orient, love: brief.love, thing: brief.thing };
     }
     /* 给「陪伴」页用：按字卡回复的节奏与字卡库抽句子 */
     window.__glassReplyRhythm=function(){
@@ -5891,6 +5896,8 @@ backdrop-filter: none;
         cardName: message.cardName ? String(message.cardName).slice(0, 30) : undefined,
         sym: message.sym ? String(message.sym).slice(0, 4) : undefined,
         word: message.word ? String(message.word).slice(0, 40) : undefined,
+        love: message.love ? String(message.love).slice(0, 30) : undefined,
+        thing: message.thing ? String(message.thing).slice(0, 30) : undefined,
         orient: message.orient === "rev" ? "rev" : (message.orient ? "up" : undefined),
         revealed: message.revealed ? true : undefined,
         sender: senderId || undefined,
@@ -6115,9 +6122,20 @@ backdrop-filter: none;
     function savePendingQueue(){
       try { localStorage.setItem(PENDING_QUEUE_KEY, JSON.stringify(pendingQueue)); } catch (e) {}
     }
+    const pendingTimers = {};
     function enqueuePending(chatId, payload, dueAt){
-      pendingQueue.push({ chatId: String(chatId), payload: payload, dueAt: Number(dueAt) || Date.now() });
+      const due = Number(dueAt) || Date.now();
+      const item = { chatId: String(chatId), payload: payload, dueAt: due, tries: 0 };
+      pendingQueue.push(item);
       savePendingQueue();
+      /* 到点就喷一次：以前全靠 1.2 秒的轮询，页面一忙就被推迟，看起来就是「消息卡着不出来」 */
+      try {
+        const key = String(item.chatId) + "#" + due + "#" + Math.random().toString(36).slice(2, 6);
+        pendingTimers[key] = setTimeout(() => {
+          delete pendingTimers[key];
+          try { flushPendingQueue(); } catch (e) {}
+        }, Math.max(0, due - Date.now()) + 30);
+      } catch (e) {}
       // App 端：告诉壳「最早这条几点到点」，到点用精确闹钟叫醒进程，后台也不会拖到回界面才发
       try {
         if (window.AndroidNotify && window.AndroidNotify.scheduleWake && pendingQueue.length) {
@@ -6144,7 +6162,7 @@ backdrop-filter: none;
             name: p.name, artist: p.artist, songId: p.songId, songName: p.songName,
             songArtist: p.songArtist, invite: p.invite, joined: p.joined, byName: p.byName,
             place: p.place, note: p.note, options: p.options, dur: p.dur, face: p.face, sender: p.sender,
-            cardName: p.cardName, sym: p.sym, word: p.word, orient: p.orient
+            cardName: p.cardName, sym: p.sym, word: p.word, orient: p.orient, love: p.love, thing: p.thing
           });
           return true;
         }
@@ -6166,14 +6184,21 @@ backdrop-filter: none;
       try {
         const keep = [];
         let sent = 0;
-        due.forEach(item => {
+        /* 一次只放几条，剩下的排到稍后：一次全发会把主线程堵住，界面就像卡住了 */
+        const limited = due.slice(0, 3);
+        const rest = due.slice(3);
+        limited.forEach(item => {
           let ok = false;
           try { ok = deliverPending(item); } catch (e) { ok = false; }
           if (ok !== false) sent += 1;
-          else keep.push(item);
+          else {
+            item.tries = (Number(item.tries) || 0) + 1;
+            if (item.tries <= 3) keep.push(item);
+            else { try { console.warn("这条消息发不出去，已丢弃", item); } catch (e) {} }
+          }
         });
         // 未到期的保留；补发失败的放回队尾，等下一次唤醒重试
-        pendingQueue = pendingQueue.filter(item => item.dueAt > now).concat(keep);
+        pendingQueue = pendingQueue.filter(item => item.dueAt > now).concat(rest).concat(keep);
         savePendingQueue();
         return sent;
       } finally {
@@ -6181,6 +6206,11 @@ backdrop-filter: none;
       }
     }
     window.__flushPendingQueue = flushPendingQueue;
+    window.__glassPendingInfo = function(){
+      try {
+        return pendingQueue.map(it => ({ chat: it.chatId, type: (it.payload && it.payload.type) || "text", inSec: Math.round((it.dueAt - Date.now()) / 1000), tries: it.tries || 0 }));
+      } catch (e) { return []; }
+    };
     /* 其他模块（论坛等）想让他往聊天里说一句，统一走这里 */
     window.__glassThreadSay = function(chatId, text, delayMs){
       try {
@@ -6308,7 +6338,7 @@ backdrop-filter: none;
           ? { text: word.text, face: word.face }
           : (word.type === "text" ? { text: word.text, spliced: word.spliced }
             : (word.type === "tarot"
-              ? { type: "tarot", cardName: word.cardName, sym: word.sym, word: word.word, orient: word.orient, text: "" }
+              ? { type: "tarot", cardName: word.cardName, sym: word.sym, word: word.word, orient: word.orient, love: word.love, thing: word.thing, text: "" }
               : { type: word.type, src: word.src }));
         if (groupSenders.length) payload.sender = groupSenders[wi % groupSenders.length];
         /* 只有字卡文字会被引用；一轮只挂一处，不把好几条都变成引用 */
@@ -6400,6 +6430,8 @@ backdrop-filter: none;
           sym: pick.sym,
           word: pick.word,
           orient: pick.orient,
+          love: pick.love,
+          thing: pick.thing,
           sender: eventSenderFor(targetChat),
           text: ""
         });
@@ -12255,6 +12287,7 @@ backdrop-filter: none;
         media = '<div class="chat-tarot">'
           + '<em class="ct-tag">塔 罗 牌</em>'
           + '<b class="ct-name"></b><span class="ct-orient"></span><em class="ct-word"></em>'
+          + '<i class="ct-love"></i><i class="ct-thing"></i>'
           + '</div>';
       } else if (msg.type === "qqface") {
         media = '<div class="chat-qqface">' + qqAvatarMarkup(msg.face || "smile", 92) + '</div>';
@@ -12349,6 +12382,10 @@ backdrop-filter: none;
           if (or) or.textContent = msg.orient === "rev" ? "逆位" : "正位";
           const wd = box.querySelector(".ct-word");
           if (wd) wd.textContent = String(msg.word || "");
+          const lv = box.querySelector(".ct-love");
+          if (lv) lv.textContent = msg.love ? ("爱情：" + msg.love) : "";
+          const th = box.querySelector(".ct-thing");
+          if (th) th.textContent = msg.thing ? ("事情：" + msg.thing) : "";
         }
       }
       if (msg.type === "quiz") {
@@ -14987,6 +15024,72 @@ backdrop-filter: none;
     const TAROT_DECK = TAROT_MAJOR.concat(TAROT_MINOR);
     /* 聊天里随手抽一张：只要牌名、正逆位和这张牌的主要意思，不做解答 */
     /* 整副牌交给字卡库：78 张都当字卡放进去，抽到哪张就发哪张（正逆位随机） */
+
+    /* 牌面上只写三行短句：主要意思、爱情里的一句话、事情上的一句话（都是几个字，不做解读） */
+    const TAROT_EXTRA = {
+      "愚人": { loveUp:"先迈一步", loveRev:"别一直犹豫", thingUp:"先做再说", thingRev:"想了很久没动" },
+      "魔术师": { loveUp:"说出口就行", loveRev:"别只说不做", thingUp:"手里的够了", thingRev:"差动手那一下" },
+      "女祭司": { loveUp:"先听自己", loveRev:"别被担心带走", thingUp:"答案在心里", thingRev:"想得太多" },
+      "皇后": { loveUp:"被照顾着", loveRev:"给得太多了", thingUp:"慢慢养会长", thingRev:"先顾自己" },
+      "皇帝": { loveUp:"把规矩说清", loveRev:"别抓太紧", thingUp:"定好边界", thingRev:"管得太死" },
+      "教皇": { loveUp:"说清楚就算数", loveRev:"别只听承诺", thingUp:"按规矩来", thingRev:"形式大于内容" },
+      "恋人": { loveUp:"心已经偏了", loveRev:"都在等对方", thingUp:"选一个方向", thingRev:"拖着不定" },
+      "战车": { loveUp:"主动一点", loveRev:"力气用反了", thingUp:"往前推", thingRev:"先停下看看" },
+      "力量": { loveUp:"温柔地坚持", loveRev:"别用力过猛", thingUp:"稳住就行", thingRev:"太使劲了" },
+      "隐士": { loveUp:"一个人待会儿", loveRev:"躲太久了", thingUp:"安静里想清楚", thingRev:"一直不出门" },
+      "命运之轮": { loveUp:"局面在松动", loveRev:"老是同一步", thingUp:"转起来了", thingRev:"换个反应" },
+      "正义": { loveUp:"把话说清", loveRev:"在回避", thingUp:"按事实来", thingRev:"心里清楚不说" },
+      "倒吊人": { loveUp:"换个角度", loveRev:"别白等", thingUp:"先放一放", thingRev:"拖着不动" },
+      "死神": { loveUp:"该收尾了", loveRev:"舍不得", thingUp:"结束才腾手", thingRev:"知道却不肯认" },
+      "节制": { loveUp:"慢慢来", loveRev:"太急或太冷", thingUp:"节奏放慢", thingRev:"过了头" },
+      "恶魔": { loveUp:"看清拉着你的", loveRev:"锁在松", thingUp:"别被习惯带着", thingRev:"不那么在意了" },
+      "塔": { loveUp:"该塌就塌", loveRev:"在硬撑", thingUp:"断一次更清爽", thingRev:"装作没事" },
+      "星星": { loveUp:"还有希望在", loveRev:"别先想最坏", thingUp:"没那么糟", thingRev:"留点余地" },
+      "月亮": { loveUp:"现在看不清", loveRev:"雾在散", thingUp:"别凭猜决定", thingRev:"比前几天清楚" },
+      "太阳": { loveUp:"说真话会被接住", loveRev:"你先开口就好", thingUp:"放开做会成", thingRev:"还在犹豫" },
+      "审判": { loveUp:"值得回应一次", loveRev:"还没准备好", thingUp:"旧事该了结", thingRev:"不愿回头" },
+      "世界": { loveUp:"这一程圆满了", loveRev:"差最后一步", thingUp:"可以收尾了", thingRev:"别在终点松手" }
+    };
+    const TAROT_RANK_EXTRA = {
+      "Ace": { loveUp:"刚好开始", loveRev:"想动没动", thingUp:"刚开始别定性", thingRev:"起头被压住" },
+      "2": { loveUp:"两边都想要", loveRev:"摇摆不定", thingUp:"该选了", thingRev:"谁都不放" },
+      "3": { loveUp:"有点意思了", loveRev:"刚有苗头就断", thingUp:"开始有回响", thingRev:"别急着定论" },
+      "4": { loveUp:"先稳住", loveRev:"抓太紧", thingUp:"守住眼下", thingRev:"困住自己" },
+      "5": { loveUp:"有点疼但在过", loveRev:"快撑不住", thingUp:"过关中", thingRev:"先停一下" },
+      "6": { loveUp:"人情往你来", loveRev:"被拖着走", thingUp:"顺起来了", thingRev:"界限拿回来" },
+      "7": { loveUp:"再守一会儿", loveRev:"守得累了", thingUp:"别松手", thingRev:"看看值不值" },
+      "8": { loveUp:"比想的快", loveRev:"原地打转", thingUp:"跟上节奏", thingRev:"换个方法" },
+      "9": { loveUp:"快到头了", loveRev:"提不起劲", thingUp:"最后一口气", thingRev:"先歇再收" },
+      "10": { loveUp:"一个段落完了", loveRev:"心里没落地", thingUp:"可以收下", thingRev:"形式上完了" },
+      "侍从": { loveUp:"有消息在路上", loveRev:"别靠猜", thingUp:"先开口也行", thingRev:"等不到准话" },
+      "骑士": { loveUp:"有人在靠近", loveRev:"冲得太快", thingUp:"很快会推进", thingRev:"细节被撞掉" },
+      "王后": { loveUp:"先照顾自己", loveRev:"照顾过头", thingUp:"稳稳地做", thingRev:"把自己忘了" },
+      "国王": { loveUp:"局面在你手里", loveRev:"抓太紧会散", thingUp:"担得起就上", thingRev:"控制欲冒头" }
+    };
+    function tarotExtraFor(card){
+      try {
+        if (!card) return null;
+        var e = TAROT_EXTRA[card.name];
+        if (e) return e;
+        var parts = String(card.name || "").split(" ");
+        var rk = parts[parts.length - 1];
+        return TAROT_RANK_EXTRA[rk] || null;
+      } catch (err) { return null; }
+    }
+    function tarotBrief(card, orient){
+      var e = tarotExtraFor(card) || {};
+      var rev = orient === "rev";
+      return { love: String(rev ? (e.loveRev || "") : (e.loveUp || "")), thing: String(rev ? (e.thingRev || "") : (e.thingUp || "")) };
+    }
+    window.__glassTarotCardByName = function(name){
+      try {
+        for (var i = 0; i < TAROT_DECK.length; i += 1){ if (TAROT_DECK[i].name === name) return TAROT_DECK[i]; }
+      } catch (e) {}
+      return null;
+    };
+    window.__glassTarotBrief = function(name, orient){
+      try { return tarotBrief(window.__glassTarotCardByName(name), orient); } catch (e) { return { love: "", thing: "" }; }
+    };
     window.__glassTarotDeckList = function(){
       try { return TAROT_DECK.map(function(c){ return { name: c.name, sym: c.sym, word: c.word }; }); }
       catch (e) { return []; }
@@ -14995,7 +15098,8 @@ backdrop-filter: none;
       try {
         const card = TAROT_DECK[Math.floor(Math.random() * TAROT_DECK.length)] || TAROT_DECK[0];
         const rev = Math.random() < 0.5;
-        return { name: card.name, sym: card.sym, word: card.word, orient: rev ? "rev" : "up" };
+        const brief = tarotBrief(card, rev ? "rev" : "up");
+        return { name: card.name, sym: card.sym, word: card.word, orient: rev ? "rev" : "up", love: brief.love, thing: brief.thing };
       } catch (e) { return null; }
     };
 
