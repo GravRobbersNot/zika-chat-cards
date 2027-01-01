@@ -33,7 +33,7 @@
 </script>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover" />
-  <meta name="app-version" content="20270101-173" />
+  <meta name="app-version" content="20270101-174" />
   <title>浅梦层 · 玻璃长廊传讯字卡 - 手机端陪伴聊天字卡网页</title>
   <meta name="description" content="浅梦层（玻璃长廊 · 传讯字卡）：手机端陪伴感聊天网页。导入字卡让梦角随机回话，支持字卡库分组、问卷、查岗报备、好友动态、表情包、图片、位置、网易云音乐卡片、语音通话与后台保活，所有数据只存本机，不联网上传。" />
   <meta name="keywords" content="浅梦层,玻璃长廊,传讯字卡,字卡聊天,陪伴网页,梦角,查岗,报备,好友动态,网易云音乐卡片,单文件网页,手机聊天网页" />
@@ -5708,22 +5708,36 @@ backdrop-filter: none;
       }catch(e){}
       return out;
     };
+    function replySig(it){
+      if (!it) return "";
+      if (it.type === "tarot") return "r:" + String(it.cardName || "") + "|" + String(it.orient || "");
+      if (it.type === "text" || !it.type) return "t:" + String(it.text || "").trim();
+      if (it.type === "qqface") return "q:" + String(it.face || "");
+      return "m:" + String(it.type || "") + "|" + String(it.src || "");
+    }
     function pickReplyWords(pool, count, chatId){
       ensureReplyDecks(pool, chatId);
       const picked = [];
+      const taken = {};
+      /* 同一轮里绝不出现两条一模一样的话（牌、图也一样），重抽几次，实在抽不到就少说一条 */
       for (let i = 0; i < count; i += 1) {
-        let want = chooseReplyType();
-        if (want !== "text") {
-          const picture = drawFromDeck("image", chatId);
-          if (picture) { picked.push({ type: want, src: picture.src }); continue; }
-          want = "text";
+        let got = null;
+        for (let attempt = 0; attempt < 6 && !got; attempt += 1) {
+          let want = chooseReplyType();
+          if (want !== "text") {
+            const picture = drawFromDeck("image", chatId);
+            if (picture) { const cand = { type: want, src: picture.src }; if (!taken[replySig(cand)]) got = cand; continue; }
+            want = "text";
+          }
+          const card = drawTextWithSplice(chatId);
+          if (card && card.group === "塔罗牌") { const cand = tarotFromWordText(card.text); if (!taken[replySig(cand)]) got = cand; continue; }
+          if (card) { if (!taken[replySig(card)]) got = card; continue; }
+          const fallback = drawFromDeck("image", chatId);
+          if (fallback) { const cand = { type: "sticker", src: fallback.src }; if (!taken[replySig(cand)]) got = cand; }
         }
-        const card = drawTextWithSplice(chatId);
-        if (card && card.group === "塔罗牌") { picked.push(tarotFromWordText(card.text)); continue; }
-        if (card) { picked.push(card); continue; }
-        const fallback = drawFromDeck("image", chatId);
-        if (fallback) picked.push({ type: "sticker", src: fallback.src });
-        else break;
+        if (!got) break;
+        taken[replySig(got)] = 1;
+        picked.push(got);
       }
       return picked;
     }
@@ -6134,7 +6148,7 @@ backdrop-filter: none;
     const pendingTimers = {};
     function enqueuePending(chatId, payload, dueAt){
       const due = Number(dueAt) || Date.now();
-      const item = { chatId: String(chatId), payload: payload, dueAt: due, tries: 0 };
+      const item = { pid: "p" + Date.now() + "_" + Math.random().toString(36).slice(2, 8), chatId: String(chatId), payload: payload, dueAt: due, tries: 0 };
       pendingQueue.push(item);
       savePendingQueue();
       /* 到点就喷一次：以前全靠 1.2 秒的轮询，页面一忙就被推迟，看起来就是「消息卡着不出来」 */
@@ -6153,19 +6167,45 @@ backdrop-filter: none;
         }
       } catch (e) {}
     }
+    let deliveredPids = null;
+    function loadDeliveredPids(){
+      if (deliveredPids) return deliveredPids;
+      deliveredPids = [];
+      try {
+        const arr = JSON.parse(localStorage.getItem("glassDeliveredPids") || "[]");
+        if (Array.isArray(arr)) deliveredPids = arr.slice(-400);
+      } catch (e) { deliveredPids = []; }
+      return deliveredPids;
+    }
+    function hasDeliveredPid(pid){
+      if (!pid) return false;
+      try { return loadDeliveredPids().indexOf(String(pid)) >= 0; } catch (e) { return false; }
+    }
+    function markDeliveredPid(pid){
+      if (!pid) return;
+      try {
+        const arr = loadDeliveredPids();
+        if (arr.indexOf(String(pid)) >= 0) return;
+        arr.push(String(pid));
+        while (arr.length > 400) arr.shift();
+        localStorage.setItem("glassDeliveredPids", JSON.stringify(arr));
+      } catch (e) {}
+    }
     function deliverPending(item){
+      /* 已经发过的这条就别再发一次 */
+      if (item && item.pid && hasDeliveredPid(item.pid)) return true;
       const p = item.payload || {};
       try {
         if (p.face) {
           // QQ 人：有文字才生成文字气泡，避免只留下一个白色空壳
           const txt = String(p.text || "").trim();
-          if (txt) appendChatMessage(item.chatId, { role: "contact", type: "text", text: p.text || "", spliced: p.spliced, quote: p.quote, sender: p.sender });
+          if (txt) { appendChatMessage(item.chatId, { role: "contact", type: "text", text: p.text || "", spliced: p.spliced, quote: p.quote, sender: p.sender }); markDeliveredPid(item.pid); }
           try { qqPetSay(p.face, qqLineFor(p.face), 6000); } catch (e) {}
           return true;
         }
         if (p.type) {
           // 图片/表情包/视频没有可用地址时不生成空壳
-          if (["image", "sticker", "video"].indexOf(p.type) >= 0 && !p.src) return true;
+          if (["image", "sticker", "video"].indexOf(p.type) >= 0 && !p.src) { markDeliveredPid(item.pid); return true; }
           appendChatMessage(item.chatId, {
             role: "contact", type: p.type, src: p.src || "", text: p.text || "",
             name: p.name, artist: p.artist, songId: p.songId, songName: p.songName,
@@ -6174,11 +6214,13 @@ backdrop-filter: none;
             cardName: p.cardName, sym: p.sym, word: p.word, orient: p.orient, love: p.love, thing: p.thing,
             loveUp: p.loveUp, loveRev: p.loveRev, thingUp: p.thingUp, thingRev: p.thingRev
           });
+          markDeliveredPid(item.pid);
           return true;
         }
         const txt = String(p.text || "").trim();
         if (!txt) return true; // 纯空白内容不渲染气泡
         appendChatMessage(item.chatId, { role: "contact", type: "text", text: p.text || "", spliced: p.spliced, quote: p.quote, sender: p.sender });
+        markDeliveredPid(item.pid);
         return true;
       } catch (e) {
         return false; // 真正异常：保留到下次补发，不直接丢弃
@@ -6288,7 +6330,7 @@ backdrop-filter: none;
       // 同一条消息可能被多个入口触发（表情包、图片、问卷等），1 秒内只排一次，
       // 并且先把上一次还没发出去的回复清掉，保证回复条数就是设置里的那条数
       const nowMs = Date.now();
-      if (String(chatIdNow) === String(lastReplyChatId) && nowMs - lastReplyScheduleAt < 900) return;
+      if (String(chatIdNow) === String(lastReplyChatId) && nowMs - lastReplyScheduleAt < 1400) return;
       lastReplyChatId = String(chatIdNow);
       lastReplyScheduleAt = nowMs;
       /* 上一轮还没发完的那几条不删、也不许插队：
