@@ -33,7 +33,7 @@
 </script>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover" />
-  <meta name="app-version" content="20270102-181" />
+  <meta name="app-version" content="20270102-182" />
   <title>浅梦层 · 玻璃长廊传讯字卡 - 手机端陪伴聊天字卡网页</title>
   <meta name="description" content="浅梦层（玻璃长廊 · 传讯字卡）：手机端陪伴感聊天网页。导入字卡让梦角随机回话，支持字卡库分组、问卷、查岗报备、好友动态、表情包、图片、位置、网易云音乐卡片、语音通话与后台保活，所有数据只存本机，不联网上传。" />
   <meta name="keywords" content="浅梦层,玻璃长廊,传讯字卡,字卡聊天,陪伴网页,梦角,查岗,报备,好友动态,网易云音乐卡片,单文件网页,手机聊天网页" />
@@ -22170,6 +22170,8 @@ const makeQrMatrix = (function () {
   + 'box-shadow:0 1px 2px rgba(24,44,64,.05),0 6px 16px rgba(24,44,64,.045)}'
   + '.fm-post.plain{border-bottom:0}'
   + '.fm-post:active{box-shadow:0 1px 2px rgba(24,44,64,.06)}'
+  + '.fm-tarot{margin:8px 0 4px}'
+  + '.fm-tarot .chat-tarot{width:auto;max-width:100%}'
   + '.fm-pav{width:40px;height:40px;flex:0 0 40px;box-shadow:0 1px 3px rgba(30,60,90,.10)}'
   + '.fm-pname b{font-size:14px;font-weight:500;color:#26313a}'
   + '.fm-pname span{font-size:11px;color:#a6b2bd;margin-top:2px;display:block}'
@@ -22307,6 +22309,63 @@ const makeQrMatrix = (function () {
       return (o && o.mine && o.mine.avatar) || '';
     } catch(e){ return ''; }
   }
+  /* 字卡库里「塔罗牌」那组抽出来的是文本（符号 + 牌名 · 关键词），
+     原来帖子正文就只剩四个字、点开也没内容；这里把它认回成一张牌卡 */
+  function forumTarotFromText(text){
+    var raw = String(text || '').trim();
+    if (!raw || !window.__glassTarotCardByName) return null;
+    var cut = raw.lastIndexOf(' · ');
+    var head = cut >= 0 ? raw.slice(0, cut).trim() : raw;
+    var word = cut >= 0 ? raw.slice(cut + 3).trim() : '';
+    head = head.replace(/^[^\u4e00-\u9fa5A-Za-z0-9]+/, '').trim();
+    var card = window.__glassTarotCardByName(head) || null;
+    if (!card){
+      var parts0 = head.split(/\s+/);
+      if (parts0.length > 1){
+        var tail0 = parts0.slice(1).join(' ').trim();
+        card = window.__glassTarotCardByName(tail0) || window.__glassTarotCardByName(parts0[parts0.length - 1]) || null;
+      }
+    }
+    /* 小牌的名字是「圣杯 侍从」这种带空格的写法，字卡里常写成「圣杯侍从」，
+       所以再来一次去掉所有空格的比对 */
+    if (!card){
+      try {
+        var deckList = window.__glassTarotDeckList ? window.__glassTarotDeckList() : [];
+        var plainName = head.replace(/\s+/g, '');
+        for (var di = 0; di < deckList.length; di += 1){
+          if (String(deckList[di].name || '').replace(/\s+/g, '') === plainName){ card = deckList[di]; break; }
+        }
+      } catch (e2) {}
+    }
+    if (!card) return null;
+    var rev = Math.random() < 0.5;
+    var orient = rev ? 'rev' : 'up';
+    var brief = { loveUp: '', loveRev: '', thingUp: '', thingRev: '', love: '', thing: '' };
+    try { brief = window.__glassTarotBrief(card.name, orient) || brief; } catch (e) {}
+    return { name: card.name, sym: card.sym || '', word: word || card.word || '', orient: orient,
+      love: brief.love, thing: brief.thing, loveUp: brief.loveUp, loveRev: brief.loveRev,
+      thingUp: brief.thingUp, thingRev: brief.thingRev };
+  }
+  function forumTarotHtml(t){
+    var rev = t.orient === 'rev';
+    var fork = function(label, up, rv, single){
+      if (!up && !rv){
+        if (!single) return '';
+        return '<div class="ct-fork"><b>' + label + '</b><i class="ct-one">' + esc(single) + '</i></div>';
+      }
+      return '<div class="ct-fork"><b>' + label + '</b>'
+        + '<i class="ct-up' + (rev ? '' : ' cur') + '">' + esc(up) + '</i>'
+        + '<i class="ct-rev' + (rev ? ' cur' : '') + '">' + esc(rv) + '</i></div>';
+    };
+    return '<div class="fm-tarot"><div class="chat-tarot">'
+      + '<em class="ct-tag">塔 罗 牌</em>'
+      + '<b class="ct-name">' + esc(String(t.sym || '✦') + ' ' + String(t.name || '塔罗牌')) + '</b>'
+      + '<span class="ct-orient">' + (rev ? '逆位' : '正位') + '</span>'
+      + '<em class="ct-word">' + esc(t.word || '') + '</em>'
+      + fork('爱情', t.loveUp, t.loveRev, t.love)
+      + fork('事情', t.thingUp, t.thingRev, t.thing)
+      + '</div></div>';
+  }
   function postHtml(p, plain, owner){
     var isMe = p.who === 'me';
     var own = owner || { name: (cur && cur.name) || '他', avatar: (cur && cur.avatar) || '' };
@@ -22337,11 +22396,14 @@ const makeQrMatrix = (function () {
         + '<div class="cm-tx"><b>' + who + '：</b>' + esc(c.text) + '</div></div>';
     }).join('');
     var pavStyle = av ? '' : ' style="background:linear-gradient(150deg,#eef4f9,' + colorOfName(name) + ');color:#3b5566"';
+    var tar = p.tarot || (p.text ? forumTarotFromText(p.text) : null);
+    /* 认出来的牌卡存回这条说说，别每次重画都换个正逆位 */
+    if (tar && !p.tarot){ p.tarot = tar; try { save(); } catch (e) {} }
     return '<div class="fm-post' + ((p.img || plain) ? '' : ' plain') + '" data-pid="'+p.id+'">'
       + '<div class="fm-ptop"><div class="fm-pav"' + pavStyle + '>' + avHtml(av, name) + '</div>'
       +   '<div class="fm-pname"><b>'+esc(name)+'</b><span>'+timeLabel(p.ts)+'</span></div>'
       + '</div>'
-      + (p.text ? '<div class="fm-text">'+esc(p.text)+'</div>' : '')
+      + (tar ? forumTarotHtml(tar) : (p.text ? '<div class="fm-text">'+esc(p.text)+'</div>' : ''))
       + (p.img ? '<img class="fm-img" src="'+esc(p.img)+'" alt="">' : '')
       + '<div class="fm-meta"><div class="l"><span class="fm-ico">'+ICON.eye+'浏览'+(p.views||1)+'次</span>'
       +   '<span class="fm-ico">'+ICON.phone+(p.device||'iPhone 15 Pro')+'</span></div>'
@@ -23109,7 +23171,10 @@ const makeQrMatrix = (function () {
       var pics = null;
       if (Math.random() * 100 < (Number(s.imgPct == null ? 30 : s.imgPct) || 0)) pics = wordPics();
       var pic = pics && pics.length ? pics[Math.floor(Math.random() * pics.length)] : '';
-      st.posts.unshift({ id: 'p' + chatIdv + '-' + (now - i), who: 'c', text: cardLine(chatIdv), img: pic,
+      var lineTxt = cardLine(chatIdv);
+      var tarT = forumTarotFromText(lineTxt);
+      if (tarT) pic = '';
+      st.posts.unshift({ id: 'p' + chatIdv + '-' + (now - i), who: 'c', text: tarT ? '' : lineTxt, tarot: tarT || null, img: pic,
         ts: now - i * 1000, views: randViews(), device: randDevice(),
         likes: Math.floor(Math.random()*3), liked: false, cms: [] });
     }
@@ -23138,12 +23203,19 @@ const makeQrMatrix = (function () {
       if (madeOne){
         save();
         try {
-          var say = ['我刚在论坛发了条说说，有空来看看。','发了条新动态，你应该会喜欢。','论坛那边更新了，去瞄一眼？','刚拍了点东西发到动态里了，等等给你看一眼。','今天想说的都写在说说里了，去看看？'];
-          var line = say[Math.floor(Math.random()*say.length)];
-          var told = false;
-          if (window.__glassThreadSay) told = window.__glassThreadSay(pickOne, line, 3000 + Math.floor(Math.random()*7000));
-          if (!told && typeof window.appendChatMessage === 'function'){
-            window.appendChatMessage(pickOne, { role: 'contact', type: 'text', text: line });
+          /* 发不发到聊天，得听「他把我发进聊天的概率」这一项：
+             原来这里是不看设置、每发一条说说就往聊天里塞一句，所以填了几%也照样一直发 */
+          var stOne = null;
+          try { stOne = stateFor(pickOne); } catch (e2) { stOne = null; }
+          var sharePct = Math.max(0, Math.min(100, Number(stOne && stOne.set && stOne.set.sharePct != null ? stOne.set.sharePct : 30) || 0));
+          if (sharePct > 0 && Math.random() * 100 < sharePct){
+            var say = ['我刚在论坛发了条说说，有空来看看。','发了条新动态，你应该会喜欢。','论坛那边更新了，去瞄一眼？','刚拍了点东西发到动态里了，等等给你看一眼。','今天想说的都写在说说里了，去看看？'];
+            var line = say[Math.floor(Math.random()*say.length)];
+            var told = false;
+            if (window.__glassThreadSay) told = window.__glassThreadSay(pickOne, line, 3000 + Math.floor(Math.random()*7000));
+            if (!told && typeof window.appendChatMessage === 'function'){
+              window.appendChatMessage(pickOne, { role: 'contact', type: 'text', text: line });
+            }
           }
         } catch (e) {}
         if (pageOn() && tab === 'feed') renderFeed();
@@ -23181,7 +23253,10 @@ const makeQrMatrix = (function () {
       var pic = pics && pics.length ? pics[Math.floor(Math.random() * pics.length)] : '';
       var at = last + gapMs * (i + 1) + Math.floor(Math.random() * gapMs * 0.4);
       if (at > now) at = now - 1000 * (n - i);
-      st.posts.unshift({ id: 'p' + chatIdv + '-' + at + '-' + i, who: 'c', text: cardLine(chatIdv), img: pic,
+      var lineT2 = cardLine(chatIdv);
+      var tarT2 = forumTarotFromText(lineT2);
+      if (tarT2) pic = '';
+      st.posts.unshift({ id: 'p' + chatIdv + '-' + at + '-' + i, who: 'c', text: tarT2 ? '' : lineT2, tarot: tarT2 || null, img: pic,
         ts: at, views: randViews(), device: randDevice(),
         likes: Math.floor(Math.random() * 3), liked: false, cms: [], backfill: true });
       made += 1;
