@@ -33,7 +33,7 @@
 </script>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover" />
-  <meta name="app-version" content="20270101-180" />
+  <meta name="app-version" content="20270102-181" />
   <title>浅梦层 · 玻璃长廊传讯字卡 - 手机端陪伴聊天字卡网页</title>
   <meta name="description" content="浅梦层（玻璃长廊 · 传讯字卡）：手机端陪伴感聊天网页。导入字卡让梦角随机回话，支持字卡库分组、问卷、查岗报备、好友动态、表情包、图片、位置、网易云音乐卡片、语音通话与后台保活，所有数据只存本机，不联网上传。" />
   <meta name="keywords" content="浅梦层,玻璃长廊,传讯字卡,字卡聊天,陪伴网页,梦角,查岗,报备,好友动态,网易云音乐卡片,单文件网页,手机聊天网页" />
@@ -10268,6 +10268,22 @@ backdrop-filter: none;
       fitSlackWidth(slackDoing, 2.2);
     }
     function openSlackPage(){
+      /* 进来先认一个人：原来没选中任何角色时，改的字只写进「共用」那份，
+         发到聊天的卡片读的却是角色自己那份，所以看着像「我自己设了，它还是发系统自带的」 */
+      try {
+        if (!slackChatId) {
+          const first = slackChatList()[0];
+          const fid = first ? String(first.id) : "";
+          if (fid && !slackByChat[fid]) {
+            let legacy = null;
+            try { legacy = JSON.parse(localStorage.getItem(SLACK_KEY) || "null"); } catch (e) {}
+            if (legacy && (legacy.place || legacy.doing || legacy.image)) {
+              slackByChat[fid] = { image: String(legacy.image || ""), place: String(legacy.place || ""), doing: String(legacy.doing || "") };
+            }
+          }
+          if (typeof switchSlackChat === "function") switchSlackChat(fid);
+        }
+      } catch (e) {}
       if (typeof renderSlackRoleStrip === "function") renderSlackRoleStrip();
       if (typeof checkSlackSwapDue === "function") checkSlackSwapDue();
       renderSlack();
@@ -10460,34 +10476,70 @@ backdrop-filter: none;
       if (!pool.length) return fallback;
       return pool[Math.floor(Math.random() * pool.length)];
     }
-    function swapSlackStatus(notify){
+    /* 从一个池里挑一条跟现在不一样的；池里只有一条就用那条 */
+    function slackPickOther(pool, current){
+      const list = (pool || []).filter(Boolean);
+      if (!list.length) return String(current || "");
+      if (list.length === 1) return list[0];
+      const others = list.filter(item => item !== current);
+      return randomSlackValue(others.length ? others : list, list[0]);
+    }
+    /* 给某个角色挑一组新地点/状态：地点和状态都会换，不会跟上一张一模一样 */
+    function slackNextPair(cur){
       const hour = new Date().getHours();
       const deepNight = hour < 7 || hour >= 22;
       /* 深夜只用系统那几句短词的前提是：我自己还没改过。改过就用我自己写的 */
-      const place = (deepNight && isDefaultPool("place"))
-        ? randomSlackValue(SLACK_NIGHT_PLACES, slackState.place)
-        : randomSlackValue(slackPlaces, slackState.place);
-      let doing = (deepNight && isDefaultPool("doing"))
-        ? randomSlackValue(SLACK_NIGHT_DOINGS, slackState.doing)
-        : randomSlackValue(slackDoings, slackState.doing);
-      if (slackDoings.length > 1 && doing === slackState.doing) {
-        const others = slackDoings.filter(item => item !== doing);
-        doing = randomSlackValue(others, doing);
-      }
-      if (place === slackState.place && doing === slackState.doing) {
-        const otherPlace = slackPlaces.filter(item => item !== place);
-        if (otherPlace.length) {
-          const nextPlace = randomSlackValue(otherPlace, place);
-          slackState.place = nextPlace;
-        }
-      } else {
-        slackState.place = place;
-        slackState.doing = doing;
-      }
-      try { localStorage.setItem(slackSwapKey(), String(Date.now())); } catch (e) {}
+      const placePool = (deepNight && isDefaultPool("place")) ? SLACK_NIGHT_PLACES : slackPlaces;
+      const doingPool = (deepNight && isDefaultPool("doing")) ? SLACK_NIGHT_DOINGS : slackDoings;
+      return {
+        place: slackPickOther(placePool, cur && cur.place),
+        doing: slackPickOther(doingPool, cur && cur.doing)
+      };
+    }
+    function swapSlackStatus(notify){
+      const next = slackNextPair(slackState);
+      slackState.place = next.place;
+      slackState.doing = next.doing;
+      try { localStorage.setItem(slackSwapKey(), String(Date.now())) ; } catch (e) {}
       saveSlack(true);
       renderSlack();
       if (notify && slackPage.classList.contains("show")) storageTip("换了个地方：" + slackState.place + " · " + slackState.doing);
+    }
+    /* 到点该换的时候，每个角色自己那份都要换——原来只换当前选中的那位，
+       所以别的角色聊天里那张卡几个小时都不会动 */
+    function slackSwapAll(){
+      const now = Date.now();
+      const ids = slackChatList().map(c => String(c.id));
+      let changed = false;
+      ids.forEach(id => {
+        const key = "glassSlackSwapAt_" + id;
+        const last = Number(localStorage.getItem(key) || 0);
+        if (last && now - last < SLACK_SWAP_MS) return;
+        const own = slackByChat[id] || { image: "", place: "", doing: "" };
+        const isCur = String(slackChatId) === id;
+        const cur = {
+          image: own.image || (isCur ? slackState.image : ""),
+          place: own.place || (isCur ? slackState.place : ""),
+          doing: own.doing || (isCur ? slackState.doing : "")
+        };
+        /* 这个角色什么都还没设过就先不硬塞，等她打开摸鱼页再开始 */
+        if (!cur.image && !cur.place && !cur.doing) return;
+        const next = slackNextPair(cur);
+        slackByChat[id] = { image: cur.image, place: next.place, doing: next.doing };
+        try { localStorage.setItem(key, String(now)); } catch (e) {}
+        if (isCur) { slackState.place = next.place; slackState.doing = next.doing; }
+        changed = true;
+      });
+      if (!changed) return false;
+      try { localStorage.setItem(SLACK_BY_CHAT_KEY, JSON.stringify(slackByChat)); } catch (e) {}
+      if (slackChatId) { try { localStorage.setItem(SLACK_KEY, JSON.stringify(slackState)); } catch (e) {} }
+      renderSlack();
+      /* 聊天页开着的话，把最新那条卡片立刻换成新的地点状态（老照片保持原样） */
+      try {
+        const blank = document.getElementById("messageBlankPage");
+        if (blank && blank.classList.contains("show") && typeof renderChatMessages === "function") renderChatMessages();
+      } catch (e) {}
+      return true;
     }
     if (slackPlace) slackPlace.addEventListener("input", () => {
       const n=(slackPlace.value||"").length; slackPlace.style.width = Math.max(2.6, n+1) + "em";
@@ -10515,13 +10567,12 @@ backdrop-filter: none;
       if (!localStorage.getItem(swapKey)) localStorage.setItem(swapKey, String(last));
       const remain = SLACK_SWAP_MS - (Date.now() - last);
       slackSwapTimer = setTimeout(() => {
-        swapSlackStatus(true);
+        try { slackSwapAll(); } catch (e) {}
         scheduleSlackSwap();
       }, Math.max(6000, remain));
     }
     function checkSlackSwapDue(){
-      const last = Number(localStorage.getItem(slackSwapKey()) || 0);
-      if (!last || Date.now() - last >= SLACK_SWAP_MS) swapSlackStatus(false);
+      try { slackSwapAll(); } catch (e) {}
       scheduleSlackSwap();
     }
     let slackManagePage = document.getElementById("slackManagePage");
@@ -10559,6 +10610,8 @@ backdrop-filter: none;
     try { renderSlackRoleStrip(); } catch (e) {}
     checkSlackSwapDue();
     document.addEventListener("visibilitychange", () => { if (!document.hidden) checkSlackSwapDue(); });
+    /* 页面一直挂着不切页的时候，也要按时把地点状态换掉（只在真的到点时才动） */
+    setInterval(() => { if (!document.hidden) { try { slackSwapAll(); } catch (e) {} } }, 30000);
 
     const SLACK_SHARE_MS = 30 * 60 * 1000;
     let slackShareTimer = null;
@@ -10595,6 +10648,7 @@ backdrop-filter: none;
     }
     function fireSlackShare(){
       if (replyPrefs.enabled === false) return;
+      try { slackSwapAll(); } catch (e) {}
       const chance = Number(replyPrefs.slackChance) || 0;
       if (chance <= 0) return;
       if (Math.random() * 100 >= chance) return;
