@@ -33,7 +33,7 @@
 </script>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover" />
-  <meta name="app-version" content="20270102-182" />
+  <meta name="app-version" content="20270102-183" />
   <title>浅梦层 · 玻璃长廊传讯字卡 - 手机端陪伴聊天字卡网页</title>
   <meta name="description" content="浅梦层（玻璃长廊 · 传讯字卡）：手机端陪伴感聊天网页。导入字卡让梦角随机回话，支持字卡库分组、问卷、查岗报备、好友动态、表情包、图片、位置、网易云音乐卡片、语音通话与后台保活，所有数据只存本机，不联网上传。" />
   <meta name="keywords" content="浅梦层,玻璃长廊,传讯字卡,字卡聊天,陪伴网页,梦角,查岗,报备,好友动态,网易云音乐卡片,单文件网页,手机聊天网页" />
@@ -21822,7 +21822,7 @@ const makeQrMatrix = (function () {
   function load(){
     try { var o = JSON.parse(localStorage.getItem(KEY) || '{}'); return (o && typeof o === 'object') ? o : {}; } catch(e){ return {}; }
   }
-  function save(){ try { localStorage.setItem(KEY, JSON.stringify(DB)); } catch(e){ try{ if (typeof storageTip==='function') storageTip('本地空间满了，论坛没保存成功'); }catch(_){} } }
+  function save(){ try { var _txt = JSON.stringify(DB); localStorage.setItem(KEY, _txt); window.__lastSave = { len: _txt.length, err: '' }; } catch(e){ window.__lastSave = { len: -1, err: String(e && e.message || e) }; try{ if (typeof storageTip==='function') storageTip('本地空间满了，论坛没保存成功'); }catch(_){} } }
   var DB = load();
   if (!DB.chats || typeof DB.chats !== 'object') DB.chats = {};
 
@@ -22172,6 +22172,10 @@ const makeQrMatrix = (function () {
   + '.fm-post:active{box-shadow:0 1px 2px rgba(24,44,64,.06)}'
   + '.fm-tarot{margin:8px 0 4px}'
   + '.fm-tarot .chat-tarot{width:auto;max-width:100%}'
+  + '.fm-cm-tarot{color:#8a6f47;border-bottom:1px dashed rgba(161,112,59,.55);cursor:pointer}'
+  + '.fm-tarot-pop{position:fixed;inset:0;z-index:99990;background:rgba(18,24,32,.42);display:none;align-items:center;justify-content:center;padding:22px}'
+  + '.fm-tarot-pop.on{display:flex}'
+  + '.fm-tarot-pop .chat-tarot{width:262px;max-width:86vw;box-shadow:0 18px 44px rgba(40,28,10,.34)}'
   + '.fm-pav{width:40px;height:40px;flex:0 0 40px;box-shadow:0 1px 3px rgba(30,60,90,.10)}'
   + '.fm-pname b{font-size:14px;font-weight:500;color:#26313a}'
   + '.fm-pname span{font-size:11px;color:#a6b2bd;margin-top:2px;display:block}'
@@ -22357,7 +22361,7 @@ const makeQrMatrix = (function () {
         + '<i class="ct-up' + (rev ? '' : ' cur') + '">' + esc(up) + '</i>'
         + '<i class="ct-rev' + (rev ? ' cur' : '') + '">' + esc(rv) + '</i></div>';
     };
-    return '<div class="fm-tarot"><div class="chat-tarot">'
+    return '<div class="fm-tarot" data-tarot="' + encodeURIComponent(JSON.stringify(t)) + '"><div class="chat-tarot">'
       + '<em class="ct-tag">塔 罗 牌</em>'
       + '<b class="ct-name">' + esc(String(t.sym || '✦') + ' ' + String(t.name || '塔罗牌')) + '</b>'
       + '<span class="ct-orient">' + (rev ? '逆位' : '正位') + '</span>'
@@ -22391,9 +22395,15 @@ const makeQrMatrix = (function () {
       } else {
         cavHtml = avHtml(av, name);
       }
+      var cmTar = forumTarotFromText(c.text);
+      if (cmTar && !c.tarot) c.tarot = cmTar;
+      var cmBody = cmTar
+        ? '<span class="fm-cm-tarot" data-tarot="' + encodeURIComponent(JSON.stringify(cmTar)) + '">'
+          + esc(String(cmTar.sym || '✦') + ' ' + String(cmTar.name)) + '</span>'
+        : esc(c.text);
       return '<div class="cm' + (mine ? ' mine' : '') + '"><div class="cm-av"'
         + (cavColor ? ' style="background:' + cavColor + ';color:#fff"' : '') + '>' + cavHtml + '</div>'
-        + '<div class="cm-tx"><b>' + who + '：</b>' + esc(c.text) + '</div></div>';
+        + '<div class="cm-tx"><b>' + who + '：</b>' + cmBody + '</div></div>';
     }).join('');
     var pavStyle = av ? '' : ' style="background:linear-gradient(150deg,#eef4f9,' + colorOfName(name) + ');color:#3b5566"';
     var tar = p.tarot || (p.text ? forumTarotFromText(p.text) : null);
@@ -22417,6 +22427,26 @@ const makeQrMatrix = (function () {
       +   '<input type="text" data-cin="'+p.id+'" placeholder="以「'+esc(myName())+'」回复…">'
       +   '<button type="button" class="fm-cmsend" data-csend="'+p.id+'">发送</button></div>'
       + '</div>';
+  }
+
+  /* 评论/说说里那张塔罗牌点一下放大看清楚：整张牌卡（牌名、正逆位、爱情、事情）都在 */
+  function tarotPopEl(){
+    var el = document.getElementById('fmTarotPop');
+    if (el) return el;
+    el = document.createElement('div');
+    el.id = 'fmTarotPop';
+    el.className = 'fm-tarot-pop';
+    el.innerHTML = '<div class="fm-tarot-pop-in"></div>';
+    el.addEventListener('click', function(){ el.classList.remove('on'); });
+    document.body.appendChild(el);
+    return el;
+  }
+  function openTarotPop(t){
+    if (!t || !t.name) return;
+    var el = tarotPopEl();
+    var box = el.querySelector('.fm-tarot-pop-in');
+    if (box) box.innerHTML = forumTarotHtml(t);
+    el.classList.add('on');
   }
 
   /* 论坛：所有梦角的说说合成一条时间线，不用来回切人 */
@@ -22576,7 +22606,7 @@ const makeQrMatrix = (function () {
         b.classList.add('on');
       };
     });
-    document.getElementById('fmSetSave').onclick = function(){
+    function applySet(){
       var g = function(id, def, lo, hi){ var v = Number((document.getElementById(id)||{}).value); if (!isFinite(v)) v = def; return Math.max(lo, Math.min(hi, Math.round(v))); };
       s.pct = g('fmSetPct', 35, 0, 100);
       s.count = g('fmSetCount', 1, 1, 5);
@@ -22587,8 +22617,21 @@ const makeQrMatrix = (function () {
       s.replySec = g('fmSetReply', 12, 1, 600);
       s.cap = g('fmSetCap', 3, 0, 50);
       s.sharePct = g('fmSetShare', 30, 0, 100);
-      save(); renderSet(); tip('设置保存了');
+      save();
+    }
+    document.getElementById('fmSetSave').onclick = function(){
+      applySet(); renderSet(); tip('设置保存了');
     };
+    /* 数字框改完当场就存，免得她少点一下「保存设置」，过一会儿又看到 35% */
+    ['fmSetPct','fmSetShare','fmSetCount','fmSetGap','fmSetCool','fmSetCap','fmSetReply','fmSetImgPct'].forEach(function(id){
+      var el = document.getElementById(id);
+      if (!el) return;
+      el.addEventListener('change', function(){ try { applySet(); } catch (e) {} });
+      el.addEventListener('blur', function(){ try { applySet(); } catch (e) {} });
+    });
+    setEl.querySelectorAll('.fm-unitpick b').forEach(function(b){
+      b.addEventListener('click', function(){ setTimeout(function(){ try { applySet(); } catch (e) {} }, 0); });
+    });
   }
   function renderSave(){
     selected = {};
@@ -22774,6 +22817,12 @@ const makeQrMatrix = (function () {
     });
     feedEl.addEventListener('click', function(e){
       var t = e.target;
+      var tarEl = t.closest && (t.closest('.fm-cm-tarot') || t.closest('.fm-tarot'));
+      if (tarEl){
+        var rawTar = tarEl.getAttribute('data-tarot');
+        if (rawTar){ try { openTarotPop(JSON.parse(decodeURIComponent(rawTar))); } catch (errTar) {} }
+        return;
+      }
       var likeEl = t.closest && t.closest('[data-like]');
       if (likeEl){
         var p = findPost(likeEl.getAttribute('data-like')); if (!p) return;
@@ -23117,10 +23166,38 @@ const makeQrMatrix = (function () {
   /* ---- 他按设置自己冒说说 ---- */
   var timer = null;
   var pageOn = function(){ return !!(page && page.classList.contains('on')); };
+  /* 论坛档案挂在哪个角色下：没进聊天时 chatIdNow() 给的是占位「contact」，
+     拿它当档案会让首页调的概率和进聊天后看到的不是同一份（看着像被重置成 35%） */
+  function resolveCid(){
+    var pick = String(chatIdNow() || '');
+    var list0 = contacts() || [];
+    if (!pick || pick === 'contact'){
+      if (list0[0] && list0[0].id) pick = String(list0[0].id);
+      else {
+        var realKeys = Object.keys((DB && DB.chats) || {}).filter(function(k){ return k !== 'contact'; });
+        if (realKeys.length) pick = realKeys[0];
+      }
+    }
+    return pick || 'contact';
+  }
+  /* 老存档落在 contact 下面的话并到真角色那份，别让设置看起来被重置 */
+  function mergeOldContact(target){
+    if (target === 'contact') return;
+    if (!(DB && DB.chats && DB.chats['contact'])) return;
+    var oldC = DB.chats['contact'];
+    if (!DB.chats[target]){ DB.chats[target] = oldC; return; }
+    var os = oldC.set || {}, ns = DB.chats[target].set || {};
+    if (Number(os.pct) !== 35 && Number(ns.pct) === 35) ns.pct = os.pct;
+    if (Number(os.sharePct) !== 30 && Number(ns.sharePct) === 30) ns.sharePct = os.sharePct;
+    if ((!DB.chats[target].posts || !DB.chats[target].posts.length) && oldC.posts && oldC.posts.length){
+      DB.chats[target].posts = oldC.posts;
+    }
+  }
   function ensureCur(){
     if (cur) return cur;
     try {
-      cid = chatIdNow() || (contacts()[0] && contacts()[0].id) || 'contact';
+      cid = resolveCid();
+      mergeOldContact(cid);
       cur = stateFor(cid);
     } catch (e) { return null; }
     return cur;
@@ -23286,7 +23363,9 @@ const makeQrMatrix = (function () {
 
   function openPage(){
     if (!page) build();
-    cid = chatIdNow() || (contacts()[0] && contacts()[0].id) || 'contact';
+    cur = null;
+    cid = resolveCid();
+    mergeOldContact(cid);
     cur = stateFor(cid);
     bumpStats(true);
     save();
